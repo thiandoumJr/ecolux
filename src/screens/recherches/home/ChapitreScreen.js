@@ -1,0 +1,179 @@
+//import liraries
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  SafeAreaView,
+} from "react-native";
+import { AntDesign } from "@expo/vector-icons";
+import Header from "../../../components/header/Header";
+import FastSearch from "../../../components/in-chap/FastSearch";
+
+// create a component
+const ChapitreScreen = ({ route, navigation }) => {
+  const { item } = route.params;
+  const [exos, setExos] = useState([]);
+  const data = item.chapitres;
+  const [countC, setCountC] = useState(0);
+  const [countE, setCountE] = useState(0);
+  const [indexChecked, setIndexChecked] = useState(0);
+  const onPlusC = () => setCountC(countC + 1);
+  const onMoinsC = () => setCountC(countC - 1);
+  const onPlusE = () => setCountE(countE + 1);
+  const onMoinsE = () => setCountE(countE - 1);
+  const onSearch1 = () => setIndexChecked(countC);
+  //const exos = item.chapitres[item.chapitres[item.id].id].exos;
+  if (item.chapitres[0] == undefined) {
+    return (
+      <SafeAreaView style={styles.i404}>
+        <TouchableOpacity onPress={() => navigation.navigate("rechercher")}>
+          <Text style={[styles.itemTitle, { fontSize: 22 }]}>
+            Pas de chapitres pour ce livre
+          </Text>
+          <AntDesign
+            name="leftcircle"
+            size={30}
+            color="black"
+            style={styles.i404}
+          />
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
+  const ItemCh = ({ item, navigation }) => (
+    <TouchableOpacity
+      onPress={() => {
+        setExos(item.exos);
+        setIndexChecked(item.id);
+      }}
+    >
+      <View>
+        <View style={styles.content}>
+          <View
+            style={{ flexDirection: "row", justifyContent: "space-between" }}
+          >
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.itemTitle,
+                indexChecked == item.id
+                  ? { fontSize: 15, fontWeight: "bold" }
+                  : {},
+              ]}
+            >
+              {item.titre}
+            </Text>
+            {indexChecked === item.id && (
+              <AntDesign name="right" size={20} color="black" />
+            )}
+          </View>
+
+          <View style={{ flexDirection: "row" }}>
+            <View
+              style={{
+                flex: 1,
+                height: 1,
+                backgroundColor: "black",
+              }}
+            />
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+  const ItemExo = ({ item, navigation }) => (
+    <TouchableOpacity onPress={() => {}}>
+      <View style={[styles.item]}>
+        <View style={styles.content}>
+          {item != undefined ? (
+            <Text numberOfLines={1} style={[styles.itemTitle, {}]}>
+              {item.titre}
+            </Text>
+          ) : (
+            <Text style={styles.itemTitle}>Pas de chapitres</Text>
+          )}
+          <View style={{ flexDirection: "row" }}>
+            <View style={{ flex: 1, height: 1, backgroundColor: "black" }} />
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
+  const renderChap = ({ item }) => {
+    return <ItemCh item={item} navigation={navigation} />;
+  };
+  const renderExo = ({ item }) => {
+    return <ItemExo item={item} navigation={navigation} />;
+  };
+
+  return (
+    <SafeAreaView style={styles.content}>
+      <Header item={item} nav={navigation} />
+      <FastSearch
+        onMoinsE={onMoinsE}
+        onPlusE={onPlusE}
+        onMoinsC={onMoinsC}
+        onPlusC={onPlusC}
+        countC={countC}
+        countE={countE}
+        setIndexChecked={onSearch1}
+      />
+      <View style={{ flexDirection: "row" }}>
+        <View
+          style={{
+            flex: 1,
+            height: 2,
+            backgroundColor: "black",
+            marginTop: 20,
+          }}
+        />
+      </View>
+      {item.chapitres ? (
+        <View style={{ flexDirection: "row" }}>
+          <View style={{ width: "50%" }}>
+            <FlatList
+              data={data}
+              renderItem={renderChap}
+              keyExtractor={(item) => item.id}
+            />
+          </View>
+          <View style={{ width: "50%" }}>
+            <FlatList
+              data={exos}
+              renderItem={renderExo}
+              //keyExtractor={(item) => item.id}
+            />
+          </View>
+        </View>
+      ) : (
+        <Item404 />
+      )}
+    </SafeAreaView>
+  );
+};
+//make this component available to the app
+export default ChapitreScreen;
+
+const styles = StyleSheet.create({
+  content: {
+    flex: 1,
+  },
+  item: {
+    flexDirection: "row",
+  },
+  itemTitle: {
+    fontSize: 15,
+    marginBottom: 4,
+    marginLeft: 20,
+  },
+  i404: {
+    flex: 1,
+    alignSelf: "center",
+    justifyContent: "center",
+  },
+});

@@ -1,8 +1,8 @@
-import { View, StyleSheet, Button, Keyboard } from "react-native";
-import React, { useState } from "react";
+import { View, StyleSheet} from "react-native";
+import React from "react";
 import CustomInput from "../customInput/CustomInput";
 import CustomButton from "../customButton/CustomButton";
-import { Feather, Entypo } from "@expo/vector-icons";
+import { Entypo } from "@expo/vector-icons";
 
 const Search = ({ onSearch, search, setSearch }) => {
   return (
@@ -11,7 +11,6 @@ const Search = ({ onSearch, search, setSearch }) => {
         placeholder="Rechercher"
         value={search}
         onChange={setSearch}
-        style={styles.searchInput}
       />
       {!search == "" ? (
         <Entypo
@@ -31,10 +30,6 @@ const Search = ({ onSearch, search, setSearch }) => {
 };
 
 const styles = StyleSheet.create({
-  feather: {
-    marginLeft: 1,
-    alignSelf: "center",
-  },
   search: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -47,13 +42,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingRight: 5,
     paddingLeft: 5,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#051C60",
-    margin: 10,
-    alignSelf: "center",
   },
 });
 

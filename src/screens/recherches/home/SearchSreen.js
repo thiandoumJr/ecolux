@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
 import {
   ActivityIndicator,
+  Pressable,
   SafeAreaView,
   StyleSheet,
+  Text,
   View,
 } from "react-native";
 import { API_SERVER } from "../../../../assets/constants";
@@ -11,7 +13,7 @@ import Footer from "../../../components/footer/Footer";
 import Header from "../../../components/header/Header";
 import List from "../../../components/list/List";
 import CustomButton from "../../../components/customButton/CustomButton";
-import classes from "../../../components/subSearch/classes";
+import { useNavigation } from "@react-navigation/native";
 
 const SearchScreen = () => {
   const [data, setData] = useState([]);
@@ -20,7 +22,8 @@ const SearchScreen = () => {
   const [isLoading, setIsloading] = useState(false);
   const [lycee, setLycee] = useState(true);
   const [college, setCollege] = useState(true);
-  const [classe, setClasse] = useState("");
+  const navigation = useNavigation();
+
   const RenderMessage = () => {
     if (lycee && college)
       return (
@@ -48,24 +51,30 @@ const SearchScreen = () => {
             type="TERTIARY"
             style={styles.searchButton}
           />
-          <CustomButton
-            text="Seconde"
-            onPress={getSeconde}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
-          <CustomButton
-            text="Premiere"
-            onPress={getPremiere}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
-          <CustomButton
-            text="Terminale"
-            onPress={getTerminal}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
+          <Pressable
+            onPress={() => {
+              getClasse("seconde");
+            }}
+            style={styles.containerP}
+          >
+            <Text style={styles.text}>Seconde</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              getClasse("premiere");
+            }}
+            style={styles.containerP}
+          >
+            <Text style={styles.text}>Première</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              getClasse("terminal");
+            }}
+            style={styles.containerP}
+          >
+            <Text style={styles.text}>Terminal</Text>
+          </Pressable>
         </View>
       );
     else if (lycee && !college)
@@ -77,74 +86,58 @@ const SearchScreen = () => {
             type="TERTIARY"
             style={styles.searchButton}
           />
-          <CustomButton
-            text="6eme"
-            onPress={get6eme}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
-          <CustomButton
-            text="5eme"
-            onPress={get5eme}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
-          <CustomButton
-            text="4eme"
-            onPress={get4eme}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
-          <CustomButton
-            text="3eme"
-            onPress={get3eme}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
+          <Pressable
+            onPress={() => {
+              getClasse(6);
+            }}
+            style={styles.containerP}
+          >
+            <Text style={styles.text}>6eme</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              getClasse(5);
+            }}
+            style={styles.containerP}
+          >
+            <Text style={styles.text}>5eme</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              getClasse(4);
+            }}
+            style={styles.containerP}
+          >
+            <Text style={styles.text}>4eme</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              getClasse(3);
+            }}
+            style={styles.containerP}
+          >
+            <Text style={styles.text}>3eme</Text>
+          </Pressable>
         </View>
       );
   };
   const onSearch = () => {
-    console.log(search);
     fetch(API_SERVER + "/livres?search=" + search)
       .then((res) => res.json())
       .then((resJson) => {
-        console.log(resJson);
+        console.log(resJson.results);
         setData(resJson.results);
         setPage(resJson);
       })
       .catch(console.error)
       .finally(() => setIsloading(false));
   };
-
   useEffect(() => {
     setIsloading(true);
     onSearch();
     return () => {};
   }, []);
 
-  const getSubSearch = () => {
-    console.log("sub" + classe);
-    fetch(API_SERVER + "/livres/?search=" + classe)
-      .then((res) => res.json())
-      .then((resJson) => {
-        console.log(resJson);
-        setData(resJson.results);
-      })
-      .catch(console.error)
-      .finally(() => setLycee(false))
-      .finally(() => setCollege(true));
-  };
-
-  const getSeconde = () => {
-    fetch(API_SERVER + "/livres/?search=seconde")
-      .then((res) => res.json())
-      .then((resJson) => {
-        console.log(resJson);
-        setData(resJson.results);
-        setPage(resJson);
-      });
-  };
   const getLycee = () => {
     setLycee(false);
     setCollege(true);
@@ -157,8 +150,8 @@ const SearchScreen = () => {
     setLycee(true);
     setCollege(true);
   };
-  const getPremiere = () => {
-    fetch(API_SERVER + "/livres/?search=premiere")
+  const getClasse = (x) => {
+    fetch(API_SERVER + "/livres/?search=" + x)
       .then((res) => res.json())
       .then((resJson) => {
         console.log(resJson);
@@ -166,63 +159,6 @@ const SearchScreen = () => {
         setPage(resJson);
       });
   };
-  const getTerminal = () => {
-    fetch(API_SERVER + "/livres/?search=terminal")
-      .then((res) => res.json())
-      .then((resJson) => {
-        console.log(resJson);
-        setData(resJson.results);
-        setPage(resJson);
-      });
-  };
-  const get6eme = () => {
-    fetch(API_SERVER + "/livres/?search=6")
-      .then((res) => res.json())
-      .then((resJson) => {
-        console.log(resJson);
-        setData(resJson.results);
-        setPage(resJson);
-      });
-  };
-  const get5eme = () => {
-    fetch(API_SERVER + "/livres/?search=5")
-      .then((res) => res.json())
-      .then((resJson) => {
-        console.log(resJson);
-        setData(resJson.results);
-        setPage(resJson);
-      });
-  };
-
-  const get4eme = () => {
-    fetch(API_SERVER + "/livres/?search=4")
-      .then((res) => res.json())
-      .then((resJson) => {
-        console.log(resJson);
-        setData(resJson.results);
-        setPage(resJson);
-      });
-  };
-  const get3eme = () => {
-    fetch(API_SERVER + "/livres/?search=3")
-      .then((res) => res.json())
-      .then((resJson) => {
-        console.log(resJson);
-        setData(resJson.results);
-        setPage(resJson);
-      });
-  };
-
-  // const getSubSearch = () => {
-  //   fetch(API_SERVER + "/livres/?search="+search)
-  //     .then((res) => res.json())
-  //     .then((resJson) => {
-  //       console.log(resJson);
-  //       setData(resJson.results);
-  //     })
-  //     .catch(console.error)
-  //     .finally(() => setIsloading(false));
-  // };
   const onNext = () => {
     if (page.next == null) {
     } else {
@@ -254,20 +190,18 @@ const SearchScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header title="LISTE DES LIVRES" />
+      <Text style={styles.title}>LISTE DES LIVRES</Text>
       <Search onSearch={onSearch} search={search} setSearch={setSearch} />
       <RenderMessage />
-      {/* <SubSearch
-        lycee={lycee}
-        college={college}
-        setClasse={setClasse}
-        classe={classe}
-        getSubSearch={getSubSearch}
-      /> */}
       {isLoading ? (
         <ActivityIndicator style={{ justifyContent: "center" }} />
       ) : (
-        <List data={data} searchPhrase={search} />
+        <List
+          data={data}
+          searchPhrase={search}
+          navigation={navigation}
+          label="chapitre"
+        />
       )}
       <Footer onPrevious={onPrevious} onNext={onNext} page={page} />
     </SafeAreaView>
@@ -278,15 +212,46 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  containerP: {
+    width: "25%",
+
+    padding: 5,
+    marginVertical: 5,
+
+    alignItems: "center",
+    borderRadius: 5,
+
+    justifyContent: "center",
+  },
   subsearch: {
     flexDirection: "row",
     justifyContent: "center",
     marginBottom: 5,
-    marginLeft: 25,
-    marginRight: 25,
+    marginLeft: 45,
+    marginRight: 45,
   },
   searchButton: {
     width: 100,
+    color: "gray",
+    width: "25%",
+
+    padding: 5,
+    marginVertical: 5,
+
+    alignItems: "center",
+
+    justifyContent: "center",
+  },
+  text: {
+    fontWeight: "500",
+    color: "gray",
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#051C60",
+    margin: 10,
+    alignSelf: "center",
   },
 });
 

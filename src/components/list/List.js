@@ -6,51 +6,59 @@ import {
   SafeAreaView,
   Image,
   StyleSheet,
+  TouchableOpacity,
 } from "react-native";
 
-const Item = ({ item }) => (
-  <View style={styles.item}>
-    {item.couverture == null ? (
-      <Image
-        style={styles.image}
-        source={require("../../../assets/favicon.png")}
-        resizeMode="cover"
-      />
-    ) : (
-      <Image
-        style={styles.image}
-        source={{ uri: item.couverture }}
-        resizeMode="cover"
-      />
-    )}
-    <View style={styles.content}>
-      <Text numberOfLines={1} style={styles.itemTitle}>{`${item.nom}`}</Text>
-      <Text
-        numberOfLines={3}
-        style={styles.normalText}
-      >{`${item.aliases}`}</Text>
-      <Text
-        numberOfLines={3}
-        style={styles.normalText}
-      >{`${item.description}`}</Text>
+const Item = ({ item, navigation, label }) => (
+  <TouchableOpacity
+    onPress={() =>
+      navigation.navigate(label, {
+        item: item,
+      })
+    }
+  >
+    <View style={styles.item}>
+      {item.couverture == null ? (
+        <Image
+          style={styles.image}
+          source={require("../../../assets/favicon.png")}
+          resizeMode="cover"
+        />
+      ) : (
+        <Image
+          style={styles.image}
+          source={{ uri: item.couverture }}
+          resizeMode="cover"
+        />
+      )}
+      <View style={styles.content}>
+        <Text numberOfLines={1} style={styles.itemTitle}>{`${item.nom}`}</Text>
+        <Text
+          numberOfLines={3}
+          style={styles.normalText}
+        >{`${item.aliases}`}</Text>
+        <Text
+          numberOfLines={3}
+          style={styles.normalText}
+        >{`${item.description}`}</Text>
+      </View>
     </View>
-  </View>
+  </TouchableOpacity>
 );
 
 // the filter
-const List = ({searchPhrase, data}) => {
+const List = ({ searchPhrase, data, navigation, label }) => {
   const renderItem = ({ item }) => {
     if (searchPhrase === "") {
-      return <Item item={item} />;
+      return <Item item={item} navigation={navigation} label={label} />;
     }
     if (
       item.nom
         .toUpperCase()
         .includes(searchPhrase.toUpperCase().trim().replace(/\s/g, ""))
     ) {
-      return <Item item={item} />;
-    }
-    else return <Item item={item} />;
+      return <Item item={item} navigation={navigation} label={label} />;
+    } else return <Item item={item} navigation={navigation} label={label} />;
   };
 
   return (
@@ -79,7 +87,7 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
   content: {
-    flex: 1,
+    flex: 1 / 2,
     paddingLeft: 10,
   },
   item: {

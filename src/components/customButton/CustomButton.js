@@ -9,7 +9,8 @@ const CustomButton = ({
   fgColor,
   disabled,
   onPressOut,
-  onPressIn
+  onPressIn,
+  para
 }) => {
   return (
     <Pressable
