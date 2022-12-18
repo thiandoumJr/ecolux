@@ -1,13 +1,14 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import React from "react";
 import { AntDesign } from "@expo/vector-icons";
+import { blue } from "../../../assets/constants";
 
 const Header = ({ item, nav }) => {
   return (
     <View style={styles.bande}>
       <TouchableOpacity
         style={styles.left}
-        onPress={() => nav.navigate('rechercher')}
+        onPress={() => nav.navigate("rechercher")}
       >
         <AntDesign name="left" size={30} color="black" />
       </TouchableOpacity>
@@ -27,9 +28,11 @@ const Header = ({ item, nav }) => {
         )}
       </View>
       <View style={styles.content}>
-        <Text numberOfLines={1} style={styles.titleLivre}>{item.nom != null? item.nom: "inconnu"}</Text>
-        <Text numberOfLines={3} style={styles.normalText}>
-        {item.matieres[0] != undefined? item.matieres[0].nom: "inconnu"}
+        <Text numberOfLines={1} style={styles.titleLivre}>
+          {item.nom != null ? item.nom : "inconnu"}
+        </Text>
+        <Text numberOfLines={1} style={[styles.normalText]}>
+          {item.matieres[0] != undefined ? item.matieres[0].nom : "inconnu"}
         </Text>
       </View>
       <View>
@@ -37,7 +40,7 @@ const Header = ({ item, nav }) => {
           numberOfLines={1}
           style={[styles.right, { marginTop: 20, marginRight: 30 }]}
         >
-          {item.maison_edition !=null? item.maison_edition.nom : "inconnu"}
+          {item.maison_edition != null ? item.maison_edition.nom : "inconnu"}
         </Text>
         <Text
           numberOfLines={1}
@@ -45,8 +48,8 @@ const Header = ({ item, nav }) => {
         >
           2000
         </Text>
-        <Text numberOfLines={3} style={styles.normalText}>
-        {item.classes[0] != undefined? item.classes[0].aliases: "inconnu"}
+        <Text numberOfLines={1} style={styles.normalText}>
+          {item.classes[0] != undefined ? item.classes[0].aliases : "inconnu"}
         </Text>
       </View>
     </View>
@@ -56,7 +59,7 @@ const Header = ({ item, nav }) => {
 const styles = StyleSheet.create({
   bande: {
     flexDirection: "row",
-    backgroundColor: "#25badb",
+    backgroundColor: blue,
     height: 110,
     marginBottom: 5,
     borderBottomColor: "black",

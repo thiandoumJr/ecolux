@@ -15,7 +15,12 @@ import FastSearch from "../../../components/in-chap/FastSearch";
 // create a component
 const ChapitreScreen = ({ route, navigation }) => {
   const { item } = route.params;
+  const id = item;
+  console.log("chapitres header"+route);
   const [exos, setExos] = useState([]);
+  const [itemHeader, setItemHeader] = useState(item);
+  const [itemCh, setItemCh] = useState(item);
+  const [itemExo, setItemExo] = useState(item);
   const data = item.chapitres;
   const [countC, setCountC] = useState(0);
   const [countE, setCountE] = useState(0);
@@ -47,8 +52,12 @@ const ChapitreScreen = ({ route, navigation }) => {
   const ItemCh = ({ item, navigation }) => (
     <TouchableOpacity
       onPress={() => {
+        setItemCh(item);
         setExos(item.exos);
         setIndexChecked(item.id);
+        {indexChecked == item.id?
+        setItemExo(item.exos[indexChecked]):null
+        }
       }}
     >
       <View>
@@ -86,7 +95,11 @@ const ChapitreScreen = ({ route, navigation }) => {
     </TouchableOpacity>
   );
   const ItemExo = ({ item, navigation }) => (
-    <TouchableOpacity onPress={() => {}}>
+    <TouchableOpacity onPress={() =>
+      navigation.navigate("propos", {
+        item: item, item2: itemHeader, item3: itemCh, item4: itemExo
+      })
+    }>
       <View style={[styles.item]}>
         <View style={styles.content}>
           {item != undefined ? (

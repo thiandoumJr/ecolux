@@ -34,13 +34,13 @@ const Item = ({ item, navigation, label }) => (
       <View style={styles.content}>
         <Text numberOfLines={1} style={styles.itemTitle}>{`${item.nom}`}</Text>
         <Text
-          numberOfLines={3}
-          style={styles.normalText}
-        >{`${item.aliases}`}</Text>
+          numberOfLines={1}
+          style={[styles.normalText, {marginBottom: 4}]}
+        >{item.matieres[0] != undefined? item.matieres[0].nom: "inconnu"}</Text>
         <Text
-          numberOfLines={3}
+          numberOfLines={1}
           style={styles.normalText}
-        >{`${item.description}`}</Text>
+        > {item.classes[0] != undefined? item.classes[0].nom: "inconnu"}</Text>
       </View>
     </View>
   </TouchableOpacity>
@@ -87,8 +87,9 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
   content: {
-    flex: 1 / 2,
+    flex: 1,
     paddingLeft: 10,
+    marginTop: 10
   },
   item: {
     flexDirection: "row",
