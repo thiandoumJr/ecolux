@@ -1,5 +1,5 @@
 //import liraries
-import { Entypo } from "@expo/vector-icons";
+import { AntDesign, Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
 import React from "react";
 import {
   FlatList,
@@ -8,11 +8,8 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
-import { AntDesign } from "@expo/vector-icons";
-import Header from "../../../components/header/Header";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { blue } from "../../../../assets/constants";
 
 // create a component
@@ -35,21 +32,31 @@ const Corrections = ({ route, navigation }) => {
       >
         {item.numero}.
       </Text>
-      <View style={{ marginBottom: 20, marginLeft: 20, marginRight: 20 }}>
-        {item.photo == null ? (
-          <Image
-            style={{ marginLeft: 20 }}
-            source={require("../../../../assets/favicon.png")}
-            resizeMode="cover"
-          />
-        ) : (
-          <Image
-            style={{ height: 200 }}
-            source={{ uri: item.photo }}
-            resizeMode="cover"
-          />
-        )}
-      </View>
+      <TouchableOpacity
+        onPress={() =>
+          navigation.navigate("img", {
+            item: item,
+            item2: data,
+            item3: item2
+          })
+        }
+      >
+        <View style={{ marginBottom: 20, marginLeft: 20, marginRight: 20 }}>
+          {item.url == null ? (
+            <Image
+              style={{ marginLeft: 20 }}
+              source={require("../../../../assets/favicon.png")}
+              resizeMode="cover"
+            />
+          ) : (
+            <Image
+              style={{ height: 200 }}
+              source={{ uri: item.url }}
+              resizeMode="cover"
+            />
+          )}
+        </View>
+      </TouchableOpacity>
     </View>
   );
   const render = ({ item }) => {
@@ -59,57 +66,61 @@ const Corrections = ({ route, navigation }) => {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <View style={styles.bande}>
-      <TouchableOpacity
-      style={styles.left}
-        onPress={() =>
-          navigation.navigate("chapitre", {
-            item: item2,
-          })
-        }
-      >
-        <AntDesign name="left" size={30} color="black" />
-      </TouchableOpacity>
-      <View>
-        {item2.couverture == null ? (
-          <Image
-            style={styles.imageH}
-            source={require("../../../../assets/favicon.png")}
-            resizeMode="contain"
-          />
-        ) : (
-          <Image
-            style={styles.imageH}
-            source={{ uri: item2.couverture }}
-            resizeMode="cover"
-          />
-        )}
-      </View>
-      <View style={styles.contentH}>
-        <Text numberOfLines={1} style={styles.titleLivre}>
-          {item2.nom != null ? item2.nom : "inconnu"}
-        </Text>
-        <Text numberOfLines={1} style={[styles.normalTextH]}>
-          {item2.matieres[0] != undefined ? item2.matieres[0].nom : "inconnu"}
-        </Text>
-      </View>
-      <View>
-        <Text
-          numberOfLines={1}
-          style={[styles.right, { marginTop: 20, marginRight: 30 }]}
+        <TouchableOpacity
+          style={styles.left}
+          onPress={() =>
+            navigation.navigate("chapitre", {
+              item: item2,
+            })
+          }
         >
-          {item2.maison_edition != null ? item2.maison_edition.nom : "inconnu"}
-        </Text>
-        <Text
-          numberOfLines={1}
-          style={[styles.right, { marginBottom: 10, marginRight: 30 }]}
-        >
-          2000
-        </Text>
-        <Text numberOfLines={1} style={styles.normalText}>
-          {item2.classes[0] != undefined ? item2.classes[0].aliases : "inconnu"}
-        </Text>
+          <AntDesign name="left" size={30} color="black" />
+        </TouchableOpacity>
+        <View>
+          {item2.couverture == null ? (
+            <Image
+              style={styles.imageH}
+              source={require("../../../../assets/favicon.png")}
+              resizeMode="contain"
+            />
+          ) : (
+            <Image
+              style={styles.imageH}
+              source={{ uri: item2.couverture }}
+              resizeMode="cover"
+            />
+          )}
+        </View>
+        <View style={styles.contentH}>
+          <Text numberOfLines={1} style={styles.titleLivre}>
+            {item2.nom != null ? item2.nom : "inconnu"}
+          </Text>
+          <Text numberOfLines={1} style={[styles.normalTextH]}>
+            {item2.matieres[0] != undefined ? item2.matieres[0].nom : "inconnu"}
+          </Text>
+        </View>
+        <View>
+          <Text
+            numberOfLines={1}
+            style={[styles.right, { marginTop: 20, marginRight: 30 }]}
+          >
+            {item2.maison_edition != null
+              ? item2.maison_edition.nom
+              : "inconnu"}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={[styles.right, { marginBottom: 10, marginRight: 30 }]}
+          >
+            2000
+          </Text>
+          <Text numberOfLines={1} style={styles.normalText}>
+            {item2.classes[0] != undefined
+              ? item2.classes[0].aliases
+              : "inconnu"}
+          </Text>
+        </View>
       </View>
-    </View>
 
       {/* <HeaderPropos item={item2} nav={navigation} /> */}
       {/* <Header item={item2} nav={navigation} /> */}
@@ -127,15 +138,15 @@ const Corrections = ({ route, navigation }) => {
           <Text>propositions</Text>
           <Text>corrections</Text>
         </View> */}
-          <View style={{}}>
-            <Text style={{ fontSize: 20 }}>Chapitre 2</Text>
-          </View>
-          <View style={{}}>
-            <Entypo name="dot-single" size={25} color="black" />
-          </View>
-          <View style={{}}>
-            <Text style={{ fontSize: 20 }}>Exo 5</Text>
-          </View>
+        <View style={{}}>
+          <Text style={{ fontSize: 20 }}>Chapitre 2</Text>
+        </View>
+        <View style={{}}>
+          <Entypo name="dot-single" size={25} color="black" />
+        </View>
+        <View style={{}}>
+          <Text style={{ fontSize: 20 }}>Exo 5</Text>
+        </View>
       </View>
       <View
         style={{

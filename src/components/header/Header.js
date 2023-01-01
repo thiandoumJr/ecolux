@@ -1,11 +1,11 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, Image, TouchableOpacity, SafeAreaView } from "react-native";
 import React from "react";
 import { AntDesign } from "@expo/vector-icons";
 import { blue } from "../../../assets/constants";
 
 const Header = ({ item, nav }) => {
   return (
-    <View style={styles.bande}>
+    <SafeAreaView style={styles.bande}>
       <TouchableOpacity
         style={styles.left}
         onPress={() => nav.navigate("rechercher")}
@@ -52,7 +52,7 @@ const Header = ({ item, nav }) => {
           {item.classes[0] != undefined ? item.classes[0].aliases : "inconnu"}
         </Text>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

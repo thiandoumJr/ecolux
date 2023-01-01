@@ -6,6 +6,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.container}>
       <Navigation />
+      {/* // "@babel/core": "^7.12.9" */}
     </SafeAreaView>
   );
 }

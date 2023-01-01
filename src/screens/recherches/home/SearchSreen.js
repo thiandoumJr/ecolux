@@ -189,7 +189,7 @@ const SearchScreen = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <Text style={styles.title}>LISTE DES LIVRES</Text>
       <Search onSearch={onSearch} search={search} setSearch={setSearch} />
       <RenderMessage />
@@ -204,7 +204,7 @@ const SearchScreen = () => {
         />
       )}
       <Footer onPrevious={onPrevious} onNext={onNext} page={page} />
-    </SafeAreaView>
+    </View>
   );
 };
 

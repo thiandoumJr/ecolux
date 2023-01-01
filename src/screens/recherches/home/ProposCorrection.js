@@ -57,7 +57,8 @@ const ProposCorrection = ({ route, navigation }) => {
               {`${item.eleve.prenom}`} {`${item.eleve.nom}`}
             </Text>
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5 }}>
-              {`${item.updated_at}`}
+              {/* {`${item.updated_at}`} */}
+              Il ya 3 mois
             </Text>
           </View>
           <View style={styles.pointdiv}>
