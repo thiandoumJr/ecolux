@@ -5,8 +5,10 @@ import {
   SafeAreaView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
+import { AntDesign, Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
 import { API_SERVER } from "../../../../assets/constants";
 import Search from "../../../components/search/Search";
 import Footer from "../../../components/footer/Footer";
@@ -203,6 +205,22 @@ const SearchScreen = () => {
           label="chapitre"
         />
       )}
+      {/* <TouchableOpacity
+        style={styles.rightp}
+        onPress={() =>
+          navigation.navigate("note1")
+        }
+      >
+        <AntDesign name="right" size={30} color="black" />
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.rightp}
+        onPress={() =>
+          navigation.navigate("note2")
+        }
+      > 
+        <AntDesign name="left" size={30} color="black" />
+      </TouchableOpacity>*/}
       <Footer onPrevious={onPrevious} onNext={onNext} page={page} />
     </View>
   );

@@ -7,7 +7,7 @@ const HeaderPropos = ({ item, nav }) => {
   return (
     <View style={styles.bande}>
       <TouchableOpacity
-      style={styles.left}
+        style={styles.left}
         onPress={() =>
           navigation.navigate("chapitre", {
             item: item,

@@ -10,7 +10,6 @@ const CustomButton = ({
   disabled,
   onPressOut,
   onPressIn,
-  para
 }) => {
   return (
     <Pressable

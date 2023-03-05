@@ -6,53 +6,61 @@ import { blue } from "../../../assets/constants";
 const HeaderCorr = ({ item, nav }) => {
   return (
     <View style={styles.bande}>
-      <TouchableOpacity
-        style={styles.left}
-        onPress={() => nav.navigate("propos")}
-      >
-        <AntDesign name="left" size={30} color="black" />
-      </TouchableOpacity>
-      <View>
-        {item.couverture == null ? (
-          <Image
-            style={styles.image}
-            source={require("../../../assets/favicon.png")}
-            resizeMode="contain"
-          />
-        ) : (
-          <Image
-            style={styles.image}
-            source={{ uri: item.couverture }}
-            resizeMode="cover"
-          />
-        )}
-      </View>
-      <View style={styles.content}>
-        <Text numberOfLines={1} style={styles.titleLivre}>
-          {item.nom != null ? item.nom : "inconnu"}
-        </Text>
-        <Text numberOfLines={1} style={[styles.normalText]}>
-          {item.matieres[0] != undefined ? item.matieres[0].nom : "inconnu"}
-        </Text>
-      </View>
-      <View>
-        <Text
-          numberOfLines={1}
-          style={[styles.right, { marginTop: 20, marginRight: 30 }]}
+        <TouchableOpacity
+          style={styles.left}
+          onPress={() =>
+            navigation.navigate("chapitre", {
+              item: item,
+            })
+          }
         >
-          {item.maison_edition != null ? item.maison_edition.nom : "inconnu"}
-        </Text>
-        <Text
-          numberOfLines={1}
-          style={[styles.right, { marginBottom: 10, marginRight: 30 }]}
-        >
-          2000
-        </Text>
-        <Text numberOfLines={1} style={styles.normalText}>
-          {item.classes[0] != undefined ? item.classes[0].aliases : "inconnu"}
-        </Text>
+          <AntDesign name="left" size={30} color="black" />
+        </TouchableOpacity>
+        <View>
+          {item.couverture == null ? (
+            <Image
+              style={styles.imageH}
+              source={require("../../../assets/favicon.png")}
+              resizeMode="contain"
+            />
+          ) : (
+            <Image
+              style={styles.imageH}
+              source={{ uri: item.couverture }}
+              resizeMode="cover"
+            />
+          )}
+        </View>
+        <View style={styles.contentH}>
+          <Text numberOfLines={1} style={styles.titleLivre}>
+            {item.nom != null ? item.nom : "inconnu"}
+          </Text>
+          <Text numberOfLines={1} style={[styles.normalTextH]}>
+            {item.matieres[0] != undefined ? item.matieres[0].nom : "inconnu"}
+          </Text>
+        </View>
+        <View>
+          <Text
+            numberOfLines={1}
+            style={[styles.right, { marginTop: 20, marginRight: 30 }]}
+          >
+            {item.maison_edition != null
+              ? item.maison_edition.nom
+              : "inconnu"}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={[styles.right, { marginBottom: 10, marginRight: 30 }]}
+          >
+            2000
+          </Text>
+          <Text numberOfLines={1} style={styles.normalText}>
+            {item.classes[0] != undefined
+              ? item.classes[0].aliases
+              : "inconnu"}
+          </Text>
+        </View>
       </View>
-    </View>
   );
 };
 
@@ -73,6 +81,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: 20,
   },
+  normalTextH: {
+    fontSize: 20,
+  },
   image: {
     width: 70,
     height: 80,
@@ -88,6 +99,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   content: {
+    flex: 1,
+  },
+  imageH: {
+    width: 70,
+    height: 80,
+    borderRadius: 10,
+    margin: 10,
+    marginTop: 20,
+  },
+  contentH: {
     flex: 1,
   },
 });

@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { blue } from "../../../../assets/constants";
 import { AntDesign } from "@expo/vector-icons";
+import HeaderCorr from "../../../components/header/HeaderCorr";
 
 // create a component
 const ProposCorrection = ({ route, navigation }) => {
@@ -63,7 +64,7 @@ const ProposCorrection = ({ route, navigation }) => {
           </View>
           <View style={styles.pointdiv}>
             <Text numberOfLines={1} style={styles.point}>
-              {`${item.nb_point}`}
+              {`${item.nb_points}`}{' /10'}
             </Text>
             <Text style={styles.point}>points</Text>
           </View>
@@ -94,71 +95,11 @@ const ProposCorrection = ({ route, navigation }) => {
   return (
     <SafeAreaView style={{ flex: 1 }}>
 
-
-
-<View style={styles.bande}>
-      <TouchableOpacity
-      style={styles.left}
-        onPress={() =>
-          navigation.navigate("chapitre", {
-            item: item2,
-          })
-        }
-      >
-        <AntDesign name="left" size={30} color="black" />
-      </TouchableOpacity>
-      {/* <TouchableOpacity
-        style={styles.left}
-        onPress={() => nav.navigate("chapitre")}
-      >
-        <AntDesign name="left" size={30} color="black" />
-      </TouchableOpacity> */}
-      <View>
-        {item2.couverture == null ? (
-          <Image
-            style={styles.imageH}
-            source={require("../../../../assets/favicon.png")}
-            resizeMode="contain"
-          />
-        ) : (
-          <Image
-            style={styles.imageH}
-            source={{ uri: item2.couverture }}
-            resizeMode="cover"
-          />
-        )}
-      </View>
-      <View style={styles.contentH}>
-        <Text numberOfLines={1} style={styles.titleLivre}>
-          {item2.nom != null ? item2.nom : "inconnu"}
-        </Text>
-        <Text numberOfLines={1} style={[styles.normalTextH]}>
-          {item2.matieres[0] != undefined ? item2.matieres[0].nom : "inconnu"}
-        </Text>
-      </View>
-      <View>
-        <Text
-          numberOfLines={1}
-          style={[styles.right, { marginTop: 20, marginRight: 30 }]}
-        >
-          {item2.maison_edition != null ? item2.maison_edition.nom : "inconnu"}
-        </Text>
-        <Text
-          numberOfLines={1}
-          style={[styles.right, { marginBottom: 10, marginRight: 30 }]}
-        >
-          2000
-        </Text>
-        <Text numberOfLines={1} style={styles.normalText}>
-          {item2.classes[0] != undefined ? item2.classes[0].aliases : "inconnu"}
-        </Text>
-      </View>
-    </View>
-
+      <HeaderCorr item={item2}/>
 
       {/* <HeaderPropos item={item.questions} nav={navigation} /> */}
       {/* <HeaderPropos item={item2} nav={navigation} /> */}
-      <TouchableOpacity
+      {/* <TouchableOpacity
         onPress={() =>
           navigation.navigate("chapitre", {
             item: item2,
@@ -166,7 +107,7 @@ const ProposCorrection = ({ route, navigation }) => {
         }
       >
         <AntDesign name="left" size={30} color="black" />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
       <View
         style={[
           {
@@ -183,7 +124,7 @@ const ProposCorrection = ({ route, navigation }) => {
           <Entypo name="dot-single" size={25} color="black" />
         </View>
         <View>
-          <Text style={{ fontSize: 20 }}>{item4.titre}</Text>
+          <Text style={{ fontSize: 20 }}>{item.titre}</Text>
         </View>
       </View>
       <View>
@@ -254,8 +195,6 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     marginTop: 10,
   },
-
-
 
   bande: {
     flexDirection: "row",

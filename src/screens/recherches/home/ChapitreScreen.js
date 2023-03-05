@@ -16,7 +16,7 @@ import FastSearch from "../../../components/in-chap/FastSearch";
 const ChapitreScreen = ({ route, navigation }) => {
   const { item } = route.params;
   const id = item;
-  console.log("chapitres header"+route);
+  //console.log(route);
   const [exos, setExos] = useState([]);
   const [itemHeader, setItemHeader] = useState(item);
   const [itemCh, setItemCh] = useState(item);
