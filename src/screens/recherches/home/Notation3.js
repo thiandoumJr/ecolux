@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -10,38 +10,69 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import { API_SERVER } from "../../../../assets/constants";
+import { AntDesign, FontAwesome } from "@expo/vector-icons";
 
 const Notation3 = ({ route, navigation }) => {
-  const [starRating, setStarRating] = useState(1);
-  const [starRating1, setStarRating1] = useState(1);
-  
   const { item } = route.params;
   const { item1 } = route.params;
-  const { ids } = route.params;
+  const { id_not } = route.params;
+  const { id_cor } = route.params;
+  const { item10 } = route.params;
 
-  const saveData = () => {
+  const [starRating, setStarRating] = useState(1);
+  const [starRating1, setStarRating1] = useState(1);
+
+  const [Lisibilite, setLisibilite] = useState(0);
+  const [Explication, setExplication] = useState(0);
+
+  const saveData = async () => {
     var myHeaders = new Headers();
+    const token = await getToken();
 
     myHeaders.append("Content-Type", "application/json");
+    myHeaders.append("Authorization", "Token "+token);
 
-    fetch(API_SERVER + "/notations/" + ids + "/", {
+    fetch(API_SERVER + "/api/corrections/" + id_cor + "/", {
+      method: "PUT",
+      headers: myHeaders,
+      body: JSON.stringify({
+        lisibilite: Lisibilite,
+        explication: Explication,
+      }),
+    });
+    fetch(API_SERVER + "/api/notations/" + id_not + "/", {
       method: "PUT",
       headers: myHeaders,
       body: JSON.stringify({
         lisibilite: starRating1,
-        argumentation: starRating
+        explication: starRating,
       }),
     })
       .then((response) => {
         response.text();
       })
-      .then((result) => console.log(result))
       .catch((error) => console.log(error));
+    navigation.navigate("note4", {
+      item: item,
+      item1: item1,
+      id_not: id_not,
+      id_cor: id_cor,
+      item10: item10,
+    });
   };
-
+  useEffect(() => {
+    setLisibilite(
+      (item1.lisibilite * item1.nb_correcteurs + starRating1) /
+        (item1.nb_correcteurs + 1)
+    );
+    setExplication(
+      (item1.explication * item1.nb_correcteurs + starRating) /
+        (item1.nb_correcteurs + 1)
+    );
+  }, [starRating]);
   return (
     <SafeAreaView>
-      <HeaderCorr item={item} />
+      <HeaderCorr item={item} navigation={navigation} />
       <View
         style={{
           flexDirection: "row",
@@ -58,22 +89,65 @@ const Notation3 = ({ route, navigation }) => {
             {item1.eleve.nom != null ? item1.eleve.nom : "inconnu"}
           </Text>
         </View>
-        <View>
-          <Pressable
-            onPress={() =>
-              navigation.navigate("retour", {
-                item2: item,
-                item: item1,
-              })
-            }
-          >
-            <Text style={styles.text}>Revoir</Text>
-          </Pressable>
+        <View style={{ flexDirection: "row" }}>
+          <View style={{ marginTop: 5 }}>
+            <FontAwesome name={"eye"} size={15} />
+          </View>
+          <View style={{ marginLeft: 5 }}>
+            <Pressable
+              onPress={() =>
+                navigation.navigate("correction", {
+                  item2: item,
+                  item: item1,
+                })
+              }
+            >
+              <Text style={styles.text}>Revoir</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
-      <View style={styles.container}>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          marginLeft: 20,
+          marginRight: 20,
+        }}
+      >
+        <View style={{ marginTop: 5 }}>
+          <AntDesign name={"left"} size={25} />
+        </View>
+        <View
+          style={{
+            borderRadius: 50,
+            alignSelf: "center",
+            width: 33,
+            height: 33,
+            borderColor: "black",
+            borderWidth: 1.5,
+          }}
+        >
+          <Text
+            style={{
+              fontWeight: "900",
+              alignSelf: "center",
+              marginTop: 5,
+            }}
+          >
+            3
+          </Text>
+        </View>
+        <View style={{ marginTop: 5 }}>
+          <AntDesign name={"right"} size={25} />
+        </View>
+      </View>
+      {/* <View style={styles.container}> */}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", marginLeft: 20, marginRight: 20, marginTop: 50 }}>
+          <View>
+            <Text style={styles.heading}>Explication </Text>
+          </View>
           <View style={styles.stars}>
-            <Text style={styles.heading}>Argumentation </Text>
             <TouchableOpacity onPress={() => setStarRating(1)}>
               <MaterialIcons
                 name={starRating >= 1 ? "star" : "star-border"}
@@ -120,8 +194,12 @@ const Notation3 = ({ route, navigation }) => {
               />
             </TouchableOpacity>
           </View>
-          <View style={styles.stars}>
+        </View>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", marginLeft: 20, marginRight: 20 }}>
+          <View>
             <Text style={styles.heading}>Lisibilité </Text>
+          </View>
+          <View style={styles.stars}>
             <TouchableOpacity onPress={() => setStarRating1(1)}>
               <MaterialIcons
                 name={starRating1 >= 1 ? "star" : "star-border"}
@@ -168,12 +246,13 @@ const Notation3 = ({ route, navigation }) => {
               />
             </TouchableOpacity>
           </View>
-          <View style={styles.button1}>
-            <Pressable onPress={saveData}>
-              <Text style={styles.text}>Envoyer</Text>
-            </Pressable>  
-          </View>
-      </View>
+        </View>
+        <View style={styles.button1}>
+          <Pressable onPress={saveData}>
+            <Text style={{fontSize: 20, textAlign: "center"}}>Suivant</Text>
+          </Pressable>
+        </View>
+      {/* </View> */}
     </SafeAreaView>
   );
 };
@@ -182,7 +261,6 @@ export default Notation3;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: "center",
     justifyContent: "center",
     padding: 20,
   },
@@ -200,6 +278,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     borderWidth: 1,
     borderColor: "black",
+    height: 35
   },
   stars: {
     display: "flex",

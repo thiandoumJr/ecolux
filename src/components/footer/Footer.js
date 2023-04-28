@@ -2,26 +2,19 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import React from "react";
 import CustomButton from "../customButton/CustomButton";
 
-import { Entypo } from "@expo/vector-icons";
-import { Feather } from "@expo/vector-icons";
-import { AntDesign } from "@expo/vector-icons";
+import { Entypo, AntDesign, MaterialIcons, Feather } from "@expo/vector-icons";
 
-const Footer = ({onPrevious, onNext, page}) => {
+const Footer = ({ onPrevious, onNext, disConnect }) => {
   return (
     <View style={styles.content}>
       <View style={styles.fixToText}>
-      <TouchableOpacity
-        style={styles.left}
-        onPress={onPrevious}
-      >
-        <AntDesign name="left" size={30} color="#3B71F3" />
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.left}
-        onPress={onNext}
-      >
-        <AntDesign name="right" size={30} color="#3B71F3" />
-      </TouchableOpacity>
+        <TouchableOpacity style={styles.left} onPress={onPrevious}>
+          <AntDesign name="left" size={30} color="#3B71F3" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.left} onPress={onNext}>
+          <AntDesign name="right" size={30} color="#3B71F3" />
+        </TouchableOpacity>
+
         {/* <CustomButton
           text="Precedent"
           onPress={onPrevious}
@@ -38,18 +31,26 @@ const Footer = ({onPrevious, onNext, page}) => {
         /> */}
       </View>
       <View style={styles.footer}>
-        <Entypo name="open-book" size={30} color="#3B71F3" />
-        <Text>{"   "}</Text>
-        <Feather name="settings" size={30} color="#3B71F3" />
+        <View style={{    marginLeft: 20}}>
+          <Entypo name="open-book" size={30} color="#3B71F3" />
+        </View>
+        <View style={{    marginLeft: 20}}> 
+          <Feather name="settings" size={30} color="#3B71F3" />
+        </View>
+        <View style={{    marginLeft: 20}}>
+          <TouchableOpacity style={styles.right} onPress={disConnect}>
+            <MaterialIcons name="logout" size={30} color="#3B71F3" />
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
 };
 const styles = StyleSheet.create({
   content: {
-    marginLeft:20,
+    marginLeft: 20,
     marginRight: 20,
-    marginBottom:10
+    marginBottom: 10,
   },
   fixToText: {
     flexDirection: "row",
@@ -57,8 +58,10 @@ const styles = StyleSheet.create({
   },
 
   footer: {
+    gap: 28,
     flexDirection: "row",
     alignSelf: "flex-end",
-  }
+
+  },
 });
 export default Footer;

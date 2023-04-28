@@ -1,14 +1,21 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity, SafeAreaView } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  SafeAreaView,
+} from "react-native";
 import React from "react";
 import { AntDesign } from "@expo/vector-icons";
 import { blue } from "../../../assets/constants";
 
-const Header = ({ item, nav }) => {
+const Header = ({ item, navigation }) => {
   return (
     <SafeAreaView style={styles.bande}>
       <TouchableOpacity
         style={styles.left}
-        onPress={() => nav.navigate("rechercher")}
+        onPress={() => navigation.goBack()}
       >
         <AntDesign name="left" size={30} color="black" />
       </TouchableOpacity>

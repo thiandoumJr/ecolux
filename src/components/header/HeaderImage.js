@@ -3,16 +3,12 @@ import React from "react";
 import { AntDesign } from "@expo/vector-icons";
 import { blue } from "../../../assets/constants";
 
-const HeaderImage = ({ item, nav }) => {
+const HeaderImage = ({ item, navigation }) => {
   return (
     <View style={styles.bande}>
     <TouchableOpacity
       style={styles.left}
-      onPress={() =>
-        navigation.navigate("chapitre", {
-          item: item,
-        })
-      }
+      onPress={() => navigation.goBack()}
     >
       <AntDesign name="left" size={30} color="black" />
     </TouchableOpacity>
