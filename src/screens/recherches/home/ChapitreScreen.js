@@ -11,12 +11,11 @@ import {
 import { AntDesign } from "@expo/vector-icons";
 import Header from "../../../components/header/Header";
 import FastSearch from "../../../components/in-chap/FastSearch";
+import HeaderCorr from "../../../components/header/HeaderCorr";
 
 // create a component
 const ChapitreScreen = ({ route, navigation }) => {
   const { item } = route.params;
-  const id = item;
-  //console.log(route);
   const [exos, setExos] = useState([]);
   const [itemHeader, setItemHeader] = useState(item);
   const [itemCh, setItemCh] = useState(item);
@@ -126,7 +125,7 @@ const ChapitreScreen = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={styles.content}>
-      <Header item={item} nav={navigation} />
+      <HeaderCorr item={item} navigation={navigation} />
       <FastSearch
         onMoinsE={onMoinsE}
         onPlusE={onPlusE}

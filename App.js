@@ -1,12 +1,12 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, SafeAreaView } from 'react-native';
+import { SafeAreaView, StatusBar, StyleSheet } from 'react-native';
 import Navigation from './src/navigation';
+import DownloadPDF from './src/screens/recherches/home/DownloadPDF';
 
 export default function App() {
   return (
     <SafeAreaView style={styles.container}>
-      <Navigation />
-      {/* // "@babel/core": "^7.12.9" */}
+      <StatusBar/>
+      <Navigation/>
     </SafeAreaView>
   );
 }
@@ -14,6 +14,5 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "red",
   },
 });

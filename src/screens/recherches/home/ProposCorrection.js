@@ -1,9 +1,10 @@
 //import liraries
 import { Entypo } from "@expo/vector-icons";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   FlatList,
   Image,
+  Pressable,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -11,25 +12,27 @@ import {
   View,
 } from "react-native";
 import { blue } from "../../../../assets/constants";
-import { AntDesign } from "@expo/vector-icons";
 import HeaderCorr from "../../../components/header/HeaderCorr";
+import StarRating from "../../../components/star/StarRating";
 
 // create a component
 const ProposCorrection = ({ route, navigation }) => {
   const { item } = route.params;
   const { item2 } = route.params;
-  const { item3 } = route.params;
-  const { item4 } = route.params;
+  const item10 = item;
   const data = item.corrections;
-  console.log(route);
-  //console.log("propos de correction " + item.eleves[0].nom);
+  console.log(data);
 
+  //console.log("propos de correction " + item.eleves[0].nom);
+  useEffect(() => {
+  },[]);
   const ItemProp = ({ item, navigation }) => (
     <TouchableOpacity
       onPress={() =>
         navigation.navigate("correction", {
           item: item,
           item2: item2,
+          item10: item10,
         })
       }
     >
@@ -62,17 +65,47 @@ const ProposCorrection = ({ route, navigation }) => {
               Il ya 3 mois
             </Text>
           </View>
-          <View style={styles.pointdiv}>
-            <Text numberOfLines={1} style={styles.point}>
-              {`${item.nb_points}`}{' /10'}
-            </Text>
-            <Text style={styles.point}>points</Text>
+          <View style={{ flex: 1 }}>
+            <View style={styles.pointdiv}>
+              <View>
+                <Text numberOfLines={1} style={styles.point}>
+                  {`${item.nb_points}`}
+                  {" /20"}
+                </Text>
+                <Text style={styles.point}>points</Text>
+              </View>
+            </View>
+            <View style={{ alignSelf: "flex-end" }}>
+              <Text numberOfLines={1} style={{ fontSize: 13, marginRight: 20 }}>
+                {`${item.nb_correcteurs}`} eleves
+              </Text>
+            </View>
           </View>
         </View>
         <View>
           <Text numberOfLines={1} style={{ fontSize: 13, marginBottom: 5 }}>
             {`${item.nb_telechargements}`} téléchargements
           </Text>
+        </View>
+        <View style={{ flexDirection: "row" }}>
+          <View style={{ marginRight: 5 }}>
+            <Text numberOfLines={1} style={{ fontSize: 13, marginBottom: 5 }}>
+              Explication
+            </Text>
+          </View>
+          <View style={{ marginTop: 3 }}>
+            <StarRating rating={item.explication} />
+          </View>
+        </View>
+        <View style={{ flexDirection: "row" }}>
+          <View style={{ marginRight: 20 }}>
+            <Text numberOfLines={1} style={{ fontSize: 13, marginBottom: 5 }}>
+              Lisibilité
+            </Text>
+          </View>
+          <View style={{ marginTop: 3 }}>
+            <StarRating rating={item.lisibilite} />
+          </View>
         </View>
         <View style={{ flexDirection: "row" }}>
           <View
@@ -94,20 +127,7 @@ const ProposCorrection = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-
-      <HeaderCorr item={item2}/>
-
-      {/* <HeaderPropos item={item.questions} nav={navigation} /> */}
-      {/* <HeaderPropos item={item2} nav={navigation} /> */}
-      {/* <TouchableOpacity
-        onPress={() =>
-          navigation.navigate("chapitre", {
-            item: item2,
-          })
-        }
-      >
-        <AntDesign name="left" size={30} color="black" />
-      </TouchableOpacity> */}
+      <HeaderCorr item={item2} navigation={navigation} />
       <View
         style={[
           {
@@ -118,13 +138,13 @@ const ProposCorrection = ({ route, navigation }) => {
         ]}
       >
         <View>
-          <Text style={{ fontSize: 20 }}>{item3.titre}</Text>
+          <Text style={{ fontSize: 20 }}>Chapitre</Text>
         </View>
         <View>
           <Entypo name="dot-single" size={25} color="black" />
         </View>
         <View>
-          <Text style={{ fontSize: 20 }}>{item.titre}</Text>
+          <Text style={{ fontSize: 20 }}>Exo</Text>
         </View>
       </View>
       <View>
@@ -138,7 +158,7 @@ const ProposCorrection = ({ route, navigation }) => {
             },
           ]}
         >
-          Liste des propositions de corrections:
+          Propositions de solutions:
         </Text>
       </View>
       <FlatList
@@ -146,6 +166,39 @@ const ProposCorrection = ({ route, navigation }) => {
         renderItem={renderProp}
         keyExtractor={(item) => item.id}
       />
+      <View style={styles.button}>
+        <Pressable
+          onPress={() =>
+            navigation.navigate("sol1", {
+              item: item2,
+            })
+          }
+        >
+          <View style={{ flexDirection: "row" }}>
+            <View>
+              <Entypo name="light-bulb" size={30} color="#3B71F3" />
+            </View>
+            <View>
+              <Text
+                style={{
+                  fontSize: 17,
+                  textAlign: "center",
+                }}
+              >
+                Proposer une
+              </Text>
+              <Text
+                style={{
+                  fontSize: 17,
+                  textAlign: "center",
+                }}
+              >
+                nouvelle solution
+              </Text>
+            </View>
+          </View>
+        </Pressable>
+      </View>
     </SafeAreaView>
   );
 };
@@ -159,21 +212,20 @@ const styles = StyleSheet.create({
   },
   pointdiv: {
     borderColor: "black",
-    borderRadius: 80,
+    borderRadius: 50,
     backgroundColor: blue,
-    height: 60,
-    width: 60,
+    height: 65,
+    width: 70,
     borderWidth: 1,
     marginBottom: 2,
     marginTop: 7,
     paddingTop: 5,
     alignItems: "center",
-    flex: 1,
-    marginRight: 15,
+    marginRight: 10,
+    alignSelf: "flex-end",
   },
   imagediv: {
-    marginRight: 15,
-    marginLeft: 15,
+    marginLeft: 5,
     flex: 1,
   },
   image: {
@@ -182,51 +234,22 @@ const styles = StyleSheet.create({
     borderRadius: 80,
   },
   milieudiv: {
-    flex: 4,
-  },
-  normalText: {
-    fontSize: 18,
+    flex: 2,
   },
   itemTitle: {
-    fontSize: 18,
-  },
-  content: {
-    flex: 1,
-    paddingLeft: 10,
     marginTop: 10,
-  },
-
-  bande: {
-    flexDirection: "row",
-    backgroundColor: blue,
-    height: 110,
-    marginBottom: 5,
-    borderBottomColor: "black",
-    borderBottomWidth: 2,
-  },
-  right: {
     fontSize: 15,
   },
-  titleLivre: {
-    fontSize: 30,
-    marginBottom: 10,
-    marginTop: 20,
-  },
-  imageH: {
-    width: 70,
-    height: 80,
-    borderRadius: 10,
-    margin: 10,
-    marginTop: 20,
-  },
-  normalTextH: {
-    fontSize: 20,
-  },
-  left: {
+  button: {
+    backgroundColor: "#4CD4FF",
     alignSelf: "center",
+    borderRadius: 10,
+    width: 180,
+    marginBottom: 15,
+    borderWidth: 1,
+    borderColor: "black",
+    padding: 5,
+    height: 70,
     justifyContent: "center",
-  },
-  contentH: {
-    flex: 1,
   },
 });

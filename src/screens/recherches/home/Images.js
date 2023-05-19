@@ -2,18 +2,12 @@
 import React from "react";
 
 import {
-  Image,
   Modal,
   SafeAreaView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from "react-native";
 import ImageViewer from "react-native-image-zoom-viewer";
-import { AntDesign } from "@expo/vector-icons";  
-import { blue } from "../../../../assets/constants";
-import HeaderImage from "../../../components/header/HeaderImage";
+import HeaderCorr from "../../../components/header/HeaderCorr";
 
 // create a component
 const Images = ({ route, navigation }) => {
@@ -26,7 +20,7 @@ const Images = ({ route, navigation }) => {
   return (
     <SafeAreaView>
     <Modal visible={true} transparent={true}>
-      <HeaderImage item={item3}/>
+      <HeaderCorr item={item3} navigation={navigation}/>
       <ImageViewer imageUrls={images} />
     </Modal>
     </SafeAreaView>

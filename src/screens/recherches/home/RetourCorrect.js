@@ -57,7 +57,7 @@ const RetourCorrect = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <HeaderCorr item={item2} />
+      <HeaderCorr item={item2} navigation={navigation}/>
 
       {/* <TouchableOpacity
         style={styles.leftp}

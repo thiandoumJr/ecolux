@@ -1,23 +1,21 @@
-import React, { useState, useEffect } from "react";
+import { useNavigation } from "@react-navigation/native";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { AntDesign, Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
-import { API_SERVER } from "../../../../assets/constants";
-import Search from "../../../components/search/Search";
-import Footer from "../../../components/footer/Footer";
-import Header from "../../../components/header/Header";
-import List from "../../../components/list/List";
+import { API_SERVER, getToken } from "../../../../assets/constants";
 import CustomButton from "../../../components/customButton/CustomButton";
-import { useNavigation } from "@react-navigation/native";
+import Footer from "../../../components/footer/Footer";
+import List from "../../../components/list/List";
+import Search from "../../../components/search/Search";
+import * as SecureStore from "expo-secure-store";
 
-const SearchScreen = () => {
+const SearchScreen = ({ route }) => {
   const [data, setData] = useState([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState([]);
@@ -25,6 +23,8 @@ const SearchScreen = () => {
   const [lycee, setLycee] = useState(true);
   const [college, setCollege] = useState(true);
   const navigation = useNavigation();
+  const niveauColleges = [3, 4, 5, 6];
+  const niveauLyces = ["premiere", "seconde", "terminal"];
 
   const RenderMessage = () => {
     if (lycee && college)
@@ -53,30 +53,16 @@ const SearchScreen = () => {
             type="TERTIARY"
             style={styles.searchButton}
           />
-          <Pressable
-            onPress={() => {
-              getClasse("seconde");
-            }}
-            style={styles.containerP}
-          >
-            <Text style={styles.text}>Seconde</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              getClasse("premiere");
-            }}
-            style={styles.containerP}
-          >
-            <Text style={styles.text}>Première</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              getClasse("terminal");
-            }}
-            style={styles.containerP}
-          >
-            <Text style={styles.text}>Terminal</Text>
-          </Pressable>
+          {niveauLyces.map((x) => (
+            <Pressable
+              onPress={() => {
+                getClasse(x);
+              }}
+              style={styles.containerP}
+            >
+              <Text style={styles.text}> {x} </Text>
+            </Pressable>
+          ))}
         </View>
       );
     else if (lycee && !college)
@@ -88,46 +74,32 @@ const SearchScreen = () => {
             type="TERTIARY"
             style={styles.searchButton}
           />
-          <Pressable
-            onPress={() => {
-              getClasse(6);
-            }}
-            style={styles.containerP}
-          >
-            <Text style={styles.text}>6eme</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              getClasse(5);
-            }}
-            style={styles.containerP}
-          >
-            <Text style={styles.text}>5eme</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              getClasse(4);
-            }}
-            style={styles.containerP}
-          >
-            <Text style={styles.text}>4eme</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              getClasse(3);
-            }}
-            style={styles.containerP}
-          >
-            <Text style={styles.text}>3eme</Text>
-          </Pressable>
+
+          {niveauColleges.map((x) => (
+            <Pressable
+              onPress={() => {
+                getClasse(x);
+              }}
+              style={styles.containerP}
+            >
+              <Text style={styles.text}> {x + "eme"} </Text>
+            </Pressable>
+          ))}
         </View>
       );
   };
-  const onSearch = () => {
-    fetch(API_SERVER + "/livres?search=" + search)
+  const onSearch = async () => {
+    let result = await getToken();
+    console.log(result);
+    var myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+    myHeaders.append("Authorization", "Token " + result);
+    fetch(API_SERVER + "/api/livres?search=" + search, {
+      headers: myHeaders,
+    })
       .then((res) => res.json())
       .then((resJson) => {
-        console.log(resJson.results);
+        //console.log(resJson.results);
         setData(resJson.results);
         setPage(resJson);
       })
@@ -153,7 +125,7 @@ const SearchScreen = () => {
     setCollege(true);
   };
   const getClasse = (x) => {
-    fetch(API_SERVER + "/livres/?search=" + x)
+    fetch(API_SERVER + "/api/livres/?search=" + x)
       .then((res) => res.json())
       .then((resJson) => {
         console.log(resJson);
@@ -167,7 +139,7 @@ const SearchScreen = () => {
       fetch(page.next)
         .then((res) => res.json())
         .then((resJson) => {
-          console.log(resJson);
+          //console.log(resJson);
           setPage(resJson);
           setData(resJson.results);
         })
@@ -189,6 +161,10 @@ const SearchScreen = () => {
         .finally(() => setIsloading(false));
     }
   };
+  const disConnect = async() => {
+    await SecureStore.setItemAsync("token", "");
+    navigation.navigate("login");
+  }
 
   return (
     <View style={styles.container}>
@@ -205,23 +181,7 @@ const SearchScreen = () => {
           label="chapitre"
         />
       )}
-      {/* <TouchableOpacity
-        style={styles.rightp}
-        onPress={() =>
-          navigation.navigate("note1")
-        }
-      >
-        <AntDesign name="right" size={30} color="black" />
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.rightp}
-        onPress={() =>
-          navigation.navigate("note2")
-        }
-      > 
-        <AntDesign name="left" size={30} color="black" />
-      </TouchableOpacity>*/}
-      <Footer onPrevious={onPrevious} onNext={onNext} page={page} />
+      <Footer onPrevious={onPrevious} onNext={onNext} page={page} disConnect={disConnect}/>
     </View>
   );
 };

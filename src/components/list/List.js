@@ -9,11 +9,12 @@ import {
   TouchableOpacity,
 } from "react-native";
 
-const Item = ({ item, navigation, label }) => (
+const Item = ({ item, navigation, label, token }) => (
   <TouchableOpacity
     onPress={() =>
       navigation.navigate(label, {
         item: item,
+        token: token
       })
     }
   >
@@ -47,18 +48,18 @@ const Item = ({ item, navigation, label }) => (
 );
 
 // the filter
-const List = ({ searchPhrase, data, navigation, label }) => {
+const List = ({ searchPhrase, data, navigation, label, token }) => {
   const renderItem = ({ item }) => {
     if (searchPhrase === "") {
-      return <Item item={item} navigation={navigation} label={label} />;
+      return <Item item={item} navigation={navigation} label={label} token={token} />;
     }
     if (
       item.nom
         .toUpperCase()
         .includes(searchPhrase.toUpperCase().trim().replace(/\s/g, ""))
     ) {
-      return <Item item={item} navigation={navigation} label={label} />;
-    } else return <Item item={item} navigation={navigation} label={label} />;
+      return <Item item={item} navigation={navigation} label={label} token={token}/>;
+    } else return <Item item={item} navigation={navigation} label={label} token={token}/>;
   };
 
   return (
