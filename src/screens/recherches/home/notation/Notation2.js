@@ -10,9 +10,9 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { API_SERVER, blue, getToken } from "../../../../assets/constants";
-import HeaderCorr from "../../../components/header/HeaderCorr";
 import { AntDesign, FontAwesome } from "@expo/vector-icons";
+import { API_SERVER, getToken } from "../../../../../assets/constants";
+import HeaderCorr from "../../../../components/header/HeaderCorr";
 
 const TEXT_CORRECT = "Correct";
 const TEXT_WRONG = "InCorrect";

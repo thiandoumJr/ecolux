@@ -28,7 +28,7 @@ const Corrections = ({ route, navigation }) => {
   const { item2 } = route.params;
   const { item10 } = route.params;
   const data = item.photos;
-  console.log(route);
+  //console.log(route);
   //console.log("propos de correction " + item.eleves[0].nom);
 
 

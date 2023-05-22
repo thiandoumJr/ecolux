@@ -8,9 +8,9 @@ import {
   Pressable,
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
-import HeaderCorr from "../../../components/header/HeaderCorr";
-import { API_SERVER } from "../../../../assets/constants";
 import { AntDesign, FontAwesome } from "@expo/vector-icons";
+import { API_SERVER, getToken } from "../../../../../assets/constants";
+import HeaderCorr from "../../../../components/header/HeaderCorr";
 
 const Notation3 = ({ route, navigation }) => {
   const { item } = route.params;

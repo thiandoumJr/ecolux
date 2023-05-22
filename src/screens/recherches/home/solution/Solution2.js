@@ -10,7 +10,7 @@ import {
   Text,
   View,
 } from "react-native";
-import HeaderCorr from "../../../components/header/HeaderCorr";
+import HeaderCorr from "../../../../components/header/HeaderCorr";
 
 // create a component
 const Solution2 = ({ route, navigation }) => {

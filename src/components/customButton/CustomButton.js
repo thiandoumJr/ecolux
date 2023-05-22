@@ -46,11 +46,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 5,
 
-    justifyContent: "center"
+    justifyContent: "center",
+
   },
 
   container_PRIMARY: {
     backgroundColor: "#3B71F3",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 20,
+    },
+    shadowOpacity: 0.76,
+    shadowRadius: 11.14,
+    elevation: 17,
   },
 
   container_SECONDARY: {

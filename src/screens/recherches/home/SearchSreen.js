@@ -5,7 +5,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { API_SERVER, getToken } from "../../../../assets/constants";
@@ -13,7 +12,6 @@ import CustomButton from "../../../components/customButton/CustomButton";
 import Footer from "../../../components/footer/Footer";
 import List from "../../../components/list/List";
 import Search from "../../../components/search/Search";
-import * as SecureStore from "expo-secure-store";
 
 const SearchScreen = ({ route }) => {
   const [data, setData] = useState([]);
@@ -90,10 +88,13 @@ const SearchScreen = ({ route }) => {
   };
   const onSearch = async () => {
     let result = await getToken();
-    console.log(result);
+    //console.log(result);
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
-    myHeaders.append("Authorization", "Token " + result);
+    myHeaders.append(
+      "Authorization",
+      "Token ee231785fbea8a150242174b3f53574ba87d1a00"
+    );
     fetch(API_SERVER + "/api/livres?search=" + search, {
       headers: myHeaders,
     })
@@ -161,10 +162,13 @@ const SearchScreen = ({ route }) => {
         .finally(() => setIsloading(false));
     }
   };
-  const disConnect = async() => {
-    await SecureStore.setItemAsync("token", "");
-    navigation.navigate("login");
-  }
+
+  const nav = () => {
+    navigation.navigate("prop_livre", {
+      item: data,
+      navigation: { navigation },
+    });
+  };
 
   return (
     <View style={styles.container}>
@@ -174,14 +178,64 @@ const SearchScreen = ({ route }) => {
       {isLoading ? (
         <ActivityIndicator style={{ justifyContent: "center" }} />
       ) : (
-        <List
-          data={data}
-          searchPhrase={search}
-          navigation={navigation}
-          label="chapitre"
-        />
+        <View>
+          <List
+            data={data}
+            searchPhrase={search}
+            navigation={navigation}
+            label="chapitre"
+          />
+          <View
+            style={{
+              alignSelf: "center",
+              width: 150,
+              height: 30,
+              marginTop: 40,
+              backgroundColor: "#4CD4FF",
+            }}
+          >
+            <Pressable
+              onPress={() =>
+                navigation.navigate("prop_livre", {
+                  item: data,
+                  navigation: navigation,
+                })
+              }
+            >
+              <Text
+                style={{
+                  fontSize: 16,
+                  alignSelf: "center",
+                }}
+              >
+                Proposez à Ecolux la prise en charge de votre livre
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() =>
+                navigation.navigate("profile", {
+                  navigation: navigation,
+                })
+              }
+            >
+              <Text
+                style={{
+                  fontSize: 16,
+                  alignSelf: "center",
+                }}
+              >
+                Proposez à Ecolux la prise en charge de votre livre
+              </Text>
+            </Pressable>
+          </View>
+        </View>
       )}
-      <Footer onPrevious={onPrevious} onNext={onNext} page={page} disConnect={disConnect}/>
+      <Footer
+        onPrevious={onPrevious}
+        onNext={onNext}
+        page={page}
+        navigation={nav}
+      />
     </View>
   );
 };
@@ -230,6 +284,12 @@ const styles = StyleSheet.create({
     color: "#051C60",
     margin: 10,
     alignSelf: "center",
+  },
+  button: {
+    alignSelf: "center",
+    width: 150,
+    height: 30,
+    marginTop: 40,
   },
 });
 

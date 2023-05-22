@@ -44,7 +44,7 @@ const Login = () => {
       });
       const responseJson = await response.json();
       // Check if authentication succeeded
-      console.log("REPONSE " + JSON.stringify(response));
+      //console.log("REPONSE " + JSON.stringify(response));
       if (response.status === 200) {
 
         // Store token in SecureStore

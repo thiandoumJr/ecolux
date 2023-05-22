@@ -3,9 +3,9 @@ import { Picker } from "@react-native-picker/picker";
 import React, { useEffect, useState } from "react";
 
 import { Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
-import { API_SERVER, getToken } from "../../../../assets/constants";
-import HeaderCorr from "../../../components/header/HeaderCorr";
 import { AntDesign, FontAwesome } from "@expo/vector-icons";
+import { API_SERVER, getToken } from "../../../../../assets/constants";
+import HeaderCorr from "../../../../components/header/HeaderCorr";
 
 // create a component
 const Notation1 = ({ route, navigation }) => {
