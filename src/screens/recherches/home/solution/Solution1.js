@@ -1,17 +1,14 @@
 //import liraries
-import { Picker } from "@react-native-picker/picker";
-import React, { useEffect, useState } from "react";
+import React from "react";
 
-import { AntDesign, FontAwesome } from "@expo/vector-icons";
 import {
-  Button,
   Pressable,
   SafeAreaView,
   StyleSheet,
   Text,
-  View,
+  View
 } from "react-native";
-import HeaderCorr from "../../../components/header/HeaderCorr";
+import HeaderCorr from "../../../../components/header/HeaderCorr";
 
 // create a component
 const Solution1 = ({ route, navigation }) => {

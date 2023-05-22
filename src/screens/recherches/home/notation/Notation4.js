@@ -12,9 +12,9 @@ import {
   Text,
   View,
 } from "react-native";
-import { API_SERVER, blue } from "../../../../assets/constants";
-import HeaderCorr from "../../../components/header/HeaderCorr";
 import FlashMessage, { showMessage } from "react-native-flash-message";
+import { API_SERVER, getToken } from "../../../../../assets/constants";
+import HeaderCorr from "../../../../components/header/HeaderCorr";
 
 // create a component
 const Notation4 = ({ route, navigation }) => {

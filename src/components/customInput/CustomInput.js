@@ -25,9 +25,18 @@ const styles = StyleSheet.create({
     padding: 5,
 
     marginVertical: 5,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 20,
+    },
+    shadowOpacity: 0.76,
+    shadowRadius: 11.14,
+    elevation: 17,
   },
   input: {
     fontSize: 20,
+    
   },
 });
 export default CustomInput;

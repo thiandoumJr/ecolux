@@ -1,13 +1,12 @@
-import React, { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
+import React, { useState } from "react";
 import {
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
-import { set } from "react-hook-form";
 import { API_SERVER } from "../../../../assets/constants";
 
 const Signup = () => {
@@ -25,7 +24,7 @@ const Signup = () => {
   const handleSignup = async () => {
     try {
       // Call backend API to authenticate user and get token
-      const response = await fetch(API_SERVER+"/api/register/", {
+      const response = await fetch(API_SERVER + "/api/register/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

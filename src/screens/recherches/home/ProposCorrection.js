@@ -21,7 +21,7 @@ const ProposCorrection = ({ route, navigation }) => {
   const { item2 } = route.params;
   const item10 = item;
   const data = item.corrections;
-  console.log(data);
+  //console.log(data);
 
   //console.log("propos de correction " + item.eleves[0].nom);
   useEffect(() => {
