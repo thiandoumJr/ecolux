@@ -1,5 +1,7 @@
-import { NavigationContainer } from "@react-navigation/native";
+import { NavigationContainer, useNavigation, useRoute } from "@react-navigation/native";
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from "react";
 import CameraComp from "../screens/recherches/home/solution/CameraComp";
 import ChapitreScreen from "../screens/recherches/home/ChapitreScreen";
@@ -27,19 +29,16 @@ import signup from "../screens/recherches/home/Signup";
 import Solution1 from "../screens/recherches/home/solution/Solution1";
 import Solution2 from "../screens/recherches/home/solution/Solution2";
 import Solution3 from "../screens/recherches/home/solution/Solution3";
+import SupportScreen from "../screens/support/index"
 
+const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 const AuthContext = React.createContext();
 
-const Navigation = () => {
+const LivreStack = () => {
   return (
-    <AuthContext.Provider value="token">
-      <NavigationContainer>
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="login" component={Login} />
-          <Stack.Screen name="profile" component={Profile} />
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="rechercher" component={SearchScreen} />
-          <Stack.Screen name="signup" component={signup} />
           <Stack.Screen name="chapitre" component={ChapitreScreen} />
           <Stack.Screen name="propos" component={ProposCorrection} />
           <Stack.Screen name="correction" component={Corrections} />
@@ -62,7 +61,47 @@ const Navigation = () => {
           <Stack.Screen name="prop_livre5" component={ProposLivre5} />
           <Stack.Screen name="prop_livre6" component={ProposLivre6} />
           <Stack.Screen name="prop_livre7" component={ProposLivre7} />
-        </Stack.Navigator>
+    </Stack.Navigator>
+  );
+}
+
+const SupportStack = () => {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: true }}>
+          <Stack.Screen name="supportIndex" component={SupportScreen} />
+    </Stack.Navigator>
+  );
+}
+
+const Navigation = () => {
+  return (
+    <AuthContext.Provider value="token">
+      <NavigationContainer>
+        <Tab.Navigator screenOptions={({route}) => ({ 
+                                        headerShown: false,
+                                        tabBarStyle: {
+                                          backgroundColor: '#4CD4FF',
+                                        },
+                                        tabBarActiveTintColor: 'black',
+                                        tabBarShowLabel: false,
+                                        tabBarIcon: ({focused, color, size}) =>
+                                        {
+                                          let iconName;
+                                          if (route.name == 'livre' ){
+                                            iconName = focused ? 'book' :'book-outline'
+                                          }else if (route.name == 'support') {
+                                            iconName = focused ? 'heart' : 'heart-outline'
+                                          }else if (route.name == 'profile') {
+                                            iconName = focused ? 'person' : 'person-outline'
+                                          }
+                                          return <Ionicons name={iconName} color={color} size={focused ? 35 : size} />
+                                        } 
+                                      }
+                                    )}>
+          <Tab.Screen name="profile" component={Profile} />
+          <Tab.Screen name="livre" component={LivreStack} />
+          <Tab.Screen name="support" component={SupportStack} />
+        </Tab.Navigator>
       </NavigationContainer>
     </AuthContext.Provider>
   );

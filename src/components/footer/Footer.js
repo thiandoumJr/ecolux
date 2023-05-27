@@ -15,6 +15,7 @@ const Footer = ({ onPrevious, onNext, navigation }) => {
           <AntDesign name="right" size={30} color="#3B71F3" />
         </TouchableOpacity>
       </View>
+      {/*
       <View style={styles.footer}>
         <View style={{    marginLeft: 20}}>
           <TouchableOpacity onPress={navigation}>
@@ -30,6 +31,7 @@ const Footer = ({ onPrevious, onNext, navigation }) => {
           </TouchableOpacity>
         </View>
       </View>
+      */}
     </View>
   );
 };

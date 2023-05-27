@@ -1,4 +1,5 @@
-export const API_SERVER = "http://192.168.240.204:8000"
+export const API_SERVER = "http://192.168.1.5:8000"
+//export const API_SERVER = "http://192.168.240.204:8000"
 //export const API_SERVER = "http://localhost:8000"
 export const blue = "#4DD4FF"
 
