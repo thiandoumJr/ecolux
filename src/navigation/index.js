@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from "react";
+import {blue} from "../../assets/constants"
 import CameraComp from "../screens/recherches/home/solution/CameraComp";
 import ChapitreScreen from "../screens/recherches/home/ChapitreScreen";
 import Corrections from "../screens/recherches/home/Corrections";
@@ -30,6 +31,7 @@ import Solution1 from "../screens/recherches/home/solution/Solution1";
 import Solution2 from "../screens/recherches/home/solution/Solution2";
 import Solution3 from "../screens/recherches/home/solution/Solution3";
 import SupportScreen from "../screens/support/index"
+import FinanceScreen from "../screens/support/finance"
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -67,8 +69,20 @@ const LivreStack = () => {
 
 const SupportStack = () => {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: true }}>
+    <Stack.Navigator screenOptions={() => (
+          { 
+            headerShown: true, 
+            headerTitle: "Supporter Ecolux",
+            headerTitleStyle: {
+              fontSize: 26
+            },
+            headerStyle: {
+              backgroundColor: blue,
+            }
+          }
+      )}>
           <Stack.Screen name="supportIndex" component={SupportScreen} />
+          <Stack.Screen name="supportFinance" component={FinanceScreen} />
     </Stack.Navigator>
   );
 }
@@ -80,7 +94,7 @@ const Navigation = () => {
         <Tab.Navigator screenOptions={({route}) => ({ 
                                         headerShown: false,
                                         tabBarStyle: {
-                                          backgroundColor: '#4CD4FF',
+                                          backgroundColor: blue,
                                         },
                                         tabBarActiveTintColor: 'black',
                                         tabBarShowLabel: false,
