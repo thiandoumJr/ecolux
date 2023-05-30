@@ -15,11 +15,6 @@ const SupportScreen = ({navigation}) => {
                         <Text style={styles.text}> Soutenir financièrement </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.item} onPress={()=>{console.log("ok")}}>
-                        <Ionicons name="construct" color="orange" size={35} style={styles.contentItemLeft}/>
-                        <Text style={styles.text}> Signaler un probléme </Text>
-                        <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
-                    </TouchableOpacity>      
                 </>
     );
 }
