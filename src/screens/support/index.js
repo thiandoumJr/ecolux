@@ -1,11 +1,12 @@
 import {React} from "react";
 import {Text, TouchableOpacity, StyleSheet} from "react-native";
 import {Ionicons} from '@expo/vector-icons';
+import ShareApp from '../../components/shareApp/shareApp'; 
 
 /* <> </> */
 const SupportScreen = ({navigation}) => {
     return (    <>
-                    <TouchableOpacity style={styles.item} onPress={()=>{console.log("ok")}}>
+                    <TouchableOpacity style={styles.item} onPress={()=>{ShareApp()}}>
                         <Ionicons name="share-social" color="black" size={35} style={styles.contentItemLeft}/>
                         <Text style={styles.text}> Partager l'app avec vos camarades </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>

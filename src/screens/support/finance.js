@@ -5,9 +5,10 @@ import {blue, gray, API_SERVER} from "../../../assets/constants"
 import * as WebBrowser from 'expo-web-browser';
 
 
-const minAmount = 200, maxAmount = 3000000
 /* <> </> */
 const FinanceScreen = () => {
+    const minAmount = 200, maxAmount = 3000000;
+
     //Rule: Don't use Hooks or Call set inside another block level than function component block level  
     const [money, setMoney] = useState(0);
     const [maxAmountErrorMessage, setMaxAmountErrorMessage] = useState("");
@@ -89,7 +90,7 @@ const FinanceScreen = () => {
             if(result.response_text && result.response_text.includes("http")){
                 return WebBrowser.openBrowserAsync(result.response_text);
             }else{
-                console.log("not good");
+                console.log("unattempted result");
             }
         })
         .then((res2) => { (res2) ? setTimeout(()=>setMoney(0), 2000) : showAlert('Annulation', "Envoie annulé !");})
