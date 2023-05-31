@@ -6,6 +6,10 @@ import List3 from "../../../../components/list/List3";
 
 const ProposLivre3 = ({ route, navigation }) => {
   const { item } = route.params;
+  const { id_livre } = route.params;
+  console.log(route)
+  console.log(id_livre)
+
   return (
     <View>
       <HeaderPropos1 navigation={navigation} />
@@ -28,7 +32,7 @@ const ProposLivre3 = ({ route, navigation }) => {
             Voici une liste de livres similaires déjà initiés dans la
             plateforme. Si votre livre figure parmi les propositions en cours de
             traitement. Vous pouvez tout simplement appuyer cette proposition en
-            l’approuvant. Si vous êtes sûre qu’il s’agit d’une proposition
+            l'approuvant. Si vous êtes sûre qu'il s'agit d'une proposition
             inédite, vous pouvez poursuivre votre proposition.
           </Text>
         </View>
@@ -71,6 +75,7 @@ const ProposLivre3 = ({ route, navigation }) => {
             onPress={() =>
               navigation.navigate("prop_livre4", {
                 navigation: navigation,
+                id_livre: id_livre
               })
             }
           >

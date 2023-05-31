@@ -24,7 +24,7 @@ const Signup = () => {
   const handleSignup = async () => {
     try {
       // Call backend API to authenticate user and get token
-      const response = await fetch(API_SERVER + "/api/register/", {
+      const response = await fetch(API_SERVER + "/register/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

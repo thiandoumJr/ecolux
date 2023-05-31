@@ -13,80 +13,8 @@ import {
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 
 const ProposLivre5 = ({ route, navigation }) => {
-  const [username, setUsername] = useState("");
-  const [completude, setCompletude] = useState("completude");
-  const Input = ({ username, setUsername }) => {
-    return (
-      <View>
-        <TextInput
-          style={{
-            height: 40,
-            width: 290,
-            borderWidth: 1,
-            marginTop: 5,
-            alignSelf: "center",
-          }}
-          defaultValue={username}
-          onChangeText={setUsername}
-        />
-      </View>
-    );
-  };
-  const CheckBoxe = ({ text, isSelected, setSelection }) => {
-    return (
-      <View
-        style={{
-          flexDirection: "row",
-        }}
-      >
-        <CheckBox
-          value={isSelected}
-          onValueChange={setSelection}
-          style={{
-            alignSelf: "center",
-          }}
-        />
-        <Text
-          style={{
-            marginHorizontal: 8,
-            marginTop: 8,
-          }}
-        >
-          {text}
-        </Text>
-      </View>
-    );
-  };
+  const { id_livre } = route.params;
 
-  const Liste = () => {
-    return (
-      <View style={{ borderWidth: 1, marginTop: 5 }}>
-        <Picker
-          selectedValue={completude}
-          style={{
-            height: 35,
-            width: 120,
-          }}
-          mode={"dialog"}
-          onValueChange={(itemValue) => setCompletude(itemValue)}
-        >
-          <Picker.Item label="Votre Réponse" value="" />
-          <Picker.Item label="Oui" value="oui" />
-          <Picker.Item label="Non" value="non" />
-        </Picker>
-      </View>
-    );
-  };
-
-  const Label = ({ text }) => {
-    return (
-      <View>
-        <Text style={{ fontSize: 16, fontWeight: "bold", marginTop: 10 }}>
-          {text}
-        </Text>{" "}
-      </View>
-    );
-  };
   const Item1 = () => {
     return (
       <View
@@ -121,8 +49,6 @@ const ProposLivre5 = ({ route, navigation }) => {
       </View>
     );
   };
-  const [isSelected, setSelection] = useState(false);
-  const [isSelected1, setSelection1] = useState(false);
 
   return (
     <View>
@@ -167,9 +93,9 @@ const ProposLivre5 = ({ route, navigation }) => {
             marginBottom: 20,
           }}
         >
-          Maintenant, il ne reste plus qu’à soumettre le squelette du livre. Il
-          s’agit de nous aider à déterminer pour chaque chapitre les numéros
-          d’exercices qui le composent. Les numéros! Ecolux va vous aider à le
+          Maintenant, il ne reste plus qu'à soumettre le squelette du livre. Il
+          s'agit de nous aider à déterminer pour chaque chapitre les numéros
+          d'exercices qui le composent. Les numéros! Ecolux va vous aider à le
           faire.
         </Text>
         <View
@@ -189,6 +115,7 @@ const ProposLivre5 = ({ route, navigation }) => {
             <Pressable onPress={() =>
               navigation.navigate("prop_livre6", {
                 navigation: navigation,
+                id_livre: id_livre
               })
             }>
               <Text style={{ fontSize: 15, textAlign: "center" }}>Commençons</Text>

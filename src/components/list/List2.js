@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 
-const Item = ({ item, navigation, label, token }) => (
+const Item = ({ item}) => (
   <View style={{}}>
     <Text style={{ fontSize: 16, marginLeft: 20 }}>{item.updated_at}</Text>
     <View style={styles.item}>
@@ -47,10 +47,11 @@ const Item = ({ item, navigation, label, token }) => (
 );
 
 // the filter
-const List2 = ({ data, navigation, label, token }) => {
+const List2 = ({ data }) => {
+  
   const renderItem = ({ item }) => {
     return (
-      <Item item={item} navigation={navigation} label={label} token={token} />
+      <Item item={item} />
     );
   };
 

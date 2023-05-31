@@ -1,26 +1,40 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { API_SERVER, getToken } from "../../../../../assets/constants";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 
 const ProposLivre6 = ({ route, navigation }) => {
-  const [username, setUsername] = useState("");
-  const Input = ({ username, setUsername }) => {
-    return (
-      <View>
-        <TextInput
-          style={{
-            height: 40,
-            width: 50,
-            borderWidth: 1,
-            marginTop: 5,
-            alignSelf: "center",
-            paddingHorizontal: 10
-          }}
-          defaultValue={username}
-          onChangeText={setUsername}
-        />
-      </View>
-    );
+  const { id_livre } = route.params;
+  const [nbre_chapitres, setNbChap] = useState(0);
+  
+  const handle = async () => {
+    let result = await getToken();
+    try {
+      const response = await fetch(
+        API_SERVER + "/api/livres/" + id_livre + "/",
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Token " + result,
+          },
+          body: JSON.stringify({
+            nbre_chapitres,
+          }),
+        }
+      )
+        .then((response) => response.json())
+        .then((result) => {
+          console.log(result);
+        });
+      navigation.navigate("prop_livre7", {
+        navigation: navigation,
+        nbre_chap: nbre_chapitres,
+        id_livre: id_livre
+      });
+    } catch (error) {
+      console.error("Error nb chapitre :", error);
+    }
   };
 
   return (
@@ -53,9 +67,17 @@ const ProposLivre6 = ({ route, navigation }) => {
           Combien de chapitres comportent la table des matières ou le sommaire
           du livre ?
         </Text>
-        <View style={{flexDirection: "row", justifyContent:"center"}}>
-        <Input username={username} setUsername={setUsername} /> 
-        <Text style={{marginLeft: 10, marginTop: 15}}>Chapitres</Text>
+        <View style={{ flexDirection: "row", justifyContent: "center" }}>
+          {/* <Input nbre_chapitres={nbre_chapitres} setNbChap={setNbChap} /> */}
+          <TextInput
+            defaultValue={nbre_chapitres}
+            onChangeText={setNbChap}
+            placeholder="0"
+            style={styles.inpt}
+            keyboardType = 'numeric'
+            maxLength={2}
+          />
+          <Text style={{ marginLeft: 10, marginTop: 15 }}>Chapitres</Text>
         </View>
         <View
           style={{
@@ -71,21 +93,22 @@ const ProposLivre6 = ({ route, navigation }) => {
             justifyContent: "center",
           }}
         >
-          <Pressable
-            onPress={() =>
-              navigation.navigate("prop_livre7", {
-                navigation: navigation,
-              })
-            }
-          >
-            <Text style={{ fontSize: 15, textAlign: "center" }}>
-              Suivant
-            </Text>
+          <Pressable onPress={handle}>
+            <Text style={{ fontSize: 15, textAlign: "center" }}>Suivant</Text>
           </Pressable>
         </View>
       </View>
     </View>
   );
 };
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  inpt: {
+    height: 40,
+    width: 50,
+    borderWidth: 1,
+    marginTop: 5,
+    alignSelf: "center",
+    paddingHorizontal: 10,
+  },
+});
 export default ProposLivre6;

@@ -26,7 +26,7 @@ const ProposLivre = ({ route, navigation }) => {
           Vos Propositions De Livres:
         </Text>
       </View>
-      <List2 data={item} navigation={navigation} label="chapitre" />
+      <List2 data={item}/>
     </View>
   );
 };

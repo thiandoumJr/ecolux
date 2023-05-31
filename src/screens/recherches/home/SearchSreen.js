@@ -91,10 +91,7 @@ const SearchScreen = ({ route }) => {
     //console.log(result);
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
-    myHeaders.append(
-      "Authorization",
-      "Token ee231785fbea8a150242174b3f53574ba87d1a00"
-    );
+    myHeaders.append("Authorization", "Token " + result);
     fetch(API_SERVER + "/api/livres?search=" + search, {
       headers: myHeaders,
     })
@@ -125,7 +122,12 @@ const SearchScreen = ({ route }) => {
     setLycee(true);
     setCollege(true);
   };
-  const getClasse = (x) => {
+  const getClasse = async (x) => {
+    let result = await getToken();
+    //console.log(result);
+    var myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+    myHeaders.append("Authorization", "Token " + result);
     fetch(API_SERVER + "/api/livres/?search=" + x)
       .then((res) => res.json())
       .then((resJson) => {
@@ -163,13 +165,6 @@ const SearchScreen = ({ route }) => {
     }
   };
 
-  const nav = () => {
-    navigation.navigate("prop_livre", {
-      item: data,
-      navigation: { navigation },
-    });
-  };
-
   return (
     <View style={styles.container}>
       <Text style={styles.title}>LISTE DES LIVRES</Text>
@@ -179,12 +174,6 @@ const SearchScreen = ({ route }) => {
         <ActivityIndicator style={{ justifyContent: "center" }} />
       ) : (
         <View>
-          <List
-            data={data}
-            searchPhrase={search}
-            navigation={navigation}
-            label="chapitre"
-          />
           <View
             style={{
               alignSelf: "center",
@@ -211,6 +200,16 @@ const SearchScreen = ({ route }) => {
                 Proposez à Ecolux la prise en charge de votre livre
               </Text>
             </Pressable>
+            </View>
+            <View
+            style={{
+              alignSelf: "center",
+              width: 150,
+              height: 30,
+              margin: 20,
+              backgroundColor: "#4CD4FF",
+            }}
+          >
             <Pressable
               onPress={() =>
                 navigation.navigate("profile", {
@@ -228,13 +227,18 @@ const SearchScreen = ({ route }) => {
               </Text>
             </Pressable>
           </View>
+          <List
+            data={data}
+            searchPhrase={search}
+            navigation={navigation}
+            label="chapitre"
+          />
         </View>
       )}
       <Footer
         onPrevious={onPrevious}
         onNext={onNext}
         page={page}
-        navigation={nav}
       />
     </View>
   );

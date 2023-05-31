@@ -1,17 +1,93 @@
-import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { FlatList } from "react-native-web";
+import React, { useEffect, useState } from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { API_SERVER, getToken } from "../../../../../assets/constants";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 
 const ProposLivre7 = ({ route, navigation }) => {
-  const [username, setUsername] = useState("");
-  const [data, setData] = useState([
-    { id: 1 },
-    { id: 2 },
-    { id: 3 },
-    { id: 4 },
-    { id: 5 },
-  ]);
+  const { nbre_chap, id_livre } = route.params;
+
+
+  let nbreExo = {}
+
+  const __saveExos = async () => {
+    // setIsLoading(true);
+    const token = await getToken();
+
+    const chapitres = [];
+
+    for(let key in nbreExo) {
+      chapitres.push(
+        {
+          titre: "Chapitre " + (Number(key) + 1 ),
+          nbre_exos: nbreExo[key],
+        }
+      )
+    }
+
+    try {
+        console.log(chapitres);
+        const response = await fetch(
+          API_SERVER + "/api/livres/" + id_livre + "/",
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Token " + token,
+            },
+            body: {
+              chapitres
+            },
+          }
+        )
+
+        const responseBody = await response.json();
+        console.log("File uploaded successfully:", responseBody);
+      alert("upload successfully");
+      //navigation.goBack();
+    } catch (error) {
+      console.log(error)
+      alert("impossible de se connecter au serveur");
+    }
+  };
+
+
+  //   try {
+  //     for (let key in nbreExo) {
+  //       const response = await fetch(
+  //         API_SERVER + "/api/livres/" + id_livre + "/",
+  //         {
+  //           method: "PUT",
+  //           headers: {
+  //             "Content-Type": "application/json",
+  //             Authorization: "Token " + result,
+  //           },
+  //           body: JSON.stringify({
+  //             nbr,
+  //           }),
+  //         }
+  //       )
+
+  //       const responseBody = await response.json();
+  //       console.log("File uploaded successfully:", responseBody);
+  //     }
+  //     alert("upload successfully");
+  //     //navigation.goBack();
+  //   } catch (error) {
+  //     alert("impossible de se connecter au serveur");
+  //   }
+  // };
+
+
+
+
+
   const Entete = () => {
     return (
       <View
@@ -19,7 +95,7 @@ const ProposLivre7 = ({ route, navigation }) => {
           flexDirection: "row",
           borderBottomWidth: 2,
           justifyContent: "space-between",
-          marginBottom: 10
+          marginBottom: 10,
         }}
       >
         <Text style={{ fontSize: 16, fontWeight: "bold" }}>Chapitres </Text>
@@ -27,7 +103,9 @@ const ProposLivre7 = ({ route, navigation }) => {
       </View>
     );
   };
-  const Item = ({ username, setUsername, num }) => {
+  const Item = ({ index, nbreExo }) => {
+    const [number, setNumber] = useState('');
+
     return (
       <View
         style={{
@@ -37,7 +115,7 @@ const ProposLivre7 = ({ route, navigation }) => {
         }}
       >
         <View style={{ marginTop: 10 }}>
-          <Text>chapitre {num}</Text>
+          <Text>chapitre {index + 1}</Text>
         </View>
         <View style={{ flexDirection: "row", marginBottom: 10 }}>
           <View>
@@ -50,8 +128,15 @@ const ProposLivre7 = ({ route, navigation }) => {
                 alignSelf: "center",
                 paddingHorizontal: 10,
               }}
-              defaultValue={username}
-              onChangeText={setUsername}
+              keyboardType = 'numeric'
+              maxLength={2}
+              onChangeText={ 
+                (text) => {
+
+                  if(parseInt(text))
+                  nbreExo[index] = parseInt(text);
+                }
+              }
             />
           </View>
           <View style={{ marginTop: 10, marginLeft: 10 }}>
@@ -61,74 +146,75 @@ const ProposLivre7 = ({ route, navigation }) => {
       </View>
     );
   };
+  const chaps = [];
 
-  const Render = ({ item }) => {
-    return <Item num={item.id} username={username} setUsername={setUsername} />;
+  useEffect(() => {
+    Render();
+    return () => {};
+  }, []);
+
+  const Render = () => {
+    for (let index = 0; index < nbre_chap; index++) {
+
+      chaps.push(
+        <Item key={index} index={index} nbreExo={nbreExo} />
+      );
+    }
+    return chaps;
   };
 
   return (
     <View>
-      <HeaderPropos1 navigation={navigation} />
-      <View
-        style={{
-          borderRadius: 10,
-          borderColor: "#000000",
-          borderWidth: 1,
-          margin: 20,
-          padding: 20,
-          backgroundColor: "#E8E8E8",
-        }}
-      >
-        <Text
-          style={{
-            fontWeight: "900",
-            fontSize: 20,
-          }}
-        >
-          Squelette du livre
-        </Text>
-        <Text
-          style={{
-            fontSize: 16,
-            marginBottom: 20,
-          }}
-        >
-          Indiquez le nombre d’exercices de chaque chapitre:
-        </Text>
-        {/* <FlatList
-          data={data}
-          renderItem={Render}
-          keyExtractor={(item) => item.id}
-        /> */}
-        <Entete />
-        <Item num={1} username={username} setUsername={setUsername} />
-        <Item num={1} username={username} setUsername={setUsername} />
-        <Item num={1} username={username} setUsername={setUsername} />
+      <ScrollView>
+        <HeaderPropos1 navigation={navigation} />
         <View
           style={{
-            backgroundColor: "#40D628",
-            alignSelf: "center",
-            borderRadius: 5,
-            width: 100,
-            marginTop: 30,
-            marginBottom: 10,
+            borderRadius: 10,
+            borderColor: "#000000",
             borderWidth: 1,
-            borderColor: "black",
-            height: 30,
-            justifyContent: "center",
+            margin: 20,
+            padding: 20,
+            backgroundColor: "#E8E8E8",
           }}
         >
-          <Pressable
-            onPress={() =>
-              navigation.navigate("prop_livre5", {
-                navigation: navigation,
-              })
-            }
+          <Text
+            style={{
+              fontWeight: "900",
+              fontSize: 20,
+            }}
           >
-            <Text style={{ fontSize: 15, textAlign: "center" }}>Finaliser</Text>
-          </Pressable>
+            Squelette du livre
+          </Text>
+          <Text style={{ fontSize: 16, marginBottom: 20 }}>
+            Indiquez le nombre d'exercices de chaque chapitre:
+          </Text>
+          <Entete />
+          {chaps}
+          <Render />
+          <View
+            style={{
+              backgroundColor: "#40D628",
+              alignSelf: "center",
+              borderRadius: 5,
+              width: 100,
+              marginTop: 30,
+              marginBottom: 10,
+              borderWidth: 1,
+              borderColor: "black",
+              height: 30,
+              justifyContent: "center",
+            }}
+          >
+            <Pressable
+              onPress={__saveExos}
+            >
+              <Text style={{ fontSize: 15, textAlign: "center" }}>
+                Finaliser
+              </Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 };

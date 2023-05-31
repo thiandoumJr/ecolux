@@ -27,6 +27,8 @@ import signup from "../screens/recherches/home/Signup";
 import Solution1 from "../screens/recherches/home/solution/Solution1";
 import Solution2 from "../screens/recherches/home/solution/Solution2";
 import Solution3 from "../screens/recherches/home/solution/Solution3";
+import CameraCouvert from "../screens/recherches/home/proposition/CameraCouvert";
+import CameraPrev from "../screens/recherches/home/proposition/CameraPrev";
 
 const Stack = createNativeStackNavigator();
 const AuthContext = React.createContext();
@@ -62,6 +64,8 @@ const Navigation = () => {
           <Stack.Screen name="prop_livre5" component={ProposLivre5} />
           <Stack.Screen name="prop_livre6" component={ProposLivre6} />
           <Stack.Screen name="prop_livre7" component={ProposLivre7} />
+          <Stack.Screen name="cam_couv" component={CameraCouvert} />
+          <Stack.Screen name="cam_prev" component={CameraPrev} />
         </Stack.Navigator>
       </NavigationContainer>
     </AuthContext.Provider>

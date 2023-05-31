@@ -1,12 +1,15 @@
 import { AntDesign } from "@expo/vector-icons";
 import React from "react";
 import {
-  Pressable, StyleSheet, Text, TouchableOpacity, View
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { blue } from "../../../assets/constants";
 
 const HeaderPropos = ({ navigation }) => {
-
   return (
     <View style={styles.bande}>
       <View>
@@ -33,8 +36,7 @@ const HeaderPropos = ({ navigation }) => {
             marginRight: 10,
             justifyContent: "center",
           }}
-          onPress={() =>
-            navigation.navigate("prop_livre1")}
+          onPress={() => navigation.navigate("prop_livre1")}
         >
           <Text
             style={{

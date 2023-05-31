@@ -6,8 +6,9 @@ import {
   Image,
   ImageBackground,
   Modal,
-  StyleSheet, TouchableOpacity,
-  View
+  StyleSheet,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { API_SERVER, getToken } from "../../../../../assets/constants";
 import Loading from "../../../../components/loading/loading";
@@ -55,7 +56,7 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
   };
 
   const __savePictures = async () => {
-    setIsLoading(true)
+    setIsLoading(true);
     const token = await getToken();
 
     const tab = [];
@@ -76,24 +77,24 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
       tab.push(formData);
     });
     try {
-    for (let index = 0; index < tab.length; index++) {
-      const response = await fetch(`${API_SERVER}/api/photos/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: "token " + token,
-        },
-        body: tab[index],
-      });
-      const responseBody = await response.json();
-      console.log("File uploaded successfully:", responseBody);
+      for (let index = 0; index < tab.length; index++) {
+        const response = await fetch(`${API_SERVER}/api/photos/`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "multipart/form-data",
+            Authorization: "token " + token,
+          },
+          body: tab[index],
+        });
+        const responseBody = await response.json();
+        console.log("File uploaded successfully:", responseBody);
+      }
+      setIsLoading(false);
+      alert("upload successfully");
+      navigation.goBack();
+    } catch (error) {
+      alert("impossible de se connecter au serveur");
     }
-    setIsLoading(false)
-    alert("upload successfully");
-    navigation.goBack();
-  } catch (error) {
-    alert("impossible de se connecter au serveur");
-  }
   };
 
   const handleImagePress = (image) => {
@@ -105,7 +106,13 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
     const aspectRatio = item.width / item.height;
 
     return (
-      <View style={{marginHorizontal: 20, marginBottom: 20, width: Dimensions.get("window").width/3}}>
+      <View
+        style={{
+          marginHorizontal: 20,
+          marginBottom: 20,
+          width: Dimensions.get("window").width / 3,
+        }}
+      >
         <View>
           <TouchableOpacity
             onPress={() => handleImagePress(item)}
@@ -150,7 +157,7 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
         height: "100%",
       }}
     >
-      <Loading  isLoading={isLoading}/>
+      <Loading isLoading={isLoading} />
       <TouchableOpacity
         style={{
           position: "absolute",
@@ -176,13 +183,13 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
       >
         <Ionicons name="save-outline" size={40} color="black" />
       </TouchableOpacity>
-      <View style={{marginTop: 70, justifyContent: "space-between"}}>
-      <FlatList
-        data={images}
-        numColumns={2}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-      />
+      <View style={{ marginTop: 70, justifyContent: "space-between" }}>
+        <FlatList
+          data={images}
+          numColumns={2}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+        />
       </View>
       <Modal
         visible={isModalVisible}

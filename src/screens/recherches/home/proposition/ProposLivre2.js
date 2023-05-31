@@ -11,10 +11,51 @@ import {
 } from "react-native";
 import CheckBox from "expo-checkbox";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
+import { API_SERVER, getToken } from "../../../../../assets/constants";
 
-const ProposLivre2 = ({navigation}) => {
-  const [username, setUsername] = useState("");
+const ProposLivre2 = ({ navigation }) => {
+  const [nom, setNom] = useState("");
+  const [aliases, setAliases] = useState("");
+  const [matieres, setMatiere] = useState("");
+  const [classes, setClasse] = useState("");
+  const [chapitres, setChapitres] = useState("");
+  const [nbre_pages, setNbrePage] = useState();
+  const [est_corrige, setEstCorrige] = useState(false);
+  const [maison_edition, setMaisonEdition] = useState("");
+  const [auteurs, setAuteurs] = useState("");
+  const [date_publication, setDatePublication] = useState("");
   const [completude, setCompletude] = useState("completude");
+
+  const handle = async () => {
+    let result = await getToken();
+    try {
+      const response = await fetch(API_SERVER + "/api/livres/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Token " + result,
+        },
+        body: JSON.stringify({
+          nom,
+          aliases,
+          nbre_pages,
+          maison_edition,
+          auteurs,
+          date_publication,
+        }),
+      })
+        .then((response) => response.json())
+        .then((result) => {
+          console.log(result.id);
+          navigation.navigate("prop_livre3", {
+            navigation: navigation,
+            id_livre: result.id,
+        });
+      });
+    } catch (error) {
+      console.error("Error nb chapitre :", error);
+    }
+  };
   const Input = ({ username, setUsername }) => {
     return (
       <View>
@@ -174,11 +215,29 @@ const ProposLivre2 = ({navigation}) => {
               main.
             </Text>
             <Label text="Nom du livre *" />
-            <Input username={username} setUsername={setUsername} />
+            <TextInput
+              style={styles.inpt}
+              defaultValue={nom}
+              placeholder="Nom du livre"
+              onChangeText={setNom}
+            />
             <Label text="Alias (nom)" />
-            <Input username={username} setUsername={setUsername} />
+            <TextInput
+              style={styles.inpt}
+              defaultValue={aliases}
+              placeholder="Aliase"
+              onChangeText={setAliases}
+            />
+            {/* <Input username={aliases} setUsername={setAliases} /> */}
             <Label text="Matière *" />
-            <View
+            {/* <Input username={matieres} setUsername={setMatiere} /> */}
+            <TextInput
+              style={styles.inpt}
+              defaultValue={matieres}
+              placeholder="Matiere"
+              onChangeText={setMatiere}
+            />
+            {/* <View
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
@@ -187,9 +246,16 @@ const ProposLivre2 = ({navigation}) => {
             >
               <Liste />
               <Liste />
-            </View>
+            </View> */}
             <Label text="Classe *" />
-            <View
+            {/* <Input username={classes} setUsername={setClasse} /> */}
+            <TextInput
+              style={styles.inpt}
+              defaultValue={classes}
+              placeholder="Classe *"
+              onChangeText={setClasse}
+            />
+            {/* <View
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
@@ -198,7 +264,7 @@ const ProposLivre2 = ({navigation}) => {
             >
               <Liste />
               <Liste />
-            </View>
+            </View> */}
             <View
               style={{
                 flexDirection: "row",
@@ -233,17 +299,41 @@ const ProposLivre2 = ({navigation}) => {
               />
             </View>
             <Label text="Nombre de page du Livre *" />
-            <Input username={username} setUsername={setUsername} />
+            {/* <Input username={nbre_pages} setUsername={setNbrePage} /> */}
+            <TextInput
+              style={styles.inpt}
+              defaultValue={nbre_pages}
+              placeholder="Nombre de page du Livre *"
+              onChangeText={setNbrePage}
+            />
             <View style={{ marginHorizontal: 5 }}>
               <Label text="Le livre est-il corrigé? *" />
               <Liste />
             </View>
-            <Label text="Maisn d édition *" />
-            <Input username={username} setUsername={setUsername} />
+            <Label text="Maison d'édition *" />
+            {/* <Input username={maison_edition} setUsername={setMaisonEdition} /> */}
+            <TextInput
+              style={styles.inpt}
+              defaultValue={maison_edition}
+              placeholder="Maison Edition"
+              onChangeText={setMaisonEdition}
+            />
             <Label text="Auteur (..., ...)" />
-            <Input username={username} setUsername={setUsername} />
+            {/* <Input username={auteurs} setUsername={setAuteurs} /> */}
+            <TextInput
+              style={styles.inpt}
+              defaultValue={auteurs}
+              placeholder="Auteur"
+              onChangeText={setAuteurs}
+            />
             <Label text="Date de publication" />
-            <Input username={username} setUsername={setUsername} />
+            {/* <Input username={date_publication} setUsername={setDatePublication} /> */}
+            <TextInput
+              style={styles.inpt}
+              defaultValue={date_publication}
+              placeholder="Date Publication"
+              onChangeText={setDatePublication}
+            />
           </View>
           <View
             style={{
@@ -259,11 +349,7 @@ const ProposLivre2 = ({navigation}) => {
               justifyContent: "center",
             }}
           >
-            <Pressable onPress={() =>
-              navigation.navigate("prop_livre3", {
-                navigation: navigation,
-              })
-            }>
+            <Pressable onPress={handle}>
               <Text style={{ fontSize: 15, textAlign: "center" }}>Avancer</Text>
             </Pressable>
           </View>
@@ -272,5 +358,14 @@ const ProposLivre2 = ({navigation}) => {
     </ScrollView>
   );
 };
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  inpt: {
+    height: 40,
+    width: 290,
+    borderWidth: 1,
+    marginTop: 5,
+    alignSelf: "center",
+    paddingHorizontal: 10,
+  },
+});
 export default ProposLivre2;
