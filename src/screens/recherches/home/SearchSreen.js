@@ -87,11 +87,11 @@ const SearchScreen = ({ route }) => {
       );
   };
   const onSearch = async () => {
-    let result = await getToken();
+    let token = await getToken();
     //console.log(result);
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
-    myHeaders.append("Authorization", "Token " + result);
+    myHeaders.append("Authorization", "Token " + token);
     fetch(API_SERVER + "/api/livres?search=" + search, {
       headers: myHeaders,
     })
@@ -123,11 +123,11 @@ const SearchScreen = ({ route }) => {
     setCollege(true);
   };
   const getClasse = async (x) => {
-    let result = await getToken();
+    let token = await getToken();
     //console.log(result);
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
-    myHeaders.append("Authorization", "Token " + result);
+    myHeaders.append("Authorization", "Token " + token);
     fetch(API_SERVER + "/api/livres/?search=" + x)
       .then((res) => res.json())
       .then((resJson) => {
@@ -184,38 +184,10 @@ const SearchScreen = ({ route }) => {
             }}
           >
             <Pressable
-              onPress={() =>
-                navigation.navigate("prop_livre", {
-                  item: data,
-                  navigation: navigation,
-                })
-              }
-            >
-              <Text
-                style={{
-                  fontSize: 16,
-                  alignSelf: "center",
-                }}
-              >
-                Proposez à Ecolux la prise en charge de votre livre
-              </Text>
-            </Pressable>
-            </View>
-            <View
-            style={{
-              alignSelf: "center",
-              width: 150,
-              height: 30,
-              margin: 20,
-              backgroundColor: "#4CD4FF",
-            }}
-          >
-            <Pressable
-              onPress={() =>
-                navigation.navigate("profile", {
-                  navigation: navigation,
-                })
-              }
+              onPress={navigation.navigate("prop_livre", {
+                item: data,
+                navigation: navigation,
+              })}
             >
               <Text
                 style={{
@@ -235,11 +207,7 @@ const SearchScreen = ({ route }) => {
           />
         </View>
       )}
-      <Footer
-        onPrevious={onPrevious}
-        onNext={onNext}
-        page={page}
-      />
+      <Footer onPrevious={onPrevious} onNext={onNext} page={page} />
     </View>
   );
 };

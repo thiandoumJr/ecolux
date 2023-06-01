@@ -23,26 +23,27 @@ const ProposLivre2 = ({ navigation }) => {
   const [est_corrige, setEstCorrige] = useState(false);
   const [maison_edition, setMaisonEdition] = useState("");
   const [auteurs, setAuteurs] = useState("");
-  const [date_publication, setDatePublication] = useState("");
+  // const [date_publication, setDatePublication] = useState("");
   const [completude, setCompletude] = useState("completude");
 
   const handle = async () => {
-    let result = await getToken();
+    var dataObj = {}
+    dataObj.nom = nom,
+    dataObj.aliases = aliases,
+    dataObj.maison_edition = maison_edition,
+    dataObj.auteurs = auteurs,
+    dataObj.matieres = matieres,
+    dataObj.classes = classes
+    console.log(dataObj)
+    let token = await getToken();
     try {
-      const response = await fetch(API_SERVER + "/api/livres/", {
+      await fetch(API_SERVER + "/api/livres/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Token " + result,
+          Authorization: "Token " + token,
         },
-        body: JSON.stringify({
-          nom,
-          aliases,
-          nbre_pages,
-          maison_edition,
-          auteurs,
-          date_publication,
-        }),
+        body: dataObj,
       })
         .then((response) => response.json())
         .then((result) => {
@@ -51,7 +52,8 @@ const ProposLivre2 = ({ navigation }) => {
             navigation: navigation,
             id_livre: result.id,
         });
-      });
+      })
+      .catch((error) => console.log(error));
     } catch (error) {
       console.error("Error nb chapitre :", error);
     }
@@ -328,12 +330,12 @@ const ProposLivre2 = ({ navigation }) => {
             />
             <Label text="Date de publication" />
             {/* <Input username={date_publication} setUsername={setDatePublication} /> */}
-            <TextInput
+            {/* <TextInput
               style={styles.inpt}
               defaultValue={date_publication}
               placeholder="Date Publication"
               onChangeText={setDatePublication}
-            />
+            /> */}
           </View>
           <View
             style={{
