@@ -13,16 +13,21 @@ import Footer from "../../../components/footer/Footer";
 import List from "../../../components/list/List";
 import Search from "../../../components/search/Search";
 
-const SearchScreen = ({ route }) => {
+const SearchScreen = ({ navigation }) => {
   const [data, setData] = useState([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState([]);
   const [isLoading, setIsloading] = useState(false);
   const [lycee, setLycee] = useState(true);
   const [college, setCollege] = useState(true);
-  const navigation = useNavigation();
   const niveauColleges = [3, 4, 5, 6];
   const niveauLyces = ["premiere", "seconde", "terminal"];
+
+  useEffect(() => {
+    setIsloading(true);
+    onSearch();
+    return () => {};
+  }, []);
 
   const RenderMessage = () => {
     if (lycee && college)
@@ -104,11 +109,7 @@ const SearchScreen = ({ route }) => {
       .catch(console.error)
       .finally(() => setIsloading(false));
   };
-  useEffect(() => {
-    setIsloading(true);
-    onSearch();
-    return () => {};
-  }, []);
+
 
   const getLycee = () => {
     setLycee(false);
@@ -184,10 +185,10 @@ const SearchScreen = ({ route }) => {
             }}
           >
             <Pressable
-              onPress={navigation.navigate("prop_livre", {
+              onPress={() => {navigation.navigate("prop_livre", {
                 item: data,
-                navigation: navigation,
-              })}
+                navigation: navigation
+              })}}
             >
               <Text
                 style={{
@@ -202,12 +203,12 @@ const SearchScreen = ({ route }) => {
           <List
             data={data}
             searchPhrase={search}
-            navigation={navigation}
             label="chapitre"
+            navigation={navigation}
           />
         </View>
       )}
-      <Footer onPrevious={onPrevious} onNext={onNext} page={page} />
+              <Footer onPrevious={onPrevious} onNext={onNext} page={page} />
     </View>
   );
 };
