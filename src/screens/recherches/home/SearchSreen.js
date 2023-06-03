@@ -87,11 +87,11 @@ const SearchScreen = ({ route }) => {
       );
   };
   const onSearch = async () => {
-    let token = await getToken();
+    let to = await getToken();
     //console.log(result);
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
-    myHeaders.append("Authorization", "Token " + token);
+    myHeaders.append("Authorization", "Token " + to);
     fetch(API_SERVER + "/api/livres?search=" + search, {
       headers: myHeaders,
     })
@@ -123,11 +123,11 @@ const SearchScreen = ({ route }) => {
     setCollege(true);
   };
   const getClasse = async (x) => {
-    let token = await getToken();
+    let to = await getToken();
     //console.log(result);
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
-    myHeaders.append("Authorization", "Token " + token);
+    myHeaders.append("Authorization", "Token " + to);
     fetch(API_SERVER + "/api/livres/?search=" + x)
       .then((res) => res.json())
       .then((resJson) => {
@@ -184,10 +184,10 @@ const SearchScreen = ({ route }) => {
             }}
           >
             <Pressable
-              onPress={navigation.navigate("prop_livre", {
+              onPress={() => {navigation.navigate("prop_livre", {
                 item: data,
                 navigation: navigation,
-              })}
+              })}}
             >
               <Text
                 style={{
