@@ -1,17 +1,16 @@
 //import liraries
+import { AntDesign } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
   FlatList,
   SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { AntDesign } from "@expo/vector-icons";
-import Header from "../../../components/header/Header";
-import FastSearch from "../../../components/in-chap/FastSearch";
 import HeaderCorr from "../../../components/header/HeaderCorr";
+import FastSearch from "../../../components/in-chap/FastSearch";
 
 // create a component
 const ChapitreScreen = ({ route, navigation }) => {
@@ -20,6 +19,7 @@ const ChapitreScreen = ({ route, navigation }) => {
   const [itemHeader, setItemHeader] = useState(item);
   const [itemCh, setItemCh] = useState(item);
   const [itemExo, setItemExo] = useState(item);
+  const [nbreExo, setNbreExo] = useState(0);
   const data = item.chapitres;
   const [countC, setCountC] = useState(0);
   const [countE, setCountE] = useState(0);
@@ -29,6 +29,7 @@ const ChapitreScreen = ({ route, navigation }) => {
   const onPlusE = () => setCountE(countE + 1);
   const onMoinsE = () => setCountE(countE - 1);
   const onSearch1 = () => setIndexChecked(countC);
+  console.log(data);
   //const exos = item.chapitres[item.chapitres[item.id].id].exos;
   if (item.chapitres[0] == undefined) {
     return (
@@ -52,10 +53,10 @@ const ChapitreScreen = ({ route, navigation }) => {
     <TouchableOpacity
       onPress={() => {
         setItemCh(item);
-        setExos(item.exos);
+        //setExos(item.exos);
         setIndexChecked(item.id);
-        {indexChecked == item.id?
-        setItemExo(item.exos[indexChecked]):null
+        {
+          indexChecked == item.id ? setItemExo(item.exos[indexChecked]) : null;
         }
       }}
     >
@@ -94,11 +95,16 @@ const ChapitreScreen = ({ route, navigation }) => {
     </TouchableOpacity>
   );
   const ItemExo = ({ item, navigation }) => (
-    <TouchableOpacity onPress={() =>
-      navigation.navigate("propos", {
-        item: item, item2: itemHeader, item3: itemCh, item4: itemExo
-      })
-    }>
+    <TouchableOpacity
+      onPress={() =>
+        navigation.navigate("propos", {
+          item: item,
+          item2: itemHeader,
+          item3: itemCh,
+          item4: itemExo,
+        })
+      }
+    >
       <View style={[styles.item]}>
         <View style={styles.content}>
           {item != undefined ? (
@@ -121,6 +127,15 @@ const ChapitreScreen = ({ route, navigation }) => {
   };
   const renderExo = ({ item }) => {
     return <ItemExo item={item} navigation={navigation} />;
+  };
+
+  const chaps = [];
+
+  const Render = () => {
+    for (let index = 0; index < nbre_chapitre; index++) {
+      chaps.push(<Item key={index} index={index} nbreExo={nbreExo} />);
+    }
+    return chaps;
   };
 
   return (

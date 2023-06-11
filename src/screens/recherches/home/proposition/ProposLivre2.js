@@ -43,7 +43,14 @@ const ProposLivre2 = ({ navigation }) => {
           "Content-Type": "application/json",
           Authorization: "Token " + token,
         },
-        body: dataObj,
+        body: JSON.stringify({
+          nom: nom,
+          aliases: aliases,
+          maison_edition: maison_edition,
+          auteurs: auteurs,
+          matieres: matieres,
+          classes: classes      
+        })
       })
         .then((response) => response.json())
         .then((result) => {

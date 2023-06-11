@@ -1,13 +1,8 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  Pressable,
-} from "react-native";
-import React from "react";
 import { AntDesign } from "@expo/vector-icons";
+import React from "react";
+import {
+  Pressable, StyleSheet, Text, TouchableOpacity, View
+} from "react-native";
 import { blue } from "../../../assets/constants";
 
 const HeaderPropos1 = ({ item, navigation }) => {

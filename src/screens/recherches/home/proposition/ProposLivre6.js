@@ -7,31 +7,35 @@ const ProposLivre6 = ({ route, navigation }) => {
   const { id_livre } = route.params;
   const [nbre_chapitres, setNbChap] = useState(0);
   
+  // console.log(nbre_chapitres)
+  // console.log(nbre_chapitres+2)
+
   const handle = async () => {
-    let result = await getToken();
+    let token = await getToken();
+    console.log(nbre_chapitres)
     try {
-      const response = await fetch(
-        API_SERVER + "/api/livres/" + id_livre + "/",
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Token " + result,
-          },
-          body: JSON.stringify({
-            nbre_chapitres,
-          }),
-        }
-      )
-        .then((response) => response.json())
-        .then((result) => {
-          console.log(result);
-        });
+      // const response = await fetch(
+      //   API_SERVER + "/api/livres/" + id_livre + "/",
+      //   {
+      //     method: "PUT",
+      //     headers: {
+      //       "Content-Type": "application/json",
+      //       Authorization: "Token " + token,
+      //     },
+      //     body: JSON.stringify({
+      //       nbre_chapitres: Number(nbre_chapitres),
+      //     }),
+      //   }
+      // )
+      //   .then((response) => response.json())
+      //   .then((result) => {
+      //     console.log(result);
+      //   });
       navigation.navigate("prop_livre7", {
-        navigation: navigation,
-        nbre_chap: nbre_chapitres,
-        id_livre: id_livre
-      });
+      navigation: navigation,
+      id_livre: id_livre,
+      nbre_chapitre: nbre_chapitres,
+    });
     } catch (error) {
       console.error("Error nb chapitre :", error);
     }
@@ -50,12 +54,7 @@ const ProposLivre6 = ({ route, navigation }) => {
           backgroundColor: "#E8E8E8",
         }}
       >
-        <Text
-          style={{
-            fontWeight: "900",
-            fontSize: 20,
-          }}
-        >
+        <Text style={{ fontWeight: "900", fontSize: 20 }}>
           Squelette du livre
         </Text>
         <Text
@@ -68,13 +67,12 @@ const ProposLivre6 = ({ route, navigation }) => {
           du livre ?
         </Text>
         <View style={{ flexDirection: "row", justifyContent: "center" }}>
-          {/* <Input nbre_chapitres={nbre_chapitres} setNbChap={setNbChap} /> */}
           <TextInput
             defaultValue={nbre_chapitres}
             onChangeText={setNbChap}
             placeholder="0"
             style={styles.inpt}
-            keyboardType = 'numeric'
+            keyboardType="numeric"
             maxLength={2}
           />
           <Text style={{ marginLeft: 10, marginTop: 15 }}>Chapitres</Text>

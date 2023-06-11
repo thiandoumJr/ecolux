@@ -137,34 +137,34 @@ const SearchScreen = ({ navigation }) => {
         setPage(resJson);
       });
   };
-  const onNext = () => {
-    if (page.next == null) {
-    } else {
-      fetch(page.next)
-        .then((res) => res.json())
-        .then((resJson) => {
-          //console.log(resJson);
-          setPage(resJson);
-          setData(resJson.results);
-        })
-        .catch(console.error)
-        .finally(() => setIsloading(false));
-    }
-  };
-  const onPrevious = () => {
-    if (page.previous == null) {
-    } else {
-      fetch(page.previous)
-        .then((res) => res.json())
-        .then((resJson) => {
-          console.log(resJson);
-          setPage(resJson);
-          setData(resJson.results);
-        })
-        .catch(console.error)
-        .finally(() => setIsloading(false));
-    }
-  };
+  // const onNext = () => {
+  //   if (page.next == null) {
+  //   } else {
+  //     fetch(page.next)
+  //       .then((res) => res.json())
+  //       .then((resJson) => {
+  //         //console.log(resJson);
+  //         setPage(resJson);
+  //         setData(resJson.results);
+  //       })
+  //       .catch(console.error)
+  //       .finally(() => setIsloading(false));
+  //   }
+  // };
+  // const onPrevious = () => {
+  //   if (page.previous == null) {
+  //   } else {
+  //     fetch(page.previous)
+  //       .then((res) => res.json())
+  //       .then((resJson) => {
+  //         console.log(resJson);
+  //         setPage(resJson);
+  //         setData(resJson.results);
+  //       })
+  //       .catch(console.error)
+  //       .finally(() => setIsloading(false));
+  //   }
+  // };
 
   return (
     <View style={styles.container}>
@@ -175,31 +175,24 @@ const SearchScreen = ({ navigation }) => {
         <ActivityIndicator style={{ justifyContent: "center" }} />
       ) : (
         <View>
-          <View
-            style={{
-              alignSelf: "center",
-              width: 150,
-              height: 30,
-              marginTop: 40,
-              backgroundColor: "#4CD4FF",
-            }}
-          >
             <Pressable
-              onPress={() => {navigation.navigate("prop_livre", {
+              onPress={() => navigation.navigate("prop_livre", {
                 item: data,
                 navigation: navigation
-              })}}
+              })}
+              style={{borderBottomWidth: 2}}
             >
               <Text
                 style={{
                   fontSize: 16,
                   alignSelf: "center",
+                  marginBottom: 15,
+                
                 }}
               >
                 Proposez à Ecolux la prise en charge de votre livre
               </Text>
             </Pressable>
-          </View>
           <List
             data={data}
             searchPhrase={search}
@@ -208,7 +201,7 @@ const SearchScreen = ({ navigation }) => {
           />
         </View>
       )}
-              <Footer onPrevious={onPrevious} onNext={onNext} page={page} />
+    {/* <Footer onPrevious={onPrevious} onNext={onNext} page={page} /> */}
     </View>
   );
 };

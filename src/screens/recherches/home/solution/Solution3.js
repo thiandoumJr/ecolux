@@ -89,7 +89,7 @@ const Solution3 = ({ route, navigation }) => {
       tab.push(formData);
     });
     for (let index = 0; index < tab.length; index++) {
-      const response = await fetch(`${API_SERVER}/api/photos/`, {
+      const response = await fetch(`${API_SERVER}/api/corrections/`, {
         method: "POST",
         headers: {
           "Content-Type": "multipart/form-data",

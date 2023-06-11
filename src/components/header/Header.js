@@ -39,7 +39,7 @@ const Header = ({ item, navigation }) => {
           {item.nom != null ? item.nom : "inconnu"}
         </Text>
         <Text numberOfLines={1} style={[styles.normalText]}>
-          {item.matieres[0] != undefined ? item.matieres[0].nom : "inconnu"}
+          {item.matieres != null ? item.matieres : "inconnu"}
         </Text>
       </View>
       <View>
@@ -56,7 +56,7 @@ const Header = ({ item, navigation }) => {
           2000
         </Text>
         <Text numberOfLines={1} style={styles.normalText}>
-          {item.classes[0] != undefined ? item.classes[0].aliases : "inconnu"}
+          {item.classes != null ? item.classes : "inconnu"}
         </Text>
       </View>
     </SafeAreaView>

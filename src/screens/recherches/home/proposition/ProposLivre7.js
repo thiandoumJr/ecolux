@@ -11,10 +11,11 @@ import { API_SERVER, getToken } from "../../../../../assets/constants";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 
 const ProposLivre7 = ({ route, navigation }) => {
-  const { nbre_chap, id_livre } = route.params;
+  const { nbre_chapitre, id_livre } = route.params;
+  console.log(nbre_chapitre);
+  console.log(id_livre);
 
-
-  let nbreExo = {}
+  let nbreExo = {};
 
   const __saveExos = async () => {
     // setIsLoading(true);
@@ -22,41 +23,37 @@ const ProposLivre7 = ({ route, navigation }) => {
 
     const chapitres = [];
 
-    for(let key in nbreExo) {
-      chapitres.push(
-        {
-          titre: "Chapitre " + (Number(key) + 1 ),
-          nbre_exos: nbreExo[key],
-        }
-      )
+    for (let key in nbreExo) {
+      chapitres.push({
+        titre: "Chapitre " + (Number(key) + 1),
+        nbre_exos: nbreExo[key],
+      });
     }
 
     try {
-        console.log(chapitres);
-        const response = await fetch(
-          API_SERVER + "/api/livres/" + id_livre + "/",
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: "Token " + token,
-            },
-            body: {
-              chapitres
-            },
-          }
-        )
+      const response = await fetch(
+        API_SERVER + "/api/livres/" + id_livre + "/",
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Token " + token,
+          },
+          body: JSON.stringify({
+            chapitres: chapitres
+          })
+        }
+      );
 
-        const responseBody = await response.json();
-        console.log("File uploaded successfully:", responseBody);
+      const responseBody = await response.json();
+      console.log("File uploaded successfully:", responseBody);
       alert("upload successfully");
       //navigation.goBack();
     } catch (error) {
-      console.log(error)
+      console.log(error);
       alert("impossible de se connecter au serveur");
     }
   };
-
 
   //   try {
   //     for (let key in nbreExo) {
@@ -84,10 +81,6 @@ const ProposLivre7 = ({ route, navigation }) => {
   //   }
   // };
 
-
-
-
-
   const Entete = () => {
     return (
       <View
@@ -104,7 +97,7 @@ const ProposLivre7 = ({ route, navigation }) => {
     );
   };
   const Item = ({ index, nbreExo }) => {
-    const [number, setNumber] = useState('');
+    const [number, setNumber] = useState("");
 
     return (
       <View
@@ -128,15 +121,11 @@ const ProposLivre7 = ({ route, navigation }) => {
                 alignSelf: "center",
                 paddingHorizontal: 10,
               }}
-              keyboardType = 'numeric'
+              keyboardType="numeric"
               maxLength={2}
-              onChangeText={ 
-                (text) => {
-
-                  if(parseInt(text))
-                  nbreExo[index] = parseInt(text);
-                }
-              }
+              onChangeText={(text) => {
+                if (parseInt(text)) nbreExo[index] = parseInt(text);
+              }}
             />
           </View>
           <View style={{ marginTop: 10, marginLeft: 10 }}>
@@ -154,11 +143,8 @@ const ProposLivre7 = ({ route, navigation }) => {
   }, []);
 
   const Render = () => {
-    for (let index = 0; index < nbre_chap; index++) {
-
-      chaps.push(
-        <Item key={index} index={index} nbreExo={nbreExo} />
-      );
+    for (let index = 0; index < nbre_chapitre; index++) {
+      chaps.push(<Item key={index} index={index} nbreExo={nbreExo} />);
     }
     return chaps;
   };
@@ -205,9 +191,7 @@ const ProposLivre7 = ({ route, navigation }) => {
               justifyContent: "center",
             }}
           >
-            <Pressable
-              onPress={__saveExos}
-            >
+            <Pressable onPress={__saveExos}>
               <Text style={{ fontSize: 15, textAlign: "center" }}>
                 Finaliser
               </Text>

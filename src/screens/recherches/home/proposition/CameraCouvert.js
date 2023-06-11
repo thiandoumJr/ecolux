@@ -16,7 +16,7 @@ const CameraCouvert = ({ route, navigation }) => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [capturedImage, setCapturedImage] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
-console.log(id_livre)
+console.log("camera couvert "+ id_livre)
   const __retakePicture = () => {
     setCapturedImage(null);
     setPreviewVisible(false);
@@ -30,19 +30,22 @@ console.log(id_livre)
     const formData = new FormData();
 
     let path = capturedImage.uri.split("/");
+    //let nom = path[path.length - 1];
+    console.log(capturedImage)
 
     formData.append("couverture", {
       uri: capturedImage.uri,
       type: "image/jpeg",
-      name: path[path.length - 1],
+      name: "cgggg.jpg"
     });
+    console.log(formData);
 
     try {
       const response = await fetch(API_SERVER+"/api/livres/"+id_livre+"/", {
         method: "PUT",
         headers: {
           "Content-Type": "multipart/form-data",
-          Authorization: "token " + token,
+          "Authorization": "token " + token,
         },
         body: formData
       })

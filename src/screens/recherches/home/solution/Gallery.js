@@ -78,7 +78,7 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
     });
     try {
       for (let index = 0; index < tab.length; index++) {
-        const response = await fetch(`${API_SERVER}/api/photos/`, {
+        const response = await fetch(`${API_SERVER}/api/corrections/`, {
           method: "POST",
           headers: {
             "Content-Type": "multipart/form-data",

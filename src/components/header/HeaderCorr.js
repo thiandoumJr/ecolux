@@ -37,7 +37,7 @@ const HeaderCorr = ({ item, navigation }) => {
           {item.nom != null ? item.nom : "inconnu"}
         </Text>
         <Text numberOfLines={1} style={[styles.normalTextH]}>
-          {item.matieres[0] != undefined ? item.matieres[0].nom : "inconnu"}
+          {item.matieres != null ? item.matieres : "inconnu"}
         </Text>
       </View>
       <View>
@@ -54,7 +54,7 @@ const HeaderCorr = ({ item, navigation }) => {
           2000
         </Text>
         <Text numberOfLines={1} style={styles.right}>
-          {item.classes[0] != undefined ? item.classes[0].aliases : "inconnu"}
+          {item.classes != null ? item.classes : "inconnu"}
         </Text>
       </View>
     </View>
