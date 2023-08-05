@@ -1,5 +1,5 @@
 import Checkbox from "expo-checkbox";
-import React, { useState } from "react";
+import React, {useContext,  useState } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -9,12 +9,16 @@ import {
   ScrollView,
   Image,
 } from "react-native";
-import HeaderProfile from "../../../components/header/HeaderProfile";
-import HeaderPropos1 from "../../../components/header/HeaderPropos1";
-import StarRating from "../../../components/star/StarRating";
+import StarRating from "../../components/star/StarRating";
+import { API_SERVER, idProf, idStudent } from "../../../assets/constants";
+import { AuthContext } from "../../navigation/index";
 
-const Profile = ({ navigation }) => {
-  const [username, setUsername] = useState("sjjsshjssjsjjjhhhgg");
+const ProfileScreen = ({ navigation }) => {
+  const {userData, setUserData} = useContext(AuthContext);
+  return (<Text style={{ fontSize: 16, fontWeight: "bold", marginTop: 5 }}>Mon profil</Text>)
+
+};
+ /* const [username, setUsername] = useState("sjjsshjssjsjjjhhhgg");
 
   const Label = ({ text }) => {
     return (
@@ -68,14 +72,15 @@ const Profile = ({ navigation }) => {
       </View>
     );
   };
+
+
   return (
     <ScrollView>
       <View>
-        <HeaderProfile navigation={navigation} />
         <View style={styles.imagediv}>
           <Image
             style={styles.image}
-            source={require("../../../../assets/adaptive-icon.png")}
+            source={require("../../../assets/adaptive-icon.png")}
             resizeMode="cover"
           />
         </View>
@@ -193,10 +198,14 @@ const Profile = ({ navigation }) => {
             </Text>
           </View>
         </View>
-      </View>
+        </View> ) 
+        <Text>Mon profil</Text>
     </ScrollView>
   );
 };
+
+*/
+
 const styles = StyleSheet.create({
   imagediv: {
     marginLeft: 25,
@@ -217,4 +226,4 @@ const styles = StyleSheet.create({
     borderRadius: 80,
   },
 });
-export default Profile;
+export default ProfileScreen;

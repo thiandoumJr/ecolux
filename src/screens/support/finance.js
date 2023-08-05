@@ -108,7 +108,7 @@ const FinanceScreen = () => {
                 <Text style={{fontSize: 20, fontWeight: "bold"}}>  Soutenir financièrement</Text>
             </View>
             <View style={styles.panel}>
-                <Text style={{fontSize: 16}}>Votre soutien permettra à Ecolux: {"\n"}de payer ses charges de fonctionnement, {"\n"}d’améliorer ses services à la communauté, {"\n"}de soutenir ses créateurs et leurs autres projets.</Text> 
+                <Text style={{fontSize: 16}}>Votre soutien permettra à Ecolux: {"\n"}de payer ses charges de fonctionnement, d’améliorer ses services à la communauté et de soutenir ses créateurs.</Text> 
                 <View style={styles.panelContent}>
                     <TouchableOpacity onPress={() => {setMoney(0)}}>
                         <Ionicons name="refresh-outline" color="black" size={25}/>
@@ -126,12 +126,11 @@ const FinanceScreen = () => {
                     <Button onPress={()=>{isGoodMoney("add") && setMoney(Number(money) + 200)}} title="200 FCFA" color="gray"/>
                     <Button onPress={()=>{isGoodMoney("add") && setMoney(Number(money) + 500)}} title="500 FCFA" color="gray"/>
                     <Button onPress={()=>{isGoodMoney("add") && setMoney(Number(money) + 1000)}} title="1000 FCFA" color="gray"/>
-                    <Button onPress={()=>{isGoodMoney("add") && setMoney(Number(money) + 5000)}} title="5000 FCFA" color="gray"/>
             </View>
             <View style={styles.buttonGroup}>
+                    <Button onPress={()=>{isGoodMoney("add") && setMoney(Number(money) + 2000)}} title="2000 FCFA" color="gray"/>
+                    <Button onPress={()=>{isGoodMoney("add") && setMoney(Number(money) + 5000)}} title="5000 FCFA" color="gray"/>
                     <Button onPress={()=>{isGoodMoney("add") && setMoney(Number(money) + 10000)}} title="10 000 FCFA" color="gray"/>
-                    <Button onPress={()=>{isGoodMoney("add") && setMoney(Number(money) + 100000)}} title="100 000 FCFA" color="gray"/>
-                    <Button onPress={()=>{isGoodMoney("add") && setMoney(Number(money) + 1000000)}} title="1 000 000 FCFA" color="gray"/>
             </View>
         </View>
     );
