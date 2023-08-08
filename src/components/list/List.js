@@ -6,11 +6,11 @@ import {
   SafeAreaView,
   Image,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
 } from "react-native";
 
 const Item = ({ item, navigation, label, token }) => (
-  <TouchableOpacity
+  <Pressable
     onPress={() =>
       navigation.navigate(label, {
         item: item,
@@ -44,7 +44,7 @@ const Item = ({ item, navigation, label, token }) => (
         > {item.classes[0] != undefined? item.classes[0].nom: "inconnu"}</Text>
       </View>
     </View>
-  </TouchableOpacity>
+  </Pressable>
 );
 
 // the filter
@@ -74,10 +74,8 @@ const List = ({ searchPhrase, data, navigation, label, token }) => {
 };
 const styles = StyleSheet.create({
   image: {
-    width: 100,
-    height: 100,
-    borderRadius: 19,
-    padding: 20,
+    width: 110,
+    height: 150
   },
   normalText: {
     fontSize: 18,
