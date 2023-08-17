@@ -1,8 +1,4 @@
-import {
-  NavigationContainer,
-  useNavigation,
-  useRoute,
-} from "@react-navigation/native";
+import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -30,13 +26,19 @@ import ProposLivre6 from "../screens/recherches/home/proposition/ProposLivre6";
 import ProposLivre7 from "../screens/recherches/home/proposition/ProposLivre7";
 import RetourCorrect from "../screens/recherches/home/RetourCorrect";
 import SearchScreen from "../screens/recherches/home/SearchSreen";
-import Signup from "../screens/recherches/home/Signup";
 import Solution1 from "../screens/recherches/home/solution/Solution1";
 import Solution2 from "../screens/recherches/home/solution/Solution2";
 import Solution3 from "../screens/recherches/home/solution/Solution3";
 import SupportScreen from "../screens/support/index";
 import FinanceScreen from "../screens/support/finance";
 import CameraCouvert from "../screens/recherches/home/proposition/CameraCouvert";
+import Etape1 from "../screens/salleDesProfs/candidature/Etape1";
+import Photo from "../screens/salleDesProfs/candidature/Photo";
+import Etape2 from "../screens/salleDesProfs/candidature/Etape2";
+import Etape3 from "../screens/salleDesProfs/candidature/Etape3";
+import Etape4 from "../screens/salleDesProfs/candidature/Etape4";
+import Etape5 from "../screens/salleDesProfs/candidature/Etape5";
+import Etape6 from "../screens/salleDesProfs/candidature/Etape6";
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -45,6 +47,13 @@ const AuthContext = React.createContext();
 const LivreStack = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="profil_prof1" component={Etape1} />
+      <Stack.Screen name="profil_prof2" component={Etape2} />
+      <Stack.Screen name="profil_prof3" component={Etape3} />
+      <Stack.Screen name="profil_prof4" component={Etape4} />
+      <Stack.Screen name="profil_prof5" component={Etape5} />
+      <Stack.Screen name="profil_prof6" component={Etape6} />
+
       <Stack.Screen name="login" component={Login} />
       <Stack.Screen name="rechercher" component={SearchScreen} />
       <Stack.Screen name="chapitre" component={ChapitreScreen} />
@@ -70,6 +79,7 @@ const LivreStack = () => {
       <Stack.Screen name="prop_livre6" component={ProposLivre6} />
       <Stack.Screen name="prop_livre7" component={ProposLivre7} />
       <Stack.Screen name="cam_couv" component={CameraCouvert} />
+      <Stack.Screen name="photo_nin" component={Photo} />
     </Stack.Navigator>
   );
 };
