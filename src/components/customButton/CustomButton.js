@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Text, StyleSheet, TouchableOpacity } from "react-native";
 
 const CustomButton = ({
   onPress,
@@ -12,8 +12,8 @@ const CustomButton = ({
   onPressIn,
 }) => {
   return (
-    <Pressable
-    disabled={disabled}
+    <TouchableOpacity
+      disabled={disabled}
       onPress={onPress}
       onPressOut={onPressOut}
       onPressIn={onPressIn}
@@ -32,22 +32,17 @@ const CustomButton = ({
       >
         {text}
       </Text>
-    </Pressable>
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     width: "25%",
-
-    padding: 5,
     marginVertical: 5,
-
     alignItems: "center",
     borderRadius: 5,
-
     justifyContent: "center",
-
   },
 
   container_PRIMARY: {

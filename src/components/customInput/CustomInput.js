@@ -1,8 +1,7 @@
-import { View, StyleSheet, TextInput, Text } from "react-native";
+import { StyleSheet, TextInput } from "react-native";
 
 const CustomInput = ({ value='', onChange, placeholder, secureTextEntry }) => {
   return (
-    <View style={[styles.container]}>
       <TextInput
         placeholder={placeholder}
         value={value}
@@ -10,15 +9,14 @@ const CustomInput = ({ value='', onChange, placeholder, secureTextEntry }) => {
         secureTextEntry={secureTextEntry}
         style={styles.input}
       />
-    </View>
   );
 };
 const styles = StyleSheet.create({
-  container: {
-    width: "67%",
+  input: {
+    width: "72%",
     backgroundColor: "white",
 
-    borderColor: "#e8e8e8",
+    borderColor: "black",
     borderWidth: 1,
     borderRadius: 6,
 
@@ -33,8 +31,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.76,
     shadowRadius: 11.14,
     elevation: 17,
-  },
-  input: {
     fontSize: 20,
     
   },
