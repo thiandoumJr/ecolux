@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { API_SERVER, getToken } from "../../../../assets/constants";
 
-const Etape1 = ({ navigation }) => {
+const Etape1 = ({navigation}) => {
   const [nom, setNom] = useState("");
   const [prenom, setPrenom] = useState("");
   const [birthday, setBirthday] = useState("");
@@ -23,7 +23,8 @@ const Etape1 = ({ navigation }) => {
   const [nin, setNin] = useState("");
 
   const handle = async () => {
-    let token = await getToken();
+
+    //let token = await getToken();
     try {
       await fetch(API_SERVER + "/apis/profs/", {
         method: "POST",
@@ -44,15 +45,16 @@ const Etape1 = ({ navigation }) => {
         .then((response) => response.json())
         .then((result) => {
           console.log(result.id);
-          navigation.navigate('profil_prof2', {
-            navigation: navigation,
-            id_candidat: result.id,
-          });
+          navigation.navigate('profil_prof2');
         })
         .catch((error) => console.log(error));
     } catch (error) {
       console.error("Error nb chapitre :", error);
+    }finally{
+      console.log("Finished")
+    navigation.navigate('profil_prof2');
     }
+
   };
   const Liste = () => {
     return (
@@ -199,7 +201,7 @@ const Etape1 = ({ navigation }) => {
             <View>
               <TouchableOpacity
                 style={{ flexDirection: "row" }}
-                onPress={() => navigation.navigate("photo_nin")}
+                //onPress={() => navigation.navigate("photo_nin")}
               >
                 <View style={{ marginRight: 25 }}>
                   <Entypo name="camera" size={45} color="black" />

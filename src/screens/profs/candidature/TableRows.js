@@ -1,13 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import { AntDesign } from "@expo/vector-icons";
 
-const TableRows = ({ rowsData, deleteTableRows, handleChange }) => {
+const TableRows = ({ categorieData, rowsData, deleteTableRows, handleChange, matiereData }) => {
+  const matierePickerItems = matiereData.map(item => (
+    <Picker.Item key={item.aliases} label={item.nom} value={item.aliases} />
+  ));
+
+  const categoriePickerItems = categorieData.map(item => (
+    <Picker.Item key={item.rang} label={item.nom} value={item.nom} />
+  ));
+
   return (
     <View>
       {rowsData.map((data, index) => {
-        const { categorie, matiere } = data;
+        const { categorie, matiere } = data
         return (
           <View key={index} style={{ flexDirection: "row" }}>
             <View style={{ marginHorizontal: 5 }}>
@@ -19,13 +27,9 @@ const TableRows = ({ rowsData, deleteTableRows, handleChange }) => {
                     width: 140,
                   }}
                   mode="dialog"
-                  onValueChange={(itemValue) =>
-                    handleChange(index, "categorie", itemValue)
-                  }
+                  onValueChange={itemValue => handleChange(index, "categorie", itemValue)}
                 >
-                  <Picker.Item label="Categorie" value="" />
-                  <Picker.Item label="Science" value="science" />
-                  <Picker.Item label="Litterature" value="litterature" />
+                  {categoriePickerItems}
                 </Picker>
               </View>
             </View>
@@ -38,17 +42,9 @@ const TableRows = ({ rowsData, deleteTableRows, handleChange }) => {
                     width: 135,
                   }}
                   mode="dialog"
-                  onValueChange={(itemValue) =>
-                    handleChange(index, "matiere", itemValue)
-                  }
+                  onValueChange={itemValue => handleChange(index, "matiere", itemValue)}
                 >
-                  <Picker.Item label="Matiere" value="" />
-                  <Picker.Item label="Francais" value="fr" />
-                  <Picker.Item label="Anglais" value="ang" />
-                  <Picker.Item label="HG" value="hg" />
-                  <Picker.Item label="SVT" value="svt" />
-                  <Picker.Item label="Mathematique" value="math" />
-                  <Picker.Item label="Sciences Physiques" value="pc" />
+                  {matierePickerItems}
                 </Picker>
               </View>
             </View>

@@ -3,97 +3,58 @@ import { Picker } from "@react-native-picker/picker";
 
 import * as ImagePicker from "expo-image-picker";
 import { FormData } from "formdata-node";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   Text, View
 } from "react-native";
-import { API_SERVER, blue, getToken } from "../../../../assets/constants";
+import { API_SERVER, getToken } from "../../../../assets/constants";
 import TableRows from "./TableRows";
 
-
-/* const TableRows = ({ rowsData, deleteTableRows, handleChange }) => {
-  return (
-    <View>
-      {rowsData.map((data, index) => {
-        const { categorie, matiere } = data;
-        return (
-          <View style={{ flexDirection: "row" }}>
-            <View style={{ marginHorizontal: 5 }}>
-              <View style={{ borderWidth: 1, marginTop: 5 }}>
-                <Picker
-                  selectedValue={categorie}
-                  style={{
-                    height: 35,
-                    width: 100,
-                  }}
-                  mode={"dialog"}
-                  onValueChange={(itemValue) =>
-                    handleChange(index, "categorie", itemValue)
-                  }
-                >
-                  {" "}
-                  <Picker.Item key={index + 1} label="Categorie" value="" />
-                  <Picker.Item label="Science" value="science" />
-                  <Picker.Item
-                  
-                    label="Litterature"
-                    value="litterature"
-                  />
-                </Picker>
-              </View>
-            </View>
-            <View style={{ marginHorizontal: 5 }}>
-              <View style={{ borderWidth: 1, marginTop: 5 }}>
-                <Picker
-                  selectedValue={matiere}
-                  style={{
-                    height: 35,
-                    width: 100,
-                  }}
-                  mode={"dialog"}
-                  onValueChange={(itemValue) =>
-                    handleChange(index, "matiere", itemValue)
-                  }
-                >
-                  <Picker.Item label="Matiere" value="" />
-                  <Picker.Item label="Francais" value="fr" />
-                  <Picker.Item label="Anglais" value="ang" />
-                  <Picker.Item label="HG" value="hg" />
-                  <Picker.Item label="SVT" value="svt" />
-                  <Picker.Item
-                    label="Mathematique"
-                    value="math"
-                  />
-                  <Picker.Item
-                    key='8'
-                    label="Sciences Physiques"
-                    value="pc"
-                  />
-                </Picker>
-              </View>
-            </View>
-
-            <TouchableOpacity
-              onPress={() => deleteTableRows(index)}
-              style={{ flex: 1 }}
-            >
-              <Text style={{ color: "red" }}>x</Text>
-            </TouchableOpacity>
-          </View>
-        );
-      })}
-    </View>
-  );
-}; */
-
 const Etape2 = ({ navigation, route }) => {
-  const { id_candidat } = route.params;
-  console.log("Loading" + id_candidat);
+  //const { id_candidat } = route.params;
+  //console.log("Loading " + id_candidat);
+  const [autorise, setAutorise] = useState(false);
   const [sexe, setSexe] = useState("Masculin");
   const [images, setImages] = useState([]);
+  const [categorieData, setCategorieData] = useState([]);
+  const [matiereData, setMatiereData] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [matieres, setMatieres] = useState([]);
+  const [rowsData, setRowsData] = useState([]);
+  const [categorie, setCategorie] = useState('haxe');
+
+  useEffect(() => {
+      getAllCategories();
+  }, []
+  );
+
+  const getAllCategories = async () => {
+    fetch(API_SERVER + '/api/categories/', 
+    {
+    headers: {
+      Authorization: "Token 8e5d2215e64a27e32a7d51483c55ca83bae39fc0",
+    }})
+    .then((response) => response.json())
+    .then((objectResponse) => {
+      setCategorieData(objectResponse.results)
+      //console.log(objectResponse.results);
+    })
+    .catch((error) => console.log(error));
+    fetch(API_SERVER + '/api/matieres/', 
+    {
+    headers: {
+      Authorization: "Token 8e5d2215e64a27e32a7d51483c55ca83bae39fc0",
+    }})
+    .then((response) => response.json())
+    .then((objectResponse) => {
+      setMatiereData(objectResponse.results)
+      //console.log(objectResponse.results);
+    })
+    .catch((error) => console.log(error));
+  }
 
   const __savePictures = async () => {
     const token = await getToken();
@@ -141,40 +102,27 @@ const Etape2 = ({ navigation, route }) => {
   };
 
   const handle = async () => {
-         navigation.navigate('profil_prof3', {
-            navigation: navigation,
-            //id_livre: result.id,
-          });
-    let token = await getToken();
-    // try {
-    //   await fetch(API_SERVER + "/apis/profs/", {
-    //     method: "PUT",
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //       Authorization: "Token e62655689a11b25fd7cf04e014f0db04971a9f1e",
-    //     },
-    //     body: JSON.stringify({
-    //       nom: nom,
-    //       prenom: prenom,
-    //       //birthday: birthday,
-    //       lieu_naissance: lieu,
-    //       sexe: sexe,
-    //       nin: nin,
-    //       adresse: adresse,
-    //     }),
-    //   })
-    //     .then((response) => response.json())
-    //     .then((result) => {
-    //       console.log(result.id);
-    //       // navigation.navigate('prop_livre3', {
-    //       //   navigation: navigation,
-    //       //   id_livre: result.id,
-    //       // });
-    //     })
-    //     .catch((error) => console.log(error));
-    // } catch (error) {
-    //   console.error("Error nb chapitre :", error);
-    // }
+    //let token = await getToken();
+    try {
+      await fetch(API_SERVER + "/apis/profs/1/", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Token e62655689a11b25fd7cf04e014f0db04971a9f1e",
+        },
+        body: JSON.stringify({
+          categorie: categories
+        }),
+      })
+        .then((response) => response.json())
+        .then((result) => {
+          //console.log(result.id);
+          //navigation.navigate('profil_prof3');
+        })
+        .catch((error) => console.log(error));
+    } catch (error) {
+      console.error("Error nb chapitre :", error);
+    }
   };
   const ListeEnseignant = () => {
     return (
@@ -205,17 +153,17 @@ const Etape2 = ({ navigation, route }) => {
     return (
       <View style={{ borderWidth: 1, marginTop: 5, paddingBottom: 5 }}>
         <Picker
-          selectedValue={sexe}
+          selectedValue={autorise}
           style={{
             height: 35,
             width: 280,
           }}
           mode={"dialog"}
-          onValueChange={(itemValue) => setSexe(itemValue)}
+          onValueChange={(itemValue) => setAutorise(itemValue)}
         >
           <Picker.Item label="Votre Réponse" value="" />
-          <Picker.Item label="Oui" value="oui" />
-          <Picker.Item label="Non" value="non" />
+          <Picker.Item label="Oui" value="true" />
+          <Picker.Item label="Non" value="false" />
         </Picker>
       </View>
     );
@@ -261,7 +209,6 @@ const Etape2 = ({ navigation, route }) => {
       </View>
     );
   };
-  const [rowsData, setRowsData] = useState([]);
 
   const addTableRows = () => {
     const rowsInput = {
@@ -269,6 +216,17 @@ const Etape2 = ({ navigation, route }) => {
       matiere: "",
     };
     setRowsData([...rowsData, rowsInput]);
+
+    console.log(rowsData)
+
+    // let categories = rowsData.map(x => ({ categorie}));
+    // let matieres = rowsData.map(({ matiere }) => ({ matiere }));
+//const result = myObject.items.map(x => ({ name: x.namezz, data: [x.price] }));
+
+    console.log(categories)
+    console.log(matieres)
+    // setCategories(categories);
+    // setMatieres(matieres);
   };
 
   const deleteTableRows = (index) => {
@@ -295,7 +253,7 @@ const Etape2 = ({ navigation, route }) => {
             margin: 20,
             padding: 20,
             backgroundColor: "#E8E8E8",
-            marginRight: 10 
+            marginRight: 10,
           }}
         >
           <View>
@@ -316,6 +274,8 @@ const Etape2 = ({ navigation, route }) => {
               Quelles disciplines enseignez vous ?
             </Text>
             <TableRows
+              matiereData={matiereData}
+              categorieData={categorieData}
               rowsData={rowsData}
               deleteTableRows={deleteTableRows}
               handleChange={handleChange}
@@ -348,26 +308,28 @@ const Etape2 = ({ navigation, route }) => {
               <Label text="Disposez vous d'autorisations d'enseignement sur les disciplines citees" />
               <ListeAutorisaton />
             </View>
-            <View
-              style={{
-                backgroundColor: "#36A2CF",
-                alignSelf: "center",
-                borderRadius: 5,
-                width: 175,
-                marginTop: 30,
-                marginBottom: 10,
-                borderWidth: 1,
-                borderColor: "black",
-                height: 30,
-                justifyContent: "center",
-              }}
-            >
-              <Pressable onPress={__savePictures}>
-                <Text style={{ fontSize: 15, textAlign: "center" }}>
-                  Joindre les autorisations
-                </Text>
-              </Pressable>
-            </View>
+            {autorise && (
+              <View
+                style={{
+                  backgroundColor: "#36A2CF",
+                  alignSelf: "center",
+                  borderRadius: 5,
+                  width: 175,
+                  marginTop: 30,
+                  marginBottom: 10,
+                  borderWidth: 1,
+                  borderColor: "black",
+                  height: 30,
+                  justifyContent: "center",
+                }}
+              >
+                <Pressable onPress={__savePictures}>
+                  <Text style={{ fontSize: 15, textAlign: "center" }}>
+                    Joindre les autorisations
+                  </Text>
+                </Pressable>
+              </View>
+            )}
             <Text
               style={{
                 fontSize: 15,
@@ -427,7 +389,7 @@ const Etape2 = ({ navigation, route }) => {
               marginBottom: 10,
               borderWidth: 1,
               borderColor: "black",
-              height:45,
+              height: 45,
               justifyContent: "center",
             }}
           >
