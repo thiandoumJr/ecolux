@@ -203,7 +203,7 @@ const SearchScreen = ({ navigation }) => {
           renderTagsWithNiveaux([niveau]);
         }
         setIsloading(true);
-        tagSearch("/api/livres-2?niveaux__in="+niveau.id);
+        tagSearch("/api/livres?niveaux="+niveau.id);
       })
       .catch((error) => console.log(error));
   };
@@ -244,7 +244,7 @@ const SearchScreen = ({ navigation }) => {
            renderTagsWithClasses([classe]);
         }
         setIsloading(true);
-        tagSearch("/api/livres-2?classes__in="+classe.id);
+        tagSearch("/api/livres?classes="+classe.id);
       })
       .catch((error) => console.log(error));
   };
@@ -261,7 +261,7 @@ const SearchScreen = ({ navigation }) => {
               onPress={() => {
                 renderTagsWithBranches([item]); 
                 setIsloading(true); 
-                tagSearch("/api/livres-2?branches__in="+item.id);
+                tagSearch("/api/livres?branches="+item.id);
               }}
               type="TERTIARY"
               style={styles.searchButton}
