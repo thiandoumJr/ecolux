@@ -225,7 +225,7 @@ const Navigation = () => {
         console.log("User Data Successfully retrieved from SecureStore!");
         console.log(response.user);
         console.log(response.token);
-        setUserData({...userData, user: response.user, token: response.token});
+        setUserData({...userData, user: JSON.parse(response.user), token: response.token});
       }else{
         console.log("Echec de récupèration des données de l'utilisateur dans SecureStore!");
       }

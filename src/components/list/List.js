@@ -6,89 +6,164 @@ import {
   SafeAreaView,
   Image,
   StyleSheet,
-  TouchableOpacity,
+  TouchableOpacity
 } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
-const Item = ({ item, navigation, label, token }) => (
-  <TouchableOpacity
-    onPress={() =>
-      navigation.navigate(label, {
-        item: item,
-        token: token
-      })
-    }
-  >
-    <View style={styles.item}>
-      {item.couverture == null ? (
-        <Image
-          style={styles.image}
-          source={require("../../../assets/favicon.png")}
-          resizeMode="cover"
-        />
-      ) : (
-        <Image
-          style={styles.image}
-          source={{ uri: item.couverture }}
-          resizeMode="cover"
-        />
-      )}
-      <View style={styles.content}>
-        <Text numberOfLines={1} style={styles.itemTitle}>{`${item.nom}`}</Text>
-        <Text
-          numberOfLines={1}
-          style={[styles.normalText, {marginBottom: 4}]}
-        >{item.matieres[0] != undefined? item.matieres[0].nom: "inconnu"}</Text>
-        <Text
-          numberOfLines={1}
-          style={styles.normalText}
-        > {item.classes[0] != undefined? item.classes[0].nom: "inconnu"}</Text>
-      </View>
-    </View>
-  </TouchableOpacity>
-);
 
 // the filter
-const List = ({ searchPhrase, data, navigation, label, token }) => {
-  const renderItem = ({ item }) => {
-    if (searchPhrase === "") {
-      return <Item item={item} navigation={navigation} label={label} token={token} />;
+const List = ({livres, matieres, branches, classes, niveaux, navigation, previousPage, nextPage, requestPaginatedBooks}) => {
+
+  const renderMatieres = (matieres) => {
+    let toRender = [], i=0, id, matiere;
+    for (i=0; i<matieres.length -1; i++) {
+      id = matieres[i];
+      matiere = getMatiereById(id);
+      toRender[i] = (<Text>{matiere.nom} ,</Text>);
     }
-    if (
-      item.nom
-        .toUpperCase()
-        .includes(searchPhrase.toUpperCase().trim().replace(/\s/g, ""))
-    ) {
-      return <Item item={item} navigation={navigation} label={label} token={token}/>;
-    } else return <Item item={item} navigation={navigation} label={label} token={token}/>;
-  };
+    id = matieres[i];
+    matiere = getMatiereById(id);
+    toRender[i] = (<Text>{matiere.nom}</Text>);
+    return toRender;
+  }
+  
+  const getMatiereById = (id) => {
+    let i=0;
+    for(i=0; i<matieres.length; i++) {
+      if (matieres[i].id == id) {
+        return matieres[i];
+      }
+    }
+    return null;
+  }
+  
+  const renderClassesAndBranches = (classes, branches) => {
+    let toRender = [];
+    for (let i=0; i<classes.length; i++) {
+      let branchesToRender = "";
+      let classe = getClasseById(classes[i]);
+      for (let j=0; j<branches.length; j++) {
+        let branche = getBrancheById(branches[j]);
+        if (branche.classe == classe.id) {
+          branchesToRender = branchesToRender + branche.nom + ', ';
+        }
+      }
+      //delete the last two characters ', '
+      if (branchesToRender.length > 2) {
+        branchesToRender = branchesToRender.slice(0, branchesToRender.length - 2);
+      }
+      toRender[i] = (<Text>{classe.nom} {branchesToRender}</Text>);
+    }
+    return toRender;
+  }
+  
+  const getClasseById = (id) => {
+    let i=0;
+    for(i=0; i<classes.length; i++) {
+      if (classes[i].id == id) {
+        return classes[i];
+      }
+    }
+    return null;
+  }
+  
+  
+  const getBrancheById = (id) => {
+    let i=0;
+    for(i=0; i<branches.length; i++) {
+      if (branches[i].id == id) {
+        return branches[i];
+      }
+    }
+    return null;
+  }
+
+  const Item = ({ item }) => (
+    <TouchableOpacity
+      onPress={() =>
+        navigation.navigate('detail', {item: item})
+      }
+    >
+      <View style={styles.item}>
+        {item.couverture == null ? (
+          <Image
+            style={styles.image}
+            source={require("../../../assets/favicon.png")}
+            resizeMode="cover"
+          />
+        ) : (
+          <Image
+            style={styles.image}
+            source={{ uri: item.couverture }}
+            resizeMode="cover"
+          />
+        )}
+        <View style={styles.content}>
+          <Text style={styles.nomLivre}>{item.nom}</Text>
+          {item.matieres? ( 
+          <Text style={styles.matieresLivre}>
+            {renderMatieres(item.matieres)}
+          </Text>) : ''}
+          {item.classes && item.branches? ( 
+          <Text style={styles.classesLivre}>
+            {renderClassesAndBranches(item.classes, item.branches)}
+          </Text>) : ''}
+          {item.edition? ( 
+          <Text style={styles.normalText}>
+            edition {item.edition}
+          </Text>) : ''}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
-    <SafeAreaView style={styles.list__container}>
+    <SafeAreaView style={styles.container}>
       <FlatList
-        data={data}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
+        data={livres}
+        renderItem={({item}) => <Item item={item} />}
+        keyExtractor={(item) =>  item.id}
+        extraData={(matieres, branches, classes, niveaux, navigation)}
       />
+      <View style={styles.pagination}>
+        <TouchableOpacity onPress={() => requestPaginatedBooks(previousPage)} style={styles.btnPagination}>
+          <Text><Ionicons name='chevron-back-outline' color='gray' size={20}/> Precedent</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => requestPaginatedBooks(nextPage)} style={styles.btnPagination}>
+          <Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/> Suivant</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 };
 const styles = StyleSheet.create({
+  container: {
+    marginTop: 10
+  },
   image: {
-    width: 100,
-    height: 100,
-    borderRadius: 19,
-    padding: 20,
+    width: 110,
+    height: 150
   },
   normalText: {
     fontSize: 18,
+    marginBottom: 7,
   },
-  itemTitle: {
+  nomLivre: {
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 7,
   },
+  matieresLivre: {
+    fontSize: 18,
+    marginBottom: 7,
+    fontStyle: 'italic'
+  },
+  classesLivre: {
+    fontSize: 18,
+    marginBottom: 7,
+  },
   content: {
-    flex: 1,
+    flexDirection: "column",
     paddingLeft: 10,
     marginTop: 10
   },
@@ -103,6 +178,19 @@ const styles = StyleSheet.create({
     shadowColor: "black",
     shadowOpacity: 0.4,
     shadowRadius: 5,
+  },
+  pagination: {
+    flexDirection: 'row',
+    justifyContent: 'space-around'
+  },
+  btnPagination: {
+    borderColor: 'gray',
+    borderRadius: 10,
+    borderWidth: 1,
+    color: 'gray',
+    backgroundColor: 'white',
+    paddingHorizontal: 10,
+    marginBottom: 15,
   },
 });
 

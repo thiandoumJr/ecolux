@@ -1,214 +1,287 @@
-import { useNavigation } from "@react-navigation/native";
-import React, { useEffect, useState } from "react";
+import React, {useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
   View,
+  ScrollView,
+  TouchableOpacity
 } from "react-native";
-import { API_SERVER, getToken } from "../../../../assets/constants";
+import {Ionicons} from '@expo/vector-icons';
+import { API_SERVER, blue, getToken } from "../../../../assets/constants";
 import CustomButton from "../../../components/customButton/CustomButton";
 import Footer from "../../../components/footer/Footer";
 import List from "../../../components/list/List";
 import Search from "../../../components/search/Search";
+import { AuthContext } from "../../../navigation/index";
 
 const SearchScreen = ({ navigation }) => {
-  const [data, setData] = useState([]);
+  const {userData, setUserData} = useContext(AuthContext);
+  const [data, setData] = useState({});
+  const [previousPage, setPreviousPage] = useState("");
+  const [nextPage, setNextPage] = useState("");
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState([]);
-  const [isLoading, setIsloading] = useState(false);
-  const [lycee, setLycee] = useState(true);
-  const [college, setCollege] = useState(true);
-  const niveauColleges = [3, 4, 5, 6];
-  const niveauLyces = ["premiere", "seconde", "terminal"];
+  const [tagFiltering, setTagFiltering] = useState(
+    {
+      tags: [],
+      level: "",
+      niveaux: []
+    }
+  );
+  const [isLoading, setIsloading] = useState(false); 
+
+  const levels = {
+    levelSearch: 0,
+    levelNiveaux: 1,
+    levelClasses: 2,
+    levelBranches: 3,
+    levelCategories: 4,
+    levelMatieres: 5
+  };
 
   useEffect(() => {
     setIsloading(true);
     onSearch();
-    return () => {};
   }, []);
 
-  const RenderMessage = () => {
-    if (lycee && college)
-      return (
-        <View style={styles.subsearch}>
-          <CustomButton
-            text="Lycée"
-            onPress={getLycee}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
-          <CustomButton
-            text="College"
-            onPress={getCollege}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
-        </View>
-      );
-    else if (!lycee && college)
-      return (
-        <View style={styles.subsearch}>
-          <CustomButton
-            text="Retour"
-            onPress={retour}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
-          {niveauLyces.map((x) => (
-            <Pressable
-              onPress={() => {
-                getClasse(x);
-              }}
-              style={styles.containerP}
-            >
-              <Text style={styles.text}> {x} </Text>
-            </Pressable>
-          ))}
-        </View>
-      );
-    else if (lycee && !college)
-      return (
-        <View style={styles.subsearch}>
-          <CustomButton
-            text="Retour"
-            onPress={retour}
-            type="TERTIARY"
-            style={styles.searchButton}
-          />
 
-          {niveauColleges.map((x) => (
-            <Pressable
-              onPress={() => {
-                getClasse(x);
-              }}
-              style={styles.containerP}
-            >
-              <Text style={styles.text}> {x + "eme"} </Text>
-            </Pressable>
-          ))}
-        </View>
-      );
-  };
   const onSearch = async () => {
-    let to = await getToken();
-    //console.log(result);
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
-    myHeaders.append("Authorization", "Token " + to);
+    myHeaders.append("Authorization", "Token " + userData.token);
     fetch(API_SERVER + "/api/livres?search=" + search, {
       headers: myHeaders,
     })
       .then((res) => res.json())
       .then((resJson) => {
-        //console.log(resJson.results);
+        console.log(resJson.results);
         setData(resJson.results);
-        setPage(resJson);
+        setNextPage(resJson.next);
+        setPreviousPage(resJson.previous);
+        //resetting tag filters
+        if(tagFiltering.level != levels.levelNiveaux){
+          requestNiveaux();
+        }
       })
-      .catch(console.error)
+      .catch((error) => {console.log(error); setData({}); setNextPage(""); setPreviousPage("");})
       .finally(() => setIsloading(false));
   };
 
-
-  const getLycee = () => {
-    setLycee(false);
-    setCollege(true);
-  };
-  const getCollege = () => {
-    setLycee(true);
-    setCollege(false);
-  };
-  const retour = () => {
-    setLycee(true);
-    setCollege(true);
-  };
-  const getClasse = async (x) => {
-    let to = await getToken();
-    //console.log(result);
+  const requestPaginatedBooks = async (link) => {
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
-    myHeaders.append("Authorization", "Token " + to);
-    fetch(API_SERVER + "/api/livres/?search=" + x)
+    myHeaders.append("Authorization", "Token " + userData.token);
+    fetch(API_SERVER + link, {
+      headers: myHeaders,
+    })
       .then((res) => res.json())
       .then((resJson) => {
-        console.log(resJson);
+        console.log(resJson.results);
         setData(resJson.results);
-        setPage(resJson);
-      });
+        setNextPage(resJson.next);
+        setPreviousPage(resJson.previous);
+        //resetting tag filters
+        if(tagFiltering.level != levels.levelNiveaux){
+          requestNiveaux();
+        }
+      })
+      .catch((error) => {console.log(error); setData({}); setNextPage(""); setPreviousPage("");})
+      .finally(() => setIsloading(false));
   };
-  // const onNext = () => {
-  //   if (page.next == null) {
-  //   } else {
-  //     fetch(page.next)
-  //       .then((res) => res.json())
-  //       .then((resJson) => {
-  //         //console.log(resJson);
-  //         setPage(resJson);
-  //         setData(resJson.results);
-  //       })
-  //       .catch(console.error)
-  //       .finally(() => setIsloading(false));
-  //   }
-  // };
-  // const onPrevious = () => {
-  //   if (page.previous == null) {
-  //   } else {
-  //     fetch(page.previous)
-  //       .then((res) => res.json())
-  //       .then((resJson) => {
-  //         console.log(resJson);
-  //         setPage(resJson);
-  //         setData(resJson.results);
-  //       })
-  //       .catch(console.error)
-  //       .finally(() => setIsloading(false));
-  //   }
-  // };
 
+  const tagSearch = async (endpoint) => {
+    var myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+    myHeaders.append("Authorization", "Token " + userData.token);
+    fetch(API_SERVER + endpoint, {
+      headers: myHeaders,
+    })
+      .then((res) => res.json())
+      .then((resJson) => {
+        console.log(resJson.results);
+        setData(resJson.results);
+        setNextPage(resJson.next);
+        setPreviousPage(resJson.previous);
+      })
+      .catch((error) => {console.log(error); setData({}); setNextPage(""); setPreviousPage("");})
+      .finally(() => setIsloading(false));
+  };
+
+  const requestNiveaux = async () => {
+    var myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+    myHeaders.append("Authorization", "Token " + userData.token);
+    fetch(API_SERVER + "/api/niveaux", {
+      headers: myHeaders,
+    })
+      .then((res) => res.json())
+      .then((resJson) => {
+        console.log(resJson.results);
+        if(resJson.results.length > 0){
+          renderTagsWithNiveaux(resJson.results);
+        }
+      })
+      .catch((error) => console.log(error));
+
+  };
+
+  
+
+  const renderTagsWithNiveaux = (niveaux) => {
+    let toRender = [];
+    if(niveaux.length > 0) {
+      toRender = niveaux.map((item) => 
+      (
+        <CustomButton 
+              key={item.id}
+              text={item.nom}
+              onPress={() => {requestClasses(item);}}
+              type="TERTIARY"
+              style={styles.searchButton}
+          />
+      ));
+      setTagFiltering({...tagFiltering, tags: toRender, level: levels.levelNiveaux});
+    }
+  };
+
+  const requestClasses = (niveau) => {
+    var myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+    myHeaders.append("Authorization", "Token " + userData.token);
+    fetch(API_SERVER + "/api/classes?niveau="+niveau.id, {
+      headers: myHeaders,
+    })
+      .then((res) => res.json())
+      .then((resJson) => {
+        console.log(resJson.results);
+        if(resJson.results.length > 0) {
+          renderTagsWithClasses(resJson.results);
+        }else{
+          renderTagsWithNiveaux([niveau]);
+        }
+        setIsloading(true);
+        tagSearch("/api/livres?niveau="+niveau.id);
+      })
+      .catch((error) => console.log(error));
+  };
+
+  const renderTagsWithClasses = (classes) => {
+    let toRender = [];
+    if(classes.length > 0) {
+      toRender = classes.map((item) => 
+      (
+        <CustomButton 
+              key={item.id}
+              text={item.nom}
+              onPress={() => {requestBranches(item);}}
+              type="TERTIARY"
+              style={styles.searchButton}
+          />
+      ));
+      toRender.push((<TouchableOpacity onPress={() => {requestNiveaux()}}>
+                        <Ionicons name="refresh-outline" color="black" size={25}/>
+                    </TouchableOpacity>));
+      setTagFiltering({...tagFiltering, tags: toRender, level: levels.levelClasses});
+    }
+  };
+
+  const requestBranches = (classe) => {
+    var myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+    myHeaders.append("Authorization", "Token " + userData.token);
+    fetch(API_SERVER + "/api/branches?classe="+classe.id, {
+      headers: myHeaders,
+    })
+      .then((res) => res.json())
+      .then((resJson) => {
+        console.log(resJson.results);
+        if(resJson.results.length > 0){
+           renderTagsWithBranches(resJson.results);
+        }else{
+           renderTagsWithClasses([classe]);
+        }
+        setIsloading(true);
+        tagSearch("/api/livres?classe="+classe.id);
+      })
+      .catch((error) => console.log(error));
+  };
+
+
+  const renderTagsWithBranches = (branches) => {
+    let toRender = [];
+    if(branches.length > 0) {
+      toRender = branches.map((item) => 
+      (
+        <CustomButton 
+              key={item.id}
+              text={item.nom}
+              onPress={() => {
+                renderTagsWithBranches([item]); 
+                setIsloading(true); 
+                tagSearch("/api/livres?branche="+item.id);
+              }}
+              type="TERTIARY"
+              style={styles.searchButton}
+          />
+      ));
+      toRender.push((<TouchableOpacity onPress={() => {requestNiveaux()}}>
+                        <Ionicons name="refresh-outline" color="black" size={25}/>
+                    </TouchableOpacity>));
+      setTagFiltering({...tagFiltering, tags: toRender, level: levels.levelBranches});
+    }
+  };
+
+  
   return (
-    <View style={styles.container}>
+    <View>
       <Text style={styles.title}>LISTE DES LIVRES</Text>
       <Search onSearch={onSearch} search={search} setSearch={setSearch} />
-      <RenderMessage />
+      {tagFiltering.tags? ( 
+        <View style={styles.subsearch}>
+          {tagFiltering.tags}
+        </View>) : ''}
       {isLoading ? (
         <ActivityIndicator style={{ justifyContent: "center" }} />
       ) : (
-        <View>
-            <Pressable
+        <ScrollView style={{ marginBottom: 120}} >
+          <List
+            livres={data.livres}
+            matieres={data.matieres}
+            branches={data.branches}
+            classes={data.classes}
+            niveaux={data.niveaux}
+            navigation={navigation}
+            previousPage={previousPage}
+            nextPage={nextPage}
+            requestPaginatedBooks={requestPaginatedBooks}
+          />
+          <TouchableOpacity
               onPress={() => navigation.navigate("prop_livre", {
                 item: data,
                 navigation: navigation
-              })}
-              style={{borderBottomWidth: 2}}
-            >
+              })}>
               <Text
                 style={{
                   fontSize: 16,
                   alignSelf: "center",
-                  marginBottom: 15,
-                
+                  textDecorationLine:  'underline',
+                  color: 'blue',
+                  marginBottom: 50
                 }}
               >
-                Proposez à Ecolux la prise en charge de votre livre
+                Répertorier un livre
               </Text>
-            </Pressable>
-          <List
-            data={data}
-            searchPhrase={search}
-            label="chapitre"
-            navigation={navigation}
-          />
-        </View>
+            </TouchableOpacity>
+          </ScrollView>
       )}
-    {/* <Footer onPrevious={onPrevious} onNext={onNext} page={page} /> */}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexDirection: 'column'
   },
   containerP: {
     width: "25%",
@@ -223,10 +296,9 @@ const styles = StyleSheet.create({
   },
   subsearch: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
-    marginBottom: 5,
-    marginLeft: 45,
-    marginRight: 45,
+    marginVertical: 5
   },
   searchButton: {
     width: 100,
