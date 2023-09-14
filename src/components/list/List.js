@@ -81,7 +81,7 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
   const Item = ({ item }) => (
     <TouchableOpacity
       onPress={() =>
-        navigation.navigate('detail', {item: item})
+        navigation.navigate('chapitre', {idLivre: item.id})
       }
     >
       <View style={styles.item}>
@@ -125,14 +125,17 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
         keyExtractor={(item) =>  item.id}
         extraData={(matieres, branches, classes, niveaux, navigation)}
       />
+      {(previousPage || nextPage) ? (
       <View style={styles.pagination}>
+        {previousPage ? (
         <TouchableOpacity onPress={() => requestPaginatedBooks(previousPage)} style={styles.btnPagination}>
-          <Text><Ionicons name='chevron-back-outline' color='gray' size={20}/> Precedent</Text>
-        </TouchableOpacity>
+          <Text><Ionicons name='chevron-back-outline' color='gray' size={20}/> Précedent</Text>
+        </TouchableOpacity> ) : ''}
+        {nextPage ? (
         <TouchableOpacity onPress={() => requestPaginatedBooks(nextPage)} style={styles.btnPagination}>
           <Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/> Suivant</Text>
-        </TouchableOpacity>
-      </View>
+        </TouchableOpacity> ) : ''}
+      </View> ) : ''}
     </SafeAreaView>
   );
 };

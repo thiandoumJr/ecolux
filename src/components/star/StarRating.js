@@ -23,13 +23,13 @@ const StarRating = ({ rating }) => {
   return (
     <View style={styles.container}>
       {[...Array(filledStars)].map((_, index) => (
-        <FontAwesome key={index} name="star" size={13} color={getStarColor(index)} />
+        <FontAwesome key={index} name="star" size={17} color={getStarColor(index)} style={{ marginHorizontal: 1 }}/>
       ))}
       {halfStars > 0 && (
-        <FontAwesome name="star-half-full" size={13} color={getStarColor(filledStars)} />
+        <FontAwesome name="star-half-full" size={17} color={getStarColor(filledStars)} style={{ marginHorizontal: 1 }}/>
       )}
       {[...Array(emptyStars)].map((_, index) => (
-        <FontAwesome key={filledStars + index} name="star" size={13} color={getStarColor(filledStars + index + 1)} />
+        <FontAwesome key={filledStars + index} name="star" size={17} color={getStarColor(filledStars + index + 1)} style={{ marginHorizontal: 1 }}/>
       ))}
     </View>
   );

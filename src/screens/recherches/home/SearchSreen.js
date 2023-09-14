@@ -9,7 +9,7 @@ import {
   TouchableOpacity
 } from "react-native";
 import {Ionicons} from '@expo/vector-icons';
-import { API_SERVER, blue, getToken } from "../../../../assets/constants";
+import { API_SERVER, blue, getToken, gray } from "../../../../assets/constants";
 import CustomButton from "../../../components/customButton/CustomButton";
 import Footer from "../../../components/footer/Footer";
 import List from "../../../components/list/List";
@@ -103,6 +103,7 @@ const SearchScreen = ({ navigation }) => {
         setData(resJson.results);
         setNextPage(resJson.next);
         setPreviousPage(resJson.previous);
+        setSearch("");
       })
       .catch((error) => {console.log(error); setData({}); setNextPage(""); setPreviousPage("");})
       .finally(() => setIsloading(false));
@@ -179,7 +180,7 @@ const SearchScreen = ({ navigation }) => {
               style={styles.searchButton}
           />
       ));
-      toRender.push((<TouchableOpacity onPress={() => {requestNiveaux()}}>
+      toRender.push((<TouchableOpacity onPress={() => onSearch()}>
                         <Ionicons name="refresh-outline" color="black" size={25}/>
                     </TouchableOpacity>));
       setTagFiltering({...tagFiltering, tags: toRender, level: levels.levelClasses});
@@ -225,7 +226,7 @@ const SearchScreen = ({ navigation }) => {
               style={styles.searchButton}
           />
       ));
-      toRender.push((<TouchableOpacity onPress={() => {requestNiveaux()}}>
+      toRender.push((<TouchableOpacity onPress={() => onSearch()}>
                         <Ionicons name="refresh-outline" color="black" size={25}/>
                     </TouchableOpacity>));
       setTagFiltering({...tagFiltering, tags: toRender, level: levels.levelBranches});
@@ -245,6 +246,7 @@ const SearchScreen = ({ navigation }) => {
         <ActivityIndicator style={{ justifyContent: "center" }} />
       ) : (
         <ScrollView style={{ marginBottom: 120}} >
+          {data.livres && (data.livres.length > 0) ? (
           <List
             livres={data.livres}
             matieres={data.matieres}
@@ -255,7 +257,12 @@ const SearchScreen = ({ navigation }) => {
             previousPage={previousPage}
             nextPage={nextPage}
             requestPaginatedBooks={requestPaginatedBooks}
-          />
+          /> ) : ( 
+          <View style={styles.panel}>
+              <Text style={styles.normalText}>
+                Aucun livre n'a été trouvé pour cette recherche.
+              </Text>
+          </View> )} 
           <TouchableOpacity
               onPress={() => navigation.navigate("prop_livre", {
                 item: data,
@@ -268,12 +275,11 @@ const SearchScreen = ({ navigation }) => {
                   textDecorationLine:  'underline',
                   color: 'blue',
                   marginBottom: 50
-                }}
-              >
+                }}>
                 Répertorier un livre
               </Text>
-            </TouchableOpacity>
-          </ScrollView>
+          </TouchableOpacity>
+        </ScrollView>     
       )}
     </View>
   );
@@ -329,6 +335,22 @@ const styles = StyleSheet.create({
     height: 30,
     marginTop: 40,
   },
+  panel: {
+    backgroundColor: 'white',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'black',
+    width: '95%',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginVertical: 10,
+    paddingHorizontal: 10,
+    paddingBottom: 10
+  },
+  normalText: {
+    fontSize: 18,
+    color: 'black'
+  }
 });
 
 export default SearchScreen;

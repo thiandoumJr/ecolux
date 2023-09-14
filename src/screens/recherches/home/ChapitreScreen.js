@@ -1,6 +1,6 @@
 //import liraries
-import { AntDesign } from "@expo/vector-icons";
-import React, { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import React, { useState, useEffect } from "react";
 import {
   FlatList,
   SafeAreaView,
@@ -8,45 +8,85 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ScrollView
 } from "react-native";
+import { API_SERVER, blue, getToken, gray } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import FastSearch from "../../../components/in-chap/FastSearch";
 
 // create a component
 const ChapitreScreen = ({ route, navigation }) => {
-  const { item } = route.params;
+  const { idLivre } = route.params;
+  const [livre, setLivre] = useState({});
   const [exos, setExos] = useState([]);
-  const [itemHeader, setItemHeader] = useState(item);
-  const [itemCh, setItemCh] = useState(item);
-  const [itemExo, setItemExo] = useState(item);
+  const [itemCh, setItemCh] = useState({});
+  const [indexChecked, setIndexChecked] = useState(0);
+  /*const [itemExo, setItemExo] = useState(item);
   const [nbreExo, setNbreExo] = useState(0);
-  const data = item.chapitres;
   const [countC, setCountC] = useState(0);
   const [countE, setCountE] = useState(0);
-  const [indexChecked, setIndexChecked] = useState(0);
-  const onPlusC = () => setCountC(countC + 1);
+  const [itemHeader, setItemHeader] = useState(item);
+ 
+   */
+
+  useEffect(() => {
+    if (livre.chapitres && (livre.chapitres.length != 0)) {
+      setItemCh(livre.chapitres[0]);
+        //setExos(item.exos);
+      setIndexChecked(livre.chapitres[0].id);
+      constructExos(livre.chapitres[0].nbre_exos);  
+    }else{
+      requestLivre();
+    }
+    
+  }, [livre]
+  );
+
+  const requestLivre = async () => {
+    fetch(API_SERVER + '/api/livres/' + idLivre)
+    .then((response) => response.json())
+    .then((objectResponse) => {
+      console.log(objectResponse); 
+      setLivre(objectResponse);
+    })
+    .catch((error) => console.log(error));
+  }
+
+
+ /* const onPlusC = () => setCountC(countC + 1);
   const onMoinsC = () => setCountC(countC - 1);
   const onPlusE = () => setCountE(countE + 1);
   const onMoinsE = () => setCountE(countE - 1);
-  const onSearch1 = () => setIndexChecked(countC);
-  console.log(data);
+  const onSearch1 = () => setIndexChecked(countC); 
+  console.log(data); */
+
+
   //const exos = item.chapitres[item.chapitres[item.id].id].exos;
-  if (item.chapitres[0] == undefined) {
+  if (!(livre.chapitres) || (livre.chapitres.length == 0)) {
     return (
-      <SafeAreaView style={styles.i404}>
-        <TouchableOpacity onPress={() => navigation.navigate("rechercher")}>
-          <Text style={[styles.itemTitle, { fontSize: 22 }]}>
-            Pas de chapitres pour ce livre
+      <SafeAreaView>
+        <View style={styles.i404}>
+        <View style={styles.panel}>
+          <Text style={{fontSize: 18}}>
+            Il n'y a pas de chapitres pour ce livre.
           </Text>
-          <AntDesign
-            name="leftcircle"
-            size={30}
-            color="black"
-            style={styles.i404}
-          />
+        </View>
+        <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("rechercher")}>
+            <Text style={styles.normalText}>
+              <Ionicons name='arrow-undo-circle-outline' color='black' size={20}/> Retour
+            </Text>
         </TouchableOpacity>
+        </View>
       </SafeAreaView>
     );
+  }
+
+  const constructExos = async (nbreExos) => {
+    let data = [];
+    for(let i=1; i<=nbreExos; i++){
+      data[i-1] = i;
+    }
+    setExos([...data]);
   }
 
   const ItemCh = ({ item, navigation }) => (
@@ -55,70 +95,39 @@ const ChapitreScreen = ({ route, navigation }) => {
         setItemCh(item);
         //setExos(item.exos);
         setIndexChecked(item.id);
-        {
-          indexChecked == item.id ? setItemExo(item.exos[indexChecked]) : null;
-        }
+        constructExos(item.nbre_exos);
       }}
+      style={{ flexDirection: "row", justifyContent: "space-between", marginVertical: 0, borderColor: "black", borderTopWidth: 1, borderBottomWidth: 1, borderRightWidth: 1 }}
     >
-      <View>
-        <View style={styles.content}>
-          <View
-            style={{ flexDirection: "row", justifyContent: "space-between" }}
-          >
             <Text
               numberOfLines={1}
               style={[
                 styles.itemTitle,
                 indexChecked == item.id
-                  ? { fontSize: 15, fontWeight: "bold" }
+                  ? { fontSize: 15, fontWeight: "bold", color: blue}
                   : {},
               ]}
-            >
-              {item.titre}
-            </Text>
-            {indexChecked === item.id && (
-              <AntDesign name="right" size={20} color="black" />
+            >Chapitre {item.numero}</Text>
+            {indexChecked == item.id && (
+              <Ionicons name='chevron-forward-circle-outline' color='black' size={20}/>
             )}
-          </View>
-
-          <View style={{ flexDirection: "row" }}>
-            <View
-              style={{
-                flex: 1,
-                height: 1,
-                backgroundColor: "black",
-              }}
-            />
-          </View>
-        </View>
-      </View>
     </TouchableOpacity>
   );
   const ItemExo = ({ item, navigation }) => (
     <TouchableOpacity
       onPress={() =>
-        navigation.navigate("propos", {
-          item: item,
-          item2: itemHeader,
-          item3: itemCh,
-          item4: itemExo,
-        })
+         navigation.navigate("propos", {
+          livre: livre,
+          chapitre: itemCh,
+          numExo: item
+         }) 
       }
-    >
-      <View style={[styles.item]}>
-        <View style={styles.content}>
-          {item != undefined ? (
-            <Text numberOfLines={1} style={[styles.itemTitle, {}]}>
-              {item.titre}
+      style={{ flexDirection: "row", justifyContent: "flex-start", marginVertical: 0, borderColor: "black", borderTopWidth: 1, borderBottomWidth: 1, borderLeftWidth: 1 }}
+    >      
+            <Text style={[styles.itemTitle, {}]}>
+            <Ionicons name='search-outline' color='black' size={15}/>  Exo {item}
             </Text>
-          ) : (
-            <Text style={styles.itemTitle}>Pas de chapitres</Text>
-          )}
-          <View style={{ flexDirection: "row" }}>
-            <View style={{ flex: 1, height: 1, backgroundColor: "black" }} />
-          </View>
-        </View>
-      </View>
+
     </TouchableOpacity>
   );
 
@@ -129,19 +138,11 @@ const ChapitreScreen = ({ route, navigation }) => {
     return <ItemExo item={item} navigation={navigation} />;
   };
 
-  const chaps = [];
-
-  const Render = () => {
-    for (let index = 0; index < nbre_chapitre; index++) {
-      chaps.push(<Item key={index} index={index} nbreExo={nbreExo} />);
-    }
-    return chaps;
-  };
 
   return (
     <SafeAreaView style={styles.content}>
-      <HeaderCorr item={item} navigation={navigation} />
-      <FastSearch
+      <HeaderCorr livre={livre} navigation={navigation} />
+      {/*<FastSearch
         onMoinsE={onMoinsE}
         onPlusE={onPlusE}
         onMoinsC={onMoinsC}
@@ -159,12 +160,13 @@ const ChapitreScreen = ({ route, navigation }) => {
             marginTop: 20,
           }}
         />
-      </View>
-      {item.chapitres ? (
+      </View> */}
+      {livre.chapitres ? (
+        <ScrollView>
         <View style={{ flexDirection: "row" }}>
           <View style={{ width: "50%" }}>
             <FlatList
-              data={data}
+              data={livre.chapitres}
               renderItem={renderChap}
               keyExtractor={(item) => item.id}
             />
@@ -173,13 +175,12 @@ const ChapitreScreen = ({ route, navigation }) => {
             <FlatList
               data={exos}
               renderItem={renderExo}
-              //keyExtractor={(item) => item.id}
+              keyExtractor={(item) => item}
             />
           </View>
         </View>
-      ) : (
-        <Item404 />
-      )}
+        </ScrollView>
+      ) : ''}  
     </SafeAreaView>
   );
 };
@@ -199,8 +200,35 @@ const styles = StyleSheet.create({
     marginLeft: 20,
   },
   i404: {
-    flex: 1,
-    alignSelf: "center",
-    justifyContent: "center",
+    flexDirection: 'column',
+    alignItems: 'center',
+    marginTop: '50%'
   },
+  panel: {
+    backgroundColor: 'white',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'black',
+    width: '95%',
+    height: 100,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginVertical: 10,
+    paddingHorizontal: 10,
+    paddingBottom: 10
+  },
+  normalText: {
+    fontSize: 18,
+    color: 'black'
+  }, 
+  btn: {
+    borderColor: 'gray',
+    borderRadius: 10,
+    borderWidth: 1,
+    color: 'gray',
+    backgroundColor: 'white',
+    paddingHorizontal: 10,
+    marginBottom: 15,
+    width: 120
+  }
 });

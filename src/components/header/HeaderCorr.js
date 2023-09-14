@@ -3,7 +3,38 @@ import React from "react";
 import { AntDesign } from "@expo/vector-icons";
 import { blue } from "../../../assets/constants";
 
-const HeaderCorr = ({ item, navigation }) => {
+const HeaderCorr = ({livre, navigation }) => {
+
+  const renderMatieres = (matieres) => {
+    let toRender = [], i=0;
+    for (i=0; i<matieres.length -1; i++) {
+      toRender[i] = (<Text>{matieres[i].nom} ,</Text>);
+    }
+    toRender[i] = (<Text>{matieres[i].nom}</Text>);
+    return toRender;
+  }
+
+  const renderClassesAndBranches = (classes, branches) => {
+    let toRender = [];
+    for (let i=0; i<classes.length; i++) {
+      let branchesToRender = "";
+      let classe = classes[i];
+      for (let j=0; j<branches.length; j++) {
+        let branche = branches[j];
+        if (branche.classe == classe.id) {
+          branchesToRender = branchesToRender + branche.nom + ', ';
+        }
+      }
+      //delete the last two characters ', '
+      if (branchesToRender.length > 2) {
+        branchesToRender = branchesToRender.slice(0, branchesToRender.length - 2);
+      }
+      toRender[i] = (<Text>{classe.nom} {branchesToRender}</Text>);
+    }
+    return toRender;
+  }
+
+
   return (
     <View style={styles.bande}>
       <TouchableOpacity
@@ -15,10 +46,10 @@ const HeaderCorr = ({ item, navigation }) => {
         // }
         onPress={() => navigation.goBack()}
       >
-        <AntDesign name="left" size={30} color="black" />
+        <AntDesign name="left" size={40} color="black" />
       </TouchableOpacity>
       <View>
-        {item.couverture == null ? (
+        {livre.couverture == null ? (
           <Image
             style={styles.imageH}
             source={require("../../../assets/favicon.png")}
@@ -27,35 +58,27 @@ const HeaderCorr = ({ item, navigation }) => {
         ) : (
           <Image
             style={styles.imageH}
-            source={{ uri: item.couverture }}
+            source={{ uri: livre.couverture }}
             resizeMode="cover"
           />
         )}
       </View>
       <View style={styles.contentH}>
         <Text numberOfLines={1} style={styles.titleLivre}>
-          {item.nom != null ? item.nom : "inconnu"}
+          {livre.nom ? livre.nom : ""}
         </Text>
+        {livre.matieres ? (
         <Text numberOfLines={1} style={[styles.normalTextH]}>
-          {item.matieres != null ? item.matieres : "inconnu"}
-        </Text>
-      </View>
-      <View>
-        <Text
-          numberOfLines={1}
-          style={[styles.right, { marginTop: 20, marginRight: 15 }]}
-        >
-          {item.maison_edition != null ? item.maison_edition.nom : "inconnu"}
-        </Text>
-        <Text
-          numberOfLines={1}
-          style={[styles.right, { marginBottom: 10, marginRight: 15 }]}
-        >
-          2000
-        </Text>
-        <Text numberOfLines={1} style={styles.right}>
-          {item.classes != null ? item.classes : "inconnu"}
-        </Text>
+          {renderMatieres(livre.matieres)}
+        </Text> ) : ''}
+        {livre.classes ? (
+        <Text>
+          {renderClassesAndBranches(livre.classes, livre.branches)}
+        </Text> ) : ''}
+        {livre.edition ? (
+        <Text>
+          édition {livre.edition}
+        </Text> ) : ''}
       </View>
     </View>
   );
@@ -77,12 +100,12 @@ const styles = StyleSheet.create({
     elevation: 17,
   },
   right: {
-    fontSize: 15,
+    flexDirection: 'column',
+    marginTop: 10,
+    fontSize: 17,
   },
   titleLivre: {
     fontSize: 22,
-    marginBottom: 10,
-    marginTop: 20,
   },
   normalTextH: {
     fontSize: 17,
@@ -99,7 +122,9 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   contentH: {
-    flex: 1,
+    flexDirection: 'column',
+    justifyContent: 'center',
+    paddingHorizontal: 10
   },
 });
 

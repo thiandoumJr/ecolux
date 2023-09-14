@@ -6,43 +6,83 @@ import {
   Image,
   Pressable,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { blue } from "../../../../assets/constants";
+import { API_SERVER, blue, getToken, gray } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import StarRating from "../../../components/star/StarRating";
 
 // create a component
 const ProposCorrection = ({ route, navigation }) => {
-  const { item } = route.params;
-  const { item2 } = route.params;
-  const item10 = item;
-  const data = item.corrections;
-  //console.log(data);
+  const { livre, chapitre, numExo } = route.params;
+  const [exo, setExo] = useState({});
 
-  //console.log("propos de correction " + item.eleves[0].nom);
   useEffect(() => {
-  },[]);
+    requestExoAndSolutions();
+  }, []
+  );
+
+  const estimatedDuration = (date) => {
+      date = new Date(date);
+      date = date.getTime();
+      let now = new Date().getTime();
+      let diff = now - date;
+
+      //evaluation en nombre de jours
+      let jours = diff/(24*60*60*1000);
+      console.log(jours);
+      if(jours<1) {
+        let heures = diff / (60*60*1000);
+        if(heures < 1) {
+          let minutes = diff / (60*1000);
+          return "Il y a " + minutes.toFixed() + " minutes";
+        }else if(heures < 1.5){
+          return "Il y a " + heures.toFixed() + " heure";
+        }else {
+          return "Il y a " + heures.toFixed() + " heures";
+        }
+      }else if (jours < 1.5) {
+        return "Il y a " + jours.toFixed() + " jour";
+      }else if ((jours >= 1.5) && (jours < 30)) {
+        return "Il y a " + jours.toFixed() + " jours";
+      }else if (jours < 365) {
+        return "Il y a " + ((jours*12)/365).toFixed() + " mois";
+      }else if (jours < 548)  /* 1an et demi */{
+        return "Il y a " + (jours/365).toFixed() + " an";
+      }else   /* 1an et demi */{
+        return "Il y a " + (jours/365).toFixed() + " ans";
+      }
+  }  
+
+  const requestExoAndSolutions = async () => {
+    fetch(API_SERVER + '/api/exos/?chapitre=' + chapitre.id + '&exo=' + numExo)
+    .then((response) => response.json())
+    .then((objectResponse) => {
+      console.log(objectResponse); 
+      setExo(objectResponse);
+    })
+    .catch((error) => console.log(error));
+  }
+
   const ItemProp = ({ item, navigation }) => (
     <TouchableOpacity
       onPress={() =>
         navigation.navigate("correction", {
           item: item,
-          item2: item2,
-          item10: item10,
+          item2: livre,
+          item10: exo,
         })
       }
+      style={{ borderColor: "gray", borderTopWidth : 1, borderBottomWidth : 1, paddingVertical: 10}}
     >
       <View style={{ marginLeft: 10 }}>
-        <View>
-          <Text style={{ fontSize: 20 }}>#{`${item.eleve.id}`}</Text>
-        </View>
         <View style={{ flexDirection: "row" }}>
           <View style={styles.imagediv}>
-            {item.eleve.photo == null ? (
+            {item.utilisateur.photo == null ? (
               <Image
                 style={styles.image}
                 source={require("../../../../assets/favicon.png")}
@@ -51,46 +91,47 @@ const ProposCorrection = ({ route, navigation }) => {
             ) : (
               <Image
                 style={styles.image}
-                source={{ uri: item.eleve.photo }}
+                source={{ uri: item.utilisateur.photo }}
                 resizeMode="cover"
               />
             )}
           </View>
           <View style={styles.milieudiv}>
             <Text numberOfLines={1} style={styles.itemTitle}>
-              {`${item.eleve.prenom}`} {`${item.eleve.nom}`}
+              {item.utilisateur.first_name && item.utilisateur.last_name ? (
+                item.utilisateur.first_name + " " + item.utilisateur.last_name
+              ) : 'un eleve anonyme'
+              }
             </Text>
+              
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5 }}>
-              {/* {`${item.updated_at}`} */}
-              Il ya 3 mois
+            {item.utilisateur.updated_at ? estimatedDuration(item.utilisateur.updated_at) : ''}
             </Text>
           </View>
           <View style={{ flex: 1 }}>
             <View style={styles.pointdiv}>
               <View>
-                <Text numberOfLines={1} style={styles.point}>
-                  {`${item.nb_points}`}
-                  {" /20"}
+                <Text numberOfLines={1} style={styles.pointNote}>
+                  {item.nb_correcteurs > 0 ? (
+                   item.nb_points.toFixed(1) + "/20" 
+                   ) : '?' }
                 </Text>
-                <Text style={styles.point}>points</Text>
+                <Text style={styles.pointMesure}>points</Text>
               </View>
             </View>
             <View style={{ alignSelf: "flex-end" }}>
               <Text numberOfLines={1} style={{ fontSize: 13, marginRight: 20 }}>
-                {`${item.nb_correcteurs}`} eleves
+                {item.nb_correcteurs > 0 ? (
+                  item.nb_correcteurs + " eleves"
+                  ) : 'A corriger' } 
               </Text>
             </View>
           </View>
         </View>
-        <View>
-          <Text numberOfLines={1} style={{ fontSize: 13, marginBottom: 5 }}>
-            {`${item.nb_telechargements}`} téléchargements
-          </Text>
-        </View>
         <View style={{ flexDirection: "row" }}>
           <View style={{ marginRight: 5 }}>
-            <Text numberOfLines={1} style={{ fontSize: 13, marginBottom: 5 }}>
-              Explication
+            <Text numberOfLines={1} style={{ fontSize: 15, marginBottom: 5 }}>
+              {"Explication:"}
             </Text>
           </View>
           <View style={{ marginTop: 3 }}>
@@ -99,24 +140,13 @@ const ProposCorrection = ({ route, navigation }) => {
         </View>
         <View style={{ flexDirection: "row" }}>
           <View style={{ marginRight: 20 }}>
-            <Text numberOfLines={1} style={{ fontSize: 13, marginBottom: 5 }}>
-              Lisibilité
+            <Text numberOfLines={1} style={{ fontSize: 15, marginBottom: 5 }}>
+              {"Lisibilité: "}
             </Text>
           </View>
           <View style={{ marginTop: 3 }}>
             <StarRating rating={item.lisibilite} />
           </View>
-        </View>
-        <View style={{ flexDirection: "row" }}>
-          <View
-            style={{
-              flex: 1,
-              height: 0.5,
-              backgroundColor: "black",
-              marginLeft: 30,
-              marginRight: 30,
-            }}
-          />
         </View>
       </View>
     </TouchableOpacity>
@@ -126,55 +156,67 @@ const ProposCorrection = ({ route, navigation }) => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <HeaderCorr item={item2} navigation={navigation} />
+    <SafeAreaView style={{ flexDirection: 'column' }}>
+      <HeaderCorr livre={livre} navigation={navigation} />
+      <ScrollView>
       <View
         style={[
           {
             flexDirection: "row",
             alignItems: "center",
             alignSelf: "center",
+            marginTop: 10,
           },
         ]}
       >
         <View>
-          <Text style={{ fontSize: 20 }}>Chapitre</Text>
+          <Text style={{ fontSize: 20 }}>Chapitre {chapitre.numero}</Text>
         </View>
         <View>
           <Entypo name="dot-single" size={25} color="black" />
         </View>
         <View>
-          <Text style={{ fontSize: 20 }}>Exo</Text>
+          <Text style={{ fontSize: 20 }}>Exo {exo.numero}</Text>
         </View>
       </View>
+
       <View>
         <Text
           style={[
             {
-              alignItems: "center",
-              alignSelf: "center",
+              alignSelf: "flex-start",
               fontSize: 20,
-              marginBottom: 5,
+              marginVertical: 10,
+              marginLeft: 10,
+              fontWeight: 'bold'
             },
           ]}
         >
           Propositions de solutions:
         </Text>
       </View>
-      <FlatList
-        data={data}
+      {exo.solutions && exo.solutions.length>0 ? (
+      <FlatList 
+        data={exo.solutions}
         renderItem={renderProp}
         keyExtractor={(item) => item.id}
-      />
+      />  ) : (
+        <View style={styles.panel}>
+          <Text style={{fontSize: 18}}>
+            Il n'y a pas encore de propositions de solutions pour cet exercice.
+          </Text>
+        </View>
+      ) 
+      }  
       <View style={styles.button}>
         <Pressable
           onPress={() =>
             navigation.navigate("sol1", {
-              item: item2,
+              item: livre,
             })
           }
         >
-          <View style={{ flexDirection: "row" }}>
+          <View style={{ flexDirection: "row"}}>
             <View>
               <Entypo name="light-bulb" size={30} color="#3B71F3" />
             </View>
@@ -199,6 +241,9 @@ const ProposCorrection = ({ route, navigation }) => {
           </View>
         </Pressable>
       </View>
+      <View style={{ height: 180}}>
+      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -206,9 +251,15 @@ const ProposCorrection = ({ route, navigation }) => {
 export default ProposCorrection;
 
 const styles = StyleSheet.create({
-  point: {
+  pointNote: {
     fontWeight: "700",
+    fontSize: 17,
+    alignSelf: "center"
+  },
+  pointMesure: {
+    fontWeight: "500",
     fontSize: 15,
+    alignSelf: "center"
   },
   pointdiv: {
     borderColor: "black",
@@ -223,6 +274,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: 10,
     alignSelf: "flex-end",
+    justifyContent: "center",
   },
   imagediv: {
     marginLeft: 5,
@@ -238,18 +290,32 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     marginTop: 10,
-    fontSize: 15,
+    fontSize: 17,
+    fontWeight: 'bold'
   },
   button: {
     backgroundColor: "#4CD4FF",
     alignSelf: "center",
     borderRadius: 10,
     width: 180,
-    marginBottom: 15,
+    marginVertical: 15,
     borderWidth: 1,
     borderColor: "black",
     padding: 5,
     height: 70,
     justifyContent: "center",
   },
+  panel: {
+    backgroundColor: 'white',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'black',
+    width: '95%',
+    height: 100,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginVertical: 10,
+    paddingHorizontal: 10,
+    paddingBottom: 10
+  }
 });
