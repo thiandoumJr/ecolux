@@ -2,6 +2,7 @@
 import { Entypo } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   FlatList,
   Image,
   Pressable,
@@ -20,8 +21,10 @@ import StarRating from "../../../components/star/StarRating";
 const ProposCorrection = ({ route, navigation }) => {
   const { livre, chapitre, numExo } = route.params;
   const [exo, setExo] = useState({});
+  const [isLoading, setIsloading] = useState(false); 
 
   useEffect(() => {
+    setIsloading(true);
     requestExoAndSolutions();
   }, []
   );
@@ -65,7 +68,8 @@ const ProposCorrection = ({ route, navigation }) => {
       console.log(objectResponse); 
       setExo(objectResponse);
     })
-    .catch((error) => console.log(error));
+    .catch((error) => console.log(error))
+    .finally(() => setIsloading(false));
   }
 
   const ItemProp = ({ item, navigation }) => (
@@ -105,7 +109,7 @@ const ProposCorrection = ({ route, navigation }) => {
             </Text>
               
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5 }}>
-            {item.utilisateur.updated_at ? estimatedDuration(item.utilisateur.updated_at) : ''}
+            {item.updated_at ? estimatedDuration(item.updated_at) : ''}
             </Text>
           </View>
           <View style={{ flex: 1 }}>
@@ -158,6 +162,9 @@ const ProposCorrection = ({ route, navigation }) => {
   return (
     <SafeAreaView style={{ flexDirection: 'column' }}>
       <HeaderCorr livre={livre} navigation={navigation} />
+      {isLoading ? (
+        <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />
+      ) : (
       <ScrollView>
       <View
         style={[
@@ -244,6 +251,7 @@ const ProposCorrection = ({ route, navigation }) => {
       <View style={{ height: 180}}>
       </View>
       </ScrollView>
+    )}
     </SafeAreaView>
   );
 };

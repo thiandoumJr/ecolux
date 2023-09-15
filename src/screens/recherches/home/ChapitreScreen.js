@@ -2,6 +2,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState, useEffect } from "react";
 import {
+  ActivityIndicator,
   FlatList,
   SafeAreaView,
   StyleSheet,
@@ -21,6 +22,7 @@ const ChapitreScreen = ({ route, navigation }) => {
   const [exos, setExos] = useState([]);
   const [itemCh, setItemCh] = useState({});
   const [indexChecked, setIndexChecked] = useState(0);
+  const [isLoading, setIsloading] = useState(false); 
   /*const [itemExo, setItemExo] = useState(item);
   const [nbreExo, setNbreExo] = useState(0);
   const [countC, setCountC] = useState(0);
@@ -36,6 +38,7 @@ const ChapitreScreen = ({ route, navigation }) => {
       setIndexChecked(livre.chapitres[0].id);
       constructExos(livre.chapitres[0].nbre_exos);  
     }else{
+      setIsloading(true);
       requestLivre();
     }
     
@@ -49,7 +52,8 @@ const ChapitreScreen = ({ route, navigation }) => {
       console.log(objectResponse); 
       setLivre(objectResponse);
     })
-    .catch((error) => console.log(error));
+    .catch((error) => console.log(error))
+    .finally(() => setIsloading(false));
   }
 
 
@@ -62,24 +66,6 @@ const ChapitreScreen = ({ route, navigation }) => {
 
 
   //const exos = item.chapitres[item.chapitres[item.id].id].exos;
-  if (!(livre.chapitres) || (livre.chapitres.length == 0)) {
-    return (
-      <SafeAreaView>
-        <View style={styles.i404}>
-        <View style={styles.panel}>
-          <Text style={{fontSize: 18}}>
-            Il n'y a pas de chapitres pour ce livre.
-          </Text>
-        </View>
-        <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("rechercher")}>
-            <Text style={styles.normalText}>
-              <Ionicons name='arrow-undo-circle-outline' color='black' size={20}/> Retour
-            </Text>
-        </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    );
-  }
 
   const constructExos = async (nbreExos) => {
     let data = [];
@@ -142,7 +128,11 @@ const ChapitreScreen = ({ route, navigation }) => {
   return (
     <SafeAreaView style={styles.content}>
       <HeaderCorr livre={livre} navigation={navigation} />
-      {/*<FastSearch
+
+      {isLoading ? (
+        <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />
+      ) : (
+       /*<FastSearch
         onMoinsE={onMoinsE}
         onPlusE={onPlusE}
         onMoinsC={onMoinsC}
@@ -160,8 +150,23 @@ const ChapitreScreen = ({ route, navigation }) => {
             marginTop: 20,
           }}
         />
-      </View> */}
-      {livre.chapitres ? (
+      </View> */
+      (!(livre.chapitres) || (livre.chapitres.length == 0)) ?
+          (
+            <View style={styles.i404}>
+            <View style={styles.panel}>
+              <Text style={{fontSize: 18}}>
+                Il n'y a pas de chapitres pour ce livre.
+              </Text>
+            </View>
+            <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("rechercher")}>
+                <Text style={styles.normalText}>
+                  <Ionicons name='arrow-undo-circle-outline' color='black' size={20}/> Retour
+                </Text>
+            </TouchableOpacity>
+            </View>
+        )
+      : (
         <ScrollView>
         <View style={{ flexDirection: "row" }}>
           <View style={{ width: "50%" }}>
@@ -180,7 +185,8 @@ const ChapitreScreen = ({ route, navigation }) => {
           </View>
         </View>
         </ScrollView>
-      ) : ''}  
+      )  
+    )}
     </SafeAreaView>
   );
 };
