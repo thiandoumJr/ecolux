@@ -22,14 +22,12 @@ import Notation3 from "../screens/recherches/home/notation/Notation3";
 import Notation4 from "../screens/recherches/home/notation/Notation4";
 import ProfileScreen from "../screens/profile/Profile";
 import ProposCorrection from "../screens/recherches/home/ProposCorrection";
-import ProposLivre from "../screens/recherches/home/proposition/ProposLivre";
 import ProposLivre1 from "../screens/recherches/home/proposition/ProposLivre1";
 import ProposLivre2 from "../screens/recherches/home/proposition/ProposLivre2";
 import ProposLivre3 from "../screens/recherches/home/proposition/ProposLivre3";
 import ProposLivre4 from "../screens/recherches/home/proposition/ProposLivre4";
 import ProposLivre5 from "../screens/recherches/home/proposition/ProposLivre5";
 import ProposLivre6 from "../screens/recherches/home/proposition/ProposLivre6";
-import ProposLivre7 from "../screens/recherches/home/proposition/ProposLivre7";
 import RetourCorrect from "../screens/recherches/home/RetourCorrect";
 import SearchScreen from "../screens/recherches/home/SearchSreen";
 import Solution1 from "../screens/recherches/home/solution/Solution1";
@@ -119,14 +117,12 @@ const LivreStack = ({navigation}) => {
       <Stack.Screen name="sol3" component={Solution3} />
       <Stack.Screen name="camera" component={CameraComp} />
       <Stack.Screen name="gallery" component={Gallery} />
-      <Stack.Screen name="prop_livre" component={ProposLivre} />
       <Stack.Screen name="prop_livre1" component={ProposLivre1} />
       <Stack.Screen name="prop_livre2" component={ProposLivre2} />
       <Stack.Screen name="prop_livre3" component={ProposLivre3} />
       <Stack.Screen name="prop_livre4" component={ProposLivre4} />
       <Stack.Screen name="prop_livre5" component={ProposLivre5} />
       <Stack.Screen name="prop_livre6" component={ProposLivre6} />
-      <Stack.Screen name="prop_livre7" component={ProposLivre7} />
       <Stack.Screen name="cam_couv" component={CameraCouvert} />
     </Stack.Navigator>
   );

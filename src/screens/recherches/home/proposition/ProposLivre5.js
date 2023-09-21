@@ -1,74 +1,49 @@
-import { AntDesign, Entypo } from "@expo/vector-icons";
-import { Picker } from "@react-native-picker/picker";
 import React, { useState } from "react";
-import {
-  CheckBox,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { API_SERVER, getToken } from "../../../../../assets/constants";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 
 const ProposLivre5 = ({ route, navigation }) => {
   const { id_livre } = route.params;
+  const [nbre_chapitres, setNbChap] = useState(0);
+  
+  // console.log(nbre_chapitres)
+  // console.log(nbre_chapitres+2)
 
-  const Item1 = () => {
-    return (
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginHorizontal: 20,
-        }}
-      >
-        <View style={{ marginTop: 5 }}>
-          <AntDesign name={"left"} size={25} />
-        </View>
-        <View
-          style={{
-            alignSelf: "center",
-          }}
-        >
-          <Text
-            style={{
-              fontWeight: "900",
-              alignSelf: "center",
-              fontSize: 16,
-              marginTop: 5,
-            }}
-          >
-            Etape 3
-          </Text>
-        </View>
-        <View style={{ marginTop: 5 }}>
-          <AntDesign name={"right"} size={25} />
-        </View>
-      </View>
-    );
+  const handle = async () => {
+    let token = await getToken();
+    console.log(nbre_chapitres)
+    try {
+      // const response = await fetch(
+      //   API_SERVER + "/api/livres/" + id_livre + "/",
+      //   {
+      //     method: "PUT",
+      //     headers: {
+      //       "Content-Type": "application/json",
+      //       Authorization: "Token " + token,
+      //     },
+      //     body: JSON.stringify({
+      //       nbre_chapitres: Number(nbre_chapitres),
+      //     }),
+      //   }
+      // )
+      //   .then((response) => response.json())
+      //   .then((result) => {
+      //     console.log(result);
+      //   });
+      navigation.navigate("prop_livre7", {
+      navigation: navigation,
+      id_livre: id_livre,
+      nbre_chapitre: nbre_chapitres,
+    });
+    } catch (error) {
+      console.error("Error nb chapitre :", error);
+    }
   };
 
   return (
     <View>
       <HeaderPropos1 navigation={navigation} />
-      <View>
-        <Text
-          style={[
-            {
-              alignItems: "center",
-              alignSelf: "center",
-              fontSize: 20,
-              marginBottom: 10,
-              fontWeight: "bold",
-            },
-          ]}
-        >
-          Nouvelle Proposition De Livre:
-        </Text>
-      </View>
-      <Item1 />
       <View
         style={{
           borderRadius: 10,
@@ -79,12 +54,7 @@ const ProposLivre5 = ({ route, navigation }) => {
           backgroundColor: "#E8E8E8",
         }}
       >
-        <Text
-          style={{
-            fontWeight: "900",
-            fontSize: 20,
-          }}
-        >
+        <Text style={{ fontWeight: "900", fontSize: 20 }}>
           Squelette du livre
         </Text>
         <Text
@@ -93,37 +63,50 @@ const ProposLivre5 = ({ route, navigation }) => {
             marginBottom: 20,
           }}
         >
-          Maintenant, il ne reste plus qu'à soumettre le squelette du livre. Il
-          s'agit de nous aider à déterminer pour chaque chapitre les numéros
-          d'exercices qui le composent. Les numéros! Ecolux va vous aider à le
-          faire.
+          Combien de chapitres comportent la table des matières ou le sommaire
+          du livre ?
         </Text>
+        <View style={{ flexDirection: "row", justifyContent: "center" }}>
+          <TextInput
+            defaultValue={nbre_chapitres}
+            onChangeText={setNbChap}
+            placeholder="0"
+            style={styles.inpt}
+            keyboardType="numeric"
+            maxLength={2}
+          />
+          <Text style={{ marginLeft: 10, marginTop: 15 }}>Chapitres</Text>
+        </View>
         <View
-            style={{
-              backgroundColor: "#40D628",
-              alignSelf: "center",
-              borderRadius: 5,
-              width: 140,
-              marginTop: 20,
-              marginBottom: 10,
-              borderWidth: 1,
-              borderColor: "black",
-              height: 30,
-              justifyContent: "center",
-            }}
-          >
-            <Pressable onPress={() =>
-              navigation.navigate("prop_livre6", {
-                navigation: navigation,
-                id_livre: id_livre
-              })
-            }>
-              <Text style={{ fontSize: 15, textAlign: "center" }}>Commençons</Text>
-            </Pressable>
-          </View>
+          style={{
+            backgroundColor: "#40D628",
+            alignSelf: "center",
+            borderRadius: 5,
+            width: 100,
+            marginTop: 30,
+            marginBottom: 10,
+            borderWidth: 1,
+            borderColor: "black",
+            height: 30,
+            justifyContent: "center",
+          }}
+        >
+          <Pressable onPress={handle}>
+            <Text style={{ fontSize: 15, textAlign: "center" }}>Suivant</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
 };
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  inpt: {
+    height: 40,
+    width: 50,
+    borderWidth: 1,
+    marginTop: 5,
+    alignSelf: "center",
+    paddingHorizontal: 10,
+  },
+});
 export default ProposLivre5;

@@ -13,29 +13,23 @@ const HeaderPropos1 = ({ item, navigation }) => {
           style={styles.left}
           onPress={() => navigation.goBack()}
         >
-          <AntDesign name="left" size={30} color="black" />
+          <AntDesign name="left" size={40} color="black" />
         </TouchableOpacity>
       </View>
       <View>
-        <Text style={{ fontSize: 36 }}>Ecolux</Text>
+        <Text style={{ fontSize: 36, fontWeight: 'bold' }}>Ecolux</Text>
       </View>
       <View style={{ flex: 1 }}>
-        <Pressable
-          style={{
-            alignSelf: "flex-end",
-            marginRight: 10
-          }}
+        <TouchableOpacity
+          style={styles.btnQuit}
+          onPress={() =>
+            navigation.navigate("rechercher")
+          }
         >
-          <Text
-            style={{
-              fontSize: 16,
-              alignSelf: "flex-end",
-              borderBottomWidth: 1,
-            }}
-          >
-            Annuler
+          <Text style={styles.btnText}>
+            Quitter
           </Text>
-        </Pressable>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -45,18 +39,10 @@ const styles = StyleSheet.create({
   bande: {
     flexDirection: "row",
     backgroundColor: blue,
-    height: 110,
+    height: 80,
     marginBottom: 5,
-    justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 20,
-    },
-    shadowOpacity: 0.76,
-    shadowRadius: 11.14,
-    elevation: 17,
+    position: 'relative'
   },
   right: {
     fontSize: 15,
@@ -65,6 +51,22 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     justifyContent: "center",
   },
+  btnQuit:{
+    height: 35,
+    width: 100,
+    borderRadius: 10,
+    borderColor: 'black',
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    backgroundColor: 'red',
+    marginRight: 20
+  },
+   btnText:{
+    fontSize: 18,
+    color: 'black'
+  }
 });
 
 export default HeaderPropos1;

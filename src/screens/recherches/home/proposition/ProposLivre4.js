@@ -2,9 +2,13 @@ import { AntDesign, Entypo } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
 import React, { useState } from "react";
 import {
-  CheckBox, StyleSheet,
+  CheckBox,
+  Pressable,
+  StyleSheet,
   Text,
-  TextInput, TouchableOpacity, View
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 
@@ -36,7 +40,7 @@ const ProposLivre4 = ({ route, navigation }) => {
               marginTop: 5,
             }}
           >
-            Etape 2
+            Etape 3
           </Text>
         </View>
         <View style={{ marginTop: 5 }}>
@@ -46,10 +50,9 @@ const ProposLivre4 = ({ route, navigation }) => {
     );
   };
 
-
   return (
     <View>
-      <HeaderPropos1 navigation={navigation}  />
+      <HeaderPropos1 navigation={navigation} />
       <View>
         <Text
           style={[
@@ -82,36 +85,42 @@ const ProposLivre4 = ({ route, navigation }) => {
             fontSize: 20,
           }}
         >
-          Page de couverture
+          Squelette du livre
         </Text>
         <Text
           style={{
             fontSize: 16,
-            marginBottom: 20
+            marginBottom: 20,
           }}
         >
-          Continuons en prenant une photo claire de la page de couverture.
+          Maintenant, il ne reste plus qu'à soumettre le squelette du livre. Il
+          s'agit de nous aider à déterminer pour chaque chapitre les numéros
+          d'exercices qui le composent. Les numéros! Ecolux va vous aider à le
+          faire.
         </Text>
-        <View>
-          <TouchableOpacity onPress={() =>
-              navigation.navigate("cam_couv", {
+        <View
+            style={{
+              backgroundColor: "#40D628",
+              alignSelf: "center",
+              borderRadius: 5,
+              width: 140,
+              marginTop: 20,
+              marginBottom: 10,
+              borderWidth: 1,
+              borderColor: "black",
+              height: 30,
+              justifyContent: "center",
+            }}
+          >
+            <Pressable onPress={() =>
+              navigation.navigate("prop_livre6", {
                 navigation: navigation,
                 id_livre: id_livre
               })
             }>
-            <View
-              style={{
-                alignItems: "center",
-                marginRight: 25,
-              }}
-            >
-              <Entypo name="camera" size={45} color="black" />
-              <Text style={{ fontSize: 16, borderBottomWidth: 2 }}>
-                Phographier
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
+              <Text style={{ fontSize: 15, textAlign: "center" }}>Commençons</Text>
+            </Pressable>
+          </View>
       </View>
     </View>
   );

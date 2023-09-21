@@ -264,8 +264,7 @@ const SearchScreen = ({ navigation }) => {
               </Text>
           </View> )} 
           <TouchableOpacity
-              onPress={() => navigation.navigate("prop_livre", {
-                item: data,
+              onPress={() => navigation.navigate("prop_livre1", {
                 navigation: navigation
               })}>
               <Text

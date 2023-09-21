@@ -108,9 +108,13 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
           <Text style={styles.classesLivre}>
             {renderClassesAndBranches(item.classes, item.branches)}
           </Text>) : ''}
-          {item.edition? ( 
-          <Text style={styles.normalText}>
-            edition {item.edition}
+          {item.nbre_chapitres? ( 
+          <Text style={styles.smallText}>
+            {item.nbre_chapitres} Chapitres
+          </Text>) : ''}
+          {item.nbre_pages? ( 
+          <Text style={styles.smallText}>
+            {item.nbre_pages} Pages
           </Text>) : ''}
         </View>
       </View>
@@ -149,6 +153,10 @@ const styles = StyleSheet.create({
   },
   normalText: {
     fontSize: 18,
+    marginBottom: 7,
+  },
+  smallText: {
+    fontSize: 14,
     marginBottom: 7,
   },
   nomLivre: {

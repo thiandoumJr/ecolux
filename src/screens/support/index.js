@@ -8,7 +8,7 @@ const SupportScreen = ({navigation}) => {
     return (    <>
                     <TouchableOpacity style={styles.item} onPress={()=>{ShareApp()}}>
                         <Ionicons name="share-social" color="black" size={35} style={styles.contentItemLeft}/>
-                        <Text style={styles.text}> Partager l'app avec vos camarades </Text>
+                        <Text style={styles.text}> Partager l'app avec mes amis </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.item} onPress={()=>{navigation.navigate("supportFinance")}}>

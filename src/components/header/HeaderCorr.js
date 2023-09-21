@@ -75,9 +75,13 @@ const HeaderCorr = ({livre, navigation }) => {
         <Text>
           {renderClassesAndBranches(livre.classes, livre.branches)}
         </Text> ) : ''}
-        {livre.edition ? (
+        {item.nbre_chapitres? ( 
+          <Text style={styles.normalText}>
+            {item.nbre_chapitres} Chapitres
+          </Text>) : ''}
+        {livre.nbre_pages ? (
         <Text>
-          édition {livre.edition}
+          {livre.nbre_pages} Pages
         </Text> ) : ''}
       </View>
     </View>
@@ -107,6 +111,10 @@ const styles = StyleSheet.create({
   titleLivre: {
     fontSize: 22,
   },
+  normalText: {
+    fontSize: 18,
+    color: 'black'
+  }, 
   normalTextH: {
     fontSize: 17,
   },
