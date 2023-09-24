@@ -1,26 +1,27 @@
 import { EvilIcons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useState} from "react";
 import {
   ImageBackground,
   Modal,
   Text,
   TouchableOpacity,
-  View,
+  View, StyleSheet
 } from "react-native";
+import { green } from "../../../../../assets/constants";
 
 const CameraPrev = ({
   photo,
   retakePicture,
   validPicture,
   isModalVisible,
-  setIsModalVisible,
 }) => {
+
   return (
     <View>
       {photo && (
         <Modal
           visible={isModalVisible}
-          onRequestClose={() => setIsModalVisible(false)}
+          onRequestClose={() => retakePicture()}
         >
           <View
             style={{
@@ -31,62 +32,42 @@ const CameraPrev = ({
             }}
           >
             <ImageBackground
-              source={{ uri: photo && photo.uri }}
+              source={{ uri: photo.uri }}
               style={{
-                flex: 1,
+                flex: 1
               }}
             />
+
             <View
               style={{
-                position: "absolute",
-                bottom: 5,
-                flexDirection: "row",
-                flex: 1,
-                width: "100%",
-                padding: 20,
-                justifyContent: "flex-end",
+                  position: "absolute",
+                  bottom: 0,
+                  width: "100%",
+                  backgroundColor: "white",
+                  flexDirection: "row",
+                  justifyContent: "space-around"
               }}
             >
-              <TouchableOpacity onPress={retakePicture}>
+              <TouchableOpacity onPress={() => {validPicture();}} style={styles.action}>
+                <EvilIcons name="check" size={45} color={green} />
+              </TouchableOpacity>
+
+              <TouchableOpacity onPress={retakePicture} style={styles.action}>
                 <EvilIcons name="trash" size={45} color="red" />
               </TouchableOpacity>
             </View>
-            <View
-              style={{
-                position: "absolute",
-                bottom: 0,
-                flexDirection: "row",
-                flex: 1,
-                width: "100%",
-                padding: 20,
-                justifyContent: "center",
-              }}
-            >
-              <TouchableOpacity
-                onPress={validPicture}
-                style={{
-                  backgroundColor: "#4CD4FF",
-                  borderRadius: 10,
-                  padding: 10,
-                }}
-              >
-                <Text
-                  style={[
-                    {
-                      alignItems: "center",
-                      alignSelf: "center",
-                      fontSize: 20,
-                    },
-                  ]}
-                >
-                  Valider
-                </Text>
-              </TouchableOpacity>
-            </View>
+    
           </View>
         </Modal>
       )}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  action: {
+    padding: 20,
+  },
+});
+
 export default CameraPrev;

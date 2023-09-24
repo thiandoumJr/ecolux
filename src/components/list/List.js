@@ -19,11 +19,11 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
     for (i=0; i<matieres.length -1; i++) {
       id = matieres[i];
       matiere = getMatiereById(id);
-      toRender[i] = (<Text>{matiere.nom} ,</Text>);
+      toRender[i] = (<Text key={matiere.id}>{matiere.nom} ,</Text>);
     }
     id = matieres[i];
     matiere = getMatiereById(id);
-    toRender[i] = (<Text>{matiere.nom}</Text>);
+    toRender[i] = (<Text key={matiere.id}>{matiere.nom}</Text>);
     return toRender;
   }
   
@@ -52,7 +52,7 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
       if (branchesToRender.length > 2) {
         branchesToRender = branchesToRender.slice(0, branchesToRender.length - 2);
       }
-      toRender[i] = (<Text>{classe.nom} {branchesToRender}</Text>);
+      toRender[i] = (<Text key={classe.id}>{classe.nom} {branchesToRender}</Text>);
     }
     return toRender;
   }
@@ -125,7 +125,7 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
     <SafeAreaView style={styles.container}>
       <FlatList
         data={livres}
-        renderItem={({item}) => <Item item={item} />}
+        renderItem={({item}) => <Item item={item} key={item.id}/>}
         keyExtractor={(item) =>  item.id}
         extraData={(matieres, branches, classes, niveaux, navigation)}
       />

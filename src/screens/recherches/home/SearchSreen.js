@@ -1,7 +1,6 @@
 import React, {useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -9,9 +8,8 @@ import {
   TouchableOpacity
 } from "react-native";
 import {Ionicons} from '@expo/vector-icons';
-import { API_SERVER, blue, getToken, gray } from "../../../../assets/constants";
+import { API_SERVER, blue, gray } from "../../../../assets/constants";
 import CustomButton from "../../../components/customButton/CustomButton";
-import Footer from "../../../components/footer/Footer";
 import List from "../../../components/list/List";
 import Search from "../../../components/search/Search";
 import { AuthContext } from "../../../navigation/index";

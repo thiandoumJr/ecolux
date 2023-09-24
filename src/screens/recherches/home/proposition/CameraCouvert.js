@@ -1,70 +1,32 @@
 //import liraries
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext, useRef } from "react";
 
 import { AntDesign, EvilIcons, Ionicons } from "@expo/vector-icons";
 import { Camera, FlashMode } from "expo-camera";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Text, TouchableOpacity, View, StyleSheet } from "react-native";
 import CameraPrev from "./CameraPrev";
-import { API_SERVER, getToken } from "../../../../../assets/constants";
+import { API_SERVER, scrCamera } from "../../../../../assets/constants";
+import { AuthContext } from "../../../../navigation/index";
 
 // create a component
 const CameraCouvert = ({ route, navigation }) => {
-  const { id_livre } = route.params;
+  const { form1 } = route.params;
+  const {screen, setScreen} = useContext(AuthContext);
+  const cameraRef = useRef();
   const [startCamera, setStartCamera] = useState(false);
-  const [showGallery, setShowGallery] = useState(false);
-  const [tab, setTab] = useState([]);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [capturedImage, setCapturedImage] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
-console.log("camera couvert "+ id_livre)
+
   const __retakePicture = () => {
     setCapturedImage(null);
     setPreviewVisible(false);
-    setTab(tab.slice(0, -1));
-    __startCamera();
+    setIsModalVisible(false);
   };
 
-  const __validPicture = async () => {
-    const token = await getToken();
-
-    const formData = new FormData();
-
-    let path = capturedImage.uri.split("/");
-    //let nom = path[path.length - 1];
-    console.log(capturedImage)
-
-    formData.append("couverture", {
-      uri: capturedImage.uri,
-      type: "image/jpeg",
-      name: "cgggg.jpg"
-    });
-    console.log(formData);
-
-    try {
-      const response = await fetch(API_SERVER+"/api/livres/"+id_livre+"/", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "multipart/form-data",
-          "Authorization": "token " + token,
-        },
-        body: formData
-      })
-      .then((response) => response.json())
-        .then((result) => {
-          console.log(result);
-          navigation.navigate("prop_livre5", {
-            navigation: navigation,
-            id_livre: id_livre,
-          });
-          alert("upload successfully");
-        })
-      // const responseBody = await response.json();
-      
-    } catch (error) {
-      alert("impossible de se connecter au serveur");
-    }
+  const __validPicture = () => {
+    navigation.navigate("prop_livre4", {navigation: navigation, form1: form1, capturedImage: capturedImage});
   };
-  let camera;
 
   const __startCamera = async () => {
     const { status } = await Camera.requestCameraPermissionsAsync();
@@ -77,20 +39,33 @@ console.log("camera couvert "+ id_livre)
   };
 
   useEffect(() => {
+    setScreen(scrCamera);
     __startCamera();
-  });
+
+    //called when the component dismounts
+    return () => {
+      setScreen(""); //allow to show again the tab bar from index navigation
+    };
+  }, []);
 
   const __takePicture = async () => {
-    if (!camera) return;
-    const photo = await camera.takePictureAsync();
-    photo.id = tab.length + 1;
-    setTab([...tab, photo]);
-    setPreviewVisible(true);
-    setCapturedImage(photo);
-    setIsModalVisible(true);
+    if (startCamera) {
+      cameraRef.current.takePictureAsync()
+      .then((photo) => {
+        console.log(photo);
+        //photo.id = tab.length + 1;
+        //setTab([...tab, photo]);
+        setPreviewVisible(true);
+        setCapturedImage(photo);
+        setIsModalVisible(true);
+      })
+      .catch((error) => {console.log(error);})
+    }else{
+      console.log('camera not started!');
+    }
   };
   const [flashMode, setFlashMode] = useState("off");
-  const [cameraType, setCameraType] = useState(Camera.Constants.Type.back);
+  const [cameraType, setCameraType] = useState("back");
 
   const __handleFlashMode = () => {
     if (flashMode === FlashMode.torch) {
@@ -110,118 +85,86 @@ console.log("camera couvert "+ id_livre)
     }
   };
   return (
-    <View
-      style={{
-        flex: 1,
-        top: 0,
-        backgroundColor: "black",
-      }}
-    >
-      {previewVisible && capturedImage && (
-        <CameraPrev
-          photo={capturedImage}
-          retakePicture={__retakePicture}
-          validPicture={__validPicture}
-          setIsModalVisible={setIsModalVisible}
-          isModalVisible={isModalVisible}
-          navigation={navigation}
-        />
-      )}
+    <View style={{flex: 1, top: 0, backgroundColor: "black",}}>
+    {
+            (previewVisible && capturedImage) ? (
+              <CameraPrev
+                photo={capturedImage}
+                retakePicture={__retakePicture}
+                validPicture={__validPicture}
+                isModalVisible={isModalVisible}
+                navigation={navigation}
+              />
+            ) : (
+            <Camera
+              type={cameraType}
+              flashMode={flashMode}
+              style={{ flex: 1 }}
+              ref={cameraRef}
+            >
+              <View
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  width: "100%",
+                  backgroundColor: "white",
+                  flexDirection: "row",
+                  justifyContent: "space-between"
+                }}
+              >
+              
+                <TouchableOpacity onPress={__handleFlashMode} style={styles.action}>
+                    {flashMode === "off" ? (
+                      <Ionicons name="flash-off-outline" size={30} color="black" />
+                    ) : (
+                      <Ionicons name="flash-outline" size={30} color="black" />
+                    )}
+                </TouchableOpacity>
 
-      <Camera
-        type={cameraType}
-        flashMode={flashMode}
-        style={{ flex: 1 }}
-        ref={(r) => {
-          camera = r;
-        }}
-      >
-        <View
-          style={{
-            flex: 1,
-            width: "100%",
-            backgroundColor: "transparent",
-            flexDirection: "row",
-          }}
-        >
-          <View
-            style={{
-              position: "absolute",
-              bottom: 0,
-              flexDirection: "row",
-              flex: 1,
-              width: "100%",
-              padding: 20,
-              justifyContent: "center",
-              backgroundColor: "white",
-            }}
-          >
-            <TouchableOpacity onPress={__takePicture}>
-              <EvilIcons name="camera" size={45} color="black" />
-            </TouchableOpacity>
-          </View>
-          <View
-            style={{
-              position: "absolute",
-              bottom: 0,
-              flexDirection: "row",
-              flex: 1,
-              width: "100%",
-              padding: 20,
-              justifyContent: "flex-start",
-            }}
-          >
-            <TouchableOpacity onPress={__handleFlashMode}>
-              {flashMode === "off" ? (
-                <Ionicons name="flash-off-outline" size={30} color="black" />
-              ) : (
-                <Ionicons name="flash-outline" size={30} color="black" />
-              )}
-            </TouchableOpacity>
-          </View>
-          <View
-            style={{
-              position: "absolute",
-              bottom: 0,
-              flexDirection: "row",
-              flex: 1,
-              width: "100%",
-              padding: 20,
-              justifyContent: "flex-end",
-            }}
-          >
-            <TouchableOpacity onPress={__switchCamera}>
-              {cameraType === "front" ? (
-                <Ionicons
-                  name="camera-reverse-outline"
-                  size={35}
-                  color="black"
-                />
-              ) : (
-                <Ionicons
-                  name="camera-reverse-outline"
-                  size={35}
-                  color="black"
-                />
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Camera>
+                <TouchableOpacity onPress={() => __takePicture()} style={styles.action}>
+                    <EvilIcons name="camera" size={45} color="black" />
+                </TouchableOpacity>
 
-      <TouchableOpacity
-        style={{
-          position: "absolute",
-          right: 5,
-          top: 5,
-          elevation: 50,
-          zIndex: 50,
-        }}
-        onPress={() => navigation.goBack()}
-      >
-        <AntDesign name="close" size={40} color="red" />
-      </TouchableOpacity>
-    </View>
+                <TouchableOpacity onPress={__switchCamera} style={styles.action}>
+                    {cameraType === "front" ? (
+                      <Ionicons
+                        name="camera-reverse-outline"
+                        size={35}
+                        color="black"
+                      />
+                    ) : (
+                      <Ionicons
+                        name="camera-reverse-outline"
+                        size={35}
+                        color="black"
+                      />
+                    )}
+                  </TouchableOpacity>
+
+              </View>
+            </Camera>
+          )
+    }
+    <TouchableOpacity
+              style={{
+                position: "absolute",
+                right: 5,
+                top: 5,
+                elevation: 50,
+                zIndex: 50,
+              }}
+              onPress={() => navigation.goBack()}
+            >
+              <AntDesign name="close" size={40} color="red" />
+    </TouchableOpacity> 
+  </View>
   );
 };
+
+const styles = StyleSheet.create({
+  action: {
+    padding: 20,
+  },
+});
+
 export default CameraCouvert;

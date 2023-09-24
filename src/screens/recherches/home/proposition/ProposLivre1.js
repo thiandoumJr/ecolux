@@ -128,7 +128,7 @@ const defineItemsBranche = () => {
   for (let i=0; i<f.classeBranches.length; i++){
     set[i]=(
       <View style={styles.box}>
-        <CheckBox value={f.classeBranchesSelection[i]} onValueChange={(newValue)=>updateBrancheSelection(newValue, i)} color={blue}/>
+        <CheckBox key={f.classeBranchesSelection[i].id} value={f.classeBranchesSelection[i]} onValueChange={(newValue)=>updateBrancheSelection(newValue, i)} color={blue}/>
         <Text style={styles.textBox}> {f.classeBranches[i].nom}</Text>
       </View>
     );
@@ -151,7 +151,7 @@ const updateBrancheSelection = (selection, key) => {
     set1[key] = selection;
     set2[key] = (
       <View style={styles.box}>
-        <CheckBox value={selection} onValueChange={(newValue)=>updateBrancheSelection(newValue, key)} color={blue}/>
+        <CheckBox key={f.classeBranchesSelection[key].id} value={selection} onValueChange={(newValue)=>updateBrancheSelection(newValue, key)} color={blue}/>
         <Text style={styles.textBox}> {f.classeBranches[key].nom}</Text>
       </View>
     );
@@ -364,7 +364,7 @@ const updateBrancheSelection = (selection, key) => {
 
             <View style={styles.section}>
               <Text style={styles.sectionHeader}>Nom du livre *</Text>
-              <TextInput style={styles.sectionField} onChangeText={updateNom} defaultValue={form1.nom}/>
+              <TextInput style={styles.sectionField} onChangeText={updateNom} value={form1.nom}/>
               {form1Error.nomError?(<Text style={styles.error}>{form1ErrorMessage.nomErrorMessage}</Text>):''}
             </View>
 
@@ -394,7 +394,7 @@ const updateBrancheSelection = (selection, key) => {
        
             <View style={styles.section}>
               <Text style={styles.sectionHeader}>Nombre de page du Livre *</Text>
-              <TextInput style={styles.sectionField} onChangeText={updateNbPage} defaultValue={form1.nbPage}/>
+              <TextInput style={styles.sectionField} onChangeText={updateNbPage} value={form1.nbPage}/>
               {form1Error.nbPageError?(<Text style={styles.error}>{form1ErrorMessage.nbPageErrorMessage}</Text>):''}
             </View>
       
@@ -411,7 +411,7 @@ const updateBrancheSelection = (selection, key) => {
               {form1Error.correctedError?(<Text style={styles.error}>{form1ErrorMessage.correctedErrorMessage}</Text>):''}
             </View>
 
-            <TouchableOpacity style={styles.btn} onPress={() => handlePart1Propos()}>
+            <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate('prop_livre3', {form1: form1})}>
                 <Text style={styles.btnText}>Suivant</Text>
             </TouchableOpacity>
 

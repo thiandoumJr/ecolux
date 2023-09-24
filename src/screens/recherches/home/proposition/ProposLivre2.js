@@ -1,129 +1,173 @@
-import React from "react";
-import { Pressable } from "react-native";
-import { StyleSheet, Text, View } from "react-native";
+import {React, useContext, useState, useEffect} from "react";
+import { StyleSheet, Text, View, ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
-import List3 from "../../../../components/list/List3";
+import List from "../../../../components/list/List";
+import { API_SERVER, blue, gray, green } from "../../../../../assets/constants";
+import { AuthContext } from "../../../../navigation/index";
 
 const ProposLivre2 = ({ route, navigation }) => {
   const { form1 } = route.params;
-  const { item } = route.params;
-  const { id_livre } = route.params;
-  console.log(route)
-  console.log(id_livre)
+  const {userData, setUserData} = useContext(AuthContext);
+  const [data, setData] = useState({});
+  const [previousPage, setPreviousPage] = useState("");
+  const [nextPage, setNextPage] = useState("");
+  const [isLoading, setIsloading] = useState(true); 
+  const [redirected, setRedirected] = useState(false); 
+  useEffect(() => {
+    SearchSimilarBooks();
+  }, []);
+
+
+  const SearchSimilarBooks = async () => {
+    var myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+    myHeaders.append("Authorization", "Token " + userData.token);
+    console.log(API_SERVER + "/api/livres?matiere=" + form1.selectedMatiere.id + 
+    "&classe=" + form1.selectedClasse.id + "&nbPage=" + form1.nbPage);
+    fetch(API_SERVER + "/api/livres?matiere=" + form1.selectedMatiere.id + 
+    "&classe=" + form1.selectedClasse.id + "&nbPage=" + form1.nbPage, {
+      headers: myHeaders,
+    })
+      .then((res) => res.json())
+      .then((resJson) => {
+        console.log(resJson.results);
+        setData(resJson.results);
+        setNextPage(resJson.next);
+        setPreviousPage(resJson.previous);
+      })
+      .catch((error) => {console.log(error); setData({}); setNextPage(""); setPreviousPage("");})
+      .finally(() => setIsloading(false));
+  };
+
+  const requestPaginatedBooks = async (link) => {
+    var myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+    myHeaders.append("Authorization", "Token " + userData.token);
+    fetch(API_SERVER + link, {
+      headers: myHeaders,
+    })
+      .then((res) => res.json())
+      .then((resJson) => {
+        console.log(resJson.results);
+        setData(resJson.results);
+        setNextPage(resJson.next);
+        setPreviousPage(resJson.previous);
+      })
+      .catch((error) => {console.log(error); setData({}); setNextPage(""); setPreviousPage("");})
+      .finally(() => setIsloading(false));
+  };
+
+  const redirect = () => {
+    setRedirected(true);
+    navigation.navigate("prop_livre3", {navigation: navigation, form1: form1});
+  }
+
 
   return (
     <View>
-      <HeaderPropos1 navigation={navigation} />
-      <View
-        style={{
-          borderRadius: 10,
-          borderColor: "#000000",
-          borderWidth: 1,
-          margin: 20,
-          padding: 15,
-          backgroundColor: "#E8E8E8",
-        }}
-      >
-        <View>
-          <Text
-            style={{
-              fontSize: 15,
-            }}
-          >
-            Voici une liste de livres similaires déjà initiés dans la
-            plateforme. Si votre livre figure parmi les propositions en cours de
-            traitement. Vous pouvez tout simplement appuyer cette proposition en
-            l'approuvant. Si vous êtes sûre qu'il s'agit d'une proposition
-            inédite, vous pouvez poursuivre votre proposition.
-          </Text>
-        </View>
-      </View>
+    {isLoading ?
+      (
+        <ActivityIndicator style={{ justifyContent: "center", marginTop: 200 }} />
+      ) : (
       <View>
-        <Text
-          style={[
-            {
-              alignItems: "center",
-              alignSelf: "center",
-              fontSize: 20,
-              marginBottom: 10,
-              fontWeight: "bold",
-            },
-          ]}
-        >
-          Livres similaires dans Ecolux:
-        </Text>
-      </View>
-      <List3 data={item} navigation={navigation} label="chapitre" />
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          margin: 20,
-        }}
-      >
-        <View
-          style={{
-            borderRadius: 7,
-            width: 180,
-            height: 30,
-            marginBottom: 15,
-            borderWidth: 1,
-            borderColor: "black",
-            backgroundColor: "#4BF270",
-          }}
-        >
-          <Pressable
-            onPress={() =>
-              navigation.navigate("prop_livre4", {
-                navigation: navigation,
-                id_livre: id_livre
-              })
-            }
-          >
-            <Text
-              style={{
-                fontSize: 16,
-                alignSelf: "center",
-              }}
-            >
-              Poursuivre ma position
+        <HeaderPropos1 navigation={navigation} />
+        <ScrollView style={{ marginBottom: 120}} >
+        <View style={styles.panel}>
+            <Text style={styles.normalText}>
+              Chaque livre n'est répertorié qu'une seule fois dans la plateforme. Vérifiez son existence avant de poursuivre. 
             </Text>
-          </Pressable>
         </View>
-        <View
-          style={{
-            borderRadius: 7,
-            width: 100,
-            height: 30,
-            marginBottom: 15,
-            borderWidth: 1,
-            borderColor: "black",
-            backgroundColor: "#E42626",
-          }}
-        >
-          <Pressable onPress={() => navigation.goBack()}>
-            <Text
-              style={{
-                fontSize: 16,
-                alignSelf: "center",
-              }}
-            >
-              Annuler
+        <View>
+          <Text style={styles.header}>
+            Livres similaires dans Ecolux:
+          </Text>
+          {data.livres && (data.livres.length > 0) ? (
+          <View>
+            <List
+              livres={data.livres}
+              matieres={data.matieres}
+              branches={data.branches}
+              classes={data.classes}
+              niveaux={data.niveaux}
+              navigation={navigation}
+              previousPage={previousPage}
+              nextPage={nextPage}
+              requestPaginatedBooks={requestPaginatedBooks}
+            />
+            
+          </View>
+          ) : (redirected ? (
+            <View style={styles.panel}>
+            <Text style={styles.normalText}>
+              Aucun livre similaire n'a été trouvé. 
             </Text>
-          </Pressable>
+            </View>
+            ) : redirect()
+            )
+          } 
+          <View style={{flexDirection: "row", flexWrap: 'wrap', justifyContent: "space-around"}}>
+              <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre3", {navigation: navigation, form1: form1})}>
+                  <Text style={styles.btnText}>Poursuivre ma proposition</Text>
+              </TouchableOpacity>
+                
+              <TouchableOpacity style={styles.btnWhite} onPress={() => navigation.goBack()}>
+                  <Text style={styles.btnText}>Retour</Text>
+              </TouchableOpacity>
+            </View>
         </View>
-      </View>
-    </View>
+        </ScrollView> 
+      </View>    
+    )} 
+    </View> 
   );
 };
 const styles = StyleSheet.create({
-  button: {
-    borderRadius: 7,
-    width: 180,
-    height: 30,
-    marginBottom: 15,
+  panel: {
+    backgroundColor: 'white',
     borderWidth: 1,
-    borderColor: "black",
+    borderColor: 'black',
+    width: '95%',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginVertical: 10,
+    paddingHorizontal: 10,
+    paddingBottom: 10
+  },
+  normalText: {
+    fontSize: 18,
+    color: 'black'
+  },
+  header: {
+    fontWeight: 'bold',
+    fontSize: 25,
+    alignSelf: 'center'
+  },
+  btn:{
+    width: '65%',
+    borderRadius: 10,
+    borderColor: 'black',
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: green,
+    marginTop: 40,
+    marginBottom: 20
+  },
+  btnWhite:{
+    width: 100,
+    height: 40,
+    borderRadius: 10,
+    borderColor: 'black',
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    marginTop: 40,
+    marginBottom: 20
+  },
+   btnText:{
+    fontSize: 18,
+    color: 'black'
   },
 });
 export default ProposLivre2;

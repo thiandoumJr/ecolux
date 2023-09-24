@@ -1,120 +1,90 @@
-import { AntDesign, Entypo } from "@expo/vector-icons";
-import { Picker } from "@react-native-picker/picker";
-import React, { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import React from "react";
 import {
-  CheckBox, StyleSheet,
-  Text,
-  TextInput, TouchableOpacity, View
+  StyleSheet, Text, TouchableOpacity, ScrollView, View
 } from "react-native";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
+import Step from "../../../../components/other/Step";
+import { API_SERVER, blue, gray, green } from "../../../../../assets/constants";
 
 const ProposLivre3 = ({ route, navigation }) => {
-  const { id_livre } = route.params;
-
-  const Item1 = () => {
-    return (
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginHorizontal: 20,
-        }}
-      >
-        <View style={{ marginTop: 5 }}>
-          <AntDesign name={"left"} size={25} />
-        </View>
-        <View
-          style={{
-            alignSelf: "center",
-          }}
-        >
-          <Text
-            style={{
-              fontWeight: "900",
-              alignSelf: "center",
-              fontSize: 16,
-              marginTop: 5,
-            }}
-          >
-            Etape 2
-          </Text>
-        </View>
-        <View style={{ marginTop: 5 }}>
-          <AntDesign name={"right"} size={25} />
-        </View>
-      </View>
-    );
-  };
-
-
+  const { form1 } = route.params;
   return (
     <View>
-      <HeaderPropos1 navigation={navigation}  />
-      <View>
-        <Text
-          style={[
-            {
-              alignItems: "center",
-              alignSelf: "center",
-              fontSize: 20,
-              marginBottom: 10,
-              fontWeight: "bold",
-            },
-          ]}
-        >
-          Nouvelle Proposition De Livre:
-        </Text>
-      </View>
-      <Item1 />
-      <View
-        style={{
-          borderRadius: 10,
-          borderColor: "#000000",
-          borderWidth: 1,
-          margin: 20,
-          padding: 20,
-          backgroundColor: "#E8E8E8",
-        }}
-      >
-        <Text
-          style={{
-            fontWeight: "900",
-            fontSize: 20,
-          }}
-        >
-          Page de couverture
-        </Text>
-        <Text
-          style={{
-            fontSize: 16,
-            marginBottom: 20
-          }}
-        >
-          Continuons en prenant une photo claire de la page de couverture.
-        </Text>
+        <HeaderPropos1 navigation={navigation} />
+        <ScrollView>
         <View>
-          <TouchableOpacity onPress={() =>
-              navigation.navigate("cam_couv", {
-                navigation: navigation,
-                id_livre: id_livre
-              })
-            }>
-            <View
-              style={{
-                alignItems: "center",
-                marginRight: 25,
-              }}
-            >
-              <Entypo name="camera" size={45} color="black" />
-              <Text style={{ fontSize: 16, borderBottomWidth: 2 }}>
-                Phographier
+          <Text style={styles.header}>
+            Nouvelle proposition de livre:
+          </Text>
+        </View>
+        <Step title={"Etape 2"} backward={()=>navigation.goBack()} forward={() => navigation.navigate("cam_couv", {form1: form1, navigation: navigation})}/> 
+        <View style={styles.container}>
+        <View>
+          <Text style={styles.header2}>
+            Caractéristiques du livre
+          </Text>
+          <Text style={styles.texte}>
+            Continuons en prenant une photo claire de la page de couverture. 
+          </Text>
+          <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("cam_couv", {form1: form1, navigation: navigation})}>
+            <View style={{flexDirection: 'row'}}>
+              <Ionicons name="camera-outline" color="black" size={25}/>
+              <Text style={styles.btnText}>
+                {" Phographier"}
               </Text>
             </View>
           </TouchableOpacity>
+        </View> 
         </View>
-      </View>
+        </ScrollView>
     </View>
   );
 };
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'column',
+    backgroundColor: gray,
+    width: '94%',
+    borderRadius: 10,
+    marginHorizontal: '3%',
+    marginTop: 30,
+    marginBottom: 100,
+    paddingHorizontal: '2%',
+    paddingTop: 10,
+    alignItems: 'center',
+    borderWidth: 1
+  },
+  header: {
+    fontWeight: 'bold',
+    fontSize: 22,
+    alignSelf: 'flex-start',
+    marginLeft: 10,
+    marginVertical: 10,
+  },
+  header2: {
+    fontWeight: 'bold',
+    fontSize: 21,
+  },
+  texte: {
+    fontSize: 18
+  },
+  btn:{
+    width: 140,
+    height: 40,
+    borderRadius: 10,
+    borderColor: 'black',
+    borderWidth: 1,
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: green,
+    marginTop: 40,
+    marginBottom: 20,
+  },
+   btnText:{
+    fontSize: 18,
+    color: 'black'
+  },
+});
 export default ProposLivre3;

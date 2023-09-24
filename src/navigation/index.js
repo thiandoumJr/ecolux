@@ -8,7 +8,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { React, useEffect, useState, createContext } from "react";
 import { Image, SafeAreaView, View, Text } from "react-native";
-import { blue, gray, idStudent, idProf } from "../../assets/constants";
+import { blue, gray, idStudent, idProf, scrCamera } from "../../assets/constants";
 import CameraComp from "../screens/recherches/home/solution/CameraComp";
 import ChapitreScreen from "../screens/recherches/home/ChapitreScreen";
 import Corrections from "../screens/recherches/home/Corrections";
@@ -213,6 +213,7 @@ const VisibilityStack = ({navigation}) => {
 
 const Navigation = () => {
   const [userData, setUserData] = useState({user: null, token: null});
+  const [screen, setScreen] = useState("");
 
   useEffect(() => {
     getUserData()
@@ -231,39 +232,47 @@ const Navigation = () => {
     }, []);
 
   return (  
-    <AuthContext.Provider value={{userData, setUserData}}>
+    <AuthContext.Provider value={{userData, setUserData, screen, setScreen}}>
       <NavigationContainer>
         {(userData && userData.user && userData.token)?
         (
           //S'il s'agit d'un élève
           (userData.user.statut == idStudent)?
           (<Tab.Navigator
-            screenOptions={({ route }) => ({
-              headerShown: false,
-              tabBarStyle: {
-                backgroundColor: blue,
-              },
-              tabBarActiveTintColor: "black",
-              tabBarShowLabel: false,
-              tabBarIcon: ({ focused, color, size }) => {
-                let iconName;
-                if (route.name == "livre") {
-                  iconName = focused ? "book" : "book-outline";
-                } else if (route.name == "support") {
-                  iconName = focused ? "heart" : "heart-outline";
-                } else if (route.name == "user") {
-                  iconName = focused ? "person" : "person-outline";
+            screenOptions={({ route }) => {
+                let obj = {
+                  headerShown: false,
+                  tabBarHideOnKeyboard: true,
+                  tabBarStyle: {
+                    backgroundColor: blue,
+                  },
+                  tabBarActiveTintColor: "black",
+                  tabBarShowLabel: false,
+                  tabBarIcon: ({ focused, color, size }) => {
+                    let iconName;
+                    if (route.name == "livre") {
+                      iconName = focused ? "book" : "book-outline";
+                    } else if (route.name == "support") {
+                      iconName = focused ? "heart" : "heart-outline";
+                    } else if (route.name == "user") {
+                      iconName = focused ? "person" : "person-outline";
+                    }
+                    return (
+                      <Ionicons
+                        name={iconName}
+                        color={color}
+                        size={focused ? 35 : size}
+                      />
+                    );
+                  },
+                };
+                if (screen != scrCamera) {
+                  return {...obj};
+                }else{
+                  return {tabBarStyle: {display: 'none'}, headerShown: false}
                 }
-                return (
-                  <Ionicons
-                    name={iconName}
-                    color={color}
-                    size={focused ? 35 : size}
-                  />
-                );
-              },
-            })}
-          >
+            }
+          }>
             <Tab.Screen name="user" component={UserStack} />
             <Tab.Screen name="livre" component={LivreStack} />
             <Tab.Screen name="support" component={SupportStack} />
@@ -272,7 +281,9 @@ const Navigation = () => {
           //S'il s'agit d'un professeur
           (userData.user.statut == idProf)?
           (<Tab.Navigator
-            screenOptions={({ route }) => ({
+            screenOptions={({ route }) => 
+            (screen != scrCamera) ?
+            ({
               headerShown: false,
               tabBarStyle: {
                 backgroundColor: blue,
@@ -300,8 +311,14 @@ const Navigation = () => {
                   />
                 );
               },
-            })}
-          >
+            })
+            :
+              (
+                {
+                  headerShown: false,
+                }
+              )
+          }>
             <Tab.Screen name="user" component={UserStack} />
             <Tab.Screen name="candidature" component={CandidatureStack} />
             <Tab.Screen name="course" component={CourseStack} />
