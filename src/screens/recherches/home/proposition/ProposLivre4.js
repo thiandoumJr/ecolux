@@ -1,129 +1,92 @@
-import { AntDesign, Entypo } from "@expo/vector-icons";
-import { Picker } from "@react-native-picker/picker";
-import React, { useState } from "react";
+import React from "react";
 import {
-  CheckBox,
-  Pressable,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
+  ScrollView,
   View,
 } from "react-native";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
+import Step from "../../../../components/other/Step";
+import { API_SERVER, blue, gray, green } from "../../../../../assets/constants";
 
 const ProposLivre4 = ({ route, navigation }) => {
-  const { id_livre } = route.params;
-
-  const Item1 = () => {
-    return (
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginHorizontal: 20,
-        }}
-      >
-        <View style={{ marginTop: 5 }}>
-          <AntDesign name={"left"} size={25} />
-        </View>
-        <View
-          style={{
-            alignSelf: "center",
-          }}
-        >
-          <Text
-            style={{
-              fontWeight: "900",
-              alignSelf: "center",
-              fontSize: 16,
-              marginTop: 5,
-            }}
-          >
-            Etape 3
-          </Text>
-        </View>
-        <View style={{ marginTop: 5 }}>
-          <AntDesign name={"right"} size={25} />
-        </View>
-      </View>
-    );
-  };
+  const { form1, couverture } = route.params;
 
   return (
     <View>
-      <HeaderPropos1 navigation={navigation} />
-      <View>
-        <Text
-          style={[
-            {
-              alignItems: "center",
-              alignSelf: "center",
-              fontSize: 20,
-              marginBottom: 10,
-              fontWeight: "bold",
-            },
-          ]}
-        >
-          Nouvelle Proposition De Livre:
-        </Text>
-      </View>
-      <Item1 />
-      <View
-        style={{
-          borderRadius: 10,
-          borderColor: "#000000",
-          borderWidth: 1,
-          margin: 20,
-          padding: 20,
-          backgroundColor: "#E8E8E8",
-        }}
-      >
-        <Text
-          style={{
-            fontWeight: "900",
-            fontSize: 20,
-          }}
-        >
-          Squelette du livre
-        </Text>
-        <Text
-          style={{
-            fontSize: 16,
-            marginBottom: 20,
-          }}
-        >
-          Maintenant, il ne reste plus qu'à soumettre le squelette du livre. Il
-          s'agit de nous aider à déterminer pour chaque chapitre les numéros
-          d'exercices qui le composent. Les numéros! Ecolux va vous aider à le
-          faire.
-        </Text>
-        <View
-            style={{
-              backgroundColor: "#40D628",
-              alignSelf: "center",
-              borderRadius: 5,
-              width: 140,
-              marginTop: 20,
-              marginBottom: 10,
-              borderWidth: 1,
-              borderColor: "black",
-              height: 30,
-              justifyContent: "center",
-            }}
-          >
-            <Pressable onPress={() =>
-              navigation.navigate("prop_livre6", {
-                navigation: navigation,
-                id_livre: id_livre
-              })
-            }>
-              <Text style={{ fontSize: 15, textAlign: "center" }}>Commençons</Text>
-            </Pressable>
-          </View>
-      </View>
+        <HeaderPropos1 navigation={navigation} />
+        <ScrollView>
+        <View>
+          <Text style={styles.header}>
+            Nouvelle proposition de livre:
+          </Text>
+        </View>
+        <Step title={"Etape 3"} backward={()=>navigation.goBack()} forward={() => navigation.navigate("prop_livre5", {form1: form1, couverture: couverture, navigation: navigation})}/> 
+        <View style={styles.container}>
+        <View>
+          <Text style={styles.header2}>
+            Squelette du livre
+          </Text>
+          <Text style={styles.texte}>
+            Maintenant, il ne reste plus qu'à soumettre le squelette du livre. Il s'agit de nous aider à déterminer pour chaque chapitre, le <Text style={{fontWeight: "bold"}}>nombre</Text> d'exercices qui le composent. Ecolux va vous aider à le faire. 
+          </Text>
+          <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre5", {form1: form1, couverture: couverture})}>
+              <Text style={styles.btnText}>
+                Dénombrer
+              </Text>
+          </TouchableOpacity>
+        </View> 
+        </View>
+        </ScrollView>
     </View>
+   
   );
 };
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'column',
+    backgroundColor: gray,
+    width: '94%',
+    borderRadius: 10,
+    marginHorizontal: '3%',
+    marginTop: 30,
+    marginBottom: 100,
+    paddingHorizontal: '2%',
+    paddingTop: 10,
+    alignItems: 'center',
+    borderWidth: 1
+  },
+  header: {
+    fontWeight: 'bold',
+    fontSize: 22,
+    alignSelf: 'flex-start',
+    marginLeft: 10,
+    marginVertical: 10,
+  },
+  header2: {
+    fontWeight: 'bold',
+    fontSize: 21,
+  },
+  texte: {
+    fontSize: 18
+  },
+  btn:{
+    width: 140,
+    height: 40,
+    borderRadius: 10,
+    borderColor: 'black',
+    borderWidth: 1,
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: green,
+    marginTop: 40,
+    marginBottom: 20,
+  },
+   btnText:{
+    fontSize: 18,
+    color: 'black'
+  },
+});
 export default ProposLivre4;

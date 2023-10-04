@@ -2,7 +2,7 @@ import {React, useContext, useState, useEffect} from "react";
 import { StyleSheet, Text, View, ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import List from "../../../../components/list/List";
-import { API_SERVER, blue, gray, green } from "../../../../../assets/constants";
+import { API_SERVER, blue, gray, green, acceptedBook } from "../../../../../assets/constants";
 import { AuthContext } from "../../../../navigation/index";
 
 const ProposLivre2 = ({ route, navigation }) => {
@@ -13,6 +13,7 @@ const ProposLivre2 = ({ route, navigation }) => {
   const [nextPage, setNextPage] = useState("");
   const [isLoading, setIsloading] = useState(true); 
   const [redirected, setRedirected] = useState(false); 
+  
   useEffect(() => {
     SearchSimilarBooks();
   }, []);
@@ -22,10 +23,9 @@ const ProposLivre2 = ({ route, navigation }) => {
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
     myHeaders.append("Authorization", "Token " + userData.token);
-    console.log(API_SERVER + "/api/livres?matiere=" + form1.selectedMatiere.id + 
-    "&classe=" + form1.selectedClasse.id + "&nbPage=" + form1.nbPage);
     fetch(API_SERVER + "/api/livres?matiere=" + form1.selectedMatiere.id + 
-    "&classe=" + form1.selectedClasse.id + "&nbPage=" + form1.nbPage, {
+    "&classe=" + form1.selectedClasse.id + "&nbPage=" + form1.nbPage + "&nbChapitre=" + form1.nbChapitre
+    + "&etat=" + acceptedBook, {
       headers: myHeaders,
     })
       .then((res) => res.json())
@@ -72,15 +72,16 @@ const ProposLivre2 = ({ route, navigation }) => {
       <View>
         <HeaderPropos1 navigation={navigation} />
         <ScrollView style={{ marginBottom: 120}} >
-        <View style={styles.panel}>
-            <Text style={styles.normalText}>
-              Chaque livre n'est répertorié qu'une seule fois dans la plateforme. Vérifiez son existence avant de poursuivre. 
-            </Text>
-        </View>
+        
         <View>
-          <Text style={styles.header}>
+          <Text style={{...styles.header, marginTop: 10}}>
             Livres similaires dans Ecolux:
           </Text>
+          <View style={styles.section}>
+            <Text style={styles.normalText}>
+                Chaque livre n'est répertorié <Text style={{fontWeight: "bold"}}>qu'une seule fois</Text> dans la plateforme. Vérifiez son existence avant de poursuivre. 
+            </Text>
+          </View>
           {data.livres && (data.livres.length > 0) ? (
           <View>
             <List
@@ -99,13 +100,13 @@ const ProposLivre2 = ({ route, navigation }) => {
           ) : (redirected ? (
             <View style={styles.panel}>
             <Text style={styles.normalText}>
-              Aucun livre similaire n'a été trouvé. 
+              Aucun livre similaire n'a été encore accepté dans la plateforme. 
             </Text>
             </View>
             ) : redirect()
             )
           } 
-          <View style={{flexDirection: "row", flexWrap: 'wrap', justifyContent: "space-around"}}>
+          <View style={{flexDirection: "row", flexWrap: 'wrap', justifyContent: "space-around", marginBottom: 50}}>
               <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre3", {navigation: navigation, form1: form1})}>
                   <Text style={styles.btnText}>Poursuivre ma proposition</Text>
               </TouchableOpacity>
@@ -126,6 +127,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderWidth: 1,
     borderColor: 'black',
+    width: '95%',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginVertical: 10,
+    paddingHorizontal: 10,
+    paddingBottom: 10
+  },
+  section: {
     width: '95%',
     justifyContent: 'center',
     alignSelf: 'center',

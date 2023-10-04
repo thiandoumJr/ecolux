@@ -5,17 +5,18 @@ import {
   Text,
   View,
   ScrollView,
-  TouchableOpacity
+  TouchableOpacity, Alert
 } from "react-native";
 import {Ionicons} from '@expo/vector-icons';
-import { API_SERVER, blue, gray } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, successStatus } from "../../../../assets/constants";
 import CustomButton from "../../../components/customButton/CustomButton";
 import List from "../../../components/list/List";
 import Search from "../../../components/search/Search";
 import { AuthContext } from "../../../navigation/index";
 
-const SearchScreen = ({ navigation }) => {
+const SearchScreen = ({ route, navigation }) => {
   const {userData, setUserData} = useContext(AuthContext);
+  const {statusParam, statusMessageParam} = route.params;
   const [data, setData] = useState({});
   const [previousPage, setPreviousPage] = useState("");
   const [nextPage, setNextPage] = useState("");
@@ -27,7 +28,11 @@ const SearchScreen = ({ navigation }) => {
       niveaux: []
     }
   );
-  const [isLoading, setIsloading] = useState(false); 
+  const [isLoading, setIsloading] = useState(false);
+  const [popup, setPopup] = useState({
+    status: statusParam,
+    statusMessage: statusMessageParam
+  }); 
 
   const levels = {
     levelSearch: 0,
@@ -48,7 +53,7 @@ const SearchScreen = ({ navigation }) => {
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
     myHeaders.append("Authorization", "Token " + userData.token);
-    fetch(API_SERVER + "/api/livres?search=" + search, {
+    fetch(API_SERVER + "/api/livres?etat=1&search=" + search, {
       headers: myHeaders,
     })
       .then((res) => res.json())
@@ -92,7 +97,7 @@ const SearchScreen = ({ navigation }) => {
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
     myHeaders.append("Authorization", "Token " + userData.token);
-    fetch(API_SERVER + endpoint, {
+    fetch(API_SERVER + endpoint + "&etat=1", {
       headers: myHeaders,
     })
       .then((res) => res.json())
@@ -244,6 +249,10 @@ const SearchScreen = ({ navigation }) => {
         <ActivityIndicator style={{ justifyContent: "center" }} />
       ) : (
         <ScrollView style={{ marginBottom: 120}} >
+          {popup.status ? 
+            Alert.alert(popup.status, popup.statusMessage, [
+              {text: 'Ok', onPress: () => setPopup({status: null, statusMessage: null})},
+            ]) : ''}
           {data.livres && (data.livres.length > 0) ? (
           <List
             livres={data.livres}

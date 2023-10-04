@@ -17,6 +17,7 @@ const ProposLivre1 = ({ navigation }) => {
   const [form1, setForm1] = useState({
     nom: "",
     nbPage: 0,
+    nbChapitre: 0,
     est_corrige: null,
     selectedMatiere: null,
     selectedClasse: null,
@@ -34,6 +35,7 @@ const ProposLivre1 = ({ navigation }) => {
     matiereError: false,
     classeError: false,
     nbPageError: false,
+    nbChapitreError: false,
     correctedError: false,
   });
   const [form1ErrorMessage, setForm1ErrorMessage] = useState({
@@ -41,6 +43,7 @@ const ProposLivre1 = ({ navigation }) => {
     matiereErrorMessage: "",
     classeErrorMessage: "",
     nbPageErrorMessage: "",
+    nbChapitreErrorMessage: "",
     correctedErrorMessage: "",
   });
 
@@ -162,6 +165,8 @@ const updateBrancheSelection = (selection, key) => {
     return {...f, classeBranchesSelection: [...set1], branchesToRender:[...set2]};
   });
 
+  getSelectedBranches();
+
   if(form1Error.classeError) {
     setForm1Error((f) => {let obj = {...f, classeError: false}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, classeErrorMessage: ""}; return obj;});
@@ -213,6 +218,17 @@ const updateBrancheSelection = (selection, key) => {
     }
   }
 
+  const updateNbChapitre = (value) => {
+    setForm1((f) => {
+      return {...f, nbChapitre: value};
+    });
+
+    if(form1Error.nbChapitreError) {
+      setForm1Error((f) => {let obj = {...f, nbChapitreError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, nbChapitreErrorMessage: ""}; return obj;});
+    }
+  }
+
   const updateCorrected = (value) => {
     setForm1((f) => {
       return {...f, est_corrige: value};
@@ -227,6 +243,7 @@ const updateBrancheSelection = (selection, key) => {
   const handlePart1Propos = () => {
     if(validateFormBeforeSendingIt()){
       console.log('Correct Form!');
+      console.log(form1);
       navigation.navigate('prop_livre2', {form1: form1});
     }else{
       console.log('Wait! Incorrect Form!');
@@ -313,6 +330,23 @@ const updateBrancheSelection = (selection, key) => {
     setForm1Error((f) => {let obj = {...f, nbPageError: nbPageErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, nbPageErrorMessage: nbPageMess}; return obj;});
 
+
+    let nbChapitreErr, nbChapitreMess;
+    if(form1.nbChapitre){
+      if((isNaN(Number(form1.nbChapitre.trim()))) || (Number(form1.nbChapitre.trim()) <= 0)){
+        nbChapitreErr = true;
+        nbChapitreMess = "Veuillez renseigner un nombre!"; 
+      }else{
+        nbChapitreErr = false;
+        nbChapitreMess = "";
+      }
+    }else{
+      nbChapitreErr = true;
+      nbChapitreMess = "Veuillez renseigner un nombre!";
+    }
+    setForm1Error((f) => {let obj = {...f, nbChapitreError: nbChapitreErr}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, nbChapitreErrorMessage: nbChapitreMess}; return obj;});
+
     let correctedErr, correctedMess;
     if((form1.est_corrige == true) || (form1.est_corrige == false)){
         correctedErr = false;
@@ -324,8 +358,7 @@ const updateBrancheSelection = (selection, key) => {
     setForm1Error((f) => {let obj = {...f, correctedError: correctedErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, correctedErrorMessage: correctedMess}; return obj;});
 
-    if(!(nomErr || classeErr || matiereErr || nbPageErr || correctedErr)){
-      getSelectedBranches();
+    if(!(nomErr || classeErr || matiereErr || nbPageErr || nbChapitreErr || correctedErr)){
       return true;
     }else{
       return false;
@@ -333,13 +366,15 @@ const updateBrancheSelection = (selection, key) => {
   }
 
   const getSelectedBranches = () => {
-    let set = [];
-    for (let i = 0; i < form1.classeBranchesSelection.length; i++) {
-      if (form1.classeBranchesSelection[i] == true) {
-        set.push(form1.classeBranches[i]);
+    setForm1((f) => {
+      let set = [];
+      for (let i = 0; i < f.classeBranchesSelection.length; i++) {
+        if (f.classeBranchesSelection[i] == true) {
+          set.push(f.classeBranches[i]);
+        }
       }
-    }
-    setForm1((f) => {return {...f, selectedBranches: [...set]}});
+      return {...f, selectedBranches: [...set]}
+    });
   }
   
 
@@ -363,13 +398,13 @@ const updateBrancheSelection = (selection, key) => {
             </Text>
 
             <View style={styles.section}>
-              <Text style={styles.sectionHeader}>Nom du livre *</Text>
+              <Text style={styles.sectionHeader}>Nom du livre</Text>
               <TextInput style={styles.sectionField} onChangeText={updateNom} value={form1.nom}/>
               {form1Error.nomError?(<Text style={styles.error}>{form1ErrorMessage.nomErrorMessage}</Text>):''}
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionHeader}>Matière *</Text>
+              <Text style={styles.sectionHeader}>Matière</Text>
               <Picker style={styles.sectionFieldChoice}
                         selectedValue={form1.selectedMatiere}
                         onValueChange={(itemValue, itemIndex) => updateMatiere(itemValue)}>
@@ -379,7 +414,7 @@ const updateBrancheSelection = (selection, key) => {
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionHeader}>Classes *</Text>
+              <Text style={styles.sectionHeader}>Classes</Text>
               <Picker style={styles.sectionFieldChoice}
                         selectedValue={form1.selectedClasse}
                         onValueChange={(itemValue, itemIndex) => updateClasse(itemValue)}>
@@ -393,13 +428,19 @@ const updateBrancheSelection = (selection, key) => {
             {form1Error.classeError?(<Text style={styles.error}>{form1ErrorMessage.classeErrorMessage}</Text>):''}
        
             <View style={styles.section}>
-              <Text style={styles.sectionHeader}>Nombre de page du Livre *</Text>
+              <Text style={styles.sectionHeader}>Nombre de pages du Livre</Text>
               <TextInput style={styles.sectionField} onChangeText={updateNbPage} value={form1.nbPage}/>
               {form1Error.nbPageError?(<Text style={styles.error}>{form1ErrorMessage.nbPageErrorMessage}</Text>):''}
             </View>
+
+            <View style={styles.section}>
+              <Text style={styles.sectionHeader}>Nombre de chapitres du Livre</Text>
+              <TextInput style={styles.sectionField} onChangeText={updateNbChapitre} value={form1.nbChapitre}/>
+              {form1Error.nbChapitreError?(<Text style={styles.error}>{form1ErrorMessage.nbChapitreErrorMessage}</Text>):''}
+            </View>
       
             <View style={styles.section}>
-              <Text style={styles.sectionHeader}>Le livre est-il corrigé? *</Text>
+              <Text style={styles.sectionHeader}>Le livre est-il corrigé?</Text>
               <Picker style={styles.sectionFieldChoice}
                 selectedValue={form1.est_corrige}
                 onValueChange={(itemValue) => updateCorrected(itemValue)}
@@ -411,7 +452,7 @@ const updateBrancheSelection = (selection, key) => {
               {form1Error.correctedError?(<Text style={styles.error}>{form1ErrorMessage.correctedErrorMessage}</Text>):''}
             </View>
 
-            <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate('prop_livre3', {form1: form1})}>
+            <TouchableOpacity style={styles.btn} onPress={() => handlePart1Propos()}>
                 <Text style={styles.btnText}>Suivant</Text>
             </TouchableOpacity>
 

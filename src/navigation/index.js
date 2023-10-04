@@ -27,7 +27,6 @@ import ProposLivre2 from "../screens/recherches/home/proposition/ProposLivre2";
 import ProposLivre3 from "../screens/recherches/home/proposition/ProposLivre3";
 import ProposLivre4 from "../screens/recherches/home/proposition/ProposLivre4";
 import ProposLivre5 from "../screens/recherches/home/proposition/ProposLivre5";
-import ProposLivre6 from "../screens/recherches/home/proposition/ProposLivre6";
 import RetourCorrect from "../screens/recherches/home/RetourCorrect";
 import SearchScreen from "../screens/recherches/home/SearchSreen";
 import Solution1 from "../screens/recherches/home/solution/Solution1";
@@ -102,7 +101,7 @@ const AuthStack = ({navigation}) => {
 const LivreStack = ({navigation}) => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="rechercher" component={SearchScreen} />
+      <Stack.Screen name="rechercher" component={SearchScreen} initialParams={{ status: null, statusMessage: null }}/>
       <Stack.Screen name="chapitre" component={ChapitreScreen} />
       <Stack.Screen name="propos" component={ProposCorrection} />
       <Stack.Screen name="correction" component={Corrections} />
@@ -122,7 +121,6 @@ const LivreStack = ({navigation}) => {
       <Stack.Screen name="prop_livre3" component={ProposLivre3} />
       <Stack.Screen name="prop_livre4" component={ProposLivre4} />
       <Stack.Screen name="prop_livre5" component={ProposLivre5} />
-      <Stack.Screen name="prop_livre6" component={ProposLivre6} />
       <Stack.Screen name="cam_couv" component={CameraCouvert} />
     </Stack.Navigator>
   );

@@ -1,112 +1,344 @@
-import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { API_SERVER, getToken } from "../../../../../assets/constants";
+import React, { useEffect, useState, useContext } from "react";
+import {
+  Pressable,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View, Alert
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
+import { API_SERVER, blue, gray, green, successStatus } from "../../../../../assets/constants";
+import { AuthContext } from "../../../../navigation/index";
+import * as FileSystem from 'expo-file-system';
 
 const ProposLivre5 = ({ route, navigation }) => {
-  const { id_livre } = route.params;
-  const [nbre_chapitres, setNbChap] = useState(0);
-  
-  // console.log(nbre_chapitres)
-  // console.log(nbre_chapitres+2)
-
-  const handle = async () => {
-    let token = await getToken();
-    console.log(nbre_chapitres)
-    try {
-      // const response = await fetch(
-      //   API_SERVER + "/api/livres/" + id_livre + "/",
-      //   {
-      //     method: "PUT",
-      //     headers: {
-      //       "Content-Type": "application/json",
-      //       Authorization: "Token " + token,
-      //     },
-      //     body: JSON.stringify({
-      //       nbre_chapitres: Number(nbre_chapitres),
-      //     }),
-      //   }
-      // )
-      //   .then((response) => response.json())
-      //   .then((result) => {
-      //     console.log(result);
-      //   });
-      navigation.navigate("prop_livre7", {
-      navigation: navigation,
-      id_livre: id_livre,
-      nbre_chapitre: nbre_chapitres,
-    });
-    } catch (error) {
-      console.error("Error nb chapitre :", error);
+  const {userData, setUserData} = useContext(AuthContext);
+  const { form1, couverture } = route.params;
+  const [formChap, setFormChap] = useState(
+    {
+      nbChapitre: form1.nbChapitre,
+      nbExosByChapitre: [],
+      linesToRender: []
     }
-  };
+  );
+
+  const [error, setError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    defineLinesToRender();
+  }, []);
+
+  
+ /* MediaLibrary.getAssetInfoAsync(couverture)
+          .then((info) => MediaLibrary.getAlbumAsync(info.uri)
+            .then((album) => {
+              console.log(album);
+              })
+            .catch((error) => console.log(error))
+          )
+          .catch((error) => console.log(error))
+           */
+  const submitBook = () => {
+
+    fetch(API_SERVER + "/api/livres/add/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Token " + userData.token
+      },
+      body: JSON.stringify({
+          nom: form1.nom,
+          nbre_pages: form1.nbPage,
+          nbre_chapitres: formChap.nbChapitre,
+          est_corrige: form1.est_corrige,
+          matiereBrut: form1.selectedMatiere,
+          classeBrut: form1.selectedClasse,
+          branchesBrut: form1.selectedBranches,
+          nbExosByChapitreBrut: formChap.nbExosByChapitre
+       }),
+    })
+    .then((response) => {
+      if(response.status == 201) {
+          return response.json();
+      }else{
+          console.log(response);
+          Alert.alert('Erreur', 'Une erreur est survenue. Veuillez soumettre à nouveau.', [
+            {text: 'Ok', onPress: () => {}},
+          ]);
+       }
+    })
+    .then((result) => {
+        console.log(result);
+        FileSystem.uploadAsync(API_SERVER + "/api/livres/add/"+ result.id +"/", couverture.uri, {
+          fieldName: 'couverture',
+          httpMethod: 'PUT',
+          uploadType: FileSystem.FileSystemUploadType.MULTIPART,
+          headers: {"Authorization": "Token " + userData.token}
+        })
+        .then((result) => {
+                console.log(result);
+                navigation.navigate("rechercher", {status: successStatus, statusMessage: "La proposition de livre a été soumise avec succés!"});
+        })
+        .catch((error) => console.log(error))
+    })
+    .catch((error) => console.log(error));
+  }
+
+  const randomIntFromInterval = (min, max) => { // min and max included 
+    return Math.floor(Math.random() * (max - min + 1) + min);
+  }
+
+  const defineLinesToRender = () => {
+    setFormChap((f) => {
+      let initialSet = [], toRender = [];
+      for(let i=0; i<f.nbChapitre; i++){
+        initialSet.push(null);
+        toRender.push(
+          <View style={styles.line}>
+            <Text style={{...styles.firstColumn, ...styles.texte}}>Chapitre {i + 1}</Text>
+            <View style={{...styles.exoPart, ...styles.secondColumn}}>
+              <TextInput style={styles.exoInput} onChangeText={(newValue, index) => {updateNbExos(newValue, i)}} value={initialSet[i]}/>
+              <Text style={styles.texte}>exos</Text>
+            </View>
+          </View>
+        );
+      }
+      return {...f, nbExosByChapitre: [...initialSet], linesToRender: [...toRender]}
+    });
+  }
+
+
+  const updateNbExos = (value, key)  => {
+    setFormChap((f) => {
+      let set1 = [], set2 = [];
+      for(let i=0; i<key; i++){
+        set1[i] = f.nbExosByChapitre[i];
+        set2[i] = f.linesToRender[i];
+      }
+      set1[key] = value;
+      set2[key] = (
+          <View style={styles.line}>
+            <Text style={{...styles.firstColumn, ...styles.texte}}>Chapitre {key + 1}</Text>
+            <View style={{...styles.exoPart, ...styles.secondColumn}}>
+              <TextInput style={styles.exoInput} onChangeText={(newValue, index) => {updateNbExos(newValue, key)}} value={value}/>
+              <Text style={styles.texte}>exos</Text>
+            </View>
+          </View>
+      );
+      for(let i=key+1; i<f.nbExosByChapitre.length; i++){
+        set1[i] = f.nbExosByChapitre[i];
+        set2[i] = f.linesToRender[i];
+      }
+      return {...f, nbExosByChapitre: [...set1], linesToRender: [...set2]}
+
+    });
+
+    if(error) {
+      setError(false);
+      setErrorMessage("");
+    }
+
+  }
+
+
+
+  const addLine = () => {
+    setFormChap((f) => {
+      return {...f, nbChapitre: Number(f.nbChapitre) + 1, nbExosByChapitre: [...(f.nbExosByChapitre), null]
+      , linesToRender: [...(f.linesToRender), (
+          <View style={styles.line}>
+            <Text style={{...styles.firstColumn, ...styles.texte}}>Chapitre {Number(f.nbChapitre) + 1}</Text>
+            <View style={{...styles.exoPart, ...styles.secondColumn}}>
+              <TextInput style={styles.exoInput} onChangeText={(newValue, index) => {updateNbExos(newValue, f.nbChapitre)}} value={null}/>
+              <Text style={styles.texte}>exos</Text>
+            </View>
+          </View>
+      )]}
+    });
+    if(error) {
+      setError(false);
+      setErrorMessage("");
+    }
+  }
+
+
+  const deleteLine = () => {
+    setFormChap((f) => {
+      if(f.nbChapitre > 0) {
+        let set1 = [], set2 = [];
+        for(let i=0; i<Number(f.nbChapitre) -1; i++){
+          set1[i] = f.nbExosByChapitre[i];
+          set2[i] = f.linesToRender[i];
+        }
+        return {...f, nbChapitre: Number(f.nbChapitre) - 1, nbExosByChapitre: [...set1], linesToRender:[...set2]}
+      }
+      return {...f}
+    });
+    if(error) {
+      setError(false);
+      setErrorMessage("");
+    }
+  }
+
+
+  const askConfirmation = () => {
+    Alert.alert('Confirmation', 'Confirmez-vous la soumission de la proposition du livre?', [
+      /*{
+        text: 'Annuler',
+        onPress: () => console.log('Cancel Pressed'),
+        style: 'cancel',
+      },*/
+      {text: 'Oui', onPress: () => handlePart5Propos()},
+    ]);
+  }
+
+  const validateFormBeforeSendingIt = () => {
+
+    let err=false, errMess="";
+    for(let i=0; i<formChap.nbChapitre; i++){
+      if((!Number(formChap.nbExosByChapitre[i])) || (Number(formChap.nbExosByChapitre[i]) <= 0)){
+        err = true;
+        errMess = "Veuillez remplir correctement les nombres d'exos!";
+        break;
+      }
+    }
+    
+    setError(err);
+    setErrorMessage(errMess);
+
+    if(!err){
+      return true;
+    }else{
+      return false;
+    }
+  }
+
+  const handlePart5Propos = () => {
+    if(validateFormBeforeSendingIt()){
+      console.log('Correct Form!');
+      submitBook();
+    }else{
+      console.log('Wait! Incorrect Form!');
+    }
+  }
 
   return (
     <View>
-      <HeaderPropos1 navigation={navigation} />
-      <View
-        style={{
-          borderRadius: 10,
-          borderColor: "#000000",
-          borderWidth: 1,
-          margin: 20,
-          padding: 20,
-          backgroundColor: "#E8E8E8",
-        }}
-      >
-        <Text style={{ fontWeight: "900", fontSize: 20 }}>
-          Squelette du livre
-        </Text>
-        <Text
-          style={{
-            fontSize: 16,
-            marginBottom: 20,
-          }}
-        >
-          Combien de chapitres comportent la table des matières ou le sommaire
-          du livre ?
-        </Text>
-        <View style={{ flexDirection: "row", justifyContent: "center" }}>
-          <TextInput
-            defaultValue={nbre_chapitres}
-            onChangeText={setNbChap}
-            placeholder="0"
-            style={styles.inpt}
-            keyboardType="numeric"
-            maxLength={2}
-          />
-          <Text style={{ marginLeft: 10, marginTop: 15 }}>Chapitres</Text>
-        </View>
-        <View
-          style={{
-            backgroundColor: "#40D628",
-            alignSelf: "center",
-            borderRadius: 5,
-            width: 100,
-            marginTop: 30,
-            marginBottom: 10,
-            borderWidth: 1,
-            borderColor: "black",
-            height: 30,
-            justifyContent: "center",
-          }}
-        >
-          <Pressable onPress={handle}>
-            <Text style={{ fontSize: 15, textAlign: "center" }}>Suivant</Text>
-          </Pressable>
-        </View>
-      </View>
+        <HeaderPropos1 navigation={navigation} />
+        <ScrollView>
+          <View style={styles.container}>
+            <Text style={styles.header}>
+              Squelette du livre
+            </Text>
+            <Text style={styles.texte}>
+              Indiquez le <Text style={{fontWeight: "bold"}}>nombre d'exercices</Text> de chaque chapitre: 
+            </Text>
+            <View style={styles.line}>
+              <Text style={{...styles.firstColumn, ...styles.texte, fontWeight: "700"}}>Chapitres</Text>
+              <Text style={{...styles.firstColumn, ...styles.texte, fontWeight: "700"}}>Nombre d'exos</Text>
+            </View>  
+            {formChap.linesToRender}
+            <View style={{...styles.line, justifyContent: "center"}}>
+                <TouchableOpacity onPress={() => addLine()}>
+                  <Ionicons name='add-circle-outline' color='gray' size={35}/> 
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => deleteLine()}>
+                  <Ionicons name='remove-circle-outline' color='gray' size={35}/> 
+                </TouchableOpacity>
+            </View>
+            {error?(<Text style={styles.error}>{errorMessage}</Text>):''}
+            <TouchableOpacity style={styles.btn} onPress={() => askConfirmation()}>
+                <Text style={styles.btnText}>
+                  Finaliser
+                </Text>
+            </TouchableOpacity>
+            </View>
+        </ScrollView>
     </View>
   );
-};
+}
+
+
 const styles = StyleSheet.create({
-  inpt: {
-    height: 40,
-    width: 50,
-    borderWidth: 1,
-    marginTop: 5,
-    alignSelf: "center",
-    paddingHorizontal: 10,
+  container: {
+    flexDirection: 'column',
+    backgroundColor: gray,
+    width: '94%',
+    borderRadius: 10,
+    marginHorizontal: '3%',
+    marginTop: 30,
+    marginBottom: 100,
+    paddingHorizontal: '2%',
+    paddingTop: 10,
+    borderWidth: 1
   },
+  header: {
+    fontWeight: 'bold',
+    fontSize: 22,
+    alignSelf: 'flex-start',
+    marginLeft: 10,
+    marginVertical: 10,
+  },
+  header2: {
+    fontWeight: "700",
+    fontSize: 18,
+  },
+  texte: {
+    fontSize: 18
+  },
+  btn:{
+    width: 140,
+    height: 40,
+    borderRadius: 10,
+    borderColor: 'black',
+    borderWidth: 1,
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: green,
+    marginTop: 40,
+    marginBottom: 20,
+  },
+   btnText:{
+    fontSize: 18,
+    color: 'black'
+  },
+  error: {
+    fontSize: 14,
+    color: 'red'
+  },
+  line: {
+    flexDirection: "row", 
+    alignItems: "center",
+    marginTop: 10,
+  }, 
+  firstColumn: {
+    width: "49%",
+  }, 
+  secondColumn: {
+    width: "49%",
+    marginLeft: "2%"
+  },
+  exoPart: {
+    flexDirection: "row",
+    alignItems: "center"
+  },
+  exoInput: {
+    width: 100,
+    height: 40,
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: 'black',
+    fontSize: 18,
+    color: 'black',
+    paddingHorizontal: 10,
+    marginRight: 10,
+  }
 });
+
+
 export default ProposLivre5;

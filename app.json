@@ -24,10 +24,25 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F1F1FB"
-      }
+      },
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "$(PRODUCT_NAME) requiert l'accés au stockage photo.",
+          "savePhotosPermission": "$(PRODUCT_NAME) requiert la permission de sauvegarde de photo.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ]
+    ]
   }
 }
+

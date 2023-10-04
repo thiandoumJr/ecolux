@@ -17,18 +17,17 @@ const CameraPrev = ({
 }) => {
 
   return (
-    <View>
+    <View style={{flex: 1}}>
       {photo && (
         <Modal
           visible={isModalVisible}
           onRequestClose={() => retakePicture()}
+          style={{flex: 1}}
         >
           <View
             style={{
               backgroundColor: "transparent",
               flex: 1,
-              width: "100%",
-              height: "100%",
             }}
           >
             <ImageBackground

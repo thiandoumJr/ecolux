@@ -7,6 +7,7 @@ import { Alert, Text, TouchableOpacity, View, StyleSheet } from "react-native";
 import CameraPrev from "./CameraPrev";
 import { API_SERVER, scrCamera } from "../../../../../assets/constants";
 import { AuthContext } from "../../../../navigation/index";
+import * as MediaLibrary from 'expo-media-library';
 
 // create a component
 const CameraCouvert = ({ route, navigation }) => {
@@ -25,7 +26,18 @@ const CameraCouvert = ({ route, navigation }) => {
   };
 
   const __validPicture = () => {
-    navigation.navigate("prop_livre4", {navigation: navigation, form1: form1, capturedImage: capturedImage});
+    if(capturedImage){
+      MediaLibrary.requestPermissionsAsync(false)
+      .then(
+        MediaLibrary.createAssetAsync(capturedImage.uri)
+        .then((album) => {
+            console.log('Image saved:'+ album);
+            navigation.navigate("prop_livre4", {navigation: navigation, form1: form1, couverture: album});
+        })
+        .catch((error) => console.log(error))
+      )
+      .catch((error) => console.log(error))
+    }
   };
 
   const __startCamera = async () => {
@@ -39,8 +51,10 @@ const CameraCouvert = ({ route, navigation }) => {
   };
 
   useEffect(() => {
-    setScreen(scrCamera);
-    __startCamera();
+    if(!startCamera || (screen == scrCamera)){
+      setScreen(scrCamera);
+      __startCamera();
+    }
 
     //called when the component dismounts
     return () => {
@@ -50,7 +64,7 @@ const CameraCouvert = ({ route, navigation }) => {
 
   const __takePicture = async () => {
     if (startCamera) {
-      cameraRef.current.takePictureAsync()
+      cameraRef.current.takePictureAsync({'quality': 1})
       .then((photo) => {
         console.log(photo);
         //photo.id = tab.length + 1;

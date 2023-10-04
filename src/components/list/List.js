@@ -6,9 +6,9 @@ import {
   SafeAreaView,
   Image,
   StyleSheet,
-  TouchableOpacity
+  TouchableOpacity, Alert
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { acceptedBook, rejectedBook, submittedBook } from "../../../assets/constants";
 
 
 // the filter
@@ -80,8 +80,16 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
 
   const Item = ({ item }) => (
     <TouchableOpacity
-      onPress={() =>
-        navigation.navigate('chapitre', {idLivre: item.id})
+      onPress={() => {
+        if(item.etat == acceptedBook){
+          navigation.navigate('chapitre', {idLivre: item.id});
+        }else {
+          Alert.alert('Infos', "Ce livre n'est pas encore accepté dans la plateforme!", [
+            {text: 'Ok', onPress: () => {}},
+          ])
+        } 
+      }
+        
       }
     >
       <View style={styles.item}>

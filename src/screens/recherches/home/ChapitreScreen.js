@@ -11,7 +11,7 @@ import {
   View,
   ScrollView
 } from "react-native";
-import { API_SERVER, blue, getToken, gray } from "../../../../assets/constants";
+import { API_SERVER, blue, gray } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import FastSearch from "../../../components/in-chap/FastSearch";
 
@@ -22,7 +22,7 @@ const ChapitreScreen = ({ route, navigation }) => {
   const [exos, setExos] = useState([]);
   const [itemCh, setItemCh] = useState({});
   const [indexChecked, setIndexChecked] = useState(0);
-  const [isLoading, setIsloading] = useState(false); 
+  const [isLoading, setIsloading] = useState(true); 
   /*const [itemExo, setItemExo] = useState(item);
   const [nbreExo, setNbreExo] = useState(0);
   const [countC, setCountC] = useState(0);
@@ -37,8 +37,7 @@ const ChapitreScreen = ({ route, navigation }) => {
         //setExos(item.exos);
       setIndexChecked(livre.chapitres[0].id);
       constructExos(livre.chapitres[0].nbre_exos);  
-    }else{
-      setIsloading(true);
+    }else if(!livre.id){
       requestLivre();
     }
     
@@ -153,14 +152,14 @@ const ChapitreScreen = ({ route, navigation }) => {
       </View> */
       (!(livre.chapitres) || (livre.chapitres.length == 0)) ?
           (
-            <View style={styles.i404}>
+            <View style={{marginTop: 10, flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
             <View style={styles.panel}>
               <Text style={{fontSize: 18}}>
                 Il n'y a pas de chapitres pour ce livre.
               </Text>
             </View>
             <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("rechercher")}>
-                <Text style={styles.normalText}>
+                <Text style={{...styles.normalText, padding: 5}}>
                   <Ionicons name='arrow-undo-circle-outline' color='black' size={20}/> Retour
                 </Text>
             </TouchableOpacity>

@@ -72,17 +72,20 @@ const HeaderCorr = ({livre, navigation }) => {
           {renderMatieres(livre.matieres)}
         </Text> ) : ''}
         {livre.classes ? (
-        <Text>
+        <Text  numberOfLines={1}>
           {renderClassesAndBranches(livre.classes, livre.branches)}
         </Text> ) : ''}
-        {item.nbre_chapitres? ( 
-          <Text style={styles.normalText}>
-            {item.nbre_chapitres} Chapitres
-          </Text>) : ''}
-        {livre.nbre_pages ? (
-        <Text>
-          {livre.nbre_pages} Pages
-        </Text> ) : ''}
+        <View style={{flexDirection: 'row'}}>
+          {livre.nbre_chapitres? ( 
+            <Text>
+              {livre.nbre_chapitres} Chapitres 
+            </Text>) : ''}
+          {livre.nbre_chapitres && livre.nbre_pages ? <Text> - </Text> : ''} 
+          {livre.nbre_pages ? (
+          <Text>
+            {livre.nbre_pages} Pages
+          </Text> ) : ''}
+        </View>
       </View>
     </View>
   );
