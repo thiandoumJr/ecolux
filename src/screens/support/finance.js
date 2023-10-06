@@ -108,7 +108,7 @@ const FinanceScreen = () => {
                 <Text style={{fontSize: 20, fontWeight: "bold"}}>  Soutenir financièrement</Text>
             </View>
             <View style={styles.panel}>
-                <Text style={{fontSize: 16}}>Votre soutien permettra à Ecolux: {"\n"}de payer ses charges de fonctionnement, d’améliorer ses services à la communauté et de soutenir ses créateurs.</Text> 
+                <Text style={{fontSize: 16}}>Votre soutien permettra à Ecolux: {"\n"}d'assurer ses charges de fonctionnement, d’améliorer ses services à la communauté et de soutenir ses créateurs.</Text> 
                 <View style={styles.panelContent}>
                     <TouchableOpacity onPress={() => {setMoney(0)}}>
                         <Ionicons name="refresh-outline" color="black" size={25}/>

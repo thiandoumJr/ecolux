@@ -18,7 +18,7 @@ import HeaderCorr from "../../../components/header/HeaderCorr";
 import StarRating from "../../../components/star/StarRating";
 
 // create a component
-const ProposCorrection = ({ route, navigation }) => {
+const ListeSolutions = ({ route, navigation }) => {
   const { livre, chapitre, numExo } = route.params;
   const [exo, setExo] = useState({});
   const [isLoading, setIsloading] = useState(false); 
@@ -65,7 +65,6 @@ const ProposCorrection = ({ route, navigation }) => {
     fetch(API_SERVER + '/api/exos/?chapitre=' + chapitre.id + '&exo=' + numExo)
     .then((response) => response.json())
     .then((objectResponse) => {
-      console.log(objectResponse); 
       setExo(objectResponse);
     })
     .catch((error) => console.log(error))
@@ -73,7 +72,7 @@ const ProposCorrection = ({ route, navigation }) => {
   }
 
   const ItemProp = ({ item, navigation }) => (
-    <TouchableOpacity
+    <Pressable
       onPress={() =>
         navigation.navigate("correction", {
           item: item,
@@ -126,7 +125,7 @@ const ProposCorrection = ({ route, navigation }) => {
             <View style={{ alignSelf: "flex-end" }}>
               <Text numberOfLines={1} style={{ fontSize: 13, marginRight: 20 }}>
                 {item.nb_correcteurs > 0 ? (
-                  item.nb_correcteurs + " eleves"
+                  item.nb_correcteurs + " élèves"
                   ) : 'A corriger' } 
               </Text>
             </View>
@@ -153,7 +152,7 @@ const ProposCorrection = ({ route, navigation }) => {
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
   const renderProp = ({ item }) => {
     return <ItemProp item={item} navigation={navigation} />;
@@ -166,6 +165,21 @@ const ProposCorrection = ({ route, navigation }) => {
         <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />
       ) : (
       <ScrollView>
+      {/*<View>
+        <Text
+          style={[
+            {
+              alignSelf: "flex-start",
+              fontSize: 20,
+              marginVertical: 10,
+              marginLeft: 10,
+              fontWeight: 'bold'
+            },
+          ]}
+        >
+          Propositions de solutions:
+        </Text>
+        </View> */}
       <View
         style={[
           {
@@ -187,21 +201,6 @@ const ProposCorrection = ({ route, navigation }) => {
         </View>
       </View>
 
-      <View>
-        <Text
-          style={[
-            {
-              alignSelf: "flex-start",
-              fontSize: 20,
-              marginVertical: 10,
-              marginLeft: 10,
-              fontWeight: 'bold'
-            },
-          ]}
-        >
-          Propositions de solutions:
-        </Text>
-      </View>
       {exo.solutions && exo.solutions.length>0 ? (
       <FlatList 
         data={exo.solutions}
@@ -216,10 +215,12 @@ const ProposCorrection = ({ route, navigation }) => {
       ) 
       }  
       <View style={styles.button}>
-        <Pressable
+        <TouchableOpacity
           onPress={() =>
             navigation.navigate("sol1", {
-              item: livre,
+              livre: livre,
+              chapitre: chapitre,
+              exo: exo,
             })
           }
         >
@@ -246,7 +247,7 @@ const ProposCorrection = ({ route, navigation }) => {
               </Text>
             </View>
           </View>
-        </Pressable>
+        </TouchableOpacity>
       </View>
       <View style={{ height: 180}}>
       </View>
@@ -255,8 +256,8 @@ const ProposCorrection = ({ route, navigation }) => {
     </SafeAreaView>
   );
 };
-//make this component available to the app
-export default ProposCorrection;
+//make this component available to the app 
+export default ListeSolutions;
 
 const styles = StyleSheet.create({
   pointNote: {

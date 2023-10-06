@@ -9,7 +9,8 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ScrollView
+  ScrollView,
+  Pressable
 } from "react-native";
 import { API_SERVER, blue, gray } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
@@ -82,7 +83,7 @@ const ChapitreScreen = ({ route, navigation }) => {
         setIndexChecked(item.id);
         constructExos(item.nbre_exos);
       }}
-      style={{ flexDirection: "row", justifyContent: "space-between", marginVertical: 0, borderColor: "black", borderTopWidth: 1, borderBottomWidth: 1, borderRightWidth: 1 }}
+      style={{ flexDirection: "row", justifyContent: "space-between", marginVertical: 0, borderColor: "black", borderTopWidth: 1, borderBottomWidth: 1, borderRightWidth: 1, paddingVertical: 5 }}
     >
             <Text
               numberOfLines={1}
@@ -101,13 +102,13 @@ const ChapitreScreen = ({ route, navigation }) => {
   const ItemExo = ({ item, navigation }) => (
     <TouchableOpacity
       onPress={() =>
-         navigation.navigate("propos", {
+         navigation.navigate("solutions", {
           livre: livre,
           chapitre: itemCh,
           numExo: item
          }) 
       }
-      style={{ flexDirection: "row", justifyContent: "flex-start", marginVertical: 0, borderColor: "black", borderTopWidth: 1, borderBottomWidth: 1, borderLeftWidth: 1 }}
+      style={{ flexDirection: "row", justifyContent: "flex-start", marginVertical: 0, borderColor: "black", borderTopWidth: 1, borderBottomWidth: 1, borderLeftWidth: 1, paddingVertical: 5}}
     >      
             <Text style={[styles.itemTitle, {}]}>
             <Ionicons name='search-outline' color='black' size={15}/>  Exo {item}

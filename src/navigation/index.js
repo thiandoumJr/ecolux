@@ -21,7 +21,7 @@ import Notation2 from "../screens/recherches/home/notation/Notation2";
 import Notation3 from "../screens/recherches/home/notation/Notation3";
 import Notation4 from "../screens/recherches/home/notation/Notation4";
 import ProfileScreen from "../screens/profile/Profile";
-import ProposCorrection from "../screens/recherches/home/ProposCorrection";
+import ListeSolutions from "../screens/recherches/home/ListeSolutions";
 import ProposLivre1 from "../screens/recherches/home/proposition/ProposLivre1";
 import ProposLivre2 from "../screens/recherches/home/proposition/ProposLivre2";
 import ProposLivre3 from "../screens/recherches/home/proposition/ProposLivre3";
@@ -103,7 +103,7 @@ const LivreStack = ({navigation}) => {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="rechercher" component={SearchScreen} initialParams={{ status: null, statusMessage: null }}/>
       <Stack.Screen name="chapitre" component={ChapitreScreen} />
-      <Stack.Screen name="propos" component={ProposCorrection} />
+      <Stack.Screen name="solutions" component={ListeSolutions} />
       <Stack.Screen name="correction" component={Corrections} />
       <Stack.Screen name="img" component={Images} />
       <Stack.Screen name="note1" component={Notation1} />
@@ -131,7 +131,7 @@ const SupportStack = ({navigation}) => {
     <Stack.Navigator
       screenOptions={() => ({
         headerShown: true,
-        headerTitle: "Supporter Ecolux",
+        headerTitle: "Supporters de Ecolux",
         headerTitleStyle: {
           fontSize: 26,
         },

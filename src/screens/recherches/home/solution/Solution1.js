@@ -6,128 +6,81 @@ import {
   SafeAreaView,
   StyleSheet,
   Text,
-  View
+  View, TouchableOpacity
 } from "react-native";
 import HeaderCorr from "../../../../components/header/HeaderCorr";
+import { API_SERVER, blue, gray, green } from "../../../../../assets/constants";
+import { ScrollView } from "react-native-gesture-handler";
 
 // create a component
 const Solution1 = ({ route, navigation }) => {
-  const { item } = route.params;
-  const Item = ({ num, text, text2, bold, bold1, bold2, bold3 }) => {
-    return (
-      <View style={{ flexDirection: "row", marginRight: 20 }}>
-        <View
-          style={{
-            width: 22,
-            height: 22,
-            borderColor: "black",
-            borderWidth: 1.5,
-            marginRight: 10,
-            marginBottom: 15,
-            backgroundColor: "#4CD4FF",
-          }}
-        >
-          <Text
-            style={{
-              fontWeight: "900",
-              alignSelf: "center",
-            }}
-          >
-            {num}
-          </Text>
-        </View>
-        <View>
-          <Text>
-            <Text style={{ fontSize: 16 }}>{text}</Text>
-            <Text style={{ fontSize: 16, fontWeight: "bold" }}>{bold}</Text>
-          </Text>
-          <Text>
-            <Text style={{ fontSize: 16, fontWeight: "bold" }}>{bold1}</Text>
-            <Text style={{ fontSize: 16, marginBottom: 10 }}>{text2}</Text>
-            <Text style={{ fontSize: 16, fontWeight: "bold" }}>{bold2}</Text>
-            <Text style={{ fontSize: 16, fontWeight: "bold" }}>{bold3}</Text>
-          </Text>
-        </View>
-      </View>
-    );
-  };
+  const { livre, chapitre, exo } = route.params;
+
   return (
     <SafeAreaView>
-      <HeaderCorr item={item} navigation={navigation}/>
-      <View>
+      <HeaderCorr livre={livre} navigation={navigation}/>
+      <ScrollView>
+      <View style={styles.bord}>
         <Text
           style={{
             fontSize: 22,
             fontWeight: "bold",
-            marginLeft: 20,
-            marginTop: 25,
+            marginTop: 10,
           }}
         >
-          Nouvelle Solution:
+          Nouvelle Solution :
         </Text>
-      </View>
-      <View style={styles.bord}>
         <View>
-          <Text style={{ marginBottom: 20, fontSize: 18 }}>
-            Vous allez proposer une solution nouvelle pour l’exo 5 du chapitre 2
-            du livre CIAM Mathématiques Tle S1 édition 2000.
+          <Text style={{ marginTop: 10, fontSize: 18 }}>
+            Vous allez proposer une solution nouvelle pour l’<Text style={{ fontWeight: "700" }}>exo {exo.numero}</Text> du <Text style={{ fontWeight: "700" }}>chapitre {chapitre.numero}</Text>.
           </Text>
-          <Text style={{ marginBottom: 20, fontSize: 18 }}>
-            Votre proposition va être notée par vos pairs:
+          <Text style={{ marginTop: 10, fontSize: 18 }}>
+            Assurez-vous qu’elle soit :
           </Text>
-          <Item num={1} text="Assurez-vous qu’elle soit" bold=" lisible" />
-          <Item
-            num={2}
-            bold1="explique"
-            bold2="argumentee"
-            text="Assurez-vous qu’elle soit bien"
-            text2=" et bien "
-          />
-          <Item
-            num={3}
-            text="Assurez-vous qu’elle couvre"
-            bold3="tout l exercice"
-          />
+          <View style={{ flexDirection: "row"}}>
+            <View style={styles.numero}>
+            <Text style={styles.textNumero}>
+              {"1"}
+            </Text>
+            </View>
+            <Text style={styles.smallBoldText}>{"lisible"}</Text>
+          </View>
+          <View style={{ flexDirection: "row"}}>
+            <View style={styles.numero}>
+              <Text style={styles.textNumero}>
+                {"2"}
+              </Text>
+            </View>
+            <Text style={styles.smallBoldText}>{"expliquée"}</Text>
+            <Text style={styles.smallText}>{" et bien "}</Text>
+            <Text style={styles.smallBoldText}>{"argumentée"}</Text>
+          </View>
+          <View style={{ flexDirection: "row"}}>
+            <View style={styles.numero}>
+              <Text style={styles.textNumero}>
+                {"3"}
+              </Text>
+            </View>
+            <Text style={styles.smallBoldText}>{"complète"}</Text>
+          </View>
         </View>
-      </View>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          margin: 20,
-        }}
-      >
-        <View style={[styles.button, { backgroundColor: "#4CD4FF" }]}>
-          <Pressable
-            onPress={() =>
-              navigation.navigate("sol2", {
-                item: item,
-              })
-            }
+        <View style={{flexDirection: "row", justifyContent: "space-between"}}>
+          <TouchableOpacity
+              onPress={() => navigation.navigate("sol2", {livre: livre, chapitre: chapitre, exo: exo})}
+              style={{...styles.btn, backgroundColor: blue}}
           >
-            <Text
-              style={{
-                fontSize: 16,
-                alignSelf: "center",
-              }}
-            >
-              Oui c'est bon
+            <Text style={styles.btnText}>
+              Oui, c'est bon
             </Text>
-          </Pressable>
-        </View>
-        <View style={[styles.button, { backgroundColor: "#4BF270" }]}>
-          <Pressable onPress={() => navigation.goBack()}>
-            <Text
-              style={{
-                fontSize: 16,
-                alignSelf: "center",
-              }}
-            >
-              Non j'améliore
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={{...styles.btn, backgroundColor: green}}>
+            <Text style={styles.btnText}>
+              Non, j'améliore
             </Text>
-          </Pressable>
+          </TouchableOpacity>
         </View>
-      </View>
+      </View>    
+      </ScrollView>  
     </SafeAreaView>
   );
 };
@@ -135,14 +88,41 @@ export default Solution1;
 
 const styles = StyleSheet.create({
   bord: {
-    margin: 20,
+    marginHorizontal: 10,
   },
-  button: {
-    borderRadius: 7,
-    width: 120,
-    height: 30,
-    marginBottom: 15,
+  btn:{
+    height: 40,
+    borderRadius: 10,
+    borderColor: 'black',
     borderWidth: 1,
-    borderColor: "black",
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 40,
+    marginBottom: 20,
+    paddingHorizontal: 5
   },
+   btnText:{
+    fontSize: 18,
+    color: 'black'
+  },
+  numero: {
+    width: 25,
+    height: 25,
+    borderColor: "black",
+    borderWidth: 1.5,
+    marginRight: 10,
+    marginBottom: 15,
+    backgroundColor: blue,
+  },
+  textNumero:{
+   alignSelf: "center",
+   fontWeight: "700",
+  },
+  smallBoldText: {
+    fontSize: 16, 
+    fontWeight: "700" 
+  },
+  smallText: {
+    fontSize: 16, 
+  }
 });

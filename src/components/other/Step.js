@@ -15,7 +15,7 @@ const Step = ({title, backward, forward}) => {
         }}
       >
         <Pressable style={{ marginTop: 5, paddingHorizontal: 10}} onPress={backward}>
-          <AntDesign name="left" size={25} />
+          <AntDesign name="leftcircleo" size={25} />
         </Pressable>
         <View
           style={{
@@ -34,7 +34,7 @@ const Step = ({title, backward, forward}) => {
           </Text>
         </View>
         <Pressable style={{ marginTop: 5, paddingHorizontal: 10}} onPress={forward}>
-          <AntDesign name="right" size={25} />
+          <AntDesign name="rightcircleo" size={25} />
         </Pressable>
       </View>
     );

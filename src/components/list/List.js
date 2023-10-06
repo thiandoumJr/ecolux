@@ -6,7 +6,7 @@ import {
   SafeAreaView,
   Image,
   StyleSheet,
-  TouchableOpacity, Alert
+  TouchableOpacity, Alert, Pressable
 } from "react-native";
 import { acceptedBook, rejectedBook, submittedBook } from "../../../assets/constants";
 
@@ -79,7 +79,7 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
   }
 
   const Item = ({ item }) => (
-    <TouchableOpacity
+    <Pressable
       onPress={() => {
         if(item.etat == acceptedBook){
           navigation.navigate('chapitre', {idLivre: item.id});
@@ -126,7 +126,7 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
           </Text>) : ''}
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 
   return (
