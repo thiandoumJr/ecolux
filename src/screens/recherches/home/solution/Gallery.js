@@ -8,12 +8,12 @@ import {
   Modal,
   StyleSheet,
   TouchableOpacity,
-  View,
+  View, Text, ScrollView
 } from "react-native";
-import { API_SERVER, getToken } from "../../../../../assets/constants";
+import { API_SERVER, blue } from "../../../../../assets/constants";
 import Loading from "../../../../components/loading/loading";
 
-const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
+const Gallery = ({ images, setImages, setShowGallery, navigation, setPreviewVisible }) => {
   // const [images, setImages] = useState([
   //   {
   //     id: 1,
@@ -52,7 +52,14 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
 
   const handleDelete = (id) => {
     const newImages = images.filter((image) => image.id != id);
+    //update ids 
+    for(let i=0; i < newImages.length; i++){
+      newImages[i].id = i+1;
+    }
     setImages(newImages);
+    if(newImages.length == 0){
+      setShowGallery(false);
+    }
   };
 
   const __savePictures = async () => {
@@ -127,20 +134,30 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
         <View
           style={{
             position: "absolute",
-            bottom: 5,
-            left: 5,
-            flexDirection: "row",
-            flex: 1,
-            justifyContent: "flex-end",
-            backgroundColor: "white",
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: 45,
+            width: 45,
             borderRadius: 55,
-            padding: 5,
+            backgroundColor: "white",
+            opacity: 0.5
           }}
         >
-          <TouchableOpacity onPress={() => handleDelete(item.id)}>
-            <AntDesign name="close" size={15} color="red" />
-          </TouchableOpacity>
+          <Text style={{fontSize: 20}}>{item.id}</Text>
         </View>
+        
+        <TouchableOpacity onPress={() => handleDelete(item.id)} 
+        style={{
+            position: "absolute",
+            bottom: 5,
+            left: 5,
+            flex: 1,
+            justifyContent: "center",
+            backgroundColor: "white",
+            borderRadius: 55,
+            padding: 10}}>
+          <AntDesign name="close" size={15} color="red" />
+        </TouchableOpacity>
       </View>
     );
   };
@@ -148,13 +165,13 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
   return (
     <View
       style={{
-        flex: 1,
         position: "absolute",
-        elevation: 999,
-        zIndex: 999,
+        flex: 1,
         backgroundColor: "white",
         width: "100%",
         height: "100%",
+        elevation: 1000,
+        zIndex: 1000,
       }}
     >
       <Loading isLoading={isLoading} />
@@ -163,34 +180,38 @@ const Gallery = ({ images, setImages, setShowGallery, navigation }) => {
           position: "absolute",
           right: 5,
           top: 5,
-          elevation: 999,
-          zIndex: 999,
         }}
         onPress={() => setShowGallery(false)}
       >
         <Ionicons name="close" size={40} color="red" />
       </TouchableOpacity>
 
-      <TouchableOpacity
-        style={{
-          position: "absolute",
-          left: 5,
-          top: 5,
-          elevation: 999,
-          zIndex: 999,
-        }}
-        onPress={__savePictures}
-      >
-        <Ionicons name="save-outline" size={40} color="black" />
-      </TouchableOpacity>
-      <View style={{ marginTop: 70, justifyContent: "space-between" }}>
-        <FlatList
-          data={images}
-          numColumns={2}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.id}
-        />
-      </View>
+      <ScrollView>
+        <View style={{ marginTop: 70, marginBottom: 20, justifyContent: "space-between" }}>
+          <FlatList
+            data={images}
+            numColumns={2}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.id}
+          />
+        </View>
+        <TouchableOpacity
+          style={{
+            alignSelf: 'center',
+            borderRadius: 10,
+            borderColor: 'black',
+            borderWidth: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: blue,
+            paddingHorizontal: 10,
+            paddingVertical: 5
+          }}
+          onPress={__savePictures}
+        >
+          <Text style={{fontSize: 18}}>Partager la solution</Text>
+        </TouchableOpacity>
+      </ScrollView>
       <Modal
         visible={isModalVisible}
         onRequestClose={() => setIsModalVisible(false)}

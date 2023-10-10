@@ -23,6 +23,7 @@ const CameraCouvert = ({ route, navigation }) => {
     setCapturedImage(null);
     setPreviewVisible(false);
     setIsModalVisible(false);
+    __startCamera();
   };
 
   const __validPicture = () => {
@@ -153,7 +154,7 @@ const CameraCouvert = ({ route, navigation }) => {
                         color="black"
                       />
                     )}
-                  </TouchableOpacity>
+                </TouchableOpacity>
 
               </View>
             </Camera>

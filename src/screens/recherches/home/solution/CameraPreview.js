@@ -1,11 +1,11 @@
-import { EvilIcons } from "@expo/vector-icons";
+import { EvilIcons, Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
   ImageBackground,
   Modal,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import Gallery from "./Gallery";
 
@@ -14,26 +14,33 @@ const CameraPreview = ({
   retakePicture,
   validPicture,
   cpt,
-  isModalVisible,
-  setIsModalVisible,
+  previewVisible,
+  setPreviewVisible,
+  setShowGallery,
   images,
   setImages,
   navigation,
 }) => {
-  const [showGallery, setShowGallery] = useState(false);
   return (
-    <View>
+    <View 
+    style={{
+      position: 'absolute',
+      backgroundColor: "transparent",
+      flex: 1,
+      width: "100%",
+      height: "100%",
+      elevation: 1000,
+      zIndex: 1000,
+    }}>
       {photo && (
         <Modal
-          visible={isModalVisible}
-          onRequestClose={() => setIsModalVisible(false)}
+          visible={previewVisible}
+          onRequestClose={() => setPreviewVisible(false)}
         >
           <View
             style={{
               backgroundColor: "transparent",
               flex: 1,
-              width: "100%",
-              height: "100%",
             }}
           >
             <ImageBackground
@@ -42,95 +49,71 @@ const CameraPreview = ({
                 flex: 1,
               }}
             />
-
-            <View
-              style={{
-                position: "absolute",
-                bottom: 5,
-                flexDirection: "row",
-                flex: 1,
-                width: "100%",
-                padding: 20,
-                justifyContent: "flex-end",
-              }}
-            >
-              <TouchableOpacity onPress={retakePicture}>
-                <EvilIcons name="trash" size={45} color="red" />
-              </TouchableOpacity>
-            </View>
-            <View
-              style={{
-                position: "absolute",
-                bottom: 0,
-                flexDirection: "row",
-                flex: 1,
-                width: "100%",
-                padding: 20,
-                justifyContent: "center",
-              }}
-            >
-              <TouchableOpacity
-                onPress={validPicture}
-                style={{
-                  backgroundColor: "#4CD4FF",
-                  borderRadius: 10,
-                  padding: 10,
+            <View style={{
+                  position: "absolute",
+                  bottom: 0,
+                  width: "100%",
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: 'center',
+                  paddingVertical: 10,
+                  paddingHorizontal: 5
                 }}
-              >
-                <Text
-                  style={[
-                    {
-                      alignItems: "center",
-                      alignSelf: "center",
-                      fontSize: 20,
-                    },
-                  ]}
-                >
-                  + Ajouter une photo
-                </Text>
-              </TouchableOpacity>
-            </View>
-            <View
-              style={{
-                position: "absolute",
-                bottom: 20,
-                flexDirection: "row",
-                flex: 1,
-                justifyContent: "flex-end",
-                backgroundColor: "white",
-                borderRadius: 55,
-                width: 50,
-                height: 50,
-                alignItems: "center",
-                justifyContent: "center",
-                left: 10,
-                shadowColor: "#000",
-                shadowOffset: {
-                  width: 0,
-                  height: 20,
-                },
-                shadowOpacity: 0.76,
-                shadowRadius: 11.14,
-              }}
             >
-              <TouchableOpacity onPress={() => setShowGallery(true)}>
-                <Text style={{ fontSize: 20 }}>{cpt}</Text>
-              </TouchableOpacity>
+
+                <TouchableOpacity onPress={() => {setShowGallery(true); validPicture();}}
+                  style={{
+                    backgroundColor: "white",
+                    borderRadius: 50,
+                    width: 45,
+                    height: 45,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}>
+                  <Text style={{ fontSize: 20, color: "black"}}>{cpt}</Text>
+                </TouchableOpacity>
+      
+                <TouchableOpacity
+                    onPress={validPicture}
+                    style={{
+                      backgroundColor: "#4CD4FF",
+                      borderRadius: 10,
+                      paddingHorizontal: 10,
+                      flexDirection: "row",
+                      alignItems: 'center'
+                    }}
+                >
+                    <Ionicons name='add-circle-outline' color="black" size={35}/>
+                    <Text style={{ fontSize: 18, color: "black"}}>Compléter</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity onPress={retakePicture} style={{
+                    borderRadius: 50,
+                    width: 45,
+                    height: 45,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}>
+                  <EvilIcons name="trash" size={45} color="red"/>
+                </TouchableOpacity>
+
             </View>
           </View>
         </Modal>
       )}
-      {showGallery && (
+     {/* {showGallery && (
         <Modal>
           <Gallery
             images={images}
             setImages={setImages}
             setShowGallery={setShowGallery}
             navigation={navigation}
+            setPreviewVisible={setPreviewVisible}
           />
         </Modal>
-      )}
+     )}*/}
     </View>
   );
 };
+
 export default CameraPreview;

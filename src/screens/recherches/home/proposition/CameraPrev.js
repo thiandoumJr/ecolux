@@ -17,7 +17,15 @@ const CameraPrev = ({
 }) => {
 
   return (
-    <View style={{flex: 1}}>
+    <View 
+    style={{
+      position: 'absolute',
+      backgroundColor: "transparent",
+      flex: 1,
+      width: "100%",
+      height: "100%",
+      elevation: 1000,
+      zIndex: 1000,}}>
       {photo && (
         <Modal
           visible={isModalVisible}
@@ -42,7 +50,6 @@ const CameraPrev = ({
                   position: "absolute",
                   bottom: 0,
                   width: "100%",
-                  backgroundColor: "white",
                   flexDirection: "row",
                   justifyContent: "space-around"
               }}

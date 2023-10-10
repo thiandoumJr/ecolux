@@ -57,12 +57,12 @@ const Solution2 = ({ route, navigation }) => {
         set1[i] = f.numerosQuestions[i];
         set2[i] = f.linesToRender[i];
       }
-      set1[key] = value;
+      set1[key] = value.replaceAll(" ", "");
       set2[key] = (
           <View style={styles.line}>
             <Text style={{...styles.firstColumn, ...styles.texte}}>Question n°</Text>
             <View style={{...styles.questionPart, ...styles.secondColumn}}>
-              <TextInput style={styles.questionInput} onChangeText={(newValue, index) => {updateNumerosQuestions(newValue, key)}} value={value}/>
+              <TextInput style={styles.questionInput} onChangeText={(newValue, index) => {updateNumerosQuestions(newValue, key)}} value={value.replaceAll(" ", "")}/>
             </View>
           </View>
       );
@@ -125,47 +125,265 @@ const Solution2 = ({ route, navigation }) => {
     if(numeroQuestion == null){
       return false;
     }
-    const pattern = /^((([0-9]*)|([a-zA-Z])|([iIvVxX]{1,4}))+)((\.(([0-9]*)|([a-zA-Z])|([iIvVxX]{1,4})))*)$/
+    const pattern = /^(([0-9]+)|([a-z])|([A-Z]))(\.(([0-9]+)|([a-z])|([A-Z])))*$/
     console.log(numeroQuestion);
     console.log(pattern.exec(numeroQuestion));
     return pattern.test(numeroQuestion);
   }
 
+  const typeSymbol = (symb) => {
+    const pattern1 = /^([0-9]*)$/
+    if(pattern1.test(symb)){
+      return 1;
+    }
+
+    const pattern2 = /^([A-Z])$/
+    if(pattern2.test(symb)){
+      return 2;
+    }
+
+    const pattern3 = /^([a-z])$/
+    if(pattern3.test(symb)){
+      return 3;
+    }
+
+    return -1;
+  }
+
+  const alphabet = [];
+    alphabet[0] = 'A';
+    alphabet[1] = 'B';
+    alphabet[2] = 'C';
+    alphabet[3] = 'D';
+    alphabet[4] = 'E';
+    alphabet[5] = 'F';
+    alphabet[6] = 'G';
+    alphabet[7] = 'H';
+    alphabet[8] = 'I'; 
+    alphabet[9] = 'J';
+    alphabet[10] = 'K';
+    alphabet[11] = 'L';
+    alphabet[12] = 'M';
+    alphabet[13] = 'N';
+    alphabet[14] = 'O';
+    alphabet[15] = 'P';
+    alphabet[16] = 'Q';
+    alphabet[17] = 'R';
+    alphabet[18] = 'S';
+    alphabet[19] = 'T';
+    alphabet[20] = 'U';
+    alphabet[21] = 'V';
+    alphabet[22] = 'W';
+    alphabet[23] = 'X';
+    alphabet[24] = 'Y';
+    alphabet[25] = 'Z';
+
+    const MAX_INT_NUM = 27;
+
+  const adjacent = (symb1, symb2) => {
+    const categorie1 = typeSymbol(symb1);
+    const categorie2 = typeSymbol(symb2);
+
+    if(categorie1 != categorie2){
+      return false;
+    }
+
+    if (categorie1 == 1){
+      if (Number(symb1) && Number(symb2) && ((Number(symb1) +1) == Number(symb2))){
+        if (Number(symb2)<=MAX_INT_NUM){
+          return true;
+        }else{
+          return false;
+        }
+      }
+    }else if(categorie1 == 2) {
+      let index1 = alphabet.indexOf(symb1.toUpperCase());
+      if((index1 != -1) && (alphabet[index1 + 1] == symb2.toUpperCase())){
+        return true;
+      }else{
+        false;
+      }
+    }else if(categorie1 == 3) {
+      let index1 = alphabet.indexOf(symb1.toLowerCase());
+      if((index1 != -1) && (alphabet[index1 + 1] == symb2.toLowerCase())){
+        return true;
+      }else{
+        false;
+      }
+    }else{
+      return false;
+    }
+  }
+
+  const initialized = (tab) => {
+    for(let i=0; i<tab.length; i++){
+      let categorie = typeSymbol(tab[i].trim());
+      if(categorie == 1 && (Number(tab[i].trim())!=1)){
+        return false;
+      }else if(categorie == 2 && (tab[i].trim()!="A")){
+        return false;
+      }else if(categorie == 3 && (tab[i].trim()!="a")){
+        return false;
+      }
+    }
+    return true;
+  }
+
+  const authorized = (symb) => {
+      let categorie = typeSymbol(symb.trim());
+      if(categorie == 1 && (Number(symb.trim()) > MAX_INT_NUM)){
+        return false;
+      }else if(categorie == -1){
+        return false;
+      }
+      return true;
+  }
+
+  const minSymbol = (symb) => {
+    let categorie = typeSymbol(symb.trim());
+    if(categorie == 1){
+        return '1';
+    }else if(categorie == 2){
+        return 'A';
+    }else if(categorie == 3){
+      return 'a';
+    }
+    return '';
+  }
+
+  const maxSymbol = (symb) => {
+    let categorie = typeSymbol(symb.trim());
+    if(categorie == 1){
+        return MAX_INT_NUM.toString();
+    }else if(categorie == 2){
+        return 'Z';
+    }else if(categorie == 3){
+      return 'z';
+    }
+    return '';
+  }
+
+
+
+  const detectNumerotationError = (numerosQuestions) => {
+    if(initialized(numerosQuestions[0].split("."))){
+      for(let i=1; i<numerosQuestions.length; i++){
+        let courant = numerosQuestions[i].split(".");
+        let precedent = numerosQuestions[i-1].split(".");
+
+        for(let j=0; j<courant.length; j++){
+          let symbCourant = courant[j].trim();
+          if(j < precedent.length - 1){
+            let symbPrecedent = precedent[j].trim();
+            if(symbCourant == symbPrecedent){
+              continue;
+            }else{
+              if ((typeSymbol(symbCourant) != -1) && (typeSymbol(symbCourant) == typeSymbol(symbPrecedent)) 
+              && adjacent(symbPrecedent, symbCourant) && initialized(courant.slice(j+1, courant.length))){
+                break;
+              }else{
+                return i;
+              }
+            }
+          }else if(j == precedent.length -1){
+            let symbPrecedent = precedent[j].trim();
+            if ((typeSymbol(symbCourant) != -1) && (typeSymbol(symbCourant) == typeSymbol(symbPrecedent)) 
+              && adjacent(symbPrecedent, symbCourant) && initialized(courant.slice(j+1, courant.length))){
+                break;
+            }else{
+                return i;
+            }
+          }else {
+                return i;
+          }
+        }
+      }                                                                                                                                                                                           
+    }
+    else{
+      return 0;
+    }
+    return -1;
+  }
+
+
+
   const validateFormBeforeSendingIt = () => {
 
     let err=false, errMess="";
-    setFormQuestions((f) => {
-      let set = [], set2 = [];
-      for(let i=0; i<f.nbQuestions; i++){
-        if(f.numerosQuestions[i] != null){
-          let val = f.numerosQuestions[i].trim();
-          if((val.length > 1) && (val.charAt(val.length - 1) == '.')){
-            val = val.slice(0, val.length -1);
-            val = val.trimEnd();
+    if(formQuestions.nbQuestions == 0){
+      err = true; 
+      errMess = "Veuillez ajouter les numéros de questions!";
+    }else{
+      setFormQuestions((f) => {
+        let set = [], set2 = [];
+        for(let i=0; i<f.nbQuestions; i++){
+          if(f.numerosQuestions[i] != null){
+            let val = f.numerosQuestions[i].trim();
+            if((val.length > 1) && (val.charAt(val.length - 1) == '.')){
+              val = val.slice(0, val.length -1);
+              val = val.trimEnd();
+            }
+            set[i] = val;
+          }else{
+            set[i] = null;
           }
-          set[i] = val;
-        }else{
-          set[i] = null;
-        }
-        //coloration rouge des champs à erreurs
-        if(!correctFormat(set[i])){
-          err = true; 
-          errMess = "Veuillez vous référer à l'exemple par rapport au format de numérotation!";
-          set2[i] = (
-            <View style={styles.line}>
-              <Text style={{...styles.firstColumn, ...styles.texte, color: 'red'}}>Question n°</Text>
-              <View style={{...styles.questionPart, ...styles.secondColumn}}>
-                <TextInput style={{...styles.questionInput, color: 'red', borderColor: 'red'}} onChangeText={(newValue, index) => {updateNumerosQuestions(newValue, i)}} value={f.numerosQuestions[i]}/>
+          //coloration rouge des champs à erreurs
+          if(!correctFormat(set[i])){
+            if(set[i]==null){
+              err = true; 
+              errMess = "Certaines cases sont vides! Enlevez-les ou remplissez-les!";
+            }else{
+              err = true; 
+              errMess = "Format de numérotation incorrect! Inspirez-vous de l'exemple: le point (.) est utilisé comme séparateur.";
+            }
+            
+            set2[i] = (
+              <View style={styles.line}>
+                <Text style={{...styles.firstColumn, ...styles.texte, color: 'red'}}>Question n°</Text>
+                <View style={{...styles.questionPart, ...styles.secondColumn}}>
+                  <TextInput style={{...styles.questionInput, color: 'red', borderColor: 'red'}} onChangeText={(newValue, index) => {updateNumerosQuestions(newValue, i)}} value={f.numerosQuestions[i]}/>
+                </View>
               </View>
-            </View>
-          );
-        }else{
-          set2[i] = f.linesToRender[i];
+            );
+          }else{
+            set2[i] = f.linesToRender[i];
+          }
         }
-      }
-      return {...f, linesToRender: [...set2]}
-    });
-    
+        return {...f, linesToRender: [...set2]}
+      });
+    }
+
+    if(!err){
+        setFormQuestions((f) => {
+          let indexError = detectNumerotationError(f.numerosQuestions);
+          if(indexError != -1){
+            let set = [];
+            for(let i=0; i<indexError; i++){
+                set[i] = f.linesToRender[i];
+            }
+            set[indexError] = (
+              <View style={styles.line}>
+                <Text style={{...styles.firstColumn, ...styles.texte, color: 'red'}}>Question n°</Text>
+                <View style={{...styles.questionPart, ...styles.secondColumn}}>
+                  <TextInput style={{...styles.questionInput, color: 'red', borderColor: 'red'}} onChangeText={(newValue, index) => {updateNumerosQuestions(newValue, indexError)}} value={f.numerosQuestions[indexError]}/>
+                </View>
+              </View>
+            );
+            for(let i=indexError+1; i<f.nbQuestions; i++){
+              set[i] = f.linesToRender[i];
+            }
+            if(indexError == 0){
+              err = true; 
+              errMess = "Numérotation de départ incorrecte.";  
+            }else{
+              err = true; 
+              errMess = "Numérotation pas bien ordonnée par rapport à la précédente.";
+            }
+            return {...f, linesToRender: [...set]}
+          }
+          return {...f}
+      });
+   }
     
     setError(err);
     setErrorMessage(errMess);
@@ -192,11 +410,24 @@ const Solution2 = ({ route, navigation }) => {
   const handlePart2Propos = () => {
     if(validateFormBeforeSendingIt()){
       console.log('Correct Form!');
-      //submitBook();
+      navigation.navigate('sol3', {livre: livre, chapitre: chapitre, exo: exo, formQuestions: formQuestions});
     }else{
       console.log('Wait! Incorrect Form!');
     }
   }
+
+  const askConfirmation2 = () => {
+    Alert.alert('Confirmation', "Confirmez-vous qu'il n'y a pas de numéro de question pour cet exo?", [
+      /*{
+        text: 'Annuler',
+        onPress: () => console.log('Cancel Pressed'),
+        style: 'cancel',
+      },*/
+      {text: 'Oui', onPress: () => navigation.navigate('sol3', {livre: livre, chapitre: chapitre, exo: exo, formQuestions: null})},
+      {text: 'Non', onPress: () => {}},
+    ]);
+  }
+
 
   const MyModalContent =  
     (   <View style={{flexDirection: 'column'}}>
@@ -243,7 +474,7 @@ const Solution2 = ({ route, navigation }) => {
         <View>
           <HeaderCorr livre={livre} navigation={navigation}/>
           <ScrollView>
-            <Step title={"Etape 1"} backward={()=>navigation.goBack()} forward={() => console.log('okay')}/> 
+            <Step title={"Etape 1"} backward={()=>navigation.goBack()} forward={() => askConfirmation()}/> 
             <View style={styles.container}>
               <Text style={styles.header2}>
                 Les numéros de questions
@@ -276,10 +507,23 @@ const Solution2 = ({ route, navigation }) => {
               {error?(<Text style={styles.error}>{errorMessage}</Text>):''}
 
               <TouchableOpacity style={{...styles.btn, backgroundColor: blue}} onPress={() => askConfirmation()}>
-                <Text style={styles.btnText}>
-                  suivant
+                <Text style={styles.btnText}>Suivant</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => askConfirmation2()}>
+                <Text
+                  style={{
+                    fontSize: 16,
+                    alignSelf: "center",
+                    textDecorationLine:  'underline',
+                    color: 'blue',
+                    marginBottom: 50
+                  }}>
+                  Exo sans n° Question?
                 </Text>
               </TouchableOpacity>
+              
             </View> 
           </ScrollView>
         </View>
@@ -329,9 +573,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderColor: 'black',
     borderWidth: 1,
-    justifyContent: 'space-around',
     alignItems: 'center',
-    alignSelf: 'center',
+    justifyContent: 'center',
     backgroundColor: green,
     marginTop: 40,
     marginBottom: 20,

@@ -7,57 +7,16 @@ import { FormData } from "formdata-node";
 import {
   SafeAreaView,
   StyleSheet,
-  Text, TouchableOpacity, View
+  Text, TouchableOpacity, View, ScrollView
 } from "react-native";
+import Step from "../../../../components/other/Step";
 import fetch from "cross-fetch";
 import { API_SERVER, getToken } from "../../../../../assets/constants";
 import HeaderCorr from "../../../../components/header/HeaderCorr";
 
 // create a component
 const Solution3 = ({ route, navigation }) => {
-  const { item } = route.params;
-
-  const Item1 = ({ num, text, text2, bold, bold1, bold2, bold3 }) => {
-    return (
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: 10,
-          marginBottom: 10,
-          marginLeft: 20,
-          marginRight: 20,
-        }}
-      >
-        <View style={{ marginTop: 5 }}>
-          <AntDesign name={"left"} size={25} />
-        </View>
-        <View
-          style={{
-            borderRadius: 50,
-            alignSelf: "center",
-            width: 33,
-            height: 33,
-            borderColor: "black",
-            borderWidth: 1.5,
-          }}
-        >
-          <Text
-            style={{
-              fontWeight: "900",
-              alignSelf: "center",
-              marginTop: 5,
-            }}
-          >
-            2
-          </Text>
-        </View>
-        <View style={{ marginTop: 5 }}>
-          <AntDesign name={"right"} size={25} />
-        </View>
-      </View>
-    );
-  };
+  const { livre, chapitre, exo, formQuestions } = route.params;
 
   const [images, setImages] = useState([]);
 
@@ -118,84 +77,104 @@ const Solution3 = ({ route, navigation }) => {
   };
   return (
     <SafeAreaView style={{}}>
-      <HeaderCorr item={item} navigation={navigation} />
-      <View>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: "bold",
-            marginTop: 5,
-            marginLeft: 20,
-          }}
-        >
-          Nouvelle Solution:
-        </Text>
-      </View>
-      <Item1 />
-      <View style={{ marginBottom: 20 }}>
-        <Text
-          style={{
-            fontSize: 16,
-            marginLeft: 20,
-            marginBottom: 10,
-            textDecoration: "underLine",
-          }}
-        >
-          Exo 5 - chapitre 2
-        </Text>
-        <Item
-          text="Découpez votre solution en prenant plusieurs photos"
-          bold=" complémentaires, claires et lisibles. "
-          text2="Vous pouvez aussi les joindre une à une"
-        />
-      </View>
-      <View
-        style={{
-          flexDirection: "row",
-          alignSelf: "center",
-        }}
-      >
-        <TouchableOpacity
-          onPress={() =>
-            navigation.navigate("camera", {
-              item: item,
-            })
-          }
-        >
-          <View
-            style={{
+      <HeaderCorr livre={livre} navigation={navigation} />
+      <ScrollView>
+      <View style={styles.bord}>
+        <View
+          style={[
+            {
+              flexDirection: "row",
               alignItems: "center",
-              borderBottomWidth: 2,
-              marginRight: 25,
-            }}
-          >
-            <Entypo name="camera" size={45} color="black" />
-            <Text style={{ textDecoration: "underLine", fontSize: 16 }}>
-              Phographier
-            </Text>
+              alignSelf: "center",
+              marginTop: 10,
+            },
+          ]}
+        >
+          <View>
+            <Text style={{ fontSize: 20 }}>Chapitre {chapitre.numero}</Text>
           </View>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={__savePictures}>
-          <View style={{ alignItems: "center", borderBottomWidth: 2 }}>
-            <Entypo name="attachment" size={40} color="black" />
-            <Text
+          <View>
+            <Entypo name="dot-single" size={25} color="black" />
+          </View>
+          <View>
+            <Text style={{ fontSize: 20 }}>Exo {exo.numero}</Text>
+          </View>
+        </View>
+        <Step title={"Etape 2"} backward={()=>navigation.goBack()} forward={() => console.log('okay')}/> 
+        <Text style={{...styles.texte, marginTop: 5}}>
+          Découpez votre solution en prenant plusieurs photos <Text style={{ fontWeight: "700" }}>complémentaires, claires </Text>
+          et <Text style={{ fontWeight: "700" }}>lisibles</Text>. Vous pouvez aussi les joindre une à une dans l'ordre:
+        </Text>
+        <View
+          style={{
+            flexDirection: "row",
+            alignSelf: "center",
+            marginTop: 10
+          }}
+        >
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate("camera", {
+                item: livre,
+              })
+            }
+          >
+            <View
               style={{
-                textDecoration: "underLine",
-                marginTop: 5,
-                fontSize: 16,
+                alignItems: "center",
+                borderBottomWidth: 2,
+                marginRight: 25,
               }}
             >
-              Joindre
-            </Text>
-          </View>
-        </TouchableOpacity>
+              <Entypo name="camera" size={45} color="black" />
+              <Text style={{ textDecoration: "underLine", fontSize: 16 }}>
+                Phographier
+              </Text>
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={__savePictures}>
+            <View style={{ alignItems: "center", borderBottomWidth: 2 }}>
+              <Entypo name="attachment" size={40} color="black" />
+              <Text
+                style={{
+                  textDecoration: "underLine",
+                  marginTop: 5,
+                  fontSize: 16,
+                }}
+              >
+                Joindre
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
       </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
 export default Solution3;
 
 const styles = StyleSheet.create({
+  bord: {
+    marginHorizontal: 10,
+  },
+  header: {
+    fontWeight: 'bold',
+    fontSize: 22,
+    alignSelf: 'flex-start',
+    marginLeft: 10,
+    marginVertical: 10,
+  },
+  header2: {
+    fontWeight: 'bold',
+    fontSize: 21,
+  },
+  texte: {
+    fontSize: 18
+  },
+  smallTexte: {
+    fontSize: 16
+  },
   nameInput: {
     height: 40,
     width: 270,
