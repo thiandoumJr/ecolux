@@ -1,4 +1,4 @@
-import { EvilIcons } from "@expo/vector-icons";
+import { EvilIcons, Ionicons } from "@expo/vector-icons";
 import React, { useState} from "react";
 import {
   ImageBackground,
@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View, StyleSheet
 } from "react-native";
-import { green } from "../../../../../assets/constants";
+import { blue } from "../../../../../assets/constants";
 
 const CameraPrev = ({
   photo,
@@ -51,15 +51,34 @@ const CameraPrev = ({
                   bottom: 0,
                   width: "100%",
                   flexDirection: "row",
-                  justifyContent: "space-around"
+                  justifyContent: "space-around",
+                  alignItems: 'center',
+                  marginBottom: 10
               }}
             >
-              <TouchableOpacity onPress={() => {validPicture();}} style={styles.action}>
-                <EvilIcons name="check" size={45} color={green} />
+              
+              <TouchableOpacity onPress={() => validPicture()}
+                      style={{
+                        backgroundColor: blue,
+                        borderRadius: 55,
+                        width: 50,
+                        height: 50,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}>
+                  <Ionicons name="checkmark-sharp" size={30} color="black" />
               </TouchableOpacity>
-
-              <TouchableOpacity onPress={retakePicture} style={styles.action}>
-                <EvilIcons name="trash" size={45} color="red" />
+      
+              <TouchableOpacity onPress={retakePicture} 
+                style={{
+                  backgroundColor: "red",
+                  borderRadius: 55,
+                  width: 50,
+                  height: 50,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}>
+                <EvilIcons name="trash" size={30} color="black" />
               </TouchableOpacity>
             </View>
     

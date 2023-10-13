@@ -73,7 +73,7 @@ const Solution1 = ({ route, navigation }) => {
               Oui, c'est bon
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={{...styles.btn, backgroundColor: green}}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={{...styles.btn, backgroundColor: gray}}>
             <Text style={styles.btnText}>
               Non, j'améliore
             </Text>

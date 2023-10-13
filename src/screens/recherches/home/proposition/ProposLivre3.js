@@ -31,7 +31,7 @@ const ProposLivre3 = ({ route, navigation }) => {
             <View style={{flexDirection: 'row'}}>
               <Ionicons name="camera-outline" color="black" size={25}/>
               <Text style={styles.btnText}>
-                {" Phographier"}
+                {" Photographier"}
               </Text>
             </View>
           </TouchableOpacity>
@@ -70,8 +70,6 @@ const styles = StyleSheet.create({
     fontSize: 18
   },
   btn:{
-    width: 140,
-    height: 40,
     borderRadius: 10,
     borderColor: 'black',
     borderWidth: 1,
@@ -81,6 +79,8 @@ const styles = StyleSheet.create({
     backgroundColor: green,
     marginTop: 40,
     marginBottom: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 5
   },
    btnText:{
     fontSize: 18,

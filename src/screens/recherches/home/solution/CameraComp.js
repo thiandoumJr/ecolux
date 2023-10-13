@@ -20,7 +20,8 @@ import { API_SERVER, blue, scrCamera } from "../../../../../assets/constants";
 
 // create a component
 const CameraComp = ({ route, navigation }) => {
-  const {screen, setScreen} = useContext(AuthContext);
+  const {screen, setScreen, userData, setUserData} = useContext(AuthContext);
+  const {livre, chapitre, exo} = route.params;
   const [startCamera, setStartCamera] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [tab, setTab] = useState([]);
@@ -131,6 +132,10 @@ const CameraComp = ({ route, navigation }) => {
           setShowGallery={setShowGallery}
           setPreviewVisible = {setPreviewVisible}
           navigation={navigation}
+          livre = {livre}
+          chapitre = {chapitre}
+          exo = {exo}
+          userData={userData}
         />
      )}
 

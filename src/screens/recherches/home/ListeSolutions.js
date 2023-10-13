@@ -226,7 +226,7 @@ const ListeSolutions = ({ route, navigation }) => {
         >
           <View style={{ flexDirection: "row"}}>
             <View>
-              <Entypo name="light-bulb" size={30} color="#3B71F3" />
+              <Entypo name="light-up" size={30} color="yellow" />
             </View>
             <View>
               <Text

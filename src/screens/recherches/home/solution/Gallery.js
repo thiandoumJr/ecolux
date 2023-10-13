@@ -1,5 +1,5 @@
 import { AntDesign, Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   Dimensions,
   FlatList,
@@ -7,45 +7,16 @@ import {
   ImageBackground,
   Modal,
   StyleSheet,
-  TouchableOpacity,
+  TouchableOpacity, Alert,
   View, Text, ScrollView
 } from "react-native";
-import { API_SERVER, blue } from "../../../../../assets/constants";
+import { API_SERVER, blue, expoCamera } from "../../../../../assets/constants";
 import Loading from "../../../../components/loading/loading";
+import * as MediaLibrary from 'expo-media-library';
+import * as FileSystem from 'expo-file-system';
 
-const Gallery = ({ images, setImages, setShowGallery, navigation, setPreviewVisible }) => {
-  // const [images, setImages] = useState([
-  //   {
-  //     id: 1,
-  //     source: { uri: 'https://via.placeholder.com/150/92c952' },
-  //     width: 600,
-  //     height: 800,
-  //   },
-  //   {
-  //     id: 2,
-  //     source: { uri: 'https://via.placeholder.com/150/92c952' },
-  //     width: 600,
-  //     height: 800,
-  //   },
-  //   {
-  //     id: 3,
-  //     source: { uri: 'https://via.placeholder.com/150/92c952' },
-  //     width: 600,
-  //     height: 800,
-  //   },
-  //   {
-  //     id: 4,
-  //     source: { uri: 'https://via.placeholder.com/150/92c952' },
-  //     width: 600,
-  //     height: 800,
-  //   },
-  //   {
-  //     id: 5,
-  //     source: { uri: 'https://via.placeholder.com/150/92c952' },
-  //     width: 600,
-  //     height: 800,
-  //   },
-  // ]);
+const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, userData, navigation, setPreviewVisible }) => {
+
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -62,46 +33,105 @@ const Gallery = ({ images, setImages, setShowGallery, navigation, setPreviewVisi
     }
   };
 
-  const __savePictures = async () => {
-    setIsLoading(true);
-    const token = await getToken();
-
-    const tab = [];
-
-    images.forEach((image, index) => {
-      const formData = new FormData();
-
-      let path = image.uri.split("/");
-
-      formData.append("url", {
-        uri: image.uri,
-        type: "image/jpeg",
-        name: path[path.length - 1],
-      });
-
-      formData.append("numero", index + 1);
-
-      tab.push(formData);
-    });
-    try {
-      for (let index = 0; index < tab.length; index++) {
-        const response = await fetch(`${API_SERVER}/api/corrections/`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "multipart/form-data",
-            Authorization: "token " + token,
-          },
-          body: tab[index],
-        });
-        const responseBody = await response.json();
-        console.log("File uploaded successfully:", responseBody);
+  const deleteSolution = (idSolution) =>  {
+    fetch(API_SERVER + "/api/solutions/add/"+ idSolution +"/", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Token " + userData.token
       }
-      setIsLoading(false);
-      alert("upload successfully");
-      navigation.goBack();
-    } catch (error) {
-      alert("impossible de se connecter au serveur");
+    })
+    .then((response) => {
+      console.log(response);
+    })
+    .catch((error) => console.log(error));
+  }
+
+  const submitAlbum = (albums, i, idSolution) =>  {
+    FileSystem.uploadAsync(API_SERVER + "/api/solutions/add/"+ idSolution +"/?numero="+(i+1), albums[i].uri, {
+      fieldName: 'photo',
+      httpMethod: 'PUT',
+      uploadType: FileSystem.FileSystemUploadType.MULTIPART,
+      headers: {"Authorization": "Token " + userData.token}
+    })
+    .then((res) => {
+        console.log(res);
+        if(res.status == 201) {
+          if(i+1 < albums.length) {
+            submitAlbum(albums, i+1, idSolution);
+          }else{
+            navigation.navigate("solutions", {livre: livre, chapitre: chapitre, exo: exo});
+          }
+        }else{
+          deleteSolution(idSolution);
+        }
+    })
+    .catch((error) => {
+      console.log(error);
+      deleteSolution(idSolution);
+      
+    })
+  }
+
+  const submitSolution = (albums) => {
+
+    fetch(API_SERVER + "/api/solutions/add/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Token " + userData.token
+      },
+      body: JSON.stringify({
+        exoId: exo.id,
+        camera: expoCamera,
+       }),
+    })
+    .then((res) => res.json())
+    .then((result) => {
+        if(result.id != null) {
+          
+          submitAlbum(albums, 0, result.id);
+            
+        }else{
+          console.log(result);
+          Alert.alert('Erreur', 'Une erreur est survenue. Veuillez soumettre à nouveau.', [
+            {text: 'Ok', onPress: () => {}},
+          ]);
+        }
+    })
+    .catch((error) => console.log(error))
+  }
+
+  const randomIntFromInterval = (min, max) => { // min and max included 
+    return Math.floor(Math.random() * (max - min + 1) + min);
+  }
+
+  const __savePictures = async () => {
+
+    if(images.length > 0) {
+      MediaLibrary.requestPermissionsAsync(false)
+      .then(() => {
+          let albums = [];
+          for(let i=0; i<images.length; i++){
+            MediaLibrary.createAssetAsync(images[i].uri)
+            .then((album) => {
+                albums.push(album);
+                if(albums.length == images.length){
+                    submitSolution(albums);
+                }
+            })
+            .catch((error) => {
+              console.log(error);
+              Alert.alert('Erreur', 'Une erreur est survenue. Veuillez appuyer à nouveau sur le bouton partager.', [
+                {text: 'Ok', onPress: () => {}},
+              ]);
+            })
+          }
+      })
+      .catch((error) => console.log(error))
     }
+   
+    
   };
 
   const handleImagePress = (image) => {
@@ -162,6 +192,14 @@ const Gallery = ({ images, setImages, setShowGallery, navigation, setPreviewVisi
     );
   };
 
+  const askConfirmation = () => {
+    setIsLoading(true);
+    Alert.alert('Confirmation', 'Confirmez-vous la soumission de la proposition de solution?', [
+      {text: 'Oui', onPress: () => {__savePictures(); setIsLoading(false);}},
+      {text: 'Non', onPress: () => setIsLoading(false)},
+    ]);
+  }
+
   return (
     <View
       style={{
@@ -174,43 +212,65 @@ const Gallery = ({ images, setImages, setShowGallery, navigation, setPreviewVisi
         zIndex: 1000,
       }}
     >
-      <Loading isLoading={isLoading} />
+      {isLoading && <Loading/>}
+        
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          backgroundColor: blue,
+          width: "100%",
+          height: 60,
+          top: 0,
+        }}
+      >
+      <Text
+        style={{
+          fontSize: 18,
+          fontWeight: "700",
+          paddingHorizontal: 10,
+        }}
+      >
+        Votre solution pour l'exo {exo.numero}:
+      </Text>
+
       <TouchableOpacity
         style={{
-          position: "absolute",
-          right: 5,
-          top: 5,
         }}
-        onPress={() => setShowGallery(false)}
+        onPress={() => {setShowGallery(false); console.log('okay');}}
       >
         <Ionicons name="close" size={40} color="red" />
       </TouchableOpacity>
-
+    </View>
       <ScrollView>
-        <View style={{ marginTop: 70, marginBottom: 20, justifyContent: "space-between" }}>
+        <View style={{ marginTop: 20, marginBottom: 20, justifyContent: "space-between" }}>
           <FlatList
             data={images}
             numColumns={2}
             renderItem={renderItem}
             keyExtractor={(item) => item.id}
           />
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignSelf: 'center',
+              borderRadius: 10,
+              borderColor: 'black',
+              borderWidth: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: blue,
+              paddingHorizontal: 10,
+              paddingVertical: 5,
+              marginTop: 20,
+            }}
+            onPress={askConfirmation}
+          >
+            <Ionicons name="share-social" size={35} color="black" />          
+            <Text style={{fontSize: 18}}>Partager la solution</Text>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          style={{
-            alignSelf: 'center',
-            borderRadius: 10,
-            borderColor: 'black',
-            borderWidth: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: blue,
-            paddingHorizontal: 10,
-            paddingVertical: 5
-          }}
-          onPress={__savePictures}
-        >
-          <Text style={{fontSize: 18}}>Partager la solution</Text>
-        </TouchableOpacity>
       </ScrollView>
       <Modal
         visible={isModalVisible}

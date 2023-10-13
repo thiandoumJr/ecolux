@@ -1,4 +1,4 @@
-export const API_SERVER = "http://192.168.1.16:8000"
+export const API_SERVER = "http://192.168.1.13:8000"
 export const blue = "#4DD4FF"
 export const gray = "#E8E8E8"
 export const green = "#40D628"
@@ -9,6 +9,8 @@ export const successStatus = "Success"
 export const acceptedBook = 1
 export const submittedBook = 0
 export const rejectedBook = -1
+export const expoCamera = 1
+export const personalCamera = 2
 
 /* export const stars = [{
   <MaterialIcons 

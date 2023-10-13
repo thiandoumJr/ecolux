@@ -83,19 +83,20 @@ const ChapitreScreen = ({ route, navigation }) => {
         setIndexChecked(item.id);
         constructExos(item.nbre_exos);
       }}
-      style={{ flexDirection: "row", justifyContent: "space-between", marginVertical: 0, borderColor: "black", borderTopWidth: 1, borderBottomWidth: 1, borderRightWidth: 1, paddingVertical: 5 }}
+      style={{ flexDirection: "row", marginVertical: 0, borderColor: "black", borderTopWidth: 1, borderBottomWidth: 1, borderRightWidth: 1, paddingVertical: 5 }}
     >
             <Text
               numberOfLines={1}
               style={[
                 styles.itemTitle,
+                {alignSelf: 'flex-start'},
                 indexChecked == item.id
                   ? { fontSize: 15, fontWeight: "bold", color: blue}
                   : {},
               ]}
             >Chapitre {item.numero}</Text>
             {indexChecked == item.id && (
-              <Ionicons name='chevron-forward-circle-outline' color='black' size={20}/>
+              <Ionicons name='chevron-forward-circle-outline' color='black' size={20} style={{marginLeft: 10}}/>
             )}
     </TouchableOpacity>
   );

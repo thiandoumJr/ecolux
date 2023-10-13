@@ -31,7 +31,6 @@ import RetourCorrect from "../screens/recherches/home/RetourCorrect";
 import SearchScreen from "../screens/recherches/home/SearchSreen";
 import Solution1 from "../screens/recherches/home/solution/Solution1";
 import Solution2 from "../screens/recherches/home/solution/Solution2";
-import Solution3 from "../screens/recherches/home/solution/Solution3";
 import SupportScreen from "../screens/support/index";
 import FinanceScreen from "../screens/support/finance";
 import CameraCouvert from "../screens/recherches/home/proposition/CameraCouvert";
@@ -73,7 +72,7 @@ const UserStack = ({navigation}) => {
                   source={require('../../assets/icon-1.png')}/>
           </View>
           <DrawerItemList {...props}/>
-          <Text style={{fontSize: 12, fontStyle: 'italic', color: 'black', marginTop: 30, alignSelf: 'center'}}> Alhamdoulilah <Ionicons name='heart' color='black' size={20}/> </Text> 
+          <Text style={{fontSize: 12, fontStyle: 'italic', color: 'black', marginTop: 30, alignSelf: 'center'}}> Alhamdoulillah <Ionicons name='heart' color='black' size={20}/> </Text> 
         </SafeAreaView>
       );
      }}
@@ -113,7 +112,6 @@ const LivreStack = ({navigation}) => {
       <Stack.Screen name="retour" component={RetourCorrect} />
       <Stack.Screen name="sol1" component={Solution1} />
       <Stack.Screen name="sol2" component={Solution2} />
-      <Stack.Screen name="sol3" component={Solution3} />
       <Stack.Screen name="camera" component={CameraComp} />
       <Stack.Screen name="gallery" component={Gallery} />
       <Stack.Screen name="prop_livre1" component={ProposLivre1} />

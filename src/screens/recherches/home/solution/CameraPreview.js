@@ -101,17 +101,6 @@ const CameraPreview = ({
           </View>
         </Modal>
       )}
-     {/* {showGallery && (
-        <Modal>
-          <Gallery
-            images={images}
-            setImages={setImages}
-            setShowGallery={setShowGallery}
-            navigation={navigation}
-            setPreviewVisible={setPreviewVisible}
-          />
-        </Modal>
-     )}*/}
     </View>
   );
 };
