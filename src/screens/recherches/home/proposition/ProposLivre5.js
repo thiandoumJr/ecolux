@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import { API_SERVER, blue, gray, green, successStatus } from "../../../../../assets/constants";
 import { AuthContext } from "../../../../navigation/index";
+import Loading from "../../../../components/loading/loading";
 import * as FileSystem from 'expo-file-system';
 
 const ProposLivre5 = ({ route, navigation }) => {
@@ -27,6 +28,9 @@ const ProposLivre5 = ({ route, navigation }) => {
 
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [toLoad, setToLoad] = useState(null);
 
   useEffect(() => {
     defineLinesToRender();
@@ -192,7 +196,7 @@ const ProposLivre5 = ({ route, navigation }) => {
         onPress: () => console.log('Cancel Pressed'),
         style: 'cancel',
       },*/
-      {text: 'Oui', onPress: () => handlePart5Propos()},
+      {text: 'Oui', onPress: () => {setIsLoading(true); setToLoad(<Loading callback={handlePart5Propos}/>);}},
     ]);
   }
 
@@ -228,6 +232,7 @@ const ProposLivre5 = ({ route, navigation }) => {
 
   return (
     <View>
+        {isLoading && toLoad}
         <HeaderPropos1 navigation={navigation} />
         <ScrollView>
           <View style={styles.container}>

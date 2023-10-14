@@ -1,7 +1,11 @@
-import React from 'react'
+import { React, useEffect } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 
-const Loading = () => {
+const Loading = ({callback}) => {
+  useEffect(() => {
+    callback();
+  }, []);
+
   return (
     <View style={{
       width: "100%",

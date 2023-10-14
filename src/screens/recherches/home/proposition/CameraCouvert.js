@@ -6,6 +6,7 @@ import { Camera, FlashMode } from "expo-camera";
 import { Alert, Text, TouchableOpacity, View, StyleSheet } from "react-native";
 import CameraPrev from "./CameraPrev";
 import { API_SERVER, scrCamera } from "../../../../../assets/constants";
+import Loading from "../../../../components/loading/loading";
 import { AuthContext } from "../../../../navigation/index";
 import * as MediaLibrary from 'expo-media-library';
 
@@ -18,6 +19,8 @@ const CameraCouvert = ({ route, navigation }) => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [capturedImage, setCapturedImage] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [toLoad, setToLoad] = useState(null);
 
   const __retakePicture = () => {
     setCapturedImage(null);
@@ -25,6 +28,11 @@ const CameraCouvert = ({ route, navigation }) => {
     setIsModalVisible(false);
     __startCamera();
   };
+
+  const reInitLoading = () => {
+    setIsLoading(false);
+    setToLoad(null);
+  }
 
   const __validPicture = () => {
     if(capturedImage){
@@ -73,6 +81,7 @@ const CameraCouvert = ({ route, navigation }) => {
         setPreviewVisible(true);
         setCapturedImage(photo);
         setIsModalVisible(true);
+        reInitLoading();
       })
       .catch((error) => {console.log(error);})
     }else{
@@ -101,6 +110,9 @@ const CameraCouvert = ({ route, navigation }) => {
   };
   return (
     <View style={{flex: 1, top: 0, backgroundColor: "black",}}>
+    
+    {isLoading && toLoad}
+
     {
             (previewVisible && capturedImage) ? (
               <CameraPrev
@@ -136,7 +148,7 @@ const CameraCouvert = ({ route, navigation }) => {
                     )}
                 </TouchableOpacity>
 
-                <TouchableOpacity onPress={() => __takePicture()} style={styles.action}>
+                <TouchableOpacity onPress={() => {setIsLoading(true); setToLoad(<Loading callback={__takePicture}/>);}} style={styles.action}>
                     <EvilIcons name="camera" size={45} color="black" />
                 </TouchableOpacity>
 

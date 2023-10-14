@@ -64,12 +64,13 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
           }
         }else{
           deleteSolution(idSolution);
+          setIsLoading(false);
         }
     })
     .catch((error) => {
       console.log(error);
       deleteSolution(idSolution);
-      
+      setIsLoading(false);
     })
   }
 
@@ -97,9 +98,10 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
           Alert.alert('Erreur', 'Une erreur est survenue. Veuillez soumettre à nouveau.', [
             {text: 'Ok', onPress: () => {}},
           ]);
+          setIsLoading(false);
         }
     })
-    .catch((error) => console.log(error))
+    .catch((error) => {console.log(error); setIsLoading(false);})
   }
 
   const randomIntFromInterval = (min, max) => { // min and max included 
@@ -125,10 +127,11 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
               Alert.alert('Erreur', 'Une erreur est survenue. Veuillez appuyer à nouveau sur le bouton partager.', [
                 {text: 'Ok', onPress: () => {}},
               ]);
+              setIsLoading(false);
             })
           }
       })
-      .catch((error) => console.log(error))
+      .catch((error) => {console.log(error); setIsLoading(false);})
     }
    
     
@@ -193,10 +196,9 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
   };
 
   const askConfirmation = () => {
-    setIsLoading(true);
     Alert.alert('Confirmation', 'Confirmez-vous la soumission de la proposition de solution?', [
-      {text: 'Oui', onPress: () => {__savePictures(); setIsLoading(false);}},
-      {text: 'Non', onPress: () => setIsLoading(false)},
+      {text: 'Oui', onPress: () => {setIsLoading(true)}},
+      {text: 'Non', onPress: () => {}},
     ]);
   }
 
@@ -212,7 +214,7 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
         zIndex: 1000,
       }}
     >
-      {isLoading && <Loading/>}
+      {isLoading && <Loading callback={__savePictures}/>}
         
       <View
         style={{

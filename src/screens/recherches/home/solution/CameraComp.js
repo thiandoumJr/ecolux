@@ -15,6 +15,7 @@ import {
 import CameraPreview from "./CameraPreview";
 import Gallery from "./Gallery";
 import { AuthContext } from "../../../../navigation/index";
+import Loading from "../../../../components/loading/loading";
 import { API_SERVER, blue, scrCamera } from "../../../../../assets/constants";
 
 
@@ -28,6 +29,8 @@ const CameraComp = ({ route, navigation }) => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [capturedImage, setCapturedImage] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [toLoad, setToLoad] = useState(null);
   const cameraRef = useRef();
 
   const __retakePicture = () => {
@@ -65,6 +68,11 @@ const CameraComp = ({ route, navigation }) => {
     };
   }, []);
 
+  const reInitLoading = () => {
+    setIsLoading(false);
+    setToLoad(null);
+  }
+
   const __takePicture = async () => {    
     if (startCamera) {
       cameraRef.current.takePictureAsync({'quality': 1})
@@ -74,6 +82,7 @@ const CameraComp = ({ route, navigation }) => {
         setTab([...tab, photo]);
         setPreviewVisible(true);
         setCapturedImage(photo);
+        reInitLoading();
       })
       .catch((error) => {console.log(error);})
     }else{
@@ -110,6 +119,8 @@ const CameraComp = ({ route, navigation }) => {
         // height: "100%",
       }}
     >
+      {isLoading && toLoad}
+
       {previewVisible && capturedImage && (
         <CameraPreview
           photo={capturedImage}
@@ -194,7 +205,7 @@ const CameraComp = ({ route, navigation }) => {
             )}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => __takePicture()} style={styles.action}>
+          <TouchableOpacity onPress={() => {setIsLoading(true); setToLoad(<Loading callback={__takePicture}/>);}} style={styles.action}>
             <EvilIcons name="camera" size={45} color="black" />
           </TouchableOpacity>
 
