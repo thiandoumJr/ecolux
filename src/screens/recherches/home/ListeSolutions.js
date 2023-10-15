@@ -13,13 +13,13 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { API_SERVER, blue, gray } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, green } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import StarRating from "../../../components/star/StarRating";
 
 // create a component
 const ListeSolutions = ({ route, navigation }) => {
-  const { livre, chapitre, numExo } = route.params;
+  const { livre, chapitre, numExo, filPrincipal } = route.params;
   const [exo, setExo] = useState({});
   const [isLoading, setIsloading] = useState(false); 
 
@@ -112,43 +112,16 @@ const ListeSolutions = ({ route, navigation }) => {
             </Text>
           </View>
           <View style={{ flex: 1 }}>
+            <View style={{flexDirection: 'column', justifyContent: 'center', alignItems: 'center', marginRight: 10}}>
             <View style={styles.pointdiv}>
-              <View>
-                <Text numberOfLines={1} style={styles.pointNote}>
-                  {item.nb_correcteurs > 0 ? (
-                   item.nb_points.toFixed(1) + "/20" 
-                   ) : '?' }
+                <Text style={styles.pointNote}>
+                  {item.nb_points_eleves > 1000000 ? '+ 1 Million' : item.nb_points_eleves}
                 </Text>
-                <Text style={styles.pointMesure}>points</Text>
-              </View>
             </View>
-            <View style={{ alignSelf: "flex-end" }}>
-              <Text numberOfLines={1} style={{ fontSize: 13, marginRight: 20 }}>
-                {item.nb_correcteurs > 0 ? (
-                  item.nb_correcteurs + " élèves"
-                  ) : 'A corriger' } 
-              </Text>
+            <Text style={{fontSize: 13}}>
+                  {"votes"}
+            </Text>
             </View>
-          </View>
-        </View>
-        <View style={{ flexDirection: "row" }}>
-          <View style={{ marginRight: 5 }}>
-            <Text numberOfLines={1} style={{ fontSize: 15, marginBottom: 5 }}>
-              {"Explication:"}
-            </Text>
-          </View>
-          <View style={{ marginTop: 3 }}>
-            <StarRating rating={item.explication} />
-          </View>
-        </View>
-        <View style={{ flexDirection: "row" }}>
-          <View style={{ marginRight: 20 }}>
-            <Text numberOfLines={1} style={{ fontSize: 15, marginBottom: 5 }}>
-              {"Lisibilité: "}
-            </Text>
-          </View>
-          <View style={{ marginTop: 3 }}>
-            <StarRating rating={item.lisibilite} />
           </View>
         </View>
       </View>
@@ -200,6 +173,11 @@ const ListeSolutions = ({ route, navigation }) => {
           <Text style={{ fontSize: 20 }}>Exo {exo.numero}</Text>
         </View>
       </View>
+      
+      {filPrincipal ? 
+        <Text style={styles.filPrincipal}>Fil principal</Text>
+      : <Text style={styles.filAttente}>Fil d'attente</Text>
+      }
 
       {exo.solutions && exo.solutions.length>0 ? (
       <FlatList 
@@ -263,7 +241,6 @@ const styles = StyleSheet.create({
   pointNote: {
     fontWeight: "700",
     fontSize: 17,
-    alignSelf: "center"
   },
   pointMesure: {
     fontWeight: "500",
@@ -274,15 +251,12 @@ const styles = StyleSheet.create({
     borderColor: "black",
     borderRadius: 50,
     backgroundColor: blue,
-    height: 65,
-    width: 70,
+    height: 70,
+    minWidth: 80,
+    paddingHorizontal: 5,
     borderWidth: 1,
     marginBottom: 2,
-    marginTop: 7,
-    paddingTop: 5,
     alignItems: "center",
-    marginRight: 10,
-    alignSelf: "flex-end",
     justifyContent: "center",
   },
   imagediv: {
@@ -326,5 +300,26 @@ const styles = StyleSheet.create({
     marginVertical: 10,
     paddingHorizontal: 10,
     paddingBottom: 10
+  },
+  filPrincipal: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    alignSelf: 'flex-start',
+    marginLeft: 5,
+    marginTop: 5,
+    marginBottom: 10,
+    backgroundColor: green,
+    color: 'white',
+  },
+  filAttente: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    alignSelf: 'flex-start',
+    marginLeft: 5,
+    marginTop: 5,
+    marginBottom: 10,
+    backgroundColor: gray,
+    color: 'white',
   }
+
 });
