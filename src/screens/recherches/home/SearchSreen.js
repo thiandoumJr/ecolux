@@ -75,7 +75,7 @@ const SearchScreen = ({ route, navigation }) => {
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
     myHeaders.append("Authorization", "Token " + userData.token);
-    fetch(API_SERVER + link, {
+    fetch(link, {
       headers: myHeaders,
     })
       .then((res) => res.json())
@@ -264,6 +264,7 @@ const SearchScreen = ({ route, navigation }) => {
             previousPage={previousPage}
             nextPage={nextPage}
             requestPaginatedBooks={requestPaginatedBooks}
+            setIsloading={setIsloading}
           /> ) : ( 
           <View style={styles.panel}>
               <Text style={styles.normalText}>

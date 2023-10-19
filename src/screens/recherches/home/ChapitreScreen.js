@@ -106,7 +106,7 @@ const ChapitreScreen = ({ route, navigation }) => {
          navigation.navigate("solutions", {
           livre: livre,
           chapitre: itemCh,
-          numExo: item
+          numExo: item,
          }) 
       }
       style={{ flexDirection: "row", justifyContent: "flex-start", marginVertical: 0, borderColor: "black", borderTopWidth: 1, borderBottomWidth: 1, borderLeftWidth: 1, paddingVertical: 5}}

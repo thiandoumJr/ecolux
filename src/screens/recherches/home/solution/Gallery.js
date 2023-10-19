@@ -60,8 +60,8 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
           if(i+1 < albums.length) {
             submitAlbum(albums, i+1, idSolution);
           }else{
-            navigation.navigate("solutions", {livre: livre, chapitre: chapitre, exo: exo});
-          }
+            navigation.navigate("solutions", {livre: livre, chapitre: chapitre, exo: exo.numero});
+          } 
         }else{
           deleteSolution(idSolution);
           setIsLoading(false);

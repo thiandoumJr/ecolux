@@ -12,7 +12,7 @@ import { acceptedBook, rejectedBook, submittedBook } from "../../../assets/const
 
 
 // the filter
-const List = ({livres, matieres, branches, classes, niveaux, navigation, previousPage, nextPage, requestPaginatedBooks}) => {
+const List = ({livres, matieres, branches, classes, niveaux, navigation, previousPage, nextPage, requestPaginatedBooks, setIsloading}) => {
 
   const renderMatieres = (matieres) => {
     let toRender = [], i=0, id, matiere;
@@ -140,14 +140,14 @@ const List = ({livres, matieres, branches, classes, niveaux, navigation, previou
       {(previousPage || nextPage) ? (
       <View style={styles.pagination}>
         {previousPage ? (
-        <TouchableOpacity onPress={() => requestPaginatedBooks(previousPage)} style={styles.btnPagination}>
-          <Text><Ionicons name='chevron-back-outline' color='gray' size={20}/> Précedent</Text>
-        </TouchableOpacity> ) : ''}
+        <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(previousPage);}} style={styles.btnPagination}>
+          <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précedent</Text>
+        </TouchableOpacity> ) : <View></View>}
         {nextPage ? (
-        <TouchableOpacity onPress={() => requestPaginatedBooks(nextPage)} style={styles.btnPagination}>
-          <Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/> Suivant</Text>
-        </TouchableOpacity> ) : ''}
-      </View> ) : ''}
+        <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(nextPage);}} style={styles.btnPagination}>
+          <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
+        </TouchableOpacity> ) : <View></View>}
+      </View> ) : ''} 
     </SafeAreaView>
   );
 };
@@ -200,15 +200,21 @@ const styles = StyleSheet.create({
   },
   pagination: {
     flexDirection: 'row',
-    justifyContent: 'space-around'
+    marginTop: 10,
+    marginHorizontal: 5,
+    justifyContent: 'space-between'
   },
   btnPagination: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
     borderColor: 'gray',
     borderRadius: 10,
     borderWidth: 1,
     color: 'gray',
     backgroundColor: 'white',
     paddingHorizontal: 10,
+    paddingVertical: 5,
     marginBottom: 15,
   },
 });
