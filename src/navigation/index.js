@@ -210,6 +210,8 @@ const VisibilityStack = ({navigation}) => {
 const Navigation = () => {
   const [userData, setUserData] = useState({user: null, token: null});
   const [screen, setScreen] = useState("");
+  const [votes, setVotes] = useState([]);
+  const [solutions, setSolutions] = useState([]);
 
   useEffect(() => {
     getUserData()
@@ -228,7 +230,7 @@ const Navigation = () => {
     }, []);
 
   return (  
-    <AuthContext.Provider value={{userData, setUserData, screen, setScreen}}>
+    <AuthContext.Provider value={{userData, setUserData, screen, setScreen, solutions, setSolutions, votes, setVotes}}>
       <NavigationContainer>
         {(userData && userData.user && userData.token)?
         (

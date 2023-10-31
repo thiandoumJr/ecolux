@@ -18,13 +18,11 @@ import { API_SERVER, blue, gray, green } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import StarRating from "../../../components/star/StarRating";
 import { AuthContext } from "../../../navigation/index";
-import { useNavigation } from "@react-navigation/native";
 
 // create a component
-const ListeSolutions = ({ route }) => {
-  const navigation = useNavigation();
+const ListeSolutions = ({ route, navigation }) => {
   const { livre, chapitre, numExo } = route.params;
-  const { userData, setUserData} = useContext(AuthContext);
+  const { userData, setUserData, solutions, setSolutions, votes, setVotes} = useContext(AuthContext);
   const [exo, setExo] = useState({});
   const [currentUserSolution, setCurrentUserSolution] = useState(null);
   const [isHere, setIsHere] = useState(false);
@@ -34,16 +32,13 @@ const ListeSolutions = ({ route }) => {
   const [nextPage, setNextPage] = useState("");
 
   useEffect(() => {
-      const didFocus = navigation.addListener(
-        'focus',
-        () => {
-          requestExoAndSolutions(selectedOrderingStrategy);
-        }
-      );
-      
-      // Remove the listener when you are done
-      return didFocus;
-  }, [navigation]
+    if(!exo.exo) {
+      requestExoAndSolutions(selectedOrderingStrategy);
+    }else{
+      console.log(solutions);
+      console.log(votes);
+    }
+   }, [votes, solutions]
   );
 
 
@@ -97,12 +92,25 @@ const ListeSolutions = ({ route }) => {
     .then((objectResponse) => {
       console.log(objectResponse);
       setExo(objectResponse.results);
+      setSolutions(objectResponse.results.solutions);
       setCurrentUserSolution(objectResponse.results.currentUserSolution);
       setNextPage(objectResponse.next);
       setPreviousPage(objectResponse.previous);
       setIsloading(false);
+      
+      if(objectResponse.results && objectResponse.results.solutions) {
+        return objectResponse.results.solutions
+      }else{
+        return null;
+      }
     })
-    .catch((error) => console.log(error));
+    .then((solutions) => {
+      requestCurrentUserVotes(solutions);
+    })
+    .catch((error) => {
+      setIsloading(false); 
+      Alert.alert('error', error, [{text: 'Ok', onPress: () => {}}]);
+    });
   }
 
   const requestPaginatedBooks = async (link) => {
@@ -117,13 +125,51 @@ const ListeSolutions = ({ route }) => {
     .then((response) => response.json())
     .then((objectResponse) => {
       setExo(objectResponse.results);
+      setSolutions(objectResponse.results.solutions);
       setCurrentUserSolution(objectResponse.results.currentUserSolution); 
       setNextPage(objectResponse.next);
       setPreviousPage(objectResponse.previous);
       setIsloading(false);
+      
+      if(objectResponse.results && objectResponse.results.solutions) {
+        return objectResponse.results.solutions
+      }else{
+        return null;
+      }
     })
-    .catch((error) => console.log(error))
+    .then((solutions) => {
+      requestCurrentUserVotes(solutions);
+    })
+    .catch((error) => {
+      setIsloading(false); 
+      Alert.alert('error', error, [{text: 'Ok', onPress: () => {}}]);
+    });
   };
+
+  const requestCurrentUserVotes = async (solutions) => {
+    if(solutions && solutions.length > 0) {
+      let solutionIds = [];
+      for(let i=0; i<solutions.length; i++){
+        solutionIds.push(solutions[i].id);
+      }
+
+      fetch(API_SERVER + '/api/votes/?solutionIds=' + JSON.stringify(solutionIds) + '&userId=' + userData.user.id
+        , {
+          method: 'GET',
+          headers: {
+            "Content-Type": "application/json",
+          },
+        })
+      .then((response) => response.json())
+      .then((objectResponse) => {
+        console.log("votes");
+        console.log(objectResponse);
+        setVotes(objectResponse);
+      })
+      .catch((error) => console.log(error))
+    }
+  };
+
 
   const ItemProp = ({ item, navigation }) => {
     if (currentUserSolution && (item.id == currentUserSolution.id)) {
@@ -132,9 +178,10 @@ const ListeSolutions = ({ route }) => {
     return (<Pressable
       onPress={() =>
         navigation.navigate("correction", {
-          item: item,
-          item2: livre,
-          item10: exo.exo,
+          solution: item,
+          livre: livre,
+          chapitre: chapitre,
+          exo: exo.exo,
         })
       }
       style={()  => (currentUserSolution && (currentUserSolution.id == item.id)) ? styles.itemUser : styles.item}
@@ -165,7 +212,7 @@ const ListeSolutions = ({ route }) => {
             </Text>
               
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5 }}>
-            {item.updated_at ? estimatedDuration(item.updated_at) : ''}
+            {item.created_at ? estimatedDuration(item.created_at) : ''}
             </Text>
           </View>
           <View style={{ flex: 1 }}>
@@ -190,12 +237,14 @@ const ListeSolutions = ({ route }) => {
     return (<Pressable
       onPress={() =>
         navigation.navigate("correction", {
-          item: item,
-          item2: livre,
-          item10: exo.exo,
+          livre: livre,
+          chapitre: chapitre,
+          exo: exo.exo,
+          solution: item,
         })
       }
       style={styles.itemUser}
+      key={item.id}
     >
       <View style={{ marginLeft: 10 }}>
         <View style={{ flexDirection: "row" }}>
@@ -223,7 +272,7 @@ const ListeSolutions = ({ route }) => {
             </Text>
               
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5 }}>
-            {item.updated_at ? estimatedDuration(item.updated_at) : ''}
+            {item.created_at ? estimatedDuration(item.created_at) : ''}
             </Text>
           </View>
           <View style={{ flex: 1 }}>
@@ -253,145 +302,131 @@ const ListeSolutions = ({ route }) => {
       <HeaderCorr livre={livre} navigation={navigation} />
       {isLoading ? (
         <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />
-      ) : (
-      <ScrollView>
-      {/*<View>
-        <Text
+      ) : (exo.exo) ? (
+        <ScrollView>
+        <View
           style={[
             {
-              alignSelf: "flex-start",
-              fontSize: 20,
-              marginVertical: 10,
-              marginLeft: 10,
-              fontWeight: 'bold'
+              flexDirection: "row",
+              alignItems: "center",
+              alignSelf: "center",
+              marginTop: 10,
             },
           ]}
         >
-          Propositions de solutions:
-        </Text>
-        </View> */}
-      <View
-        style={[
-          {
-            flexDirection: "row",
-            alignItems: "center",
-            alignSelf: "center",
-            marginTop: 10,
-          },
-        ]}
-      >
-        <View>
-          <Text style={{ fontSize: 20 }}>Chapitre {chapitre.numero}</Text>
-        </View>
-        <View>
-          <Entypo name="dot-single" size={25} color="black" />
-        </View>
-        <View>
-          <Text style={{ fontSize: 20 }}>Exo {exo.exo.numero}</Text>
-        </View>
-      </View>
-      
-
-      <Picker style={styles.fieldChoice}
-          selectedValue={selectedOrderingStrategy}
-          onValueChange={(itemValue, itemIndex) => updateOrderingStrategy(itemValue)}>
-          <Picker.Item label="par score" value={1} key={1}/>
-          <Picker.Item label="par hasard" value={2} key={2}/>
-          <Picker.Item label="par récence" value={3} key={3}/>
-          <Picker.Item label="par réputation" value={4} key={4}/>
-      </Picker>
-
-      {exo.solutions && exo.solutions.length>0 ? (
-      <FlatList 
-        data={exo.solutions}
-        renderItem={renderProp}
-        keyExtractor={(item) => item.id}
-        extraData={[currentUserSolution, isHere]}
-      />  ) : (
-        <View style={styles.panel}>
-          <Text style={{fontSize: 18}}>
-            Il n'y a pas encore de propositions de solutions pour cet exercice.
-          </Text>
-        </View>
-      ) 
-      }
-
-      {(previousPage || nextPage) ? (
-      <View style={styles.pagination}>
-        {previousPage ? (
-        <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(previousPage);}} style={styles.btnPagination}>
-          <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précedent</Text>
-        </TouchableOpacity> ) : <View></View>}
-        {nextPage ? (
-        <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(nextPage);}} style={styles.btnPagination}>
-          <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
-        </TouchableOpacity> ) : <View></View>}
-      </View> ) : ''}  
-
-
-      {(!isHere) && currentUserSolution && (currentUserSolution.id) ? (
-        <View style={{flexDirection: "column", justifyContent: "flex-start"}}>
-          <Text style={{fontSize: 15, marginLeft: 10}}>
-            Votre solution:
-          </Text>
-          <ItemUser item = {currentUserSolution}/>
-        </View>
-      ) : 
-      (
-      <View style={styles.button}>
-        <TouchableOpacity
-          onPress={() => {
-            if((exo.nbSolutions < exo.maxSolutions) && ((!currentUserSolution) || (!currentUserSolution.id))) {
-              navigation.navigate("sol1", {
-                livre: livre,
-                chapitre: chapitre,
-                exo: exo.exo,
-              });  
-            }else if ((currentUserSolution) && (currentUserSolution.id)) {
-              Alert.alert('Oups', "Vous avez déjà soumis une solution!", [
-                {text: 'Ok', onPress: () => {}},
-              ]);
-            }
-            else {
-              Alert.alert('Fil plein', "La limite des " + exo.maxSolutions + " solutions a été atteinte. Merci d'attendre que des places se libèrent.", [
-                {text: 'Ok', onPress: () => {}},
-              ]);
-            }
-          }
-            
-          }
-        >
-          <View style={{ flexDirection: "row"}}>
-            <View>
-              <Entypo name="light-up" size={30} color="yellow" />
-            </View>
-            <View>
-              <Text
-                style={{
-                  fontSize: 17,
-                  textAlign: "center",
-                }}
-              >
-                Proposer une
-              </Text>
-              <Text
-                style={{
-                  fontSize: 17,
-                  textAlign: "center",
-                }}
-              >
-                nouvelle solution
-              </Text>
-            </View>
+          <View>
+            <Text style={{ fontSize: 20 }}>Chapitre {chapitre.numero}</Text>
           </View>
-        </TouchableOpacity>
-      </View>
-     )}
+          <View>
+            <Entypo name="dot-single" size={25} color="black" />
+          </View>
+          <View>
+            <Text style={{ fontSize: 20 }}>Exo {exo.exo.numero}</Text>
+          </View>
+        </View>
+        
 
-      <View style={{ height: 180}}>
-      </View>
-      </ScrollView>
-    )}
+        <Picker style={styles.fieldChoice}
+            selectedValue={selectedOrderingStrategy}
+            onValueChange={(itemValue, itemIndex) => updateOrderingStrategy(itemValue)}>
+            <Picker.Item label="par score" value={1} key={1}/>
+            <Picker.Item label="par hasard" value={2} key={2}/>
+            <Picker.Item label="par récence" value={3} key={3}/>
+            <Picker.Item label="par réputation" value={4} key={4}/>
+        </Picker>
+
+        {solutions && solutions.length>0 ? (
+        <FlatList 
+          data={solutions}
+          renderItem={renderProp}
+          keyExtractor={(item) => item.id}
+          extraData={[currentUserSolution, isHere]}
+        />  ) : (
+          <View style={styles.panel}>
+            <Text style={{fontSize: 18}}>
+              Il n'y a pas encore de propositions de solutions pour cet exercice.
+            </Text>
+          </View>
+        ) 
+        }
+
+        {(previousPage || nextPage) ? (
+        <View style={styles.pagination}>
+          {previousPage ? (
+          <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(previousPage);}} style={styles.btnPagination}>
+            <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précedent</Text>
+          </TouchableOpacity> ) : <View></View>}
+          {nextPage ? (
+          <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(nextPage);}} style={styles.btnPagination}>
+            <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
+          </TouchableOpacity> ) : <View></View>}
+        </View> ) : ''}  
+
+
+        {(!isHere) && currentUserSolution && (currentUserSolution.id) ? (
+          <View style={{flexDirection: "column", justifyContent: "flex-start"}}>
+            <Text style={{fontSize: 15, marginLeft: 10}}>
+              Votre solution:
+            </Text>
+            <ItemUser item = {currentUserSolution}/>
+          </View>
+        ) : 
+        (
+        <View style={styles.button}>
+          <TouchableOpacity
+            onPress={() => {
+              if((exo.nbSolutions < exo.maxSolutions) && ((!currentUserSolution) || (!currentUserSolution.id))) {
+                navigation.navigate("sol1", {
+                  livre: livre,
+                  chapitre: chapitre,
+                  exo: exo.exo,
+                });  
+              }else if ((currentUserSolution) && (currentUserSolution.id)) {
+                Alert.alert('Oups', "Vous avez déjà soumis une solution!", [
+                  {text: 'Ok', onPress: () => {}},
+                ]);
+              }
+              else {
+                Alert.alert('Fil plein', "La limite des " + exo.maxSolutions + " solutions a été atteinte. Merci d'attendre que des places se libèrent.", [
+                  {text: 'Ok', onPress: () => {}},
+                ]);
+              }
+            }
+              
+            }
+          >
+            <View style={{ flexDirection: "row"}}>
+              <View>
+                <Entypo name="light-up" size={30} color="yellow" />
+              </View>
+              <View>
+                <Text
+                  style={{
+                    fontSize: 17,
+                    textAlign: "center",
+                  }}
+                >
+                  Proposer une
+                </Text>
+                <Text
+                  style={{
+                    fontSize: 17,
+                    textAlign: "center",
+                  }}
+                >
+                  nouvelle solution
+                </Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+        </View>
+      )}
+
+        <View style={{ height: 180}}>
+        </View>
+        </ScrollView>
+    ) : ''
+    }
     </SafeAreaView>
   );
 };

@@ -1,135 +1,286 @@
 //import liraries
 import {
-  AntDesign,
-  FontAwesome5,
   Entypo,
-  MaterialCommunityIcons,
+  Ionicons
 } from "@expo/vector-icons";
-import React from "react";
+import {React, useEffect, useState, useContext, useRef} from "react";
 import {
+  Alert,
   FlatList,
   Image,
   Pressable,
   SafeAreaView,
   StyleSheet,
   Text,
-  TouchableOpacity,
-  View,
+  TouchableOpacity, AppState,
+  View, Dimensions, ActivityIndicator, ScrollView
 } from "react-native";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import * as FileSystem from "expo-file-system";
 import { shareAsync } from "expo-sharing";
-import { API_SERVER } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, green, cartonVert, cartonRouge, cartonBlancheL, cartonBlancheR } from "../../../../assets/constants";
 import * as Notifications from 'expo-notifications';
+import { AuthContext } from "../../../navigation/index";
+import { useNavigation } from "@react-navigation/native";
+
 
 // create a component
-const Corrections = ({ route, navigation }) => {
-  const { item } = route.params;
-  const { item2 } = route.params;
-  const { item10 } = route.params;
-  const data = item.photos;
-  //console.log(route);
-  //console.log("propos de correction " + item.eleves[0].nom);
+const Corrections = ({ route }) => {
+  const navigation = useNavigation();
+  const { livre, chapitre, exo, solution } = route.params;
+  const { userData, setUserData, solutions, setSolutions, votes, setVotes} = useContext(AuthContext);
+  const [photos, setPhotos] = useState([]);
+  const [isLoading, setIsloading] = useState(true); 
+  const [score, setScore] = useState(solution.score);
+  const [currentUserVote, setCurrentUserVote] = useState({carton: null, solution: solution.id});
+  const previousUserVote = useRef({carton: null, solution: solution.id});
+  const scoreRef = useRef(solution.score);
+  const dbDataUpdated = useRef(false);
 
+  useEffect(() => {
+    if(votes && (votes.length > 0) && currentUserVote && (currentUserVote.carton == null)) {
+      let index = -1;
+      for(let i=0; i<votes.length; i++) {
+        if(votes[i].solution == solution.id){
+          index = i;
+        }
+      }
 
-const downloadFromUrl = async () => {
-  var myHeaders = new Headers();
-  const filename = "correction.pdf";
-  const result = await FileSystem.downloadAsync(
-    API_SERVER + "/api/corrections/" + item.id + "/pdf",
-    FileSystem.documentDirectory + filename
-  );
-  console.log(result);
+      if(index != -1){
+        setCurrentUserVote(votes[index]);
+        previousUserVote.current = votes[index];
+      }
+    }
 
-  save(result.uri, filename, "application/pdf");
+    if((photos == null) || (photos.length == 0)){
+      requestPhotosSolution();
+    }
+    
+    const beingClose = AppState.addEventListener('change', (nextAppState) => {
+      if ((/inactive|background/.test(nextAppState)) && (dbDataUpdated.current == false)) {
+        updateVote();
+        dbDataUpdated.current = true;
+      }
+    });
 
-  fetch(API_SERVER + "/api/corrections/" + item.id + "/", {
-    method: "PUT",
-    headers: myHeaders,
-    body: JSON.stringify({
-      nb_telechargements: item.nb_telechargements + 1
-    }),
-  })
-    .then((response) => {
-      response.text();
+    const didBlur = navigation.addListener('blur', () => {
+      if (dbDataUpdated.current == false) {
+        updateVote();
+        dbDataUpdated.current = true;
+      }
+    });
+
+    return () => {
+      beingClose.remove();
+      didBlur;
+    }
+  }, [navigation, AppState, votes, solutions]);
+
+  const requestPhotosSolution = async () => {
+    fetch(API_SERVER + '/api/photosolution/?solutionId=' + solution.id 
+    , {
+      method: 'GET',
+      headers: {
+        "Content-Type": "application/json",
+        //"Authorization": "Token " + userData.token
+      }
     })
-    .then((result) => console.log(result))
+    .then((response) => response.json())
+    .then((objectResponse) => {
+      console.log(objectResponse);
+      setPhotos(objectResponse);
+      setIsloading(false);
+    })
+    .catch((error) => {
+      setIsloading(false); 
+      Alert.alert('error', error, [{text: 'Ok', onPress: () => {}}]);
+    });
+  }
+
+  const postVote = (vote) => {
+    fetch(API_SERVER + "/api/votes/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Token " + userData.token
+      },
+      body: JSON.stringify({
+          vote: vote,
+       }),
+    })
+    .then((response) => {
+        console.log(response);
+        previousUserVote.current = vote;
+    })
     .catch((error) => console.log(error));
-
-  // Ajouter une notification après le téléchargement
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-
-  if (existingStatus !== 'granted') {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
   }
 
-  if (finalStatus !== 'granted') {
-    return;
+  const putVote = (vote) => {
+    fetch(API_SERVER + "/api/votes/", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Token " + userData.token
+      },
+      body: JSON.stringify({
+          vote: vote,
+       }),
+    })
+    .then((response) => {
+        console.log(response);
+        previousUserVote.current = vote;
+    })
+    .catch((error) => console.log(error));
   }
 
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'Téléchargement terminé !',
-      body: `Le fichier ${filename} a été téléchargé avec succès.`,
-    },
-    trigger: null,
-  });
-};
+  const updateVote = () => {
+    setCurrentUserVote((c) => {
+      console.log(previousUserVote.current.carton);
+      if (c.carton != previousUserVote.current.carton) {
+        if (previousUserVote.current.carton == null) {
+          if ((c.carton == cartonVert) || (c.carton == cartonRouge)) {
+            postVote(c);
+          }
+        }else{
+            if ((previousUserVote.current.carton == cartonVert) || (previousUserVote.current.carton == cartonRouge)) {
+                putVote(c);
+            } else if ((previousUserVote.current.carton == cartonBlancheL) || (previousUserVote.current.carton == cartonBlancheR)) {
+                if ((c.carton == cartonVert)  || (c.carton ==  cartonRouge)) {
+                    postVote(c);
+                }
+            }
+         }
+         updateFrontData(c);
+       }
+       return {...c};
+    });
+  }
+  
+  
+  const updateFrontData = (c) => {
+          if (c.carton != null) {
+              let set = []; countPreviousVotes = 0;
+              if(votes.length > 0) {
+                for (let i=0; i<votes.length; i++) {
+                    if (votes[i].solution == c.solution) {
+                        countPreviousVotes = countPreviousVotes + 1;
+                        //on ne considere qu'un seul vote pour la solution
+                        if (countPreviousVotes == 1){
+                            set.push(c);
+                        }
+                    }else {
+                        set.push(votes[i]);
+                    }
+                }
+                setVotes([...set]); 
+             }else {
+                setVotes([c]); 
+             }
 
-const save = async (uri, filename, mimetype) => {
-  if (Platform.OS === "android" || Platform.OS === "ios") {
-    const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
-    if (permissions.granted) {
-      const base64 = await FileSystem.readAsStringAsync(uri, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-      await FileSystem.StorageAccessFramework.createFileAsync(
-        permissions.directoryUri,
-        filename,
-        mimetype
-      )
-        .then(async (uri) => {
-          await FileSystem.writeAsStringAsync(uri, base64, {
-            encoding: FileSystem.EncodingType.Base64,
-          });
-        })
-        .catch((e) => console.log(e));
+              let set1 = [];
+              for(let i=0; i<solutions.length; i++){
+                if(solutions[i].id != solution.id) {
+                    set1.push(solutions[i]);
+                }else{
+                    set1.push({...solutions[i], score: scoreRef.current});
+                }
+              }
+              setSolutions([...set1]);
+          }
+  }
+
+  const downloadFromUrl = async () => {
+    var myHeaders = new Headers();
+    const filename = "correction.pdf";
+    const result = await FileSystem.downloadAsync(
+      API_SERVER + "/api/corrections/" + solution.id + "/pdf",
+      FileSystem.documentDirectory + filename
+    );
+    console.log(result);
+
+    save(result.uri, filename, "application/pdf");
+
+    fetch(API_SERVER + "/api/corrections/" + solution.id + "/", {
+      method: "PUT",
+      headers: myHeaders,
+      body: JSON.stringify({
+        nb_telechargements: solution.nb_telechargements + 1
+      }),
+    })
+      .then((response) => {
+        response.text();
+      })
+      .then((result) => console.log(result))
+      .catch((error) => console.log(error));
+
+    // Ajouter une notification après le téléchargement
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+
+    if (existingStatus !== 'granted') {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+
+    if (finalStatus !== 'granted') {
+      return;
+    }
+
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: 'Téléchargement terminé !',
+        body: `Le fichier ${filename} a été téléchargé avec succès.`,
+      },
+      trigger: null,
+    });
+  };
+
+  const save = async (uri, filename, mimetype) => {
+    if (Platform.OS === "android" || Platform.OS === "ios") {
+      const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+      if (permissions.granted) {
+        const base64 = await FileSystem.readAsStringAsync(uri, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        await FileSystem.StorageAccessFramework.createFileAsync( 
+          permissions.directoryUri,
+          filename,
+          mimetype
+        )
+          .then(async (uri) => {
+            await FileSystem.writeAsStringAsync(uri, base64, {
+              encoding: FileSystem.EncodingType.Base64,
+            });
+          })
+          .catch((e) => console.log(e));
+      } else {
+        shareAsync(uri);
+      }
     } else {
       shareAsync(uri);
     }
-  } else {
-    shareAsync(uri);
-  }
-};
+  };
 
 
   const Item = ({ item, navigation }) => (
     <View style={{ flexDirection: "column" }}>
-      <Text style={styles.numero}>{item.numero}.</Text>
+      <Text style={{marginLeft: 10, fontSize: 25, fontWeight: "bold"}}>{item.numero}.</Text>
       <TouchableOpacity
         onPress={() =>
           navigation.navigate("img", {
             item: item,
-            item2: data,
-            item3: item2,
+            livre: photos,
+            item3: livre,
           })
         }
       >
-        <View style={{ marginBottom: 20, marginLeft: 20, marginRight: 20 }}>
-          {item.url == null ? (
+        <View style={{ marginBottom: 20, marginLeft: 20, marginRight: 20}}>
+          {(item.url != null) && (
             <Image
-              style={{ marginLeft: 20 }}
-              source={require("../../../../assets/favicon.png")}
-              resizeMode="cover"
-            />
-          ) : (
-            <Image
-              style={{ height: 200 }}
+              style={{ height: Dimensions.get('window').width }}
               source={{ uri: item.url }}
               resizeMode="cover"
-            />
+            /> 
           )}
         </View>
       </TouchableOpacity>
@@ -140,88 +291,171 @@ const save = async (uri, filename, mimetype) => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <HeaderCorr item={item2} navigation={navigation}/>
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <View></View>
-        <View style={styles.milieu}>
-          <View style={{}}>
-            <Text style={{ fontSize: 20 }}>Chapitre 2</Text>
-          </View>
-          <View style={{}}>
-            <Entypo name="dot-single" size={25} color="black" />
-          </View>
-          <View style={{}}>
-            <Text style={{ fontSize: 20 }}>Exo 5</Text>
-          </View>
-        </View>
-        <View style={{ marginRight: 20, marginTop: 20 }}>
-          <TouchableOpacity onPress={downloadFromUrl}>
-            <FontAwesome5 name="file-pdf" size={30} color="red" />
-          </TouchableOpacity>
-        </View>
-      </View>
+    <View>
+      <HeaderCorr livre={livre} navigation={navigation}/>
 
-      <View style={styles.milieu2}>
-        <View>
-          <Text style={{ fontSize: 22, fontWeight: "bold" }}>#1 | </Text>
-        </View>
-        <View>
-          <Text style={{ fontSize: 15 }}>200 points</Text>
-          <View style={{ flexDirection: "row" }}>
-            <MaterialCommunityIcons
-              name="file-document-edit-outline"
-              size={20}
-              color="black"
-            />
-            <Pressable
-              onPress={() =>
-                navigation.navigate("note1", {
-                  item: item2,
-                  item1: item,
-                  id_cor: item.id,
-                  item10: item10,
-                })
-              }
-            >
-              <Text style={styles.note}>Noter</Text>
-            </Pressable>
+      {isLoading ? (
+        <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />
+      ) : (
+        <ScrollView>
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10, justifyContent: "space-around"}}>
+            <View></View>
+            <View style={{flexDirection: "row"}}>
+              <Text style={{ fontSize: 20 }}>Chapitre {chapitre.numero}</Text>
+              <Entypo name="dot-single" size={25} color="black" />
+              <Text style={{ fontSize: 20 }}>Exo {exo.numero}</Text>
+            </View>
+            <TouchableOpacity  style={{}} onPress={() => console.log('okay!')}>
+              <Ionicons name='cloud-download-outline' color="black" size={30}/>
+            </TouchableOpacity>
           </View>
-        </View>
-      </View>
 
-      <FlatList
-        data={data}
-        renderItem={render}
-        keyExtractor={(item) => item.id}
-      />
-    </SafeAreaView>
+          <View style={styles.boussole}>
+            <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonVert) && {...styles.active, backgroundColor: 'green'}]} 
+                onPress={() => {
+                  if(currentUserVote.carton != cartonVert){
+                    if(currentUserVote.carton == null){
+                      setScore(score + 1);
+                      scoreRef.current = score + 1; 
+                    }else{
+                        if(currentUserVote.carton == cartonRouge){
+                            setScore(score + 2);
+                            scoreRef.current = score + 2; 
+                        }else if ((currentUserVote.carton == cartonBlancheL) || (currentUserVote.carton == cartonBlancheR)) {
+                            setScore(score + 1);
+                            scoreRef.current = score + 1; 
+                        }
+                    }
+
+                    setCurrentUserVote({...currentUserVote, carton: cartonVert});
+
+                    if(dbDataUpdated.current == true){
+                      dbDataUpdated.current = false;
+                    }
+                  }
+                }}>
+              <Ionicons name='caret-up-outline' color="black" size={30}/>
+            </TouchableOpacity>
+            <View style={{flexDirection: "row", alignItems: "center"}}>
+              <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonBlancheL) && styles.active]} 
+                onPress={() => {
+                  if(currentUserVote.carton != cartonBlancheL){
+
+                    if(currentUserVote.carton != null){
+                      if(currentUserVote.carton == cartonVert){
+                          setScore(score - 1);
+                          scoreRef.current = score - 1; 
+                      }else if(currentUserVote.carton == cartonRouge){
+                          setScore(score + 1);
+                          scoreRef.current = score + 1; 
+                      }
+                    }
+
+                    setCurrentUserVote({...currentUserVote, carton: cartonBlancheL});
+
+                    if(dbDataUpdated.current == true){
+                      dbDataUpdated.current = false;
+                    }
+                  }
+                }}>
+                <Ionicons name='remove-outline' color="black" size={30}/>
+              </TouchableOpacity>
+              <Text style={styles.score}>{score}</Text>
+              <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonBlancheR) && styles.active]} 
+                  onPress={() => {
+                    if(currentUserVote.carton != cartonBlancheR){
+                      if(currentUserVote.carton != null){
+                        if(currentUserVote.carton == cartonVert){
+                            setScore(score - 1);
+                            scoreRef.current = score - 1; 
+                        }else if(currentUserVote.carton == cartonRouge){
+                            setScore(score + 1);
+                            scoreRef.current = score + 1; 
+                        }
+                      }
+                      setCurrentUserVote({...currentUserVote, carton: cartonBlancheR});
+
+                      if(dbDataUpdated.current == true){
+                        dbDataUpdated.current = false;
+                      }
+                    }
+                  }}>
+                <Ionicons name='remove-outline' color="black" size={30}/>
+              </TouchableOpacity>
+            </View>
+            <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonRouge) && {...styles.active, backgroundColor: 'red'} ]} 
+              onPress={() => {
+                if(currentUserVote.carton != cartonRouge){
+                  if(currentUserVote.carton == null) {
+                      setScore(score - 1);
+                      scoreRef.current = score - 1; 
+                  }else {
+                      if (currentUserVote.carton == cartonVert){
+                          setScore(score - 2);
+                          scoreRef.current = score - 2; 
+                      }else if ((currentUserVote.carton == cartonBlancheL) || (currentUserVote.carton == cartonBlancheR)){
+                          setScore(score - 1);
+                          scoreRef.current = score - 1; 
+                      }
+                  }
+
+                  setCurrentUserVote({...currentUserVote, carton: cartonRouge});
+
+                  if(dbDataUpdated.current == true){
+                    dbDataUpdated.current = false;
+                  }
+                }
+              }}>
+              <Ionicons name='caret-down-outline' color="black" size={30}/>  
+            </TouchableOpacity>
+          </View>
+
+          {currentUserVote.carton == cartonVert ?
+              <Text style={{...styles.txtBoussole , color: 'green'}}>Solution correcte!</Text>
+          : ((currentUserVote.carton == cartonRouge) ? 
+              <Text style={{...styles.txtBoussole , color: 'red'}}>Solution incorrecte!</Text>
+            :(((currentUserVote.carton == cartonBlancheL) || (currentUserVote.carton == cartonBlancheR)) ?
+              <Text style={styles.txtBoussole}>Incertain!</Text>
+              : ''
+            )
+          )}
+
+          <FlatList
+            data={photos}
+            renderItem={render}
+            keyExtractor={(item) => item.id}
+            style={{marginBottom: 150}}
+          />
+        </ScrollView>
+      )}
+    </View>
   );
 };
 //make this component available to the app
 export default Corrections;
 
 const styles = StyleSheet.create({
-  numero: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginLeft: 10,
-    marginBottom: 5,
+  boussole: {
+    flexDirection: "column", 
+    alignSelf: "center", 
+    alignItems: "center", 
+    borderWidth: 1, 
+    borderRadius: 50, 
+    backgroundColor: blue,
+    marginTop: 5,
   },
-  milieu: {
-    flexDirection: "row",
+  txtBoussole: {
+    fontSize: 12, 
     alignSelf: "center",
-    paddingLeft: 10,
+    marginTop: 5,
   },
-  milieu2: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "center",
-    marginBottom: 10,
+  score:{
+    fontSize: 30, 
+    fontWeight: "700", 
+    marginHorizontal: 10
   },
-  note: {
-    fontSize: 15,
-    fontWeight: "bold",
-    textDecorationLine: "underline",
-  },
+  active:{
+    borderRadius: 30,
+    backgroundColor: 'white',
+  }
 });
