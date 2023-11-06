@@ -13,3 +13,52 @@ export const getUserData = async () => {
     
     }
 };
+
+export const hasExpired = (storedSince, bail) => {
+  let now = new Date().getTime();
+  storedSince = new Date(storedSince).getTime();
+  let diff = now - storedSince;
+  let jours = diff/(24*60*60*1000);
+  if (jours <= bail){
+      return false;
+  }else{
+      return true;
+  }
+}
+
+
+
+export const resetStorage = async (data) => {
+  try{
+      await SecureStore.setItemAsync('views', JSON.stringify(data.views));
+      await SecureStore.setItemAsync('alerts', JSON.stringify(data.alerts));
+      await SecureStore.setItemAsync('storedSince', new Date().toDateString());
+      return true;
+  }catch(err){
+      console.log("Problem ressetting storage");
+      return false;
+  }
+}
+
+export const getAlertedPost = async() => {
+  try{
+      let storedSince = await SecureStore.getItemAsync('storedSince');
+      let alerts = await SecureStore.getItemAsync('alerts');
+      return {alerts: JSON.parse(alerts), storedSince: storedSince};
+  }catch(e){
+      return null;
+  }
+}
+
+
+export const checkAlertExistence = (alerts, solutionId) => {
+  let found = false;
+  for(let i=0; i<alerts.length; i++){
+      if (alerts[i] == solutionId){
+          found = true;
+          break;
+      }
+  }
+  console.log("L'existence de l'alerte sur la solution "+solutionId+ " est:" + found);
+  return found;
+}

@@ -1,4 +1,4 @@
-export const API_SERVER = "http://192.168.1.21:8000"
+export const API_SERVER = "http://192.168.1.17:8000"
 export const blue = "#4DD4FF"
 export const gray = "#E8E8E8"
 export const green = "#40D628"
@@ -15,6 +15,7 @@ export const cartonVert = 1
 export const cartonRouge = -1
 export const cartonBlancheL = 0.1
 export const cartonBlancheR = 0.2
+export const storageExpirationBail = 0
 
 /* export const stars = [{
   <MaterialIcons 

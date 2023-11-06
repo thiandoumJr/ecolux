@@ -11,17 +11,19 @@ import {
   Pressable,
   SafeAreaView,
   StyleSheet,
-  Text,
+  Text, Modal,
   TouchableOpacity, AppState,
   View, Dimensions, ActivityIndicator, ScrollView
 } from "react-native";
 import HeaderCorr from "../../../components/header/HeaderCorr";
+import Loading from "../../../components/loading/loading";
 import * as FileSystem from "expo-file-system";
 import { shareAsync } from "expo-sharing";
-import { API_SERVER, blue, gray, green, cartonVert, cartonRouge, cartonBlancheL, cartonBlancheR } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, green, cartonVert, cartonRouge, cartonBlancheL, cartonBlancheR, storageExpirationBail } from "../../../../assets/constants";
 import * as Notifications from 'expo-notifications';
 import { AuthContext } from "../../../navigation/index";
 import { useNavigation } from "@react-navigation/native";
+import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence} from "../../../navigation/UserData";
 
 
 // create a component
@@ -36,6 +38,9 @@ const Corrections = ({ route }) => {
   const previousUserVote = useRef({carton: null, solution: solution.id});
   const scoreRef = useRef(solution.score);
   const dbDataUpdated = useRef(false);
+  const [isSignalModalVisible, setIsSignalModalVisible] = useState(false);
+  const [isLoading2, setIsLoading2] = useState(false);
+  
 
   useEffect(() => {
     if(votes && (votes.length > 0) && currentUserVote && (currentUserVote.carton == null)) {
@@ -114,7 +119,7 @@ const Corrections = ({ route }) => {
     })
     .catch((error) => console.log(error));
   }
-
+ 
   const putVote = (vote) => {
     fetch(API_SERVER + "/api/votes/", {
       method: "PUT",
@@ -261,6 +266,111 @@ const Corrections = ({ route }) => {
     }
   };
 
+  const renderSignalButton = (numero) => {
+    if ((numero==1) || multipleDe3(numero)){
+        return (
+           <TouchableOpacity onPress={() => {setIsSignalModalVisible(true)}}>
+            <Text style={styles.signalButton}>
+              signaler
+            </Text>
+           </TouchableOpacity>
+        );
+    }else{
+        return '';
+    }
+  }
+
+
+  const multipleDe3 = (numero) => {
+      let reste = (numero%3);
+      if(reste == 0){
+          return true;
+      }else{
+        return false; 
+      }
+  }
+
+  const alertThisPost = async () => {
+    getAlertedPost()
+    .then((response) => {
+      console.log(response);
+        if (response && response.storedSince && response.alerts && Array.isArray(response.alerts)){
+            console.log('Good alerts');
+            if (hasExpired(response.storedSince, storageExpirationBail)){
+                console.log('expired!');
+                resetStorage({alerts: [solution.id], views: []})
+                .then((response) => {
+                  if(response == true){
+                    console.log('resetted!');
+                    postAlert();
+                  }else{
+                    console.log('not resetted!');
+                    Alert.alert('Oups', 'Un probléme est survenu lors du signalement.', [{text: 'Ok', onPress: () => {}}]);
+                  }
+                })
+                .finally(()=> {setIsLoading2(false);});
+            }else{
+                console.log('not expired!');
+                if (checkAlertExistence(response.alerts, solution.id)){
+                    console.log('exists!');
+                    Alert.alert('Déjà signalé', "Vous avez déjà signalé ce post. Il sera supprimé de la plateforme dés qu'il atteint un certain nombre de signalement.", [{text: 'Ok', onPress: () => {}}]);
+                    setIsLoading2(false);
+                }else{
+                    console.log('not exists!');
+                  
+                    SecureStore.setItemAsync('alerts', JSON.stringify([...response.alerts, solution.id]))
+                    .then(()=> {
+                        console.log('updated!');
+                        postAlert();
+                    })    
+                    .catch((err) => {
+                        console.log('not updated!');
+                        Alert.alert("Oups", "Un probléme est survenu lors du signalement.",
+                        [{text: 'Ok', onPress: ()=>{}}]);
+                    })
+                    .finally(()=> {setIsLoading2(false);});
+                }
+            }
+        }else{
+            resetStorage({alerts:[solution.id], views: []})
+            .then((response) => {
+                if(response == true){
+                    console.log('resetted!');
+                    postAlert();
+                }else{
+                  console.log('not resetted!');
+                  Alert.alert('Oups', 'Un probléme est survenu lors du signalement.', 
+                  [{text: 'Ok', onPress: () => {}}]);
+                }
+            })
+            .finally(()=> {setIsLoading2(false);});
+        }
+    })
+}
+
+
+const postAlert = async () => {
+    fetch(API_SERVER + '/api/alertes/?idSolution='+solution.id, {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Token "+ userData.token
+    }
+    })
+    .then((response) => {
+        if (response.status == 200){
+            Alert.alert('Déjà signalé', "Vous avez déjà signalé ce post! Il sera supprimé de la plateforme dés qu'il atteint un certain nombre de signalements."
+            , [{text: 'Ok', onPress: () => {}}]);
+        }else if (response.status == 201){
+            Alert.alert("Succés", userData.user.first_name + ", votre signalement a été notifié avec succés. Le post sera supprimé dés qu'il atteint un certain nombre de signalements."
+            , [{text: 'OK', onPress:()=>{}}]);
+        }
+    })
+    .catch((error) => {
+        Alert.alert("Oups", "Un probléme est survenu lors de la signalisation.", [{text: "OK", onPress: () => {}}]);
+    })
+}
+
 
   const Item = ({ item, navigation }) => (
     <View style={{ flexDirection: "column" }}>
@@ -284,6 +394,7 @@ const Corrections = ({ route }) => {
           )}
         </View>
       </TouchableOpacity>
+      {renderSignalButton(item.numero)}
     </View>
   );
   const render = ({ item }) => {
@@ -426,6 +537,53 @@ const Corrections = ({ route }) => {
             keyExtractor={(item) => item.id}
             style={{marginBottom: 150}}
           />
+
+          {isLoading2 && <Loading callback={alertThisPost}/>}
+
+          <Modal 
+            visible={isSignalModalVisible} 
+            onRequestClose = {() => setIsSignalModalVisible(false)}
+            animationType="slide"
+            transparent={true}
+          >
+          <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
+            <View style={styles.container}>
+              <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+                <Text style={{fontSize:20, fontWeight: 'bold'}}>
+                  <Ionicons name='megaphone-outline' color='red' size={30} />
+                  {" Signalement"}
+                </Text>
+                <TouchableOpacity onPress={() => setIsSignalModalVisible(false)} 
+                style={{
+                justifyContent: "center",
+                alignItems: "center",
+                padding: 10}}>
+                <Ionicons name='close-outline' color='red' size={40} />
+              </TouchableOpacity>
+              </View>
+            
+              <Text style={{marginTop:10, fontSize:18}}>
+                En signalant ce post, vous affirmez qu'il n'a rien à voir avec l'exercice du livre. {"\n"}
+                Des sanctions peuvent en découler.
+              </Text>
+              <View style={{flexDirection: "row", justifyContent: "space-around"}}>
+                <TouchableOpacity
+                    onPress={() => {setIsSignalModalVisible(false); setIsLoading2(true);}}
+                    style={{...styles.btn, backgroundColor: blue}}
+                >
+                  <Text style={styles.btnText}>
+                    Confirmer
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setIsSignalModalVisible(false)} style={{...styles.btn, backgroundColor: 'red'}}>
+                  <Text style={styles.btnText}>
+                    Annuler
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+          </Modal>
         </ScrollView>
       )}
     </View>
@@ -457,5 +615,41 @@ const styles = StyleSheet.create({
   active:{
     borderRadius: 30,
     backgroundColor: 'white',
+  }, 
+  signalButton: {
+    fontSize: 14, 
+    alignSelf: 'flex-end', 
+    color: 'red', 
+    marginRight: 20, 
+    textDecorationLine: 'underline'
+  },
+  container: {
+    flexDirection: 'column',
+    backgroundColor: 'white',
+    width: '94%',
+    borderRadius: 10,
+    marginHorizontal: '3%',
+    paddingHorizontal: '2%',
+    borderWidth: 1
+  },
+  btn:{
+    height: 40,
+    borderRadius: 10,
+    borderColor: 'black',
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 40,
+    marginBottom: 20,
+    paddingHorizontal: 5
+  },
+   btnText:{
+    fontSize: 18,
+    color: 'black'
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   }
 });

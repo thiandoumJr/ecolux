@@ -94,7 +94,7 @@ const Solution2 = ({ route, navigation }) => {
         <View
           style={{
             flexDirection: "row",
-            justifyContent: "space-around",
+            justifyContent: "center",
             marginTop: 20,
             marginBottom: 20
           }}
@@ -106,12 +106,12 @@ const Solution2 = ({ route, navigation }) => {
               </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={{...styles.btn, backgroundColor: gray, flexDirection: 'row'}} onPress={__savePictures()}>
+         {/* <TouchableOpacity style={{...styles.btn, backgroundColor: gray, flexDirection: 'row'}} onPress={__savePictures()}>
               <Entypo name="attachment" size={25} color="black" />
               <Text style={styles.btnText}>
                 {" Joindre"}
               </Text>
-          </TouchableOpacity>
+              </TouchableOpacity> */}
 
         </View>
       </View>
