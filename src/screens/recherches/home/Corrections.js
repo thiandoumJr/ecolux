@@ -23,7 +23,7 @@ import { API_SERVER, blue, gray, green, cartonVert, cartonRouge, cartonBlancheL,
 import * as Notifications from 'expo-notifications';
 import { AuthContext } from "../../../navigation/index";
 import { useNavigation } from "@react-navigation/native";
-import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence} from "../../../navigation/UserData";
+import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence, getViewedPost, checkViewExistence} from "../../../navigation/UserData";
 
 
 // create a component
@@ -317,8 +317,8 @@ const Corrections = ({ route }) => {
                     setIsLoading2(false);
                 }else{
                     console.log('not exists!');
-                  
-                    SecureStore.setItemAsync('alerts', JSON.stringify([...response.alerts, solution.id]))
+                    response.alerts.push(solution.id);
+                    SecureStore.setItemAsync('alerts', JSON.stringify(response.alerts))
                     .then(()=> {
                         console.log('updated!');
                         postAlert();
@@ -372,16 +372,86 @@ const postAlert = async () => {
 }
 
 
+const notififyView = async () => {
+  getViewedPost()
+  .then((response) => {
+      console.log(response);
+      if (response && response.storedSince && response.views && Array.isArray(response.views)){
+          console.log('Good views');
+          if (hasExpired(response.storedSince, storageExpirationBail)){
+              console.log('expired!');
+              resetStorage({alerts: [], views: [solution.id]})
+              .then((response) => {
+                if(response == true){
+                  console.log('resetted!');
+                  postView();
+                }else{
+                  console.log('not resetted!');
+                }
+              });
+          }else{
+              console.log('not expired!');
+              if (checkViewExistence(response.views, solution.id)){
+                  console.log('exists!');
+              }else{
+                  console.log('not exists!');          
+                  response.views.push(solution.id);
+                  SecureStore.setItemAsync('views', JSON.stringify(response.views))
+                  .then(()=> {
+                      console.log('updated!');
+                      postView();
+                  })    
+                  .catch((err) => {
+                      console.log('not updated!');
+                  });
+              }
+          }
+      }else{
+          resetStorage({alerts:[], views: [solution.id]})
+          .then((response) => {
+              if(response == true){
+                  console.log('resetted!');
+                  postView();
+              }else{
+                console.log('not resetted!');
+              }
+          })
+      }
+  })
+}
+
+
+const postView = async () => {
+  fetch(API_SERVER + '/api/vues/?idSolution='+solution.id, {
+  method: "POST",
+  headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Token "+ userData.token
+  }
+  })
+  .then((response) => {
+      if (response.status == 200){
+          console.log("Déjà vu!");
+      }else if (response.status == 201){
+          console.log("Posted vu!");
+      }
+  })
+  .catch((error) => {
+    console.log(error);
+  });
+}
+
   const Item = ({ item, navigation }) => (
     <View style={{ flexDirection: "column" }}>
       <Text style={{marginLeft: 10, fontSize: 25, fontWeight: "bold"}}>{item.numero}.</Text>
       <TouchableOpacity
         onPress={() =>
-          navigation.navigate("img", {
+          /*navigation.navigate("img", {
             item: item,
             livre: photos,
             item3: livre,
-          })
+          })*/
+          notififyView()
         }
       >
         <View style={{ marginBottom: 20, marginLeft: 20, marginRight: 20}}>

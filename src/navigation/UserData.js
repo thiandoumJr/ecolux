@@ -62,3 +62,26 @@ export const checkAlertExistence = (alerts, solutionId) => {
   console.log("L'existence de l'alerte sur la solution "+solutionId+ " est:" + found);
   return found;
 }
+
+
+export const checkViewExistence = (views, solutionId) => {
+  let found = false;
+  for(let i=0; i<views.length; i++){
+      if (views[i] == solutionId){
+          found = true;
+          break;
+      }
+  }
+  console.log("L'existence d'une vue sur la solution "+solutionId+ " est:" + found);
+  return found;
+}
+
+export const getViewedPost = async() => {
+  try{
+      let storedSince = await SecureStore.getItemAsync('storedSince');
+      let views = await SecureStore.getItemAsync('views');
+      return {views: JSON.parse(views), storedSince: storedSince};
+  }catch(e){
+      return null;
+  }
+}
