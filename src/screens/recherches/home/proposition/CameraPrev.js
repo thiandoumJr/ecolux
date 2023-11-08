@@ -1,7 +1,7 @@
 import { EvilIcons, Ionicons } from "@expo/vector-icons";
 import React, { useState} from "react";
 import {
-  ImageBackground,
+  Image,
   Modal,
   Text,
   TouchableOpacity,
@@ -20,40 +20,41 @@ const CameraPrev = ({
     <View 
     style={{
       position: 'absolute',
-      backgroundColor: "transparent",
       flex: 1,
-      width: "100%",
-      height: "100%",
       elevation: 1000,
-      zIndex: 1000,}}>
+      zIndex: 1000,
+    }}
+    >
       {photo && (
         <Modal
           visible={isModalVisible}
           onRequestClose={() => retakePicture()}
-          style={{flex: 1}}
+          transparent={false}
+          animationType="fade"
         >
           <View
-            style={{
-              backgroundColor: "transparent",
-              flex: 1,
-            }}
+              style={{
+                  flex: 1,
+                  backgroundColor: "black"
+              }}
           >
-            <ImageBackground
+            <Image
               source={{ uri: photo.uri }}
               style={{
                 flex: 1
               }}
+              resizeMode = "contain"
             />
 
             <View
               style={{
-                  position: "absolute",
                   bottom: 0,
                   width: "100%",
                   flexDirection: "row",
                   justifyContent: "space-around",
                   alignItems: 'center',
-                  marginBottom: 10
+                  marginBottom: 10,
+                  backgroundColor: "black"
               }}
             >
               
@@ -61,27 +62,28 @@ const CameraPrev = ({
                       style={{
                         backgroundColor: blue,
                         borderRadius: 55,
+                        borderWidth: 1,
                         width: 50,
                         height: 50,
                         alignItems: "center",
                         justifyContent: "center",
                       }}>
-                  <Ionicons name="checkmark-sharp" size={30} color="black" />
+                  <Ionicons name="checkmark-sharp" size={35} color="black" />
               </TouchableOpacity>
       
               <TouchableOpacity onPress={retakePicture} 
                 style={{
                   backgroundColor: "red",
                   borderRadius: 55,
+                  borderWidth: 1,
                   width: 50,
                   height: 50,
                   alignItems: "center",
                   justifyContent: "center",
                 }}>
-                <EvilIcons name="trash" size={30} color="black" />
+                <EvilIcons name="trash" size={35} color="black" />
               </TouchableOpacity>
             </View>
-    
           </View>
         </Modal>
       )}

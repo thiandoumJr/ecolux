@@ -123,15 +123,24 @@ const CameraCouvert = ({ route, navigation }) => {
                 navigation={navigation}
               />
             ) : (
-            <Camera
-              type={cameraType}
-              flashMode={flashMode}
-              style={{ flex: 1 }}
-              ref={cameraRef}
+
+            <View
+              style={{
+                flex: 1,
+              }}
             >
+        
+              <Camera
+                type={cameraType}
+                flashMode={flashMode}
+                style={{ flex: 1 }}
+                ref={cameraRef}
+              >
+                
+              </Camera>
+     
               <View
                 style={{
-                  position: "absolute",
                   bottom: 0,
                   width: "100%",
                   backgroundColor: "white",
@@ -169,7 +178,7 @@ const CameraCouvert = ({ route, navigation }) => {
                 </TouchableOpacity>
 
               </View>
-            </Camera>
+            </View>
           )
     }
     <TouchableOpacity

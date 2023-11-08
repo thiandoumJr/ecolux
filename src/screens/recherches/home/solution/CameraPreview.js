@@ -1,7 +1,7 @@
 import { EvilIcons, Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
-  ImageBackground,
+  Image,
   Modal,
   Text,
   TouchableOpacity,
@@ -25,10 +25,7 @@ const CameraPreview = ({
     <View 
     style={{
       position: 'absolute',
-      backgroundColor: "transparent",
       flex: 1,
-      width: "100%",
-      height: "100%",
       elevation: 1000,
       zIndex: 1000,
     }}>
@@ -36,27 +33,31 @@ const CameraPreview = ({
         <Modal
           visible={previewVisible}
           onRequestClose={() => setPreviewVisible(false)}
+          transparent={false}
+          animationType="fade"
         >
           <View
-            style={{
-              backgroundColor: "transparent",
-              flex: 1,
-            }}
+              style={{
+                  flex: 1,
+                  backgroundColor: "black"
+              }}
           >
-            <ImageBackground
+            <Image
               source={{ uri: photo && photo.uri }}
               style={{
                 flex: 1,
               }}
+              resizeMode = "contain"
             />
+
             <View style={{
-                  position: "absolute",
                   bottom: 0,
                   width: "100%",
+                  height : 75,
                   flexDirection: "row",
                   justifyContent: "space-between",
+                  backgroundColor: "black",
                   alignItems: 'center',
-                  paddingVertical: 10,
                   paddingHorizontal: 5
                 }}
             >
@@ -65,6 +66,7 @@ const CameraPreview = ({
                   style={{
                     backgroundColor: "white",
                     borderRadius: 50,
+                    borderWidth: 1,
                     width: 45,
                     height: 45,
                     alignItems: "center",
@@ -77,6 +79,7 @@ const CameraPreview = ({
                     onPress={validPicture}
                     style={{
                       backgroundColor: "#4CD4FF",
+                      borderWidth: 1,
                       borderRadius: 10,
                       paddingHorizontal: 10,
                       flexDirection: "row",
@@ -87,14 +90,17 @@ const CameraPreview = ({
                     <Text style={{ fontSize: 18, color: "black"}}>Compléter</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity onPress={retakePicture} style={{
+                <TouchableOpacity onPress={retakePicture} 
+                  style={{
+                    backgroundColor: "red",
                     borderRadius: 50,
+                    borderWidth: 1,
                     width: 45,
                     height: 45,
                     alignItems: "center",
                     justifyContent: "center",
                   }}>
-                  <EvilIcons name="trash" size={45} color="red"/>
+                  <EvilIcons name="trash" size={35} color="black" />
                 </TouchableOpacity>
 
             </View>

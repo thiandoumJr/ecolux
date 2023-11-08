@@ -150,13 +150,23 @@ const CameraComp = ({ route, navigation }) => {
         />
      )}
 
+
+    <View
+      style={{
+        flex: 1,
+      }}
+    >
+
       <Camera
         type={cameraType}
         flashMode={flashMode}
         style={{ flex: 1 }}
         ref={cameraRef}
       >
-        <View style={{position: "absolute", bottom: 90, left: 5}}>
+        
+      </Camera>
+
+      <View style={{position: "absolute", bottom: 90, left: 5}}>
         {tab.length != 0 ? (
               <TouchableOpacity onPress={() => setShowGallery(true)}
                 style={{
@@ -189,9 +199,9 @@ const CameraComp = ({ route, navigation }) => {
         </View>
 
         <View style={{
-                  position: "absolute",
                   bottom: 0,
                   width: "100%",
+                  height : 75,
                   backgroundColor: "white",
                   flexDirection: "row",
                   justifyContent: "space-between"
@@ -216,7 +226,7 @@ const CameraComp = ({ route, navigation }) => {
             )}
           </TouchableOpacity>
         </View>
-      </Camera>
+      </View>
 
       <TouchableOpacity
         style={{
