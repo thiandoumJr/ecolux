@@ -15,9 +15,11 @@ import {
   TouchableOpacity, AppState,
   View, Dimensions, ActivityIndicator, ScrollView
 } from "react-native";
+import ImageViewer from "react-native-image-zoom-viewer";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import Loading from "../../../components/loading/loading";
 import * as FileSystem from "expo-file-system";
+import * as MediaLibrary from 'expo-media-library';
 import { shareAsync } from "expo-sharing";
 import { API_SERVER, blue, gray, green, cartonVert, cartonRouge, cartonBlancheL, cartonBlancheR, storageExpirationBail } from "../../../../assets/constants";
 import * as Notifications from 'expo-notifications';
@@ -39,7 +41,10 @@ const Corrections = ({ route }) => {
   const scoreRef = useRef(solution.score);
   const dbDataUpdated = useRef(false);
   const [isSignalModalVisible, setIsSignalModalVisible] = useState(false);
+  const [isPhotoModalVisible, setIsPhotoModalVisible] = useState(false);
+  const [indexPhoto, setIndexPhoto] = useState(0);
   const [isLoading2, setIsLoading2] = useState(false);
+  
   
 
   useEffect(() => {
@@ -446,12 +451,11 @@ const postView = async () => {
       <Text style={{marginLeft: 10, fontSize: 25, fontWeight: "bold"}}>{item.numero}.</Text>
       <TouchableOpacity
         onPress={() =>
-          /*navigation.navigate("img", {
-            item: item,
-            livre: photos,
-            item3: livre,
-          })*/
-          notififyView()
+          {
+            setIsPhotoModalVisible(true);
+            setIndexPhoto(item.numero -1);
+            notififyView();
+          }
         }
       >
         <View style={{ marginBottom: 20, marginLeft: 20, marginRight: 20}}>
@@ -609,51 +613,96 @@ const postView = async () => {
           />
 
           {isLoading2 && <Loading callback={alertThisPost}/>}
-
-          <Modal 
-            visible={isSignalModalVisible} 
-            onRequestClose = {() => setIsSignalModalVisible(false)}
-            animationType="slide"
-            transparent={true}
-          >
-          <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
-            <View style={styles.container}>
-              <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                <Text style={{fontSize:20, fontWeight: 'bold'}}>
-                  <Ionicons name='megaphone-outline' color='red' size={30} />
-                  {" Signalement"}
-                </Text>
-                <TouchableOpacity onPress={() => setIsSignalModalVisible(false)} 
-                style={{
-                justifyContent: "center",
-                alignItems: "center",
-                padding: 10}}>
-                <Ionicons name='close-outline' color='red' size={40} />
-              </TouchableOpacity>
-              </View>
-            
-              <Text style={{marginTop:10, fontSize:18}}>
-                En signalant ce post, vous affirmez qu'il n'a rien à voir avec l'exercice du livre. {"\n"}
-                Des sanctions peuvent en découler.
-              </Text>
-              <View style={{flexDirection: "row", justifyContent: "space-around"}}>
-                <TouchableOpacity
-                    onPress={() => {setIsSignalModalVisible(false); setIsLoading2(true);}}
-                    style={{...styles.btn, backgroundColor: blue}}
-                >
-                  <Text style={styles.btnText}>
-                    Confirmer
+          
+          {isSignalModalVisible && 
+          
+            <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+              <Modal 
+                visible={isSignalModalVisible} 
+                onRequestClose = {() => setIsSignalModalVisible(false)}
+                animationType="slide"
+                transparent={true}
+              >
+              <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
+                <View style={styles.container}>
+                  <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+                    <Text style={{fontSize:20, fontWeight: 'bold'}}>
+                      <Ionicons name='megaphone-outline' color='red' size={30} />
+                      {" Signalement"}
+                    </Text>
+                    <TouchableOpacity onPress={() => setIsSignalModalVisible(false)} 
+                    style={{
+                    justifyContent: "center",
+                    alignItems: "center",
+                    padding: 10}}>
+                    <Ionicons name='close-outline' color='red' size={40} />
+                  </TouchableOpacity>
+                  </View>
+                
+                  <Text style={{marginTop:10, fontSize:18}}>
+                    En signalant ce post, vous affirmez qu'il n'a rien à voir avec l'exercice du livre. {"\n"}
+                    Des sanctions peuvent en découler.
                   </Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setIsSignalModalVisible(false)} style={{...styles.btn, backgroundColor: 'red'}}>
-                  <Text style={styles.btnText}>
-                    Annuler
-                  </Text>
-                </TouchableOpacity>
+                  <View style={{flexDirection: "row", justifyContent: "space-around"}}>
+                    <TouchableOpacity
+                        onPress={() => {setIsSignalModalVisible(false); setIsLoading2(true);}}
+                        style={{...styles.btn, backgroundColor: blue}}
+                    >
+                      <Text style={styles.btnText}>
+                        Confirmer
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => setIsSignalModalVisible(false)} style={{...styles.btn, backgroundColor: 'red'}}>
+                      <Text style={styles.btnText}>
+                        Annuler
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
               </View>
+              </Modal>
             </View>
+          }
+
+          {isPhotoModalVisible &&           
+          <View style={{position: "absolute", flex:1, elevation: 2000, zIndex: 2000, backgroundColor: "black"}}> 
+            <Modal 
+              visible={isPhotoModalVisible} 
+              onRequestClose = {() => setIsPhotoModalVisible(false)}
+              animationType="slide"
+              transparent={false}
+            >
+              <ImageViewer imageUrls={photos} index={indexPhoto} 
+              onSave = {(url) => {
+                FileSystem.downloadAsync(url, 
+                  FileSystem.documentDirectory + 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length)) 
+                + '-chap' + chapitre.numero + '-exo' + exo.numero  
+                + '-sol' + solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length)) 
+                + '-votes' + solution.score 
+                + '-' + photos.find((item) => item.url == url).numero 
+                + url.substring(url.lastIndexOf('.'))
+                )
+                .then(({uri}) => {
+                    MediaLibrary.requestPermissionsAsync(false)
+                    .then(
+                      MediaLibrary.createAssetAsync(uri)
+                      .then((album) => {
+                        Alert.alert('Téléchargé', "L'image a été téléchargé avec succés !"
+                        , [{text: 'Ok', onPress: () => {}}]);
+                      })
+                      .catch((error) => console.log(error))
+                    )
+                    .catch((error) => console.log(error))
+          
+                })
+                .catch((error) => console.log(error))
+              }}
+             /* renderArrowLeft={() => <Ionicons name='chevron-back-outline' color='white' size={40} />}
+              renderArrowRight={() => <Ionicons name='chevron-forward-outline' color='white' size={40} />}*/ 
+              />
+            </Modal>
           </View>
-          </Modal>
+          }
         </ScrollView>
       )}
     </View>

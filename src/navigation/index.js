@@ -16,10 +16,6 @@ import Gallery from "../screens/recherches/home/solution/Gallery";
 import Images from "../screens/recherches/home/Images";
 import Login from "../screens/user/Login";
 import Logout from "../screens/user/Logout";
-import Notation1 from "../screens/recherches/home/notation/Notation1";
-import Notation2 from "../screens/recherches/home/notation/Notation2";
-import Notation3 from "../screens/recherches/home/notation/Notation3";
-import Notation4 from "../screens/recherches/home/notation/Notation4";
 import ProfileScreen from "../screens/profile/Profile";
 import ListeSolutions from "../screens/recherches/home/ListeSolutions";
 import ProposLivre1 from "../screens/recherches/home/proposition/ProposLivre1";
@@ -105,10 +101,6 @@ const LivreStack = ({navigation}) => {
       <Stack.Screen name="solutions" component={ListeSolutions} />
       <Stack.Screen name="correction" component={Corrections} />
       <Stack.Screen name="img" component={Images} />
-      <Stack.Screen name="note1" component={Notation1} />
-      <Stack.Screen name="note2" component={Notation2} />
-      <Stack.Screen name="note3" component={Notation3} />
-      <Stack.Screen name="note4" component={Notation4} />
       <Stack.Screen name="retour" component={RetourCorrect} />
       <Stack.Screen name="sol1" component={Solution1} />
       <Stack.Screen name="sol2" component={Solution2} />

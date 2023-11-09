@@ -13,14 +13,14 @@ import HeaderCorr from "../../../components/header/HeaderCorr";
 const Images = ({ route, navigation }) => {
   const { item } = route.params;
   const { item2 } = route.params;
-  const { item3 } = route.params;
+  const { livre } = route.params;
   console.log(route);
   const images = item2;
 
   return (
     <SafeAreaView>
     <Modal visible={true} transparent={true}>
-      <HeaderCorr item={item3} navigation={navigation}/>
+      <HeaderCorr livre={livre} navigation={navigation}/>
       <ImageViewer imageUrls={images} />
     </Modal>
     </SafeAreaView>
