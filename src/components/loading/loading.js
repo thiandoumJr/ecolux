@@ -8,9 +8,9 @@ const Loading = ({callback}) => {
 
   return (
     <View style={{
+      position: "absolute",
       width: "100%",
       height: "100%",
-      position: "absolute",
       backgroundColor: "rgba(0,0,0,0.3)",
       zIndex: 2000,
       elevation: 2000,

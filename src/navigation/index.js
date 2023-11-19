@@ -10,10 +10,11 @@ import { React, useEffect, useState, createContext } from "react";
 import { Image, SafeAreaView, View, Text } from "react-native";
 import { blue, gray, idStudent, idProf, scrCamera } from "../../assets/constants";
 import CameraComp from "../screens/recherches/home/solution/CameraComp";
+import CameraCompDossier from "../screens/recherches/home/dossier/CameraCompDossier";
 import ChapitreScreen from "../screens/recherches/home/ChapitreScreen";
 import Corrections from "../screens/recherches/home/Corrections";
+import Dossier1 from '../screens/recherches/home/dossier/Dossier1';
 import Gallery from "../screens/recherches/home/solution/Gallery";
-import Images from "../screens/recherches/home/Images";
 import Login from "../screens/user/Login";
 import Logout from "../screens/user/Logout";
 import ProfileScreen from "../screens/profile/Profile";
@@ -26,7 +27,6 @@ import ProposLivre5 from "../screens/recherches/home/proposition/ProposLivre5";
 import RetourCorrect from "../screens/recherches/home/RetourCorrect";
 import SearchScreen from "../screens/recherches/home/SearchSreen";
 import Solution1 from "../screens/recherches/home/solution/Solution1";
-import Solution2 from "../screens/recherches/home/solution/Solution2";
 import SupportScreen from "../screens/support/index";
 import FinanceScreen from "../screens/support/finance";
 import CameraCouvert from "../screens/recherches/home/proposition/CameraCouvert";
@@ -39,6 +39,7 @@ import NotKnownUser from "../screens/user/NotKnownUser";
 import CourseScreen from "../screens/profs/course/Course";
 import VisibilityScreen from "../screens/profs/visibility/Visibility";
 import Candidature1Screen from "../screens/profs/candidature/Candidature1";
+
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -97,13 +98,11 @@ const LivreStack = ({navigation}) => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="rechercher" component={SearchScreen} initialParams={{ status: null, statusMessage: null }}/>
-      <Stack.Screen name="chapitre" component={ChapitreScreen} />
+      <Stack.Screen name="chapitre" component={ChapitreScreen} initialParams={{ status: null, statusMessage: null }}/>
       <Stack.Screen name="solutions" component={ListeSolutions} />
       <Stack.Screen name="correction" component={Corrections} />
-      <Stack.Screen name="img" component={Images} />
       <Stack.Screen name="retour" component={RetourCorrect} />
       <Stack.Screen name="sol1" component={Solution1} />
-      <Stack.Screen name="sol2" component={Solution2} />
       <Stack.Screen name="camera" component={CameraComp} />
       <Stack.Screen name="gallery" component={Gallery} />
       <Stack.Screen name="prop_livre1" component={ProposLivre1} />
@@ -112,6 +111,8 @@ const LivreStack = ({navigation}) => {
       <Stack.Screen name="prop_livre4" component={ProposLivre4} />
       <Stack.Screen name="prop_livre5" component={ProposLivre5} />
       <Stack.Screen name="cam_couv" component={CameraCouvert} />
+      <Stack.Screen name="camera_dossier" component={CameraCompDossier} />
+      <Stack.Screen name="dossier1" component={Dossier1} />
     </Stack.Navigator>
   );
 };

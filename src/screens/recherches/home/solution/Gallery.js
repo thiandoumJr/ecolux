@@ -10,7 +10,7 @@ import {
   TouchableOpacity, Alert,
   View, Text, ScrollView
 } from "react-native";
-import { API_SERVER, blue, expoCamera } from "../../../../../assets/constants";
+import { API_SERVER, blue, expoCamera, successStatus } from "../../../../../assets/constants";
 import Loading from "../../../../components/loading/loading";
 import * as MediaLibrary from 'expo-media-library';
 import * as FileSystem from 'expo-file-system';
@@ -60,7 +60,7 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
           if(i+1 < albums.length) {
             submitAlbum(albums, i+1, idSolution);
           }else{
-            navigation.navigate("chapitre", {livre: livre.id});
+            navigation.navigate("chapitre", {livre: livre.id, status: successStatus, statusMessage: "Votre solution a été soumise avec succés!"});
           } 
         }else{
           deleteSolution(idSolution);
@@ -278,12 +278,22 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
         visible={isModalVisible}
         onRequestClose={() => setIsModalVisible(false)}
       >
-        {selectedImage && (
-          <ImageBackground
-            style={{ width: "100%", height: "100%" }}
-            source={selectedImage}
+        <View
+          style={{
+                  flex: 1,
+                  backgroundColor: "black"
+          }}
+        >
+          {selectedImage && (
+            <Image
+            source={{uri: selectedImage.uri}}
+            style={{
+              flex: 1,
+            }}
+            resizeMode = "contain"
           />
-        )}
+          )}
+        </View>
       </Modal>
     </View>
   );

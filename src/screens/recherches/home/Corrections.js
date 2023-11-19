@@ -40,10 +40,12 @@ const Corrections = ({ route }) => {
   const previousUserVote = useRef({carton: null, solution: solution.id});
   const scoreRef = useRef(solution.score);
   const dbDataUpdated = useRef(false);
+  const [isVoteAuthorizationModalVisible, setIsVoteAuthorizationModalVisible] = useState(false);
   const [isSignalModalVisible, setIsSignalModalVisible] = useState(false);
   const [isPhotoModalVisible, setIsPhotoModalVisible] = useState(false);
   const [indexPhoto, setIndexPhoto] = useState(0);
   const [isLoading2, setIsLoading2] = useState(false);
+  const [toLoad, setToLoad] = useState();
   
   
 
@@ -198,6 +200,42 @@ const Corrections = ({ route }) => {
               setSolutions([...set1]);
           }
   }
+
+  const downloadSolution = () => {
+     downloadAllImages(photos, 0);
+  }
+
+  const downloadAllImages = (photos, i) => {
+                  let url = photos[i].url;
+                  FileSystem.downloadAsync(url, 
+                    FileSystem.documentDirectory + 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length)) 
+                  + '-chap' + chapitre.numero + '-exo' + exo.numero + '-sol' + solution.id  
+                  + '-ele' + solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length)) 
+                  + '-votes' + solution.score 
+                  + '-' + (i+1) 
+                  + url.substring(url.lastIndexOf('.'))
+                  )
+                  .then(({uri}) => {
+                      MediaLibrary.requestPermissionsAsync(false)
+                      .then(
+                        MediaLibrary.createAssetAsync(uri)
+                        .then((album) => {
+                          if(i == photos.length -1){
+                            Alert.alert('Téléchargée', "La solution a été téléchargée avec succés !"
+                          , [{text: 'Ok', onPress: () => {}}]);
+                            setIsLoading2(false);
+                          }else{
+                            downloadAllImages(photos, i+1);
+                          }
+                          
+                        })
+                        .catch((error) => {console.log(error); setIsLoading2(false);})
+                      )
+                      .catch((error) => {console.log(error); setIsLoading2(false);})
+            
+                  })
+                  .catch((error) => {console.log(error); setIsLoading2(false);})
+    }
 
   const downloadFromUrl = async () => {
     var myHeaders = new Headers();
@@ -446,6 +484,55 @@ const postView = async () => {
   });
 }
 
+
+
+const isHisClassBook = () => {
+  if(livre.branches && (livre.branches.length > 0)) {
+      if (livre.branches.find((branche) => branche.id == userData.user.eleve.branche.id)){
+          return true;
+      }
+  }else if (livre.classes && (livre.classes.length > 0)){
+      if(livre.classes.find((classe) => classe.id == userData.user.eleve.classe.id)){
+          return true;
+      }
+  }else if(livre.niveaux && (livre.niveaux.length > 0)){
+      if(livre.niveaux.find((niveau) => niveau.id == userData.user.eleve.niveau.id)){
+          return true;
+      }
+  }
+  return false;
+}
+
+
+const checkVoteFlag = () => {
+  let hasAuthorization = false;
+  for (let i=0; i<userData.user.eleve.authorizations.length; i++){
+      for(let j=0; j<livre.matieres.length; j++){
+          if(userData.user.eleve.authorizations[i].id == livre.matieres[j].id){
+              hasAuthorization = true;
+          }
+      }
+  }
+  if(hasAuthorization){
+      if(userData.user.eleve.reputation >=0){
+          if(isHisClassBook()){
+              return true;
+          }else{
+              Alert.alert('Autorisation de vote', 'Vous ne pouvez voter que pour les solutions des livres de votre classe.',
+              [{text: 'Ok', onPress: () => {}}]);
+              return false;
+          }
+      }else{
+          Alert.alert('Autorisation de vote', 'Pour voter, il faut vous refaire une bonne réputation en postant des solutions bien appréciées sur la plateforme.',
+          [{text: 'Ok', onPress: () => {}}]);
+          return false;
+      }
+  }else{
+      setIsVoteAuthorizationModalVisible(true);
+      return false;
+  }
+}
+
   const Item = ({ item, navigation }) => (
     <View style={{ flexDirection: "column" }}>
       <Text style={{marginLeft: 10, fontSize: 25, fontWeight: "bold"}}>{item.numero}.</Text>
@@ -490,7 +577,10 @@ const postView = async () => {
               <Entypo name="dot-single" size={25} color="black" />
               <Text style={{ fontSize: 20 }}>Exo {exo.numero}</Text>
             </View>
-            <TouchableOpacity  style={{}} onPress={() => console.log('okay!')}>
+            <TouchableOpacity  style={{}} onPress={() => {
+              setToLoad(<Loading callback={downloadSolution}/>); 
+              setIsLoading2(true);
+            }}>
               <Ionicons name='cloud-download-outline' color="black" size={30}/>
             </TouchableOpacity>
           </View>
@@ -498,32 +588,35 @@ const postView = async () => {
           <View style={styles.boussole}>
             <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonVert) && {...styles.active, backgroundColor: 'green'}]} 
                 onPress={() => {
-                  if(currentUserVote.carton != cartonVert){
-                    if(currentUserVote.carton == null){
-                      setScore(score + 1);
-                      scoreRef.current = score + 1; 
-                    }else{
-                        if(currentUserVote.carton == cartonRouge){
-                            setScore(score + 2);
-                            scoreRef.current = score + 2; 
-                        }else if ((currentUserVote.carton == cartonBlancheL) || (currentUserVote.carton == cartonBlancheR)) {
-                            setScore(score + 1);
-                            scoreRef.current = score + 1; 
-                        }
-                    }
+                  if (checkVoteFlag()){
+                    if(currentUserVote.carton != cartonVert){
+                      if(currentUserVote.carton == null){
+                        setScore(score + 1);
+                        scoreRef.current = score + 1; 
+                      }else{
+                          if(currentUserVote.carton == cartonRouge){
+                              setScore(score + 2);
+                              scoreRef.current = score + 2; 
+                          }else if ((currentUserVote.carton == cartonBlancheL) || (currentUserVote.carton == cartonBlancheR)) {
+                              setScore(score + 1);
+                              scoreRef.current = score + 1; 
+                          }
+                      }
 
-                    setCurrentUserVote({...currentUserVote, carton: cartonVert});
+                      setCurrentUserVote({...currentUserVote, carton: cartonVert});
 
-                    if(dbDataUpdated.current == true){
-                      dbDataUpdated.current = false;
+                      if(dbDataUpdated.current == true){
+                        dbDataUpdated.current = false;
+                      }
                     }
-                  }
-                }}>
+                }
+              }}>
               <Ionicons name='caret-up-outline' color="black" size={30}/>
             </TouchableOpacity>
             <View style={{flexDirection: "row", alignItems: "center"}}>
               <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonBlancheL) && styles.active]} 
                 onPress={() => {
+                  if (checkVoteFlag()){
                   if(currentUserVote.carton != cartonBlancheL){
 
                     if(currentUserVote.carton != null){
@@ -542,52 +635,57 @@ const postView = async () => {
                       dbDataUpdated.current = false;
                     }
                   }
-                }}>
+                }
+              }}>
                 <Ionicons name='remove-outline' color="black" size={30}/>
               </TouchableOpacity>
               <Text style={styles.score}>{score}</Text>
               <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonBlancheR) && styles.active]} 
                   onPress={() => {
-                    if(currentUserVote.carton != cartonBlancheR){
-                      if(currentUserVote.carton != null){
-                        if(currentUserVote.carton == cartonVert){
-                            setScore(score - 1);
-                            scoreRef.current = score - 1; 
-                        }else if(currentUserVote.carton == cartonRouge){
-                            setScore(score + 1);
-                            scoreRef.current = score + 1; 
+                    if (checkVoteFlag()){
+                      if(currentUserVote.carton != cartonBlancheR){
+                        if(currentUserVote.carton != null){
+                          if(currentUserVote.carton == cartonVert){
+                              setScore(score - 1);
+                              scoreRef.current = score - 1; 
+                          }else if(currentUserVote.carton == cartonRouge){
+                              setScore(score + 1);
+                              scoreRef.current = score + 1; 
+                          }
+                        }
+                        setCurrentUserVote({...currentUserVote, carton: cartonBlancheR});
+
+                        if(dbDataUpdated.current == true){
+                          dbDataUpdated.current = false;
                         }
                       }
-                      setCurrentUserVote({...currentUserVote, carton: cartonBlancheR});
-
-                      if(dbDataUpdated.current == true){
-                        dbDataUpdated.current = false;
-                      }
-                    }
+                  }
                   }}>
                 <Ionicons name='remove-outline' color="black" size={30}/>
               </TouchableOpacity>
             </View>
             <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonRouge) && {...styles.active, backgroundColor: 'red'} ]} 
               onPress={() => {
-                if(currentUserVote.carton != cartonRouge){
-                  if(currentUserVote.carton == null) {
-                      setScore(score - 1);
-                      scoreRef.current = score - 1; 
-                  }else {
-                      if (currentUserVote.carton == cartonVert){
-                          setScore(score - 2);
-                          scoreRef.current = score - 2; 
-                      }else if ((currentUserVote.carton == cartonBlancheL) || (currentUserVote.carton == cartonBlancheR)){
-                          setScore(score - 1);
-                          scoreRef.current = score - 1; 
-                      }
-                  }
+                if (checkVoteFlag()){
+                  if(currentUserVote.carton != cartonRouge){
+                    if(currentUserVote.carton == null) {
+                        setScore(score - 1);
+                        scoreRef.current = score - 1; 
+                    }else {
+                        if (currentUserVote.carton == cartonVert){
+                            setScore(score - 2);
+                            scoreRef.current = score - 2; 
+                        }else if ((currentUserVote.carton == cartonBlancheL) || (currentUserVote.carton == cartonBlancheR)){
+                            setScore(score - 1);
+                            scoreRef.current = score - 1; 
+                        }
+                    }
 
-                  setCurrentUserVote({...currentUserVote, carton: cartonRouge});
+                    setCurrentUserVote({...currentUserVote, carton: cartonRouge});
 
-                  if(dbDataUpdated.current == true){
-                    dbDataUpdated.current = false;
+                    if(dbDataUpdated.current == true){
+                      dbDataUpdated.current = false;
+                    }
                   }
                 }
               }}>
@@ -612,7 +710,62 @@ const postView = async () => {
             style={{marginBottom: 150}}
           />
 
-          {isLoading2 && <Loading callback={alertThisPost}/>}
+          {isLoading2 && toLoad}
+
+          {isVoteAuthorizationModalVisible && 
+          
+          <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+            <Modal 
+              visible={isVoteAuthorizationModalVisible} 
+              onRequestClose = {() => setIsVoteAuthorizationModalVisible(false)}
+              animationType="slide"
+              transparent={true}
+            >
+            <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
+              <View style={styles.container}>
+                <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+                  <Text style={{fontSize:20, fontWeight: 'bold'}}>
+                    <Ionicons name='flag-outline' color='green' size={30} />
+                    {" Autorisation de vote"}
+                  </Text>
+                  <TouchableOpacity onPress={() => setIsVoteAuthorizationModalVisible(false)} 
+                  style={{
+                  justifyContent: "center",
+                  alignItems: "center",
+                  padding: 10}}>
+                  <Ionicons name='close-outline' color='red' size={40} />
+                </TouchableOpacity>
+                </View>
+              
+                <Text style={{marginTop:10, fontSize:18}}>
+                  Pour voter, il vous faut une autorisation de vote sur la discipline. Vous pouvez 
+                  l'obtenir en postant des solutions bien appréciées sur la plateforme. Oubien en envoyant votre bulletin de notes 
+                  d'école avec une note supérieure ou égale à 14/20 sur la discipline.
+                </Text>
+                <View style={{flexDirection: "row", justifyContent: "space-around"}}>
+                  <TouchableOpacity
+                      onPress={() => {
+                        setIsVoteAuthorizationModalVisible(false); 
+                        navigation.navigate('dossier1', {livre: livre}); 
+                      }}
+                      style={{...styles.btn, backgroundColor: blue}}
+                  >
+                    <Text style={styles.btnText}>
+                      Mon Bulletin
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setIsVoteAuthorizationModalVisible(false)} style={{...styles.btn, backgroundColor: 'red'}}>
+                    <Text style={styles.btnText}>
+                      Annuler
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+            </Modal>
+          </View>
+        }
+
           
           {isSignalModalVisible && 
           
@@ -645,7 +798,7 @@ const postView = async () => {
                   </Text>
                   <View style={{flexDirection: "row", justifyContent: "space-around"}}>
                     <TouchableOpacity
-                        onPress={() => {setIsSignalModalVisible(false); setIsLoading2(true);}}
+                        onPress={() => {setIsSignalModalVisible(false); setToLoad(<Loading callback={alertThisPost}/>); setIsLoading2(true); }}
                         style={{...styles.btn, backgroundColor: blue}}
                     >
                       <Text style={styles.btnText}>
@@ -673,36 +826,36 @@ const postView = async () => {
               transparent={false}
             >
               <ImageViewer imageUrls={photos} index={indexPhoto} 
-              onSave = {(url) => {
-                FileSystem.downloadAsync(url, 
-                  FileSystem.documentDirectory + 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length)) 
-                + '-chap' + chapitre.numero + '-exo' + exo.numero  
-                + '-sol' + solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length)) 
-                + '-votes' + solution.score 
-                + '-' + photos.find((item) => item.url == url).numero 
-                + url.substring(url.lastIndexOf('.'))
-                )
-                .then(({uri}) => {
-                    MediaLibrary.requestPermissionsAsync(false)
-                    .then(
-                      MediaLibrary.createAssetAsync(uri)
-                      .then((album) => {
-                        Alert.alert('Téléchargé', "L'image a été téléchargé avec succés !"
-                        , [{text: 'Ok', onPress: () => {}}]);
-                      })
+
+                onSave = {(url) => {
+                  FileSystem.downloadAsync(url, 
+                    FileSystem.documentDirectory + 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length)) 
+                  + '-chap' + chapitre.numero + '-exo' + exo.numero + '-sol' + solution.id  
+                  + '-ele' + solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length)) 
+                  + '-votes' + solution.score 
+                  + '-' + photos.find((item) => item.url == url).numero 
+                  + url.substring(url.lastIndexOf('.'))
+                  )
+                  .then(({uri}) => {
+                      MediaLibrary.requestPermissionsAsync(false)
+                      .then(
+                        MediaLibrary.createAssetAsync(uri)
+                        .then((album) => {
+                          Alert.alert('Téléchargé', "L'image a été téléchargé avec succés !"
+                          , [{text: 'Ok', onPress: () => {}}]);
+                        })
+                        .catch((error) => console.log(error))
+                      )
                       .catch((error) => console.log(error))
-                    )
-                    .catch((error) => console.log(error))
-          
-                })
-                .catch((error) => console.log(error))
-              }}
-             /* renderArrowLeft={() => <Ionicons name='chevron-back-outline' color='white' size={40} />}
-              renderArrowRight={() => <Ionicons name='chevron-forward-outline' color='white' size={40} />}*/ 
-              />
+            
+                  })
+                  .catch((error) => console.log(error))
+                }}
+                />
             </Modal>
           </View>
           }
+
         </ScrollView>
       )}
     </View>

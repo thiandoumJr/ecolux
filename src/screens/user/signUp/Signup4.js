@@ -1,5 +1,5 @@
 import { React, useEffect, useState } from "react";
-import { TextInput, View, ScrollView, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { TextInput, View, ScrollView, Text, TouchableOpacity, StyleSheet, Alert} from "react-native";
 import { gray, green, API_SERVER } from "../../../../assets/constants";
 
 /* <> </> */
@@ -37,14 +37,19 @@ const SignUp4Screen = ({navigation, route}) => {
             indicatif: '+221',
             password: motDePasse,
             statut: form1.selectedStatus.id,
-            niveau: ((form1.selectedStatus && (form1.selectedStatus.nom == 'Professeur') && form1.niveau)? form1.niveau.id : null),
+            niveau: (form1.selectedNiveau? form1.selectedNiveau.id : null),
+            classe: (form1.selectedClasse? form1.selectedClasse.id : null),
             branche: (form1.selectedBranche? form1.selectedBranche.id : null)
           }),
         })
-          .then((response) => response.json())
-          .then((result) => {
-            console.log(result);
-            navigation.navigate("login");
+          .then((response) => {
+            console.log(response);
+            if(response.status == 201) {
+              navigation.navigate("login");
+            }else{
+              Alert.alert('Oups', 'Un probléme est survenu lors de votre inscription. Merci de réessayer.', [{text: 'Ok', onPress: () => {}}]);
+            }
+            
           })
           .catch((error) => console.log(error));
       } catch (error) {

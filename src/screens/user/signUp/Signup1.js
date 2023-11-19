@@ -403,6 +403,7 @@ const SignUp1Screen = ({navigation}) => {
     setForm1ErrorMessage((f) => {let obj = {...f, brancheErrorMessage: brancheMess}; return obj;});
 
     if(!(nomErr || prenomErr || phoneNumberErr || statusErr || niveauErr || classeErr || brancheErr)){
+      setForm1((f)=>{return {...f, prenom: f.prenom.trim(), nom: f.nom.trim(), phoneNumber: f.phoneNumber.trim()}});
       return true;
     }else{
       return false;

@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
   ScrollView,
-  Pressable
+  Pressable, Alert
 } from "react-native";
 import { API_SERVER, blue, gray } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
@@ -18,12 +18,17 @@ import FastSearch from "../../../components/in-chap/FastSearch";
 
 // create a component
 const ChapitreScreen = ({ route, navigation }) => {
-  const { idLivre } = route.params;
+  const { idLivre, statusParam, statusMessageParam } = route.params;
   const [livre, setLivre] = useState({});
   const [exos, setExos] = useState([]);
   const [itemCh, setItemCh] = useState({});
   const [indexChecked, setIndexChecked] = useState(0);
   const [isLoading, setIsloading] = useState(true); 
+
+  const [popup, setPopup] = useState({
+    status: statusParam,
+    statusMessage: statusMessageParam
+  }); 
   /*const [itemExo, setItemExo] = useState(item);
   const [nbreExo, setNbreExo] = useState(0);
   const [countC, setCountC] = useState(0);
@@ -169,6 +174,11 @@ const ChapitreScreen = ({ route, navigation }) => {
         )
       : (
         <ScrollView>
+          {popup.status ? 
+          Alert.alert(popup.status, popup.statusMessage, [
+                  {text: 'Ok', onPress: () => setPopup({status: null, statusMessage: null})},
+          ]) : ''
+        }
         <View style={{ flexDirection: "row" }}>
           <View style={{ width: "50%" }}>
             <FlatList
@@ -188,6 +198,7 @@ const ChapitreScreen = ({ route, navigation }) => {
         </ScrollView>
       )  
     )}
+
     </SafeAreaView>
   );
 };

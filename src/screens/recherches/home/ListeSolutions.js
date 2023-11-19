@@ -11,7 +11,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View, Alert
+  View, Alert, Modal
 } from "react-native"; 
 import { Picker } from "@react-native-picker/picker";
 import { API_SERVER, blue, gray, green } from "../../../../assets/constants";
@@ -30,6 +30,7 @@ const ListeSolutions = ({ route, navigation }) => {
   const [selectedOrderingStrategy, setSelectedOrderingStrategy] = useState(1); 
   const [previousPage, setPreviousPage] = useState("");
   const [nextPage, setNextPage] = useState("");
+  const [isConfirmationModalVisible, setIsConfirmationModalVisible] = useState(false);
 
   useEffect(() => {
     if(!exo.exo) {
@@ -376,11 +377,7 @@ const ListeSolutions = ({ route, navigation }) => {
           <TouchableOpacity
             onPress={() => {
               if((exo.nbSolutions < exo.maxSolutions) && ((!currentUserSolution) || (!currentUserSolution.id))) {
-                navigation.navigate("sol1", {
-                  livre: livre,
-                  chapitre: chapitre,
-                  exo: exo.exo,
-                });  
+                setIsConfirmationModalVisible(true);  
               }else if ((currentUserSolution) && (currentUserSolution.id)) {
                 Alert.alert('Oups', "Vous avez déjà soumis une solution!", [
                   {text: 'Ok', onPress: () => {}},
@@ -420,7 +417,90 @@ const ListeSolutions = ({ route, navigation }) => {
             </View>
           </TouchableOpacity>
         </View>
-      )}
+        )}
+
+
+        {isConfirmationModalVisible && 
+          
+          <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+            <Modal 
+              visible={isConfirmationModalVisible} 
+              onRequestClose = {() => setIsConfirmationModalVisible(false)}
+              animationType="slide"
+              transparent={true}
+            >
+            <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
+              <View style={styles.container}>
+                <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+                  <Text style={{fontSize:20, fontWeight: 'bold'}}>
+                    <Entypo name="light-up" size={30} color="orange" />
+                    {" Nouvelle solution"}
+                  </Text>
+                  <TouchableOpacity onPress={() => setIsConfirmationModalVisible(false)} 
+                  style={{
+                  justifyContent: "center",
+                  alignItems: "center",
+                  padding: 10}}>
+                  <Ionicons name='close-outline' color='red' size={40} />
+                </TouchableOpacity>
+                </View>
+                <View>
+                  <Text style={{ marginTop: 10, fontSize: 18 }}>
+                    Vous allez proposer une solution nouvelle pour l’<Text style={{ fontWeight: "700" }}>exo {exo.exo.numero}</Text> du <Text style={{ fontWeight: "700" }}>chapitre {chapitre.numero}</Text>.
+                  </Text>
+                  <Text style={{ marginTop: 10, fontSize: 18 }}>
+                    Assurez-vous qu’elle soit :
+                  </Text>
+                  <View style={{ flexDirection: "row"}}>
+                    <View style={styles.numero}>
+                    <Text style={styles.textNumero}>
+                      {"1"}
+                    </Text>
+                    </View>
+                    <Text style={styles.smallBoldText}>{"lisible"}</Text>
+                  </View>
+                  <View style={{ flexDirection: "row"}}>
+                    <View style={styles.numero}>
+                      <Text style={styles.textNumero}>
+                        {"2"}
+                      </Text>
+                    </View>
+                    <Text style={styles.smallBoldText}>{"expliquée"}</Text>
+                    <Text style={styles.smallText}>{" et bien "}</Text>
+                    <Text style={styles.smallBoldText}>{"argumentée"}</Text>
+                  </View>
+                  <View style={{ flexDirection: "row"}}>
+                    <View style={styles.numero}>
+                      <Text style={styles.textNumero}>
+                        {"3"}
+                      </Text>
+                    </View>
+                    <Text style={styles.smallBoldText}>{"complète"}</Text>
+                  </View>
+                </View>
+                <View style={{flexDirection: "row", justifyContent: "space-around"}}>
+                  <TouchableOpacity
+                      onPress={() => {
+                        setIsConfirmationModalVisible(false);
+                        navigation.navigate("sol1", {livre: livre, chapitre: chapitre, exo: exo.exo})
+                      }}
+                      style={{...styles.btn, backgroundColor: blue}}
+                  >
+                    <Text style={styles.btnText}>
+                      Oui, c'est bon
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setIsConfirmationModalVisible(false)} style={{...styles.btn, backgroundColor: gray}}>
+                    <Text style={styles.btnText}>
+                      Non, j'améliore
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+            </Modal>
+          </View>
+        }
 
         <View style={{ height: 180}}>
         </View>
@@ -539,6 +619,58 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     marginBottom: 15,
   },
+  bord: {
+    marginHorizontal: 10,
+  },
+  btn:{
+    height: 40,
+    borderRadius: 10,
+    borderColor: 'black',
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 40,
+    marginBottom: 20,
+    paddingHorizontal: 5
+  },
+   btnText:{
+    fontSize: 18,
+    color: 'black'
+  },
+  numero: {
+    width: 25,
+    height: 25,
+    borderColor: "black",
+    borderWidth: 1.5,
+    marginRight: 10,
+    marginBottom: 15,
+    backgroundColor: blue,
+  },
+  textNumero:{
+   alignSelf: "center",
+   fontWeight: "700",
+  },
+  smallBoldText: {
+    fontSize: 16, 
+    fontWeight: "700" 
+  },
+  smallText: {
+    fontSize: 16, 
+  },
+  container: {
+    flexDirection: 'column',
+    backgroundColor: 'white',
+    width: '94%',
+    borderRadius: 10,
+    marginHorizontal: '3%',
+    paddingHorizontal: '2%',
+    borderWidth: 1
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  }
   
 
 });

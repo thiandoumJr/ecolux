@@ -1,86 +1,121 @@
 //import liraries
-import React from "react";
+import React, { useState } from "react";
 
+import { Entypo, Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
+import { FormData } from "formdata-node";
 import {
-  Pressable,
   SafeAreaView,
   StyleSheet,
-  Text,
-  View, TouchableOpacity
+  Text, TouchableOpacity, View, ScrollView
 } from "react-native";
-import HeaderCorr from "../../../../components/header/HeaderCorr";
+import fetch from "cross-fetch";
 import { API_SERVER, blue, gray, green } from "../../../../../assets/constants";
-import { ScrollView } from "react-native-gesture-handler";
+import HeaderCorr from "../../../../components/header/HeaderCorr";
 
 // create a component
 const Solution1 = ({ route, navigation }) => {
   const { livre, chapitre, exo } = route.params;
 
+  const [images, setImages] = useState([]);
+
+  const __savePictures = async () => {
+    const token = await getToken();
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsMultipleSelection: true,
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setImages(result.selected);
+    }
+
+    const tab = [];
+
+    images.forEach((image, index) => {
+      const formData = new FormData();
+
+      let path = image.uri.split("/");
+
+      formData.append("url", {
+        uri: image.uri,
+        type: "image/jpeg",
+        name: path[path.length - 1],
+      });
+
+      tab.push(formData);
+    });
+    for (let index = 0; index < tab.length; index++) {
+      const response = await fetch(`${API_SERVER}/api/corrections/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: "token " + token,
+        },
+        body: tab[index],
+      });
+      const responseBody = await response.json();
+      console.log("File uploaded successfully:", responseBody);
+    }
+    alert("upload successfully");
+  };
+
+
   return (
-    <SafeAreaView>
-      <HeaderCorr livre={livre} navigation={navigation}/>
+    <SafeAreaView style={{}}>
+      <HeaderCorr livre={livre} navigation={navigation} />
       <ScrollView>
       <View style={styles.bord}>
-        <Text
+        <View
+          style={[
+            {
+              flexDirection: "row",
+              alignItems: "center",
+              alignSelf: "center",
+              marginTop: 10,
+            },
+          ]}
+        >
+          <View>
+            <Text style={{ fontSize: 20 }}>Chapitre {chapitre.numero}</Text>
+          </View>
+          <View>
+            <Entypo name="dot-single" size={25} color="black" />
+          </View>
+          <View>
+            <Text style={{ fontSize: 20 }}>Exo {exo.numero}</Text>
+          </View>
+        </View>
+        <Text style={{...styles.texte, marginTop: 5}}>
+          Découpez votre solution en prenant plusieurs photos <Text style={{ fontWeight: "700" }}>complémentaires, claires </Text>
+          et <Text style={{ fontWeight: "700" }}>lisibles</Text>.
+        </Text>
+        <View
           style={{
-            fontSize: 22,
-            fontWeight: "bold",
-            marginTop: 10,
+            flexDirection: "row",
+            justifyContent: "center",
+            marginTop: 20,
+            marginBottom: 20
           }}
         >
-          Nouvelle Solution :
-        </Text>
-        <View>
-          <Text style={{ marginTop: 10, fontSize: 18 }}>
-            Vous allez proposer une solution nouvelle pour l’<Text style={{ fontWeight: "700" }}>exo {exo.numero}</Text> du <Text style={{ fontWeight: "700" }}>chapitre {chapitre.numero}</Text>.
-          </Text>
-          <Text style={{ marginTop: 10, fontSize: 18 }}>
-            Assurez-vous qu’elle soit :
-          </Text>
-          <View style={{ flexDirection: "row"}}>
-            <View style={styles.numero}>
-            <Text style={styles.textNumero}>
-              {"1"}
-            </Text>
-            </View>
-            <Text style={styles.smallBoldText}>{"lisible"}</Text>
-          </View>
-          <View style={{ flexDirection: "row"}}>
-            <View style={styles.numero}>
-              <Text style={styles.textNumero}>
-                {"2"}
+          <TouchableOpacity style={{...styles.btn, backgroundColor: blue, flexDirection: 'row'}} onPress={() => navigation.navigate("camera", {livre: livre, chapitre: chapitre, exo: exo})}>
+              <Ionicons name="camera-outline" color="black" size={25}/>
+              <Text style={styles.btnText}>
+                {" Photographier"}
               </Text>
-            </View>
-            <Text style={styles.smallBoldText}>{"expliquée"}</Text>
-            <Text style={styles.smallText}>{" et bien "}</Text>
-            <Text style={styles.smallBoldText}>{"argumentée"}</Text>
-          </View>
-          <View style={{ flexDirection: "row"}}>
-            <View style={styles.numero}>
-              <Text style={styles.textNumero}>
-                {"3"}
+          </TouchableOpacity>
+
+         {/* <TouchableOpacity style={{...styles.btn, backgroundColor: gray, flexDirection: 'row'}} onPress={__savePictures()}>
+              <Entypo name="attachment" size={25} color="black" />
+              <Text style={styles.btnText}>
+                {" Joindre"}
               </Text>
-            </View>
-            <Text style={styles.smallBoldText}>{"complète"}</Text>
-          </View>
+              </TouchableOpacity> */}
+
         </View>
-        <View style={{flexDirection: "row", justifyContent: "space-between"}}>
-          <TouchableOpacity
-              onPress={() => navigation.navigate("sol2", {livre: livre, chapitre: chapitre, exo: exo})}
-              style={{...styles.btn, backgroundColor: blue}}
-          >
-            <Text style={styles.btnText}>
-              Oui, c'est bon
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={{...styles.btn, backgroundColor: gray}}>
-            <Text style={styles.btnText}>
-              Non, j'améliore
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>    
-      </ScrollView>  
+      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -90,39 +125,52 @@ const styles = StyleSheet.create({
   bord: {
     marginHorizontal: 10,
   },
-  btn:{
+  header: {
+    fontWeight: 'bold',
+    fontSize: 22,
+    alignSelf: 'flex-start',
+    marginLeft: 10,
+    marginVertical: 10,
+  },
+  header2: {
+    fontWeight: 'bold',
+    fontSize: 21,
+  },
+  texte: {
+    fontSize: 18
+  },
+  smallTexte: {
+    fontSize: 16
+  },
+  nameInput: {
     height: 40,
+    width: 270,
+    borderWidth: 1,
+    marginTop: 30,
+    alignSelf: "center",
+  },
+  button: {
+    alignSelf: "center",
+    borderRadius: 7,
+    width: 150,
+    height: 30,
+    marginTop: 40,
+    borderWidth: 1,
+    borderColor: "black",
+  },
+  btn:{
     borderRadius: 10,
     borderColor: 'black',
     borderWidth: 1,
-    justifyContent: 'center',
+    justifyContent: 'space-around',
     alignItems: 'center',
-    marginTop: 40,
-    marginBottom: 20,
-    paddingHorizontal: 5
+    backgroundColor: green,
+    paddingVertical: 5,
+    paddingHorizontal: 10
   },
    btnText:{
     fontSize: 18,
     color: 'black'
   },
-  numero: {
-    width: 25,
-    height: 25,
-    borderColor: "black",
-    borderWidth: 1.5,
-    marginRight: 10,
-    marginBottom: 15,
-    backgroundColor: blue,
-  },
-  textNumero:{
-   alignSelf: "center",
-   fontWeight: "700",
-  },
-  smallBoldText: {
-    fontSize: 16, 
-    fontWeight: "700" 
-  },
-  smallText: {
-    fontSize: 16, 
-  }
+  
 });

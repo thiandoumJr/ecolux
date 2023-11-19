@@ -3,7 +3,6 @@ import React, { useEffect, useState, useContext, useRef } from "react";
 
 import {
   AntDesign,
-  EvilIcons,
   Ionicons
 } from "@expo/vector-icons";
 import { Camera, FlashMode } from "expo-camera";
@@ -216,7 +215,7 @@ const CameraComp = ({ route, navigation }) => {
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => {setIsLoading(true); setToLoad(<Loading callback={__takePicture}/>);}} style={styles.action}>
-            <EvilIcons name="camera" size={45} color="black" />
+            <Ionicons name="camera-outline" size={35} color="black" />
           </TouchableOpacity>
 
           <TouchableOpacity onPress={__switchCamera} style={styles.action}>
