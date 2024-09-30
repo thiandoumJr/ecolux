@@ -1,0 +1,316 @@
+
+export const passValid = (date) => {
+    if(!date){
+        return false;
+    }
+
+    let today = new Date().getTime();
+    date = new Date(date).getTime();
+
+    if(today > date) {
+        return false;
+    }else{
+        return true;
+    }
+}
+
+export const diffMoisFromNow = (date)  => {
+    let now = new Date().getTime();
+    date = new Date(date).getTime();
+    let diff = now - date;
+    return diff / (30*24*60*60*1000);
+}
+
+
+export const diffSemainesFromNow = (date)  => {
+    let now = new Date().getTime();
+    date = new Date(date).getTime();
+    let diff = now - date;
+    return diff / (1000*60*60*24*7);
+}
+
+
+export const diffDaysFromNow = (date)  => {
+    let now = new Date().getTime();
+    date = new Date(date).getTime();
+    let diff = now - date;
+    return diff / (1000*60*60*24);
+}
+
+
+export const diffHoursFromNow = (date)  => {
+    let now = new Date().getTime();
+    date = new Date(date).getTime();
+    let diff = now - date;
+    return diff / (1000*60*60);
+}
+
+const checkPaysUserInPaysPayAndPass = (pays, indicatif)  => {
+    for (let i=0; i<pays.length; i++){
+        if(pays[i].indicatif.trim() == indicatif.trim()){
+            return true;
+        }
+    }
+    return false;
+}
+
+export const eligibleToPayAndPass = (user, passInfo, stats) => {
+    //console.log("check eligibility");
+    let subscriptionDate = user.created_at;
+    let delay = passInfo.pay_and_pass_delay;
+    let reputation = user.eleve.reputation;
+    let minReputationParMoisPassReference = passInfo.reputation_par_mois_pass;
+    let minVotesParSemainePassReference = passInfo.min_vote_par_semaine_pass;
+    let minPostsParSemainePassReference = passInfo.min_post_par_semaine_pass;
+    let maxVuesParSemainePassReference = passInfo.max_vue_par_semaine_pass;
+
+    let jours = diffDaysFromNow(subscriptionDate);
+    if (jours > delay){
+        //console.log("delay eligible");
+        //Now check if ratio points est bon: Si oui escape to PayAndPass (minimum 100 pts pour 1 mois)
+        let ratioScoreParMois = reputation/diffMoisFromNow(subscriptionDate);
+        //console.log(ratioScoreParMois);
+        if (ratioScoreParMois < minReputationParMoisPassReference) {
+            //console.log("ratio eligible");
+            if (passInfo.pays_pay_and_pass && Array.isArray(passInfo.pays_pay_and_pass) && checkPaysUserInPaysPayAndPass(passInfo.pays_pay_and_pass, user.indicatif)){
+                //console.log('pays eligible');    
+                //console.log(user.eleve.niveau);
+                if (passInfo.niveau_pay_and_pass && Array.isArray(passInfo.niveau_pay_and_pass) && passInfo.niveau_pay_and_pass.includes(user.eleve.niveau.id)){
+                    //console.log('niveau eligible');
+                    //Porte echappatoire des juges (ceux qui votent au moins 2 fois par semaine)
+                    let ratioVotesParSemaine = (stats.nbVotes*1)/diffSemainesFromNow(stats.startingVoteDate);
+                    if (ratioVotesParSemaine < minVotesParSemainePassReference) {
+                        //console.log("pas d'échappatoire par la porte des juges");
+                        //Porte echappatoire des secoureurs (ceux qui postent au moins 1 solution par semaine)
+                        let ratioPostsParSemaine = (stats.nbPosts*1)/diffSemainesFromNow(stats.startingPostDate);
+                        if (ratioPostsParSemaine < minPostsParSemainePassReference) {
+                            //console.log("pas d'échappatoire par la porte des secoureurs");
+                            //Porte echappatoire des fantômes (ceux qui n'utilisent pas l'app afin de leur donner la possibilité de l'utiliser)
+                            //Ce sont ceux qui consultes des solutions d'exo au plus 7 fois par semaine
+                            let ratioVuesParSemaine = (stats.nbVues*1)/diffSemainesFromNow(stats.startingVueDate);
+                            //console.log(stats);
+                            //console.log(ratioVuesParSemaine);
+                            if (ratioVuesParSemaine > maxVuesParSemainePassReference){
+                                //console.log("pas d'échappatoire par la porte des fantômes");
+                                //console.log("eligible");
+                                return true;
+
+                            }else{
+                                return false;
+                            }
+                        }else{
+                            return false;
+                        }
+                    }else{
+                        return false;
+                    }
+                }else{
+                    return false;
+                }
+            }else{
+                return false;
+            }
+        }else{
+            return false;
+        }
+    }else{
+        return false;
+    }
+}
+
+
+export const getStringMonth = (numero)  => {
+    if(numero == 0){
+        return "janvier";
+    }
+
+    if(numero == 1){
+        return "février";
+    }
+
+    if(numero == 2){
+        return "mars";
+    }
+
+    if(numero == 3){
+        return "avril";
+    }
+
+    if(numero == 4){
+        return "mai";
+    }
+
+    if(numero == 5){
+        return "juin";
+    }
+
+    if(numero == 6){
+        return "juillet";
+    }
+
+    if(numero == 7){
+        return "août";
+    }
+
+    if(numero == 8){
+        return "septembre";
+    }
+
+    if(numero == 9){
+        return "octobre";
+    }
+
+    if(numero == 10){
+        return "novembre";
+    }
+
+    if(numero == 11){
+        return "décembre";
+    }
+
+    return "";
+
+}
+
+
+export const getSupportSince = (date)  => {
+    let since = new Date(date);
+
+    return since.getDate() + " " + getStringMonth(since.getMonth()) + " " + since.getFullYear(); 
+}
+
+export const getCustomJMYDateFormat = (date)  => {
+    date = new Date(date);
+
+    return date.getDate() + " " + getStringMonth(date.getMonth()) + " " + date.getFullYear(); 
+}
+
+export const printFullSelectedNiveaux = (selectedNiveaux) => {
+    let val = "";
+    
+    if (selectedNiveaux && selectedNiveaux.length > 0) {
+      for (let i = 0; i < selectedNiveaux.length - 1; i++) {
+        val = val + selectedNiveaux[i].nom + ", ";
+      }
+  
+      val = val + selectedNiveaux[selectedNiveaux.length - 1].nom;
+    }
+  
+    return val;
+};
+  
+
+
+export const printClasse = (user) => {
+    let classe = ""; 
+    if(user.eleve && user.eleve.classe){
+      classe = user.eleve.classe.nom;
+    }
+    
+    if (user.eleve && user.eleve.branche) {
+        classe = classe + " " + user.eleve.branche.nom;
+    }
+    
+    return classe;
+}
+
+
+export const fullNameUser = (user) => {
+    let fullName = "";
+    if(user.first_name) {
+        fullName = fullName + user.first_name;
+    }
+    if(user.last_name) {
+        fullName = fullName + (fullName? " " : "") + user.last_name;
+    }
+    return fullName;
+}
+
+export const estimatedDuration = (date) => {
+    date = new Date(date);
+    date = date.getTime();
+    let now = new Date().getTime();
+    let diff = now - date;
+
+    //evaluation en nombre de jours
+    let jours = diff/(24*60*60*1000);
+    if(jours<1) {
+      let heures = diff / (60*60*1000);
+      if(heures < 1) {
+        let minutes = diff / (60*1000);
+        return "Il y a " + minutes.toFixed() + " minutes";
+      }else if(heures < 1.5){
+        return "Il y a " + heures.toFixed() + " heure";
+      }else {
+        return "Il y a " + heures.toFixed() + " heures";
+      }
+    }else if (jours < 1.5) {
+      return "Il y a " + jours.toFixed() + " jour";
+    }else if ((jours >= 1.5) && (jours < 30)) {
+      return "Il y a " + jours.toFixed() + " jours";
+    }else if (jours < 365) {
+      return "Il y a " + ((jours*12)/365).toFixed() + " mois";
+    }else if (jours < 548)  /* 1an et demi */{
+      return "Il y a " + (jours/365).toFixed() + " an";
+    }else   /* 1an et demi */{
+      return "Il y a " + (jours/365).toFixed() + " ans";
+    }
+}
+
+
+export const randomIntFromInterval = (min, max) => { // min and max included 
+    return Math.floor(Math.random() * (max - min + 1) + min);
+}
+
+export const dictionnaire = [];
+dictionnaire[0] = 'A';
+dictionnaire[1] = 'B';
+dictionnaire[2] = 'C';
+dictionnaire[3] = 'D';
+dictionnaire[4] = 'E';
+dictionnaire[5] = 'F';
+dictionnaire[6] = 'G';
+dictionnaire[7] = 'H';
+dictionnaire[8] = 'J';
+dictionnaire[9] = 'K';
+dictionnaire[10] = 'L';
+dictionnaire[11] = 'M';
+dictionnaire[12] = 'N';
+dictionnaire[13] = 'P';
+dictionnaire[14] = 'Q';
+dictionnaire[15] = 'R';
+dictionnaire[16] = 'S';
+dictionnaire[17] = 'T';
+dictionnaire[18] = 'U';
+dictionnaire[19] = 'V';
+dictionnaire[20] = 'W';
+dictionnaire[21] = 'X';
+dictionnaire[22] = 'Y';
+dictionnaire[23] = 'Z';
+
+export const generateCode = (nombreDeCaracteres) => {
+    let lettre, chiffre, code = '', lettreOuChiffre;
+    for(let i=1; i<=nombreDeCaracteres; i++){
+        lettreOuChiffre = randomIntFromInterval(1,2);
+        if(lettreOuChiffre == 1) {
+            lettre = randomIntFromInterval(0, 23);
+            code = code + dictionnaire[lettre];
+        }else{
+            chiffre = randomIntFromInterval(1, 9);
+            code = code + chiffre;
+        }
+    }
+    return code;
+}
+
+
+export const getUserPays = (pays, indicatif) => {
+    let userPays = null;
+    for (let i=0; i<pays.length; i++){
+      if(pays[i].indicatif == indicatif){
+        userPays = pays[i];
+      }
+    }
+     
+    return userPays;
+  }

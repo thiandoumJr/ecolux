@@ -1,0 +1,210 @@
+import React from "react";
+import {
+  Text,
+  View,
+  FlatList,
+  SafeAreaView,
+  Image,
+  StyleSheet,
+  TouchableOpacity, Alert, Pressable
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { acceptedBook, rejectedBook, submittedBook } from "../../../assets/constants";
+
+
+// the filter
+const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, requestPaginatedBooks, setIsloading}) => {
+
+  const renderMatieres = (matieres) => {
+    let toRender = [], i=0, id, matiere;
+    if (matieres && matieres.length > 0){
+      for (i=0; i<matieres.length -1; i++) {
+        id = matieres[i];
+        matiere = getMatiereById(id);
+        toRender[i] = (<Text key={matiere.id}>{matiere.nom}, </Text>);
+      }
+      id = matieres[i];
+      matiere = getMatiereById(id);
+      toRender[i] = (<Text key={matiere.id}>{matiere.nom}</Text>);
+    }
+    return toRender;
+  }
+  
+  const getMatiereById = (id) => {
+    let i=0;
+    for(i=0; i<matieres.length; i++) {
+      if (matieres[i].id == id) {
+        return matieres[i];
+      }
+    }
+    return null;
+  }
+
+  
+  
+  const renderNiveaux = (niveaux) => {
+    let toRender = [], i=0, id, niveau;
+    if (niveaux && niveaux.length > 0){
+      for (i=0; i<niveaux.length -1; i++) {
+        id = niveaux[i];
+        niveau = getNiveauById(id);
+        toRender[i] = (<Text key={niveau.id}>{niveau.nom}, </Text>);
+      }
+      id = niveaux[i];
+      niveau = getNiveauById(id);
+      toRender[i] = (<Text key={niveau.id}>{niveau.nom}</Text>);
+    }
+    return toRender;
+  }
+  
+  const getNiveauById = (id) => {
+    let i=0;
+    for(i=0; i<niveaux.length; i++) {
+      if (niveaux[i].id == id) {
+        return niveaux[i];
+      }
+    }
+    return null;
+  }
+  
+
+  const Item = ({ item }) => (
+    <Pressable
+      onPress={() => {
+        if(item.etat == acceptedBook){
+          navigation.navigate('chapitre', {idLivre: item.id});
+        }else {
+          Alert.alert('Infos', "Ce livre est en attente de validation! Veuillez patienter!", [
+            {text: 'Ok', onPress: () => {}},
+          ])
+        } 
+      }
+        
+      }
+    >
+      <View style={styles.item}>
+        {item.couverture == null ? (
+          <Image
+            style={styles.image}
+            source={require("../../../assets/livre-ouvert.png")}
+            resizeMode="cover"
+          />
+        ) : (
+          <Image
+            style={styles.image}
+            source={{ uri: item.couverture }}
+            resizeMode="cover"
+          />
+        )}
+        <View style={styles.content}>
+          <Text style={styles.nomLivre}>{item.nom}</Text>
+          {item.matieres && (item.matieres.length > 0)? ( 
+          <Text style={styles.matieresLivre}>
+            {renderMatieres(item.matieres)}
+          </Text>) : ''}
+          {item.niveaux && (item.niveaux.length > 0) ? ( 
+          <Text style={styles.classesLivre}>
+            {renderNiveaux(item.niveaux)}
+          </Text>) : ''}
+          {item.nbre_chapitres && (item.nbre_chapitres > 0) ? ( 
+          <Text style={styles.smallText}>
+            {item.nbre_chapitres} Chapitres
+          </Text>) : ''}
+          {item.nbre_pages && (item.nbre_pages > 0) ? ( 
+          <Text style={styles.smallText}>
+            {item.nbre_pages} Pages
+          </Text>) : ''}
+        </View>
+      </View>
+    </Pressable>
+  );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <FlatList
+        data={livres}
+        renderItem={({item}) => <Item item={item} key={item.id}/>}
+        keyExtractor={(item) =>  item.id}
+        extraData={(matieres, niveaux, navigation)}
+      />
+      {(previousPage || nextPage) ? (
+      <View style={styles.pagination}>
+        {previousPage ? (
+        <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(previousPage);}} style={styles.btnPagination}>
+          <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précedent</Text>
+        </TouchableOpacity> ) : <View></View>}
+        {nextPage ? (
+        <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(nextPage);}} style={styles.btnPagination}>
+          <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
+        </TouchableOpacity> ) : <View></View>}
+      </View> ) : ''} 
+    </SafeAreaView>
+  );
+};
+const styles = StyleSheet.create({
+  container: {
+    marginTop: 10
+  },
+  image: {
+    width: 110,
+    height: 150
+  },
+  normalText: {
+    fontSize: 18,
+    marginBottom: 7,
+  },
+  smallText: {
+    fontSize: 14,
+    marginBottom: 7,
+  },
+  nomLivre: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 7,
+  },
+  matieresLivre: {
+    fontSize: 18,
+    fontStyle: "italic",
+    marginBottom: 7,
+  },
+  classesLivre: {
+    fontSize: 18,
+    marginBottom: 7,
+  },
+  content: {
+    flexDirection: "column",
+    paddingLeft: 10,
+    marginTop: 10,
+    flex: 1
+  },
+  item: {
+    flexDirection: "row",
+    marginBottom: 15,
+    borderRadius: 10,
+    backgroundColor: "#fff",
+    padding: 10,
+    marginLeft: 20,
+    marginRight: 20,
+  },
+  pagination: {
+    flexDirection: 'row',
+    marginTop: 10,
+    marginHorizontal: 5,
+    justifyContent: 'space-between'
+  },
+  btnPagination: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    borderColor: 'gray',
+    borderRadius: 10,
+    borderWidth: 1,
+    color: 'gray',
+    backgroundColor: 'white',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    marginBottom: 15,
+  },
+});
+
+export default List;

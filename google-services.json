@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "63002624394",
+    "project_id": "ecolux-67ed7",
+    "storage_bucket": "ecolux-67ed7.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:63002624394:android:de21dcad0d856a6a35c873",
+        "android_client_info": {
+          "package_name": "ecolux.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAh-46sbisGm9LiIHg8Vmb9ThNgrziq9gY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

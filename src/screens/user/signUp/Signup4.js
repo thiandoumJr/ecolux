@@ -1,0 +1,89 @@
+import { React, useState } from "react";
+import { ScrollView, StyleSheet, Alert, View, Text } from "react-native";
+import { gray, green, API_SERVER, lightBlue } from "../../../../assets/constants";
+import SettingNewPassword from "../../../components/form/SettingNewPassword";
+
+/* <> </> */
+const SignUp4Screen = ({navigation, route}) => {
+    const {form1} = route.params;
+
+    const [formSetPwd, setFormSetPwd] = useState({
+      motDePasse: '',
+      motDePasse2: '',
+      errorMatching: false,
+      errorMatchingMessage: '',  
+    });
+
+    const actionInSuccess = () => {
+      register();
+    }
+
+    const register = async () => {
+      try 
+      {
+        // Call backend API to authenticate user and get token
+        fetch(API_SERVER + "/register/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            first_name: form1.prenom,
+            last_name: form1.nom,
+            email: form1.email,
+            tel: form1.phoneNumber,
+            indicatif: form1.pays.indicatif,
+            password: formSetPwd.motDePasse,
+            statut: form1.selectedStatus.id,
+            niveau: (form1.selectedNiveau? form1.selectedNiveau.id : null),
+          }),
+        })
+          .then((response) => {
+            //console.log(response);
+            if(response.status == 201) {
+              Alert.alert('Inscription réussie', 'Votre inscription a réussi. Allons nous connecter.', [{text: 'Ok', onPress: () => {navigation.navigate("login");}}]);
+            }else{
+              Alert.alert('Oups', 'Votre inscription a échoué. Merci de réessayer.', [{text: 'Ok', onPress: () => {}}]);
+            }
+            
+          })
+          .catch((error) => console.log(error));
+      } catch (error) {
+        console.log("Votre inscription a échoué:", error);
+      }
+    };
+
+
+    return (
+        <ScrollView>
+          <View style={styles.container}>
+              <View style={{width: '100%'}}> 
+                  <Text style={styles.header}>Mot de passe</Text> 
+                  <Text style={styles.texte}>Veuillez définir votre mot de passe.</Text>  
+              </View>  
+            <SettingNewPassword navigation={navigation} form={formSetPwd} setForm={setFormSetPwd} actionInSuccess={actionInSuccess}/>
+          </View> 
+        </ScrollView>
+    );
+}
+
+export default SignUp4Screen;
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'column',
+    backgroundColor: lightBlue,
+    width: '94%',
+    borderRadius: 10,
+    marginHorizontal: '3%',
+    marginVertical: 30,
+    paddingHorizontal: '2%',
+    paddingTop: 20,
+    alignItems: 'center',
+    borderWidth: 1
+  },
+  header: {
+    fontWeight: "bold",
+    fontSize: 25,
+  },  
+});
