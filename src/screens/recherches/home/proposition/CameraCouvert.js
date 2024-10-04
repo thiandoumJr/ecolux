@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useContext, useRef } from "react";
 
 import { AntDesign, Ionicons } from "@expo/vector-icons";
-import { Camera, FlashMode } from "expo-camera";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import { Alert, Text, TouchableOpacity, View, StyleSheet, Dimensions, Platform } from "react-native";
 import CameraPrev from "./CameraPrev";
 import { API_SERVER, scrCamera, compressImageQuality } from "../../../../../assets/constants";
@@ -22,6 +22,10 @@ const CameraCouvert = ({ route, navigation }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [dimCamera, setDimCamera] = useState({flex: 1});
   const [toLoad, setToLoad] = useState(null);
+  const [permission, requestPermission] = useCameraPermissions();
+  const [flashMode, setFlashMode] = useState("off");
+  const [cameraType, setCameraType] = useState("back");
+  const [torchState, setTorchState] = useState(false);
 
   const __retakePicture = () => {
     setCapturedImage(null);
@@ -56,12 +60,13 @@ const CameraCouvert = ({ route, navigation }) => {
   };
 
   const __startCamera = async () => {
-    const { status } = await Camera.requestCameraPermissionsAsync();
+    const { status } = await requestPermission();
+
     if (status === "granted") {
       // start the camera
       setStartCamera(true);
     } else {
-      Alert.alert("Access denied");
+      Alert.alert("Accés camera refusé");
     }
   };
 
@@ -92,6 +97,7 @@ const CameraCouvert = ({ route, navigation }) => {
     if(!startCamera){
       __startCamera();
     }
+
 
     definingDimCamera(); 
     
@@ -125,19 +131,26 @@ const CameraCouvert = ({ route, navigation }) => {
       console.log('camera not started!');
     }
   };
-  const [flashMode, setFlashMode] = useState("off");
-  const [cameraType, setCameraType] = useState("back");
+
 
   const __handleFlashMode = () => {
-    if (flashMode === FlashMode.torch) {
-      setFlashMode(FlashMode.off);
-    } else if (flashMode === FlashMode.off) {
-      setFlashMode(FlashMode.torch);
+    if (flashMode == "on") {
+      setFlashMode("off");
+    } else if (flashMode == "off") {
+      setFlashMode("on");
     } else {
-      setFlashMode(FlashMode.auto);
+      setFlashMode("auto");
     }
-    console.log(flashMode);
   };
+
+  const __switchTorch = () => {
+    if (torchState == true) {
+      setTorchState(false);
+    } else if (torchState == false) {
+      setTorchState(true);
+    } 
+  };
+
   const __switchCamera = () => {
     if (cameraType === "back") {
       setCameraType("front");
@@ -174,31 +187,30 @@ const CameraCouvert = ({ route, navigation }) => {
                   </View>
                 }
           
-                <Camera
-                  type={cameraType}
-                  flashMode={flashMode}
+                
+                <CameraView
+                  facing={cameraType}
+                  enableTorch={torchState}
                   style={{...dimCamera}}
                   ref={cameraRef}
                   ratio="4:3"
                 >
-          
                   
-                </Camera>
-        
+                </CameraView>
         
         
                 <View style={{
                           bottom: 0,
                           width: "100%",
-                          height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height)/2) : 75),
+                          height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height) - 50) : 75),
                           backgroundColor: "white",
                           flexDirection: "row",
                           justifyContent: "space-around",
                           alignItems: "center"
                         }}
                 >
-                  <TouchableOpacity onPress={__handleFlashMode} style={styles.action}>
-                    {flashMode === "off" ? (
+                  <TouchableOpacity onPress={__switchTorch} style={styles.action}>
+                    {torchState == false ? (
                     <Ionicons name="flash-off-outline" size={30} color="black" />
                     ) : (
                     <Ionicons name="flash-outline" size={30} color="black" />

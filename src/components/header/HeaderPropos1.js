@@ -59,12 +59,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-end',
-    backgroundColor: 'red',
+    backgroundColor: 'black',
     marginRight: 20
   },
    btnText:{
     fontSize: 18,
-    color: 'black'
+    color: blue
   }
 });
 

@@ -52,6 +52,13 @@
         "favicon": "./assets/favicon.png"
       },
       "plugins": [
+        ["expo-camera",
+        {
+          "cameraPermission": "$(PRODUCT_NAME) requiert l'accés à votre camera.",
+          "microphonePermission": "$(PRODUCT_NAME) requiert l'accés à votre microphone.",
+          "recordAudioAndroid": true
+        }
+        ],
         [
           "expo-media-library",
           {

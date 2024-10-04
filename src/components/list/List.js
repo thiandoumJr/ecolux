@@ -71,10 +71,24 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
   const Item = ({ item }) => (
     <Pressable
       onPress={() => {
-        if(item.etat == acceptedBook){
+        if(item.actif){
           navigation.navigate('chapitre', {idLivre: item.id});
+        }else if(item.etat){
+          if(item.etat == acceptedBook) {
+            Alert.alert('Infos', "Cette proposition de livre a été acceptée! Allons chercher le livre!", [
+              {text: 'Ok', onPress: () => {}},
+            ])
+          }else if(item.etat == rejectedBook) {
+            Alert.alert('Infos', "Cette proposition de livre n'a pas été acceptée!" + (item.message && item.message.trim() ? " \nMessage: " + item.message : ""), [
+              {text: 'Ok', onPress: () => {}},
+            ])
+          }else if(item.etat == submittedBook) {
+            Alert.alert('Infos', "Cette proposition de livre est à traiter par Ecolux!", [
+              {text: 'Ok', onPress: () => {}},
+            ])
+          }
         }else {
-          Alert.alert('Infos', "Ce livre est en attente de validation! Veuillez patienter!", [
+          Alert.alert('Infos', "Ce livre sera peut-être disponible dans quelque temps!", [
             {text: 'Ok', onPress: () => {}},
           ])
         } 
@@ -114,6 +128,20 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
           <Text style={styles.smallText}>
             {item.nbre_pages} Pages
           </Text>) : ''}
+          {((item.etat === acceptedBook) || (item.etat === rejectedBook) || (item.etat === submittedBook)) && 
+          <Text style={styles.smallText}>
+              <Text style={styles.header}>Etat: </Text>
+              <Text>{(item.etat == acceptedBook) ?
+              'Acceptée'
+              : ((item.etat == rejectedBook)?
+              'Non acceptée' : 'A Traiter')}</Text>
+          </Text>}
+          {((item.etat === acceptedBook) || (item.etat === rejectedBook) || (item.etat === submittedBook)) && item.message &&
+          <Text style={styles.smallText}>
+              <Text style={styles.header}>Message Ecolux aprés traitement: </Text>
+              <Text>{item.message}</Text>
+          </Text>
+          }
         </View>
       </View>
     </Pressable>
@@ -152,6 +180,9 @@ const styles = StyleSheet.create({
   normalText: {
     fontSize: 18,
     marginBottom: 7,
+  },
+  header: {
+    fontWeight: "bold",
   },
   smallText: {
     fontSize: 14,

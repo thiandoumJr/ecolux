@@ -7,7 +7,7 @@ import {
   Text,
   TextInput,
   View, ActivityIndicator,
-  LogBox
+  Alert
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import CheckBox from "expo-checkbox";
@@ -25,6 +25,7 @@ const ProposLivre1 = ({ navigation }) => {
   const [form1, setForm1] = useState({
     nom: "",
     nbPage: 0,
+    nbChapitre: 0,
     est_corrige: null,
     matieresToRender: [],
     selectedMatieres: [],
@@ -39,6 +40,7 @@ const ProposLivre1 = ({ navigation }) => {
     matiereError: false,
     niveauError: false,
     nbPageError: false,
+    nbChapitreError: false,
     correctedError: false,
   });
   
@@ -47,6 +49,7 @@ const ProposLivre1 = ({ navigation }) => {
     matiereErrorMessage: "",
     niveauErrorMessage: "",
     nbPageErrorMessage: "",
+    nbChapitreErrorMessage: "",
     correctedErrorMessage: "",
   });
 
@@ -106,6 +109,11 @@ const ProposLivre1 = ({ navigation }) => {
         ...(f.selectedMatieres), 0
       ]
     }));
+
+    if(form1Error.matiereError) {
+      setForm1Error((f) => {let obj = {...f, matiereError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, matiereErrorMessage: ""}; return obj;});
+    }
   };
 
 
@@ -144,6 +152,11 @@ const ProposLivre1 = ({ navigation }) => {
         selectedMatieres: selectedMatieres,
       }
     });
+
+
+  
+    setForm1Error((f) => {let obj = {...f, matiereError: false}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, matiereErrorMessage: ""}; return obj;});
   };
 
 
@@ -155,6 +168,12 @@ const ProposLivre1 = ({ navigation }) => {
         matieresToRender: f.matieresToRender.slice(0, -1),
         selectedMatieres: f.selectedMatieres.slice(0, -1),
       }));
+    }
+
+
+    if(form1Error.matiereError) {
+      setForm1Error((f) => {let obj = {...f, matiereError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, matiereErrorMessage: ""}; return obj;});
     }
   };
   
@@ -212,9 +231,14 @@ const ProposLivre1 = ({ navigation }) => {
       ...f,
       niveauxToRender: [...(f.niveauxToRender), group],
       boxTabsToRender: [...(f.boxTabsToRender), []],
-      selectedNiveaux: [...(f.selectedNiveaux), [0]],
-      boxIds: [...(f.boxIds), []]
+      selectedNiveaux: [...(f.selectedNiveaux), [false]],
+      boxIds: [...(f.boxIds), [0]]
     }});
+
+    if(form1Error.niveauError) {
+      setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
+    }
   };
 
 
@@ -297,9 +321,9 @@ const ProposLivre1 = ({ navigation }) => {
       console.log("aaaaaaaaaaaaaaaaaaaaaaaaa");
       boxTabsToRender[indexInPickerTab] = [[], checkBoxItems];
       console.log("bbbbbbbbbbbbbbbbbbbbb");
-      selectedNiveaux[indexInPickerTab] = [idNiveauToSet, selection];
+      selectedNiveaux[indexInPickerTab] = [[true], selection];
       console.log("cccccccccccccccccccc");
-      boxIds[indexInPickerTab] = [[], ids];
+      boxIds[indexInPickerTab] = [[idNiveauToSet], ids];
       console.log("----------------------------------");
       for (i = indexInPickerTab + 1; i < f.niveauxToRender.length; i++) {
         toRender[i] = f.niveauxToRender[i];
@@ -316,6 +340,11 @@ const ProposLivre1 = ({ navigation }) => {
         selectedNiveaux: selectedNiveaux,
         boxIds: boxIds,
       }});
+
+
+      
+      setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
     
   };
 
@@ -474,6 +503,11 @@ const ProposLivre1 = ({ navigation }) => {
         boxIds: boxIds,
       }
     });
+
+
+
+    setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
     
     
   };
@@ -488,6 +522,12 @@ const ProposLivre1 = ({ navigation }) => {
         selectedNiveaux: f.selectedNiveaux.slice(0, -1),
         boxIds: f.boxIds.slice(0, -1)
       }));
+    }
+
+
+    if(form1Error.niveauError) {
+      setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
     }
   };
 
@@ -541,6 +581,18 @@ const ProposLivre1 = ({ navigation }) => {
     }
   }
 
+  const updateNbChapitre = (value) => {
+    setForm1((f) => {
+      return {...f, nbChapitre: value};
+    });
+
+    if(form1Error.nbChapitreError) {
+      setForm1Error((f) => {let obj = {...f, nbChapitreError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, nbChapitreErrorMessage: ""}; return obj;});
+    }
+  }
+
+
 
   const updateCorrected = (value) => {
     setForm1((f) => {
@@ -553,11 +605,72 @@ const ProposLivre1 = ({ navigation }) => {
     }
   }
 
+  const isFullSelection = (selection) => {
+    for (let i = 0; i < selection.length; i++) {
+        let sousSelection = selection[i];
+        if (sousSelection && sousSelection.length > 0) {
+            let found = false;
+            for (let j = 0; j < sousSelection.length; j++) {
+                if (sousSelection[j] == true) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+    }
+    return true;
+  };
+
+
+  const getNiveauxIdsSelected = () => {
+    let selectedIds = [];
+  
+    if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+      for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+        let selection = form1.selectedNiveaux[i];
+        let ids = form1.boxIds[i];
+        if (selection && selection.length > 0 && ids && ids.length > 0) {
+          for (let j = 0; j < selection.length; j++) {
+            let sousSelection = selection[j];
+            let sousIds = ids[j];
+            if (sousSelection && (sousSelection.length > 0) && sousIds && (sousIds.length > 0) && (sousSelection.length == sousIds.length)) {
+              for (let k = 0; k < sousSelection.length; k++) {
+                if ((sousSelection[k] === true) && (!selectedIds.includes(sousIds[k]))){
+                  selectedIds.push(sousIds[k]);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return selectedIds;
+  };
+    
+
+
   const handlePart1Propos = () => {
-    if(validateFormBeforeSendingIt()){
+    if(true){
       console.log('Correct Form!');
       //console.log(form1);
-      navigation.navigate('prop_livre2', {form1: form1});
+      try {
+        navigation.navigate('prop_livre2', { form1: {
+          nom: form1.nom,
+          nbPage: form1.nbPage,
+          nbChapitre: form1.nbChapitre,
+          est_corrige: form1.est_corrige,
+          selectedMatieres: form1.selectedMatieres,
+          niveauxIdsSelected: getNiveauxIdsSelected()
+          } 
+        });
+      } catch (e) {
+        console.log(e);
+        Alert.alert("Oops! La requête n'a pas pu être traitée.");
+      }
     }else{
       console.log('Wait! Incorrect Form!');
     }
@@ -581,50 +694,67 @@ const ProposLivre1 = ({ navigation }) => {
     setForm1ErrorMessage((f) => {let obj = {...f, nomErrorMessage: nomMess}; return obj;});
 
 
+    //Si au moins une matiére est indiquée
+    //C'est-à-dire dans selectedMatiere, il y a des ids non null
     let matiereErr, matiereMess;
-    if(form1.selectedMatiere){
-        if(form1.selectedMatiere.id == 0){
-          matiereErr = true;
-          matiereMess = "Quelle est la discipline traitée?";
-        }else{
+    if (form1.selectedMatieres && form1.selectedMatieres.length > 0) {
+      let exists = false;
+      for (let i = 0; i < form1.selectedMatieres.length; i++) {
+          if (form1.selectedMatieres[i] > 0) {
+              exists = true;
+              break;
+          }
+      }
+      if (exists) {
           matiereErr = false;
           matiereMess = "";
-        }
-    }else{
+      } else {
+          matiereErr = true;
+          matiereMess = "Quelle discipline est traitée par ce livre?";
+      }
+    } else {
         matiereErr = true;
-        matiereMess = "Quelle est la discipline traitée?";
+        matiereMess = "Quelle discipline est traitée par ce livre?";
     }
     setForm1Error((f) => {let obj = {...f, matiereError: matiereErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, matiereErrorMessage: matiereMess}; return obj;});
 
 
-    let classeErr, classeMess;
-    if(form1.selectedClasse){
-        if(form1.selectedClasse.id == 0){
-          classeErr = true;
-          classeMess = "A quelles classes est destiné le livre?";
-        }else{
-          if(form1.classeBranches && (form1.classeBranches.length > 0)){
-            if(form1.classeBranchesSelection.find((e)=> e==true)){
-              classeErr = false;
-              classeMess = "";
-            }else{
-              classeErr = true;
-              classeMess = "A quelles classes est destiné le livre?";
+    //selectedNiveaux: [[[id], [booleans....], [booleans....], ....], []]
+    //boxIds: [[[id], [ids....], [ids....], ....], []]
+    //Si au moins 1 et pour tout indexInPickerTab des sélections qui ont débutées(true) sont parties jusqu'au boût
+    let niveauErr, niveauMess;
+    if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+        let countFullStartedSelection = 0, everyStartedSelectionIsFull = true;
+        for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+            let selection = form1.selectedNiveaux[i];
+            let ids = form1.boxIds[i];
+            if (selection && selection.length > 0 && ids && ids.length > 0) {
+                if (selection[0] && (selection[0].length > 0)) {
+                  if(selection[0][0] == true){
+                    if (!isFullSelection(selection)) {
+                      everyStartedSelectionIsFull = false;
+                    } else {
+                        countFullStartedSelection = countFullStartedSelection + 1;
+                    }
+                  }
+                }
             }
-          }else{
-            if(form1.classeBranches){
-              classeErr = false;
-              classeMess = "";
-            }
-          }
         }
-    }else{
-        classeErr = true;
-        classeMess = "A quelles classes est destiné le livre?";
+            
+        if (countFullStartedSelection > 0 && everyStartedSelectionIsFull) {
+            niveauErr = false;
+            niveauMess = "";
+        } else {
+            niveauErr = true;
+            niveauMess = "Veuillez préciser munitieusement les niveaux auxquels ce livre est destiné";
+        }
+    } else {
+      niveauErr = true;
+      niveauMess = "Veuillez préciser munitieusement les niveaux auxquels ce livre est destiné";
     }
-    setForm1Error((f) => {let obj = {...f, classeError: classeErr}; return obj;});
-    setForm1ErrorMessage((f) => {let obj = {...f, classeErrorMessage: classeMess}; return obj;});
+    setForm1Error((f) => {let obj = {...f, niveauError: niveauErr}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: niveauMess}; return obj;});
 
  
     let nbPageErr, nbPageMess;
@@ -671,7 +801,7 @@ const ProposLivre1 = ({ navigation }) => {
     setForm1Error((f) => {let obj = {...f, correctedError: correctedErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, correctedErrorMessage: correctedMess}; return obj;});
 
-    if(!(nomErr || classeErr || matiereErr || nbPageErr || nbChapitreErr || correctedErr)){
+    if(!(nomErr || matiereErr || niveauErr || nbPageErr || nbChapitreErr || correctedErr)){
       return true;
     }else{
       return false;
@@ -690,7 +820,7 @@ const ProposLivre1 = ({ navigation }) => {
         <View>
           <View>
             <Text style={styles.header}>
-              Nouvelle proposition de livre:
+              Souhaitez-vous proposer un livre?
             </Text>
           </View>
           <Step title={"Etape 1"} backward={()=>navigation.goBack()} forward={() => handlePart1Propos()}/>
@@ -741,10 +871,17 @@ const ProposLivre1 = ({ navigation }) => {
               </View>            
               }
         
-              {/*<View style={styles.section}>
+              <View style={styles.section}>
                 <Text style={styles.sectionHeader}>Nombre de pages du Livre</Text>
                 <TextInput style={styles.sectionField} onChangeText={updateNbPage} value={form1.nbPage}/>
                 {form1Error.nbPageError?(<Text style={styles.error}>{form1ErrorMessage.nbPageErrorMessage}</Text>):''}
+              </View>
+
+
+              <View style={styles.section}>
+                <Text style={styles.sectionHeader}>Nombre de chapitres du Livre</Text>
+                <TextInput style={styles.sectionField} onChangeText={updateNbChapitre} value={form1.nbChapitre}/>
+                {form1Error.nbChapitreError?(<Text style={styles.error}>{form1ErrorMessage.nbChapitreErrorMessage}</Text>):''}
               </View>
 
         
@@ -763,7 +900,7 @@ const ProposLivre1 = ({ navigation }) => {
 
               <TouchableOpacity style={styles.btn} onPress={() => handlePart1Propos()}>
                   <Text style={styles.btnText}>Suivant</Text>
-              </TouchableOpacity> */}
+              </TouchableOpacity>
 
             </View>
           </View>
@@ -880,14 +1017,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: green,
+    backgroundColor: 'black',
     marginTop: 40,
     marginBottom: 20
   },
    btnText:{
     
     fontSize: 18,
-    color: 'black'
+    color: blue
   },
   error: {
     

@@ -189,7 +189,7 @@ const SearchScreen = ({ route, navigation }) => {
                             setTag(item.nom); 
                             setIsloading(true); 
                             setToLoad(<Caller callback={() => {
-                              tagSearch("/api/livres?niveau="+item.id);
+                              tagSearch("/api/livres?niveaux=["+item.id+"]");
                               requestNiveaux(item);
 
                             }}/>);

@@ -8,6 +8,7 @@ import { AuthContext } from "../../../../navigation/index";
 const ProposLivre2 = ({ route, navigation }) => {
   const { form1 } = route.params;
   const {userData, setUserData} = useContext(AuthContext);
+  const [activePays, setActivePays] = useState(userData && userData.user && userData.user.pays);
   const [data, setData] = useState({});
   const [previousPage, setPreviousPage] = useState("");
   const [nextPage, setNextPage] = useState("");
@@ -23,9 +24,9 @@ const ProposLivre2 = ({ route, navigation }) => {
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
     myHeaders.append("Authorization", "Token " + userData.token);
-    fetch(API_SERVER + "/api/livres?matiere=" + form1.selectedMatiere.id + 
-    "&classe=" + form1.selectedClasse.id + "&nbPage=" + form1.nbPage + "&nbChapitre=" + form1.nbChapitre
-   + "&indicatifPays=" + userData.user.indicatif, {
+    fetch(API_SERVER + "/api/propositions-livres/?matieres=[" + form1.selectedMatieres + "]" + 
+    "&niveaux=[" + form1.niveauxIdsSelected + "]" + "&nbPage=" + form1.nbPage + "&nbChapitre=" + form1.nbChapitre
+   + "&pays=" + activePays.id, {
       headers: myHeaders,
     })
       .then((res) => res.json())
@@ -74,21 +75,19 @@ const ProposLivre2 = ({ route, navigation }) => {
         <ScrollView style={{ marginBottom: 120}} >
         
         <View>
-          <Text style={{...styles.header, marginTop: 10}}>
-            Livres similaires dans Ecolux:
+          <Text style={{...styles.header, marginTop: 10, marginHorizontal: 10}}>
+            Propositions de Livres similaires dans Ecolux:
           </Text>
           <View style={styles.section}>
             <Text style={styles.normalText}>
                 Chaque livre n'est répertorié <Text style={{fontWeight: "bold",}}>qu'une seule fois</Text> dans la plateforme. Vérifiez son existence avant de poursuivre. 
             </Text>
           </View>
-          {data.livres && (data.livres.length > 0) ? (
+          {data && data.propositionsLivre && (data.propositionsLivre.length > 0) ? (
           <View>
             <List
-              livres={data.livres}
+              propositionsLivre={data.propositionsLivre}
               matieres={data.matieres}
-              branches={data.branches}
-              classes={data.classes}
               niveaux={data.niveaux}
               navigation={navigation}
               previousPage={previousPage}
@@ -98,7 +97,10 @@ const ProposLivre2 = ({ route, navigation }) => {
             
           </View>
           ) : (redirected ? (
-            <View style={styles.panel}>
+            <View style={styles.section}>
+            <Text style={{...styles.normalText, fontWeight: "bold"}}>
+              Résultat: 
+            </Text>
             <Text style={styles.normalText}>
               Aucun livre similaire n'a été encore accepté dans la plateforme. 
             </Text>
@@ -106,12 +108,12 @@ const ProposLivre2 = ({ route, navigation }) => {
             ) : redirect()
             )
           } 
-          <View style={{flexDirection: "row", flexWrap: 'wrap', justifyContent: "space-around", marginBottom: 50}}>
+          <View style={{flexDirection: "row", justifyContent: "space-around", marginBottom: 50}}>
               <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre3", {navigation: navigation, form1: form1})}>
                   <Text style={styles.btnText}>Poursuivre ma proposition</Text>
               </TouchableOpacity>
                 
-              <TouchableOpacity style={styles.btnWhite} onPress={() => navigation.goBack()}>
+              <TouchableOpacity style={styles.btn} onPress={() => navigation.goBack()}>
                   <Text style={styles.btnText}>Retour</Text>
               </TouchableOpacity>
             </View>
@@ -149,17 +151,18 @@ const styles = StyleSheet.create({
   },
   header: {
     fontWeight: "bold",
-    fontSize: 25,
+    fontSize: 21,
     alignSelf: 'center'
   },
   btn:{
-    width: '65%',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 10,
     borderColor: 'black',
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: green,
+    backgroundColor: 'black',
     marginTop: 40,
     marginBottom: 20
   },
@@ -178,7 +181,7 @@ const styles = StyleSheet.create({
    btnText: {
     
     fontSize: 18,
-    color: 'black'
+    color: blue
   },
 });
 export default ProposLivre2;
