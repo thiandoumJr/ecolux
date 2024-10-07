@@ -12,19 +12,14 @@ import { Ionicons } from "@expo/vector-icons";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
 import { AuthContext } from "../../../../navigation/index";
+import Composition from "../../../../components/other/Composition";
 import Loading from "../../../../components/loading/loading";
 import * as FileSystem from 'expo-file-system';
 
 const ProposLivre5 = ({ route, navigation }) => {
   const {userData, setUserData, message, setMessage} = useContext(AuthContext);
   const { form1, couverture } = route.params;
-  const [formChap, setFormChap] = useState(
-    {
-      nbChapitre: form1.nbChapitre,
-      nbExosByChapitre: [],
-      linesToRender: []
-    }
-  );
+  const [composition, setComposition] = useState({});
 
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -34,7 +29,6 @@ const ProposLivre5 = ({ route, navigation }) => {
   const noFormValidationRef = useRef(false);
 
   useEffect(() => {
-    defineLinesToRender();
   }, []);
 
   
@@ -47,7 +41,7 @@ const ProposLivre5 = ({ route, navigation }) => {
           )
           .catch((error) => console.log(error))
            */
-  const submitBook = () => {
+  /*const submitBook = () => {
 
     fetch(API_SERVER + "/api/livres/add/", {
       method: "POST",
@@ -96,103 +90,10 @@ const ProposLivre5 = ({ route, navigation }) => {
     })
     .catch((error) => console.log(error));
 
-  }
+  }*/
 
   const randomIntFromInterval = (min, max) => { // min and max included 
     return Math.floor(Math.random() * (max - min + 1) + min);
-  }
-
-  const defineLinesToRender = () => {
-    setFormChap((f) => {
-      let initialSet = [], toRender = [];
-      for(let i=0; i<f.nbChapitre; i++){
-        initialSet.push(null);
-        toRender.push(
-          <View style={styles.line}>
-            <Text style={{...styles.firstColumn, ...styles.texte}}>Chapitre {i + 1}</Text>
-            <View style={{...styles.exoPart, ...styles.secondColumn}}>
-              <TextInput style={styles.exoInput} onChangeText={(newValue, index) => {updateNbExos(newValue, i)}} value={initialSet[i]}/>
-              <Text style={styles.texte}>exos</Text>
-            </View>
-          </View>
-        );
-      }
-      return {...f, nbExosByChapitre: [...initialSet], linesToRender: [...toRender]}
-    });
-  }
-
-
-  const updateNbExos = (value, key)  => {
-    setFormChap((f) => {
-      let set1 = [], set2 = [];
-      key = Number(key);
-      for(let i=0; i<key; i++){
-        set1[i] = f.nbExosByChapitre[i];
-        set2[i] = f.linesToRender[i];
-      }
-      set1[key] = value;
-      set2[key] = (
-          <View style={styles.line}>
-            <Text style={{...styles.firstColumn, ...styles.texte}}>Chapitre {key + 1}</Text>
-            <View style={{...styles.exoPart, ...styles.secondColumn}}>
-              <TextInput style={styles.exoInput} onChangeText={(newValue, index) => {updateNbExos(newValue, key)}} value={value}/>
-              <Text style={styles.texte}>exos</Text>
-            </View>
-          </View>
-      );
-      for(let i=key+1; i<f.nbExosByChapitre.length; i++){
-        set1[i] = f.nbExosByChapitre[i];
-        set2[i] = f.linesToRender[i];
-      }
-      return {...f, nbExosByChapitre: [...set1], linesToRender: [...set2]}
-
-    });
-
-    if(error) {
-      setError(false);
-      setErrorMessage("");
-    }
-
-  }
-
-
-
-  const addLine = () => {
-    setFormChap((f) => {
-      return {...f, nbChapitre: Number(f.nbChapitre) + 1, nbExosByChapitre: [...(f.nbExosByChapitre), null]
-      , linesToRender: [...(f.linesToRender), (
-          <View style={styles.line}>
-            <Text style={{...styles.firstColumn, ...styles.texte}}>Chapitre {Number(f.nbChapitre) + 1}</Text>
-            <View style={{...styles.exoPart, ...styles.secondColumn}}>
-              <TextInput style={styles.exoInput} onChangeText={(newValue, index) => {updateNbExos(newValue, f.nbChapitre)}} value={null}/>
-              <Text style={styles.texte}>exos</Text>
-            </View>
-          </View>
-      )]}
-    });
-    if(error) {
-      setError(false);
-      setErrorMessage("");
-    }
-  }
-
-
-  const deleteLine = () => {
-    setFormChap((f) => {
-      if(f.nbChapitre > 0) {
-        let set1 = [], set2 = [];
-        for(let i=0; i<Number(f.nbChapitre) -1; i++){
-          set1[i] = f.nbExosByChapitre[i];
-          set2[i] = f.linesToRender[i];
-        }
-        return {...f, nbChapitre: Number(f.nbChapitre) - 1, nbExosByChapitre: [...set1], linesToRender:[...set2]}
-      }
-      return {...f}
-    });
-    if(error) {
-      setError(false);
-      setErrorMessage("");
-    }
   }
 
 
@@ -208,49 +109,15 @@ const ProposLivre5 = ({ route, navigation }) => {
     ]);
   }
 
-  const validateFormBeforeSendingIt = () => {
-
-    //saving exceptional book forms with exo numbers exceeding 100, etc 
-    if (formChap.nbExosByChapitre[formChap.nbChapitre - 1] == "ALL_MIGHT") {
-      noFormValidationRef.current = true;
-
-      return true;
-    } 
-
-    //saving normal books based on constraints 1 to 100 exos by chapter
-    let err=false, errMess="";
-
-    for(let i=0; i<formChap.nbChapitre; i++){
-      if((!Number(formChap.nbExosByChapitre[i])) || (Number(formChap.nbExosByChapitre[i]) <= 0)){
-        err = true;
-        errMess = "Veuillez remplir correctement les nombres d'exos!";
-        break;
-      }
-      else if(Number(formChap.nbExosByChapitre[i]) > 100){
-        err = true;
-        errMess = "Un chapitre a un nombre d'exo trop grand!";
-        break;
-      }
-    }
-    
-    setError(err);
-    setErrorMessage(errMess);
-
-    if(!err){
-      return true;
-    }else{
-      return false;
-    }
-  }
-
-  const handlePart5Propos = () => {
+  
+  /*const handlePart5Propos = () => {
     if(validateFormBeforeSendingIt()){
       console.log('Correct Form!');
       setIsLoading(true); setToLoad(<Loading callback={submitBook} infos={"La création du livre prend du temps! Veuillez patienter!"}/>);
     }else{
       console.log('Wait! Incorrect Form!');
     }
-  }
+  }*/
 
   return (
     <View>
@@ -258,32 +125,10 @@ const ProposLivre5 = ({ route, navigation }) => {
         <HeaderPropos1 navigation={navigation} />
         <ScrollView>
           <View style={styles.container}>
-            <Text style={styles.header}>
-              Squelette du livre
-            </Text>
-            <Text style={styles.texte}>
-              Indiquez le <Text style={{fontWeight: "bold",}}>nombre d'exercices</Text> de chaque chapitre: 
-            </Text>
-            <View style={styles.line}>
-              <Text style={{...styles.firstColumn, ...styles.texte, fontWeight: "700",}}>Chapitres</Text>
-              <Text style={{...styles.firstColumn, ...styles.texte, fontWeight: "700",}}>Nombre d'exos</Text>
-            </View>  
-            {formChap.linesToRender}
-            <View style={{...styles.line, justifyContent: "center"}}>
-                <TouchableOpacity onPress={() => addLine()}>
-                  <Ionicons name='add-circle-outline' color='gray' size={35}/> 
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => deleteLine()}>
-                  <Ionicons name='remove-circle-outline' color='gray' size={35}/> 
-                </TouchableOpacity>
-            </View>
-            {error?(<Text style={styles.error}>{errorMessage}</Text>):''}
-            <TouchableOpacity style={styles.btn} onPress={() => askConfirmation()}>
-                <Text style={styles.btnText}>
-                  Finaliser
-                </Text>
-            </TouchableOpacity>
-            </View>
+
+            <Composition askConfirmation={askConfirmation} composition={composition} setComposition={setComposition} sujet={"livre"}/>
+           
+          </View>
         </ScrollView>
     </View>
   );

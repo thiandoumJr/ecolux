@@ -311,14 +311,7 @@ const SearchScreen = ({ route, navigation }) => {
               })}
               style={{marginBottom: 150}}>
               <Text
-                style={{
-                  fontSize: 16,
-                  alignSelf: "center",
-                  textDecorationLine:  'underline',
-                  color: 'blue',
-                  paddingHorizontal: 30,
-                  paddingVertical: 10
-                }}>
+                style={styles.link}>
                 Répertorier un livre
               </Text>
           </TouchableOpacity>
@@ -386,6 +379,14 @@ const styles = StyleSheet.create({
     margin: 10,
     alignSelf: "center",
     marginTop: 15
+  },
+  link: {
+    fontSize: 16,
+    alignSelf: "center",
+    textDecorationLine:  'underline',
+    color: 'blue',
+    paddingHorizontal: 30,
+    paddingVertical: 10
   },
   button: {
     alignSelf: "center",
