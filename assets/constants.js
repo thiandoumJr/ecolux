@@ -36,6 +36,7 @@ export const seuilGiveHimAChance = -1000 //points
 export const delayBetweenTwoPrincipalesInfosUpdates = 1 //mois
 export const moyenneRequiseToVote = 13 
 export const solutionVerte = 1
+export const maxNumberOfExercise = 300
 export const delayForChecking = 2 //heures
 export const compressImageQuality = 0.7 //[0-1]
 export const pays = [{indicatif: '+221', nom: 'Sénégal', sigle: 'sn', tel: 9, image: require('./flags/221.png')}, 

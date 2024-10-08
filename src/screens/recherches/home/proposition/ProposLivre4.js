@@ -26,14 +26,14 @@ const ProposLivre4 = ({ route, navigation }) => {
         <View style={styles.container}>
         <View>
           <Text style={styles.header2}>
-            Squelette du livre
+            Composition du livre
           </Text>
           <Text style={styles.texte}>
-            Maintenant, il ne reste plus qu'à soumettre le squelette du livre. Il s'agit de nous aider à déterminer pour chaque chapitre, le <Text style={{fontWeight: "bold",}}>nombre</Text> d'exercices qui le composent. Ecolux va vous aider à le faire. 
+          Nous allons maintenant indiquer la composition du livre : Des Parties Aux Chapitres Aux Sous-parties Aux Numéros d'exos. 
           </Text>
           <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre5", {form1: form1, couverture: couverture})}>
               <Text style={styles.btnText}>
-                Dénombrer
+                Commencer
               </Text>
           </TouchableOpacity>
         </View> 
