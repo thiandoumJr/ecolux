@@ -625,6 +625,21 @@ const ProposLivre1 = ({ navigation }) => {
   };
 
 
+  const getMatieresIdsSelected = () => {
+    let selectedIds = [];
+  
+    if (form1.selectedMatieres && form1.selectedMatieres.length > 0) {
+      for (let i = 0; i < form1.selectedMatieres.length; i++) {
+        if (!selectedIds.includes(form1.selectedMatieres[i])){
+            selectedIds.push(form1.selectedMatieres[i]);
+        }
+      }
+    }
+
+    return selectedIds;
+  };
+
+
   const getNiveauxIdsSelected = () => {
     let selectedIds = [];
   
@@ -654,7 +669,7 @@ const ProposLivre1 = ({ navigation }) => {
 
 
   const handlePart1Propos = () => {
-    if(true){
+    if(validateFormBeforeSendingIt()){
       console.log('Correct Form!');
       //console.log(form1);
       try {
@@ -663,7 +678,7 @@ const ProposLivre1 = ({ navigation }) => {
           nbPage: form1.nbPage,
           nbChapitre: form1.nbChapitre,
           est_corrige: form1.est_corrige,
-          selectedMatieres: form1.selectedMatieres,
+          matieresIdsSelected: getMatieresIdsSelected(),
           niveauxIdsSelected: getNiveauxIdsSelected()
           } 
         });
@@ -747,11 +762,11 @@ const ProposLivre1 = ({ navigation }) => {
             niveauMess = "";
         } else {
             niveauErr = true;
-            niveauMess = "Veuillez préciser munitieusement les niveaux auxquels ce livre est destiné";
+            niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux auxquels ce livre est destiné";
         }
     } else {
       niveauErr = true;
-      niveauMess = "Veuillez préciser munitieusement les niveaux auxquels ce livre est destiné";
+      niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux auxquels ce livre est destiné";
     }
     setForm1Error((f) => {let obj = {...f, niveauError: niveauErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: niveauMess}; return obj;});

@@ -9,7 +9,7 @@ import {
   TouchableOpacity, Alert, Pressable
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { acceptedBook, rejectedBook, submittedBook } from "../../../assets/constants";
+import { blue, bookStates } from "../../../assets/constants";
 
 
 // the filter
@@ -74,15 +74,17 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
         if(item.actif){
           navigation.navigate('chapitre', {idLivre: item.id});
         }else if(item.etat){
-          if(item.etat == acceptedBook) {
-            Alert.alert('Infos', "Cette proposition de livre a été acceptée! Allons chercher le livre!", [
-              {text: 'Ok', onPress: () => {}},
-            ])
-          }else if(item.etat == rejectedBook) {
+          if (item.etat == bookStates.ACCEPTE) {
+            Alert.alert('Infos', 'Cette proposition de livre a été validée par Ecolux. Ce livre sera bientôt disponible', [{text: 'OK', onPress: () => {}}]);
+          } else if (item.etat == bookStates.SUCCESS_EXECUTION) {
+            Alert.alert('Infos', 'Ce livre est disponible dans Ecolux. Allons le chercher', [{text: 'OK', onPress: () => {
+              navigation.navigate('rechercher', {searchText: item.nom});
+            }}]);
+          } else if (item.etat == bookStates.REJETE) {
             Alert.alert('Infos', "Cette proposition de livre n'a pas été acceptée!" + (item.message && item.message.trim() ? " \nMessage: " + item.message : ""), [
               {text: 'Ok', onPress: () => {}},
             ])
-          }else if(item.etat == submittedBook) {
+          } else if (item.etat == bookStates.A_TRAITER) {
             Alert.alert('Infos', "Cette proposition de livre est à traiter par Ecolux!", [
               {text: 'Ok', onPress: () => {}},
             ])
@@ -128,18 +130,37 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
           <Text style={styles.smallText}>
             {item.nbre_pages} Pages
           </Text>) : ''}
-          {((item.etat === acceptedBook) || (item.etat === rejectedBook) || (item.etat === submittedBook)) && 
+          {((item.etat == bookStates.ACCEPTE) || (item.etat == bookStates.SUCCESS_EXECUTION) || (item.etat == bookStates.A_TRAITER)
+          || (item.etat == bookStates.REJETE)) && 
           <Text style={styles.smallText}>
-              <Text style={styles.header}>Etat: </Text>
-              <Text>{(item.etat == acceptedBook) ?
-              'Acceptée'
-              : ((item.etat == rejectedBook)?
-              'Non acceptée' : 'A Traiter')}</Text>
-          </Text>}
-          {((item.etat === acceptedBook) || (item.etat === rejectedBook) || (item.etat === submittedBook)) && item.message &&
-          <Text style={styles.smallText}>
-              <Text style={styles.header}>Message Ecolux aprés traitement: </Text>
-              <Text>{item.message}</Text>
+            <Text style={styles.smallText}>
+                <Text style={styles.header}>Etat: </Text>
+                {(item.etat == bookStates.REJETE) &&
+                <Text style={{...styles.smallText, color: "red"}}>
+                    Non Acceptée
+                </Text>
+                }
+                {(item.etat == bookStates.A_TRAITER) &&
+                <Text style={{...styles.smallText}}>
+                    A Traiter
+                </Text>
+                }
+                {(item.etat == bookStates.ACCEPTE) &&
+                <Text style={{...styles.smallText, color: "green"}}>
+                    Acceptée
+                </Text>
+                }
+                {(item.etat == bookStates.SUCCESS_EXECUTION) &&
+                <Text style={{...styles.smallText, color: blue}}>
+                    Disponible
+                </Text>
+                }              
+            </Text>
+            {item.utilisateur &&
+              <Text style={{...styles.smallText, fontStyle: "italic"}}>
+                  Proposé par {item.utilisateur.first_name + " " + item.utilisateur.last_name}
+              </Text>
+            }
           </Text>
           }
         </View>

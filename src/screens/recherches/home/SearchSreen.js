@@ -17,10 +17,12 @@ import Caller from "../../../components/loading/caller";
 
 const SearchScreen = ({ route, navigation }) => {
   const {userData, setUserData, preferredBooks, setPreferredBooks} = useContext(AuthContext);
+  const {searchText} = route.params;
+  
   const [data, setData] = useState({});
   const [previousPage, setPreviousPage] = useState("");
   const [nextPage, setNextPage] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState((searchText && searchText.trim()) || "");
   const [activePays, setActivePays] = useState(userData && userData.user && userData.user.pays);
   const [tag, setTag] = useState("");
   const [tagFiltering, setTagFiltering] = useState(
@@ -312,7 +314,7 @@ const SearchScreen = ({ route, navigation }) => {
               style={{marginBottom: 150}}>
               <Text
                 style={styles.link}>
-                Répertorier un livre
+                Ajouter un livre
               </Text>
           </TouchableOpacity>
           

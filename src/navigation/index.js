@@ -13,7 +13,7 @@ import { Image, SafeAreaView, View, Text, Modal, TouchableOpacity, StyleSheet, A
 import { blue, gray, rankStudent, rankGradedStudent, rankProf, scrCamera, API_SERVER, propositionMaxBail, storageExpirationBail, APP_VERSION_IN_STORE, delayForChecking, paymentType } from "../../assets/constants";
 import CameraComp from "../screens/recherches/home/solution/CameraComp";
 import CameraCompDossier from "../screens/recherches/home/dossier/CameraCompDossier";
-import ChapitreScreen from "../screens/recherches/home/ChapitreScreen";
+import PartiesLivreScreen from "../screens/recherches/home/PartiesLivreScreen";
 import Corrections from "../screens/recherches/home/Corrections";
 import Dossier1 from '../screens/recherches/home/dossier/Dossier1';
 import Gallery from "../screens/recherches/home/solution/Gallery";
@@ -31,7 +31,6 @@ import RetourCorrect from "../screens/recherches/home/RetourCorrect";
 import SearchScreen from "../screens/recherches/home/SearchSreen";
 import Solution1 from "../screens/recherches/home/solution/Solution1";
 import SupportScreen from "../screens/support/index";
-import CameraCouvert from "../screens/recherches/home/proposition/CameraCouvert";
 import SignUp1Screen from "../screens/user/signUp/Signup1";
 import SignUp2Screen from "../screens/user/signUp/Signup2";
 import SignUp3Screen from "../screens/user/signUp/Signup3";
@@ -130,8 +129,8 @@ const AuthStack = ({navigation}) => {
 const LivreStack = ({navigation}) => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="rechercher" component={SearchScreen}/>
-      <Stack.Screen name="chapitre" component={ChapitreScreen}/>
+      <Stack.Screen name="rechercher" component={SearchScreen} initialParams={{searchText: ""}}/>
+      <Stack.Screen name="livre-scene" component={PartiesLivreScreen}/>
       <Stack.Screen name="solutions" component={ListeSolutions} />
       <Stack.Screen name="correction" component={Corrections} />
       <Stack.Screen name="var_solutions" component={VARScreen} />
@@ -145,7 +144,6 @@ const LivreStack = ({navigation}) => {
       <Stack.Screen name="prop_livre3" component={ProposLivre3} />
       <Stack.Screen name="prop_livre4" component={ProposLivre4} />
       <Stack.Screen name="prop_livre5" component={ProposLivre5} />
-      <Stack.Screen name="cam_couv" component={CameraCouvert} />
       <Stack.Screen name="camera_dossier" component={CameraCompDossier} />
       <Stack.Screen name="dossier1" component={Dossier1} />
       <Stack.Screen name="logout" component={Logout} />

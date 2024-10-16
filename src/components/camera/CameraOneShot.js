@@ -5,14 +5,13 @@ import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Alert, Text, TouchableOpacity, View, StyleSheet, Dimensions, Platform } from "react-native";
 import CameraPrev from "./CameraPrev";
-import { API_SERVER, scrCamera, compressImageQuality } from "../../../../../assets/constants";
-import Loading from "../../../../components/loading/loading";
-import { AuthContext } from "../../../../navigation/index";
+import { scrCamera, compressImageQuality } from "../../../assets/constants";
+import Loading from "../loading/loading";
+import { AuthContext } from "../../navigation";
 import * as MediaLibrary from 'expo-media-library';
 
 // create a component
-const CameraCouvert = ({ route, navigation }) => {
-  const { form1 } = route.params;
+const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
   const {screen, setScreen} = useContext(AuthContext);
   const cameraRef = useRef();
   const [startCamera, setStartCamera] = useState(false);
@@ -47,11 +46,15 @@ const CameraCouvert = ({ route, navigation }) => {
         .then((album) => {
             //console.log('Image saved:'+ album);
             setPreviewVisible(false);
-            if (Platform.OS == "android"){
-              navigation.navigate("prop_livre4", {navigation: navigation, form1: form1, couverture: album});
-            }else{
-              navigation.navigate("prop_livre4", {navigation: navigation, form1: form1, couverture: capturedImage});
-            } 
+            if (Platform.OS == 'android') {
+              setPhotoShot(album);
+            } else if (Platform.OS == 'ios') {
+              setPhotoShot(capturedImage);
+            } else {
+              setPhotoShot(album);
+            }
+            setIsCameraActive(false);
+        
         })
         .catch((error) => console.log(error))
       )
@@ -172,7 +175,6 @@ const CameraCouvert = ({ route, navigation }) => {
                 retakePicture={__retakePicture}
                 validPicture={__validPicture}
                 isModalVisible={isModalVisible}
-                navigation={navigation}
               />
             ) : (
 
@@ -231,18 +233,7 @@ const CameraCouvert = ({ route, navigation }) => {
               </View>
           )
     }
-    <TouchableOpacity
-              style={{
-                position: "absolute",
-                right: 5,
-                top: 5,
-                elevation: 50,
-                zIndex: 50,
-              }}
-              onPress={() => navigation.goBack()}
-            >
-              <AntDesign name="close" size={40} color="red" />
-    </TouchableOpacity> 
+
   </View>
   );
 };
@@ -253,4 +244,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CameraCouvert;
+export default CameraOneShot;

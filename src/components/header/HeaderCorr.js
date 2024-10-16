@@ -10,29 +10,19 @@ const HeaderCorr = ({livre, navigation }) => {
   const renderMatieres = (matieres) => {
     let toRender = [], i=0;
     for (i=0; i<matieres.length -1; i++) {
-      toRender[i] = (<Text>{matieres[i].nom} ,</Text>);
+      toRender[i] = (<Text>{matieres[i].nom}, </Text>);
     }
     toRender[i] = (<Text>{matieres[i].nom}</Text>);
     return toRender;
   }
 
-  const renderClassesAndBranches = (classes, branches) => {
-    let toRender = [];
-    for (let i=0; i<classes.length; i++) {
-      let branchesToRender = "";
-      let classe = classes[i];
-      for (let j=0; j<branches.length; j++) {
-        let branche = branches[j];
-        if (branche.classe == classe.id) {
-          branchesToRender = branchesToRender + branche.nom + ', ';
-        }
-      }
-      //delete the last two characters ', '
-      if (branchesToRender.length > 2) {
-        branchesToRender = branchesToRender.slice(0, branchesToRender.length - 2);
-      }
-      toRender[i] = (<Text>{classe.nom} {branchesToRender}</Text>);
+
+  const renderNiveaux = (niveaux) => {
+    let toRender = [], i=0;
+    for (i=0; i<niveaux.length -1; i++) {
+      toRender[i] = (<Text>{niveaux[i].nom}, </Text>);
     }
+    toRender[i] = (<Text>{niveaux[i].nom}</Text>);
     return toRender;
   }
 
@@ -75,9 +65,9 @@ const HeaderCorr = ({livre, navigation }) => {
         <Text numberOfLines={1} style={{...styles.normalTextH, fontWeight: "bold"}}>
           {renderMatieres(livre.matieres)}
         </Text> ) : ''}
-        {livre.classes ? (
-        <Text  numberOfLines={1}>
-          {renderClassesAndBranches(livre.classes, livre.branches)}
+        {livre.niveaux ? (
+        <Text numberOfLines={1} style={{...styles.normalTextH, fontWeight: "bold"}}>
+          {renderNiveaux(livre.niveaux)}
         </Text> ) : ''}
         <View style={{flexDirection: 'row'}}>
           {livre.nbre_chapitres? ( 

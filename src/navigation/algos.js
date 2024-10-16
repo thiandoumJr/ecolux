@@ -313,4 +313,62 @@ export const getUserPays = (pays, indicatif) => {
     }
      
     return userPays;
-  }
+}
+
+export const getLabelName = (labels, key) => {
+    for (let cle in labels) {
+        //console.log(labels[cle]);
+      if(labels[cle].key == key){
+        return labels[cle].name;
+      }
+    }
+
+    return "";
+  };
+  
+
+
+export const deleteAttributeDeeplyFromObject = (obj, attributeToDelete, attributeRecursive) => {
+    if (obj.hasOwnProperty(attributeToDelete)) {
+      delete obj[attributeToDelete];
+    }
+  
+    if (obj.hasOwnProperty(attributeRecursive)) {
+      if (Array.isArray(obj[attributeRecursive])) {
+        for (const child of obj[attributeRecursive]) {
+            deleteAttributeDeeplyFromObject(child, attributeToDelete, attributeRecursive);
+        }
+      }else if(obj[attributeRecursive]){
+        deleteAttributeDeeplyFromObject(obj[attributeRecursive], attributeToDelete, attributeRecursive);
+      }
+    }
+
+    return obj;
+  };
+
+
+  export const deleteListOfAttributeDeeplyFromObject = (obj, listOfAttributeToDelete, attributeRecursive) => {
+    if (listOfAttributeToDelete && listOfAttributeToDelete.length > 0) {
+      for (attributeToDelete of listOfAttributeToDelete) {
+        if (obj.hasOwnProperty(attributeToDelete)) {
+            delete obj[attributeToDelete];
+        }
+      }
+
+      if (obj.hasOwnProperty(attributeRecursive)) {
+        if (Array.isArray(obj[attributeRecursive])) {
+          for (const child of obj[attributeRecursive]) {
+              deleteListOfAttributeDeeplyFromObject(child, listOfAttributeToDelete, attributeRecursive);
+          }
+        }else if(obj[attributeRecursive]){
+          deleteListOfAttributeDeeplyFromObject(obj[attributeRecursive], listOfAttributeToDelete, attributeRecursive);
+        }
+      }
+
+    }
+
+    return obj;
+  };
+  
+
+

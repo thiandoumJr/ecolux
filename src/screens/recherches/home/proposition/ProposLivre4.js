@@ -26,10 +26,10 @@ const ProposLivre4 = ({ route, navigation }) => {
         <View style={styles.container}>
         <View>
           <Text style={styles.header2}>
-            Composition du livre
+            Hierarchisation du livre
           </Text>
           <Text style={styles.texte}>
-          Nous allons maintenant indiquer la composition du livre : Des Parties Aux Chapitres Aux Sous-parties Aux Numéros d'exos. 
+          Nous allons maintenant décrire la hierarchisation du livre : Des Sous-Parties Aux Chapitres Aux autres Sous-parties Aux Numéros d'exos. 
           </Text>
           <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre5", {form1: form1, couverture: couverture})}>
               <Text style={styles.btnText}>

@@ -1,6 +1,6 @@
 import { Platform } from 'react-native' 
 
-export const API_SERVER = "http://192.168.1.4:8000"//"https://ecolux.app"
+export const API_SERVER = "http://192.168.1.3:8000"//"https://ecolux.app"
 //WARNING DO NOT TOUCH! CRITICAL DATA!
 export const APP_VERSION_IN_STORE = {
   'APPLE_STORE': '13-05-2024', 
@@ -18,9 +18,6 @@ export const rankGradedStudent = 2
 export const rankProf = 3
 export const scrCamera = "camera"
 export const successStatus = "Success"
-export const acceptedBook = 1
-export const submittedBook = 0
-export const rejectedBook = -1
 export const treatedDossier = 1
 export const submittedDossier = 0
 export const expoCamera = 1
@@ -57,6 +54,28 @@ export const inspiringCelebrities = [
   {id: 6, name: 'Albert Einstein', lifetime: '1879-1955', achievement: 'Développeur des théories de la relativité restreinte et générale', uri: 'albert-einstein.jpg'}, 
   {id: 7, name: 'Rosalind Franklin', lifetime: '1920-1958', achievement: 'Actrice majeure dans les recherches menant à la compréhension de la structure moléculaire de l\'ADN', uri: 'rosalind-franklin.jpg'}
 ];
+
+
+
+export const LABELS_PARTIES = {
+  AUTRE: {key: -1, name: "Autre"},
+  UNKNOWN: {key: 0, name: "---"},
+  SOUS_PARTIE: {key: 1, name: "Sous-partie"},
+  CHAPITRE: {key: 2, name: "Chapitre"},
+  EXO: {key: 3, name: "Exo"}
+};
+
+
+export const bookStates = {
+  A_TRAITER: 0,
+  ACCEPTE: 1,
+  SUCCESS_EXECUTION: 2,
+  REJETE: -1,
+  PROBLEM_EXECUTION: -2
+};
+
+  
+
   
 
 /* export const stars = [{

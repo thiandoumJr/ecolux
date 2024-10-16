@@ -8,14 +8,19 @@ import {
   View, Modal, ScrollView
 } from "react-native";
 import Checkbox from "expo-checkbox";
-import { blue, gray, lightBlue, maxNumberOfExercise } from "../../../assets/constants";
+import { blue, gray, lightBlue, maxNumberOfExercise, LABELS_PARTIES } from "../../../assets/constants";
+import { getLabelName } from "../../navigation/algos";
 import { Ionicons } from "@expo/vector-icons";
+import Contact from "./Contact";
 
-const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
+const Composition = ({composition, setComposition, sujet, contact, setContact, isLoading, setIsLoading, toLoad, setToLoad, setReadyToSubmit}) => {
     const [activePartie, setActivePartie] = useState(null);
     const [chemin, setChemin] = useState([]);
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
 
+    const [initialActivePartie, setInitialActivePartie] = useState(null);
+    
+    
 
     const goBack = () => {
         setChemin((c) => {
@@ -92,6 +97,9 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                 console.log(c);
                 return {...c};
             });
+
+            setInitialActivePartie({...a});
+
             return {...a};
         });
     }
@@ -120,7 +128,7 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
     }
 
       
-    const renderTitres = (newValue, indexInput, add, remove) => {
+    const renderTitres = (newPickerValue, newValue, indexInput, add, remove) => {
         console.log("==========================");
         console.log(newValue);
         console.log(indexInput);
@@ -128,6 +136,7 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
         setActivePartie((a) => {
             let toRender = [], sousParties = [];
             let i = 0;
+            let valPicker = ((newPickerValue == undefined) && a && a.label) || Number(newPickerValue);
             if(a && (a.sousParties) && (a.sousParties.length > 0) && (a.areTitres)) {
                 for(i = 0; i < a.sousParties.length; i++){
                     console.log("------------------------");
@@ -139,22 +148,32 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                         let currentI = i; 
                         toRender.push(
                             <TextInput style={styles.sectionField} 
-                                onChangeText={(newValue) => {console.log(currentI); console.log("&"); console.log(newValue); renderTitres(newValue, currentI, false, false)}} 
-                                value={newValue} placeholder="titre"
+                                onChangeText={(newValue) => {console.log(currentI); console.log("&"); console.log(newValue); renderTitres(undefined, newValue, currentI, false, false)}} 
+                                value={newValue} placeholder={"titre "+(i+1)}
                             />
                         );
-                        sousParties.push({...(a.sousParties[currentI]), titre: newValue});
+
+                        let obj = {...(a.sousParties[currentI]), titre: newValue};
+                        if((valPicker == LABELS_PARTIES.SOUS_PARTIE.key) || (valPicker == LABELS_PARTIES.CHAPITRE.key) || (valPicker == LABELS_PARTIES.EXO.key)){
+                            obj.category = valPicker;
+                        }
+                        sousParties.push(obj);
                     }else{
                         console.log("noo match");
                         console.log(i);
                         let currentI = i;
                         toRender.push(
                             <TextInput style={styles.sectionField} 
-                                onChangeText={(newValue) => {console.log(currentI); console.log("index"); console.log(i); console.log(indexInput); renderTitres(newValue, currentI, false, false)}} 
-                                value={a.sousParties[currentI].titre} placeholder="titre"
+                                onChangeText={(newValue) => {console.log(currentI); console.log("index"); console.log(i); console.log(indexInput); renderTitres(undefined, newValue, currentI, false, false)}} 
+                                value={a.sousParties[currentI].titre} placeholder={"titre "+(i+1)}
                             />
                         );
-                        sousParties.push({...(a.sousParties[currentI])});
+
+                        let obj = {...(a.sousParties[currentI])};
+                        if((valPicker == LABELS_PARTIES.SOUS_PARTIE.key) || (valPicker == LABELS_PARTIES.CHAPITRE.key) || (valPicker == LABELS_PARTIES.EXO.key)){
+                            obj.category = valPicker;
+                        }
+                        sousParties.push(obj);
                     }
                 }
                 console.log(toRender);
@@ -167,8 +186,8 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                 console.log("@@@@@@@@@@@@@");
                 toRender.push(
                     <TextInput style={styles.sectionField} 
-                        onChangeText={(newValue) => {console.log(i); renderTitres(newValue, i, false, false)}} 
-                        value={''} placeholder="titre" 
+                        onChangeText={(newValue) => {console.log(i); renderTitres(undefined, newValue, i, false, false)}} 
+                        value={''} placeholder={"titre "+(i+1)}
                     />
                 );
                 sousParties.push({titre: ''});
@@ -179,28 +198,53 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                 }
             }
             
-            toRender = (<View style={{ flexDirection: "column", alignItems: 'center', marginVertical: 10 }}>
-                            <Text style={{...styles.normalText, fontWeight: "bold", width: "100%"}}>
-                                {"Renseignez la liste des titres des sous-parties de " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet)}
-                            </Text>
-
-                            {toRender}
-
-                            <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', marginVertical: 10 }}>
-                                <TouchableOpacity onPress={() => renderTitres(newValue=undefined, indexInput=undefined, add=false, remove=true)}>
-                                    <Ionicons name="remove-circle-outline" size={35} color={blue} />
-                                </TouchableOpacity>
-                                <TouchableOpacity onPress={() => renderTitres(newValue=undefined, indexInput=undefined, add=true, remove=false)}>
-                                    <Ionicons name="add-circle-outline" size={35} color={blue} />
-                                </TouchableOpacity>
+            toRender = (<View style={{ flexDirection: "column", alignItems: 'center', marginTop: 10, marginBottom: 30 }}>
+                            <View style={{ flexDirection: "column", alignItems: "flex-start", width: "100%" }}>
+                                <Text style={styles.normalText}>{"Quelle est l'étape qui suit dans la hierarchie pour " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
+                                <Picker style={styles.sectionFieldChoice}
+                                        selectedValue={valPicker || LABELS_PARTIES.UNKNOWN.key}
+                                        onValueChange={(itemValue) => renderTitres(newPickerValue=itemValue, newValue=undefined, indexInput=undefined, add=false, remove=false)}
+                                >
+                                        <Picker.Item label="---" value={LABELS_PARTIES.UNKNOWN.key} />
+                                        <Picker.Item label="Liste de sous-parties" value={LABELS_PARTIES.SOUS_PARTIE.key} />
+                                        <Picker.Item label="Liste de chapitres" value={LABELS_PARTIES.CHAPITRE.key} />
+                                        <Picker.Item label="Liste d'exos" value={LABELS_PARTIES.EXO.key} />
+                                </Picker>
                             </View>
 
-                            <TouchableOpacity style={{...styles.btn, marginVertical: 10}} onPress={() => updateComposition(chemin)}>
-                                <Text style={styles.btnText}>Enregistrer</Text>
-                            </TouchableOpacity>
+
+
+                            {((valPicker == LABELS_PARTIES.SOUS_PARTIE.key) || (valPicker == LABELS_PARTIES.CHAPITRE.key) || (valPicker == LABELS_PARTIES.EXO.key)) &&
+                            <View style={{ flexDirection: "column", alignItems: 'center', width: "100%"}}>
+                                <Text style={{...styles.normalText, fontWeight: "bold", marginTop: 20, alignSelf: "flex-start"}}>
+                                    {"Renseignez leurs titres:"}
+                                </Text>
+
+                                {toRender}
+
+                                <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', marginVertical: 10 }}>
+                                    <TouchableOpacity onPress={() => renderTitres(newPickerValue=undefined, newValue=undefined, indexInput=undefined, add=false, remove=true)}>
+                                        <Ionicons name="remove-circle-outline" size={35} color={blue} />
+                                    </TouchableOpacity>
+                                    <TouchableOpacity onPress={() => renderTitres(newPickerValue=undefined, newValue=undefined, indexInput=undefined, add=true, remove=false)}>
+                                        <Ionicons name="add-circle-outline" size={35} color={blue} />
+                                    </TouchableOpacity>
+                                </View>
+
+                                <TouchableOpacity style={{...styles.btn, marginVertical: 10}} 
+                                onPress={() => updateComposition(chemin)}>
+                                    <Text style={styles.btnText}>Enregistrer</Text>
+                                </TouchableOpacity>
+                            </View>
+                            }
                         </View>); 
         
-            return { ...a, sousParties: sousParties, areTitres: true, areNumeros: false, toRender: toRender };
+            let obj = { ...a, sousParties: sousParties, areTitres: true, areNumeros: false, toRender: toRender, label: valPicker || LABELS_PARTIES.UNKNOWN.key};
+            if (obj.label && ((valPicker == LABELS_PARTIES.SOUS_PARTIE.key) || (valPicker == LABELS_PARTIES.CHAPITRE.key) || (valPicker == LABELS_PARTIES.EXO.key))){
+                obj.children_category = obj.label;
+            }
+
+            return obj;
         });
     };
 
@@ -208,7 +252,7 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
     const removeTitres = () => {
         setActivePartie((a) => {
         
-            return { ...a, sousParties: null, areTitres: false, toRender: null };
+            return { ...a, sousParties: null, areTitres: false, toRender: null, label: null };
         });
     };
 
@@ -218,39 +262,49 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
         setActivePartie((a) => {
             let toRender = [], sousParties = [];
             let form = {
-                label: ((newPickerLabelValue == undefined) && a && a.label) || newPickerLabelValue, 
-                autre: ((newInputLabelValue == undefined) && a && a.autre) || newInputLabelValue,
+                label: ((newPickerLabelValue == undefined) && a && a.label) || Number(newPickerLabelValue) || Number(LABELS_PARTIES.UNKNOWN.key), 
+                autre: ((newInputLabelValue == undefined) && a && a.autre) || newInputLabelValue || "",
                 debut: ((newInputDebutValue == undefined) && a && a.debut) || Number(newInputDebutValue),
                 nombre: ((newInputNombreValue == undefined) && a && a.nombre) || Number(newInputNombreValue)
             };
             
-            if (form && form.label && form.nombre && form.debut && (form.debut < form.nombre) && (form.nombre < maxNumberOfExercise)) {
-                for (let i = 0; i <= form.nombre; i++) {
+            console.log("#################");
+            if (form && (form.label != undefined) && (form.label != LABELS_PARTIES.UNKNOWN.key) && (form.nombre != undefined) && (form.debut != undefined) && (form.debut < form.nombre) && (form.nombre < maxNumberOfExercise)) {
+                console.log("&&&&&&&&&&&&&&&&&&");
+                for (let i = 0; i < form.nombre; i++) {
                   toRender.push(
-                    <Text style={styles.normalText} key={"nom" + (form.debut + i)}>{((form.label.toLowerCase() == "autre") ? form.autre : form.label) + " " + (form.debut + i)}</Text>
+                    <Text style={styles.normalText} key={"nom" + (form.debut + i)}>{((form.label == LABELS_PARTIES.AUTRE.key)?form.autre:getLabelName(LABELS_PARTIES, form.label))+" "+(form.debut + i)}</Text>
                   );
-                  sousParties.push({nom: ((form.label.toLowerCase() == "autre") ? form.autre : form.label) + " " + (form.debut + i), isExo: (form.label.toLowerCase() == "exo" ? true : false)});
+                  
+                  let obj = {nom: ((form.label == LABELS_PARTIES.AUTRE.key)?form.autre:getLabelName(LABELS_PARTIES, form.label))+" "+(form.debut + i)};
+                  if ((form.label != undefined) && ((form.label == LABELS_PARTIES.SOUS_PARTIE.key) || (form.label == LABELS_PARTIES.CHAPITRE.key) || (form.label == LABELS_PARTIES.EXO.key))){
+                    obj.category = form.label;
+                  }
+
+                  sousParties.push(obj);
                 }
             }
+
+            console.log("(((((((((((((((((((((((((");
             
             toRender = (
                 <View style={{ flexDirection: "column", alignItems: 'flex-start', marginVertical: 10 }}>
-                    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", width: "100%", marginVertical: 10 }}>
-                        <View style={{ flexDirection: "column", alignItems: "flex-start", width: "45%" }}>
+                    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", width: "100%", marginVertical: 10 }}>
+                        <View style={{ flexDirection: "column", alignItems: "flex-start", flex: 1, marginRight: 5 }}>
                             <TouchableOpacity onPress={() => Alert.alert('Renseigner un label', 'Le label représente le nom de ce que vous voulez renseigner par leurs numéros. Par exemple Exo ou Chapitre.')}>
-                                <Text style={styles.normalText}>Label ?</Text>
+                                <Text style={styles.normalText} numberOfLines={2}>{"Quelle est l'étape qui suit dans la hierarchie pour " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
                             </TouchableOpacity>
                             <Picker style={styles.sectionFieldChoice}
-                                    selectedValue={(form && form.label) || "---"}
-                                    onValueChange={(itemValue) => renderNumeros(newPickerLabelValue = itemValue, newInputLabelValue = undefined, newInputDebutValue = undefined, newInputNombreValue = undefined)}
+                                    selectedValue={(form && form.label) || LABELS_PARTIES.UNKNOWN.key}
+                                    onValueChange={(itemValue) => renderNumeros(newPickerLabelValue = Number(itemValue), newInputLabelValue = undefined, newInputDebutValue = undefined, newInputNombreValue = undefined)}
                             >
-                                    <Picker.Item label="---" value={"---"} />
-                                    <Picker.Item label="Exo" value={"Exo"} />
-                                    <Picker.Item label="Chapitre" value={"Chapitre"} />
-                                    <Picker.Item label="Autre" value={"Autre"} />
+                                    <Picker.Item label="---" value={LABELS_PARTIES.UNKNOWN.key} />
+                                    <Picker.Item label="Liste d'exos" value={LABELS_PARTIES.EXO.key} />
+                                    <Picker.Item label="Liste de chapitres" value={LABELS_PARTIES.CHAPITRE.key} />
+                                    <Picker.Item label="Autre" value={LABELS_PARTIES.AUTRE.key} />
                             </Picker>
                         </View>
-                        {(form && form.label && (form.label.toLowerCase() == "autre")) &&
+                        {(form && (form.label != undefined) && (form.label == LABELS_PARTIES.AUTRE.key)) &&
                         <View style={{ flexDirection: "column", alignItems: "flex-start", width: "45%" }}>
                             <TouchableOpacity onPress={() => Alert.alert('Autre', 'Renseignez la valeur de Autre.')}>
                                 <Text style={styles.normalText}>Autre ?</Text>
@@ -259,21 +313,22 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                         </View>
                         }
                     </View>
+                    <Text style={{...styles.normalText, fontWeight: "bold", marginTop: 10}}>Infos sur la numérotation</Text>
                     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", width: "100%", marginVertical: 10 }}>
                         <View style={{ flexDirection: "column", alignItems: "flex-start", width: "45%" }}>
-                            <TouchableOpacity onPress={() => Alert.alert('Renseigner un début', 'Le début représente le numéro avec lequel la numérotation des Chapitres ou Exos a débuté dans le livre. Par exemple 1.')}>
+                            <TouchableOpacity onPress={() => Alert.alert('Renseigner un début', 'Le début représente le numéro avec lequel débute la numérotation de ce que vous voulez renseigner. Par exemple 1.')}>
                                 <Text style={styles.normalText}>Début ?</Text>
                             </TouchableOpacity>
-                            <TextInput style={styles.sectionField} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = newValue, newInputNombreValue = undefined)} value={(form && form.debut)} />
+                            <TextInput style={styles.sectionField} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = Number(newValue), newInputNombreValue = undefined)} value={(form && Number(form.debut))} />
                         </View>
                         <View style={{ flexDirection: "column", alignItems: "flex-start", width: "45%" }}>
-                            <TouchableOpacity onPress={() => Alert.alert('Renseigner un nombre', 'Le nombre représente le nombre total des exos ou chapitres que vous renseignez. Par exemple: 10, 24, 60')}>
+                            <TouchableOpacity onPress={() => Alert.alert('Renseigner un nombre', 'Le nombre représente le nombre total de ce que vous voulez renseigner. Par exemple: 10, 24, 60')}>
                                 <Text style={styles.normalText}>Nombre ?</Text>
                             </TouchableOpacity>
-                            <TextInput style={styles.sectionField} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = undefined, newInputNombreValue = newValue)} value={(form && form.nombre)} />
+                            <TextInput style={styles.sectionField} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = undefined, newInputNombreValue = Number(newValue))} value={(form && Number(form.nombre))} />
                         </View>
                     </View>
-                    {toRender && toRender.length>0 &&
+                    {toRender && (toRender.length>0) &&
                     <View style={{ flexDirection: "column", alignItems: 'flex-start', marginVertical: 10, width: "100%" }}>
                         <Text style={{...styles.normalText, fontWeight: "bold", width: "100%"}}>
                             {"Liste générée des éléments de " + ((a && ((a.titre && a.titre.trim()) || (a.nom && a.nom.trim()))) || sujet)}
@@ -288,8 +343,22 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                     }
                 </View>
             ); 
-        
-            return { ...a, sousParties: sousParties, areTitres: false, areNumeros: true, toRender: toRender, ...form };
+
+            console.log(")))))))))))))))))))))))");
+
+            let obj = { ...a, sousParties: sousParties, areTitres: false, areNumeros: true, toRender: toRender, ...form };
+            if (obj.label != undefined){
+                console.log("(((((((((((((((((((((((");
+                if((obj.label == LABELS_PARTIES.AUTRE.key) || (obj.label == LABELS_PARTIES.SOUS_PARTIE.key)){
+                    obj.children_category = LABELS_PARTIES.SOUS_PARTIE.key;
+                }else if ((obj.label == LABELS_PARTIES.CHAPITRE.key) || (obj.label == LABELS_PARTIES.EXO.key)) {
+                    obj.children_category = obj.label;
+                }
+            }
+
+            console.log(")))))))))))))))))))))))");
+
+            return obj;
         });
         
     
@@ -301,27 +370,51 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
     const removeNumeros = () => {
         setActivePartie((a) => {
 
-            return { ...a, sousParties: null, areNumeros: false, toRender: null, label: null, autre: null, debut: 0, nombre: 0 };
+            return {...a, sousParties: null, areNumeros: false, toRender: null, label: null, autre: null, debut: 0, nombre: 0 };
         });
     };
+
+
+    const askConfirmation = () => {
+        Alert.alert('Confirmation', 'Confirmez-vous la soumission de la proposition?', [
+          /*{
+            text: 'Annuler',
+            onPress: () => console.log('Cancel Pressed'),
+            style: 'cancel',
+          },*/
+          {text: 'Oui', onPress: () => {
+            if (!contact) {
+                setIsEditModalVisible(false);
+                setIsLoading(true); setToLoad(<Contact setContact={setContact} setIsLoading={setIsLoading} setReadyToSubmit={setReadyToSubmit}/>);
+            }else{
+                setReadyToSubmit(true);
+            }
+          }},
+          {text: 'Non', onPress: () => {}}
+        ]);
+    }
+
       
   
     return (
       <View style={{ flexDirection: 'column', width: "100%" }}>
         <Text style={styles.header}>
-                Composition {(activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet} 
+            Hierarchisation {(activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet} 
         </Text>
 
-        <Text style={styles.link}>
+        {(chemin && (chemin.length > 0)) &&
+            <Text style={styles.link}>
             {printHistory()}
-        </Text>
+            </Text>
+        }
 
         {activePartie && activePartie.sousParties ?
         
             activePartie.sousParties.map((item, index) => (    
             <TouchableOpacity style={styles.partie} 
                 onPress={() => {
-                    if (item && (!item.isExo)) {
+                    if (item && (!(item.category == LABELS_PARTIES.EXO.key))) {
+                        setInitialActivePartie(item);
                         setActivePartie(item);
                         setChemin((c) => {
                             c.push(index);
@@ -346,7 +439,7 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                 <Ionicons name="add-circle-outline" color={blue} size={30}/>
                 <Text style={styles.btnText}> Ajouter/Modifier</Text>
             </TouchableOpacity>
-            {chemin && chemin.length > 0 ? (
+            {(chemin && chemin.length > 0) ? (
                 <TouchableOpacity style={styles.btn} onPress={() => goBack()}>
                     <Ionicons name="arrow-back-outline" color={blue} size={30}/>
                     <Text style={styles.btnText}> Retour</Text>
@@ -359,12 +452,17 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
             )}
         </View>
 
+        {isLoading && toLoad}
+
         {isEditModalVisible && 
       
             <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
                 <Modal 
                     visible={isEditModalVisible} 
-                    onRequestClose = {() => updateComposition(chemin)}
+                    onRequestClose = {() => {
+                        setIsEditModalVisible(false);
+                        setActivePartie(initialActivePartie);
+                    }}
                     animationType="slide"
                     transparent={true}
                 >
@@ -378,7 +476,10 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                                 {" Éléments dans "}{(chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : 'livre'}
                             </Text>
                             </View>
-                            <TouchableOpacity onPress={() => updateComposition(chemin)}
+                            <TouchableOpacity onPress={() => {
+                                setIsEditModalVisible(false);
+                                setActivePartie(initialActivePartie);
+                            }}
                                 style={{
                                     justifyContent: "center",
                                     alignItems: "center",
@@ -389,23 +490,25 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                         
                         <View style={{ flexDirection: "column"}}>
                             <View style={{flexDirection: "column", alignItems: "flex-start", marginVertical: 10}}>
+                                {(chemin && (chemin.length > 0)) &&
                                 <Text style={styles.link}>
                                     {printHistory()}
-                                </Text>
+                                </Text>}
                                 <Text style={styles.normalText}>
-                                    {"Qu'est-ce qui suit dans la composition ?"} <Text style={{...styles.normalText, fontWeight: "bold"}}>Des titres de sous-parties ou des numéros d'exos?</Text> {"Cochez la case.\n"}
+                                    {"Décrivons ce qui suit dans la"} <Text style={{...styles.normalText, fontWeight: "bold"}}>{" hierarchisation de " + ((chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : 'livre')}</Text> 
+                                    {". Il peut s'agir de sous-parties, de chapitres ou d'exos. Cochez une case en bas pour décrire.\n"}
                                 </Text>
                                 <View style={styles.box}>
                                     <Checkbox key="renseigner-1" value={activePartie && activePartie.areTitres && (!activePartie.areNumeros)} 
                                     onValueChange={(newValue) => {
                                         if (newValue) {
-                                            renderTitres(newValue=undefined, indexInput=undefined, add=true, remove=false);
+                                            renderTitres(newPickerValue=undefined, newValue=undefined, indexInput=undefined, add=true, remove=false);
                                         } else {
                                             removeTitres();
                                         }
                                     }} color={blue} style={{padding: 5}}/>
                                     <Text style={styles.normalText}>
-                                        {" des titres des sous-parties"}
+                                        {" Décrire par titres (plus précise)"}
                                     </Text>
                                 </View>
                                 <View style={styles.box}>
@@ -418,7 +521,7 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
                                         }
                                     }} color={blue} style={{padding: 5}}/>
                                     <Text style={styles.normalText}>
-                                        {" des numéros d'exos"}
+                                        {" Décrire par numéros (plus rapide)"}
                                     </Text>
                                 </View>
                             </View>
@@ -475,7 +578,7 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
     sectionField: {
       width: '100%',
       height: 40,
-      backgroundColor: blue,
+      backgroundColor: lightBlue,
       borderWidth: 1,
       borderColor: 'black',
       fontSize: 18,
@@ -486,7 +589,7 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
     sectionFieldChoice: {
       width: '100%',
       height: 40,
-      backgroundColor: blue,
+      backgroundColor: lightBlue,
       borderWidth: 1,
       borderColor: 'black',
       fontSize: 18,
@@ -597,5 +700,6 @@ const Composition = ({askConfirmation, composition, setComposition, sujet}) => {
       borderWidth: 1,
     },
   });
+
   export default Composition;
   

@@ -1,14 +1,19 @@
-import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import {React, useState} from "react";
 import {
   StyleSheet, Text, TouchableOpacity, ScrollView, View
 } from "react-native";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import Step from "../../../../components/other/Step";
 import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
+import CameraOneShot from "../../../../components/camera/CameraOneShot";
+import { AntDesign, Ionicons } from "@expo/vector-icons";
 
 const ProposLivre3 = ({ route, navigation }) => {
   const { form1 } = route.params;
+
+  const [photoShot, setPhotoShot] = useState(null);
+  const [isCameraActive, setIsCameraActive] = useState(false);
+
   return (
     <View>
         <HeaderPropos1 navigation={navigation} />
@@ -27,7 +32,7 @@ const ProposLivre3 = ({ route, navigation }) => {
           <Text style={styles.texte}>
             Continuons en prenant une photo claire de la page de couverture. 
           </Text>
-          <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("cam_couv", {form1: form1, navigation: navigation})}>
+          <TouchableOpacity style={styles.btn} onPress={() => setIsCameraActive(true)}>
             <View style={{flexDirection: 'row'}}>
               <Ionicons name="camera-outline" color="black" size={25}/>
               <Text style={styles.btnText}>
@@ -38,9 +43,33 @@ const ProposLivre3 = ({ route, navigation }) => {
         </View> 
         </View>
         </ScrollView>
+
+        {isCameraActive ? (
+          <View style={{position: "absolute", flex:1, width: "100%", height: "100%", elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+            <CameraOneShot photoShot={photoShot} setPhotoShot={setPhotoShot} setIsCameraActive={setIsCameraActive}/>
+            
+            <TouchableOpacity
+              style={{
+                position: "absolute",
+                right: 5,
+                top: 5,
+                elevation: 50,
+                zIndex: 50,
+              }}
+              onPress={() => setIsCameraActive(false)}
+            >
+              <AntDesign name="close" size={40} color="red" />
+            </TouchableOpacity> 
+
+          </View>
+        ) : (photoShot && navigation.navigate("prop_livre4", {navigation: navigation, form1: form1, couverture: photoShot}))}
+
+
     </View>
   );
 };
+
+
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'column',

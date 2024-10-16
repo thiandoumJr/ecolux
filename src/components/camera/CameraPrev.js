@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View, StyleSheet
 } from "react-native";
-import { blue } from "../../../../../assets/constants";
+import { blue } from "../../../assets/constants";
 
 const CameraPrev = ({
   photo,

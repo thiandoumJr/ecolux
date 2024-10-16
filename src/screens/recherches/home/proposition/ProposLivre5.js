@@ -1,18 +1,14 @@
 import React, { useEffect, useState, useContext, useRef } from "react";
 import {
-  Pressable,
-  TouchableOpacity,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View, Alert,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
 import { AuthContext } from "../../../../navigation/index";
 import Composition from "../../../../components/other/Composition";
+import { deleteListOfAttributeDeeplyFromObject} from "../../../../navigation/algos";
 import Loading from "../../../../components/loading/loading";
 import * as FileSystem from 'expo-file-system';
 
@@ -20,16 +16,23 @@ const ProposLivre5 = ({ route, navigation }) => {
   const {userData, setUserData, message, setMessage} = useContext(AuthContext);
   const { form1, couverture } = route.params;
   const [composition, setComposition] = useState({});
-
-  const [error, setError] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [contact, setContact] = useState(
+    (userData && userData.user && userData.user.indicatif && userData.user.tel)
+     ? (userData.user.indicatif + userData.user.tel) 
+    : null
+  );
 
   const [isLoading, setIsLoading] = useState(false);
   const [toLoad, setToLoad] = useState(null);
-  const noFormValidationRef = useRef(false);
+  const [readyToSubmit, setReadyToSubmit] = useState(false);
 
   useEffect(() => {
-  }, []);
+    if(readyToSubmit){
+      console.log("Oookaayy");
+      setIsLoading(true);
+      setToLoad(<Loading callback={submitBook} infos={"Proposition en cours de soumission! Veuillez patienter!"}/>);
+    }
+  }, [readyToSubmit]);
 
   
  /* MediaLibrary.getAssetInfoAsync(couverture)
@@ -41,9 +44,10 @@ const ProposLivre5 = ({ route, navigation }) => {
           )
           .catch((error) => console.log(error))
            */
-  /*const submitBook = () => {
-
-    fetch(API_SERVER + "/api/livres/add/", {
+  const submitBook = () => {
+    
+    console.log("//////////////////////////////////////");
+    fetch(API_SERVER + "/api/propositions-livres/add/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -52,16 +56,16 @@ const ProposLivre5 = ({ route, navigation }) => {
       body: JSON.stringify({
           nom: form1.nom,
           nbre_pages: form1.nbPage,
-          nbre_chapitres: noFormValidationRef.current ? Number(formChap.nbChapitre) -1 : formChap.nbChapitre,
+          nbre_chapitres: form1.nbChapitre,
           est_corrige: form1.est_corrige,
-          matiereBrut: form1.selectedMatiere,
-          classeBrut: form1.selectedClasse,
-          branchesBrut: form1.selectedBranches,
-          nbExosByChapitreBrut: noFormValidationRef.current ? [...(formChap.nbExosByChapitre.slice(0, formChap.nbExosByChapitre.length -1))] : formChap.nbExosByChapitre,
-          indicatifPays: userData.user.indicatif
+          niveaux_ids_selected: form1.niveauxIdsSelected,
+          matieres_ids_selected: form1.matieresIdsSelected,
+          phone_number_author: contact,
+          composition: composition && deleteListOfAttributeDeeplyFromObject({sousParties: composition.sousParties, areTitres: (composition.areTitres || false), areNumeros: (composition.areNumeros || false)}, ["toRender", "areTitres", "areNumeros", "label", "autre", "debut", "nombre"], "sousParties")
        }),
     })
     .then((response) => {
+      console.log("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
       if(response.status == 201) {
           return response.json();
       }else{
@@ -70,12 +74,14 @@ const ProposLivre5 = ({ route, navigation }) => {
             {text: 'Ok', onPress: () => {}},
           ]);
           setIsLoading(false);
+          setToLoad(null);
+          setReadyToSubmit(false);
        }
     })
     .then((result) => {
         //console.log(result);
         if (result && result.id) {
-          FileSystem.uploadAsync(API_SERVER + "/api/livres/add/"+ result.id +"/", couverture.uri, {
+          FileSystem.uploadAsync(API_SERVER + "/api/propositions-livres/add/"+ result.id +"/", couverture.uri, {
             fieldName: 'couverture',
             httpMethod: 'PUT',
             uploadType: FileSystem.FileSystemUploadType.MULTIPART,
@@ -90,44 +96,16 @@ const ProposLivre5 = ({ route, navigation }) => {
     })
     .catch((error) => console.log(error));
 
-  }*/
-
-  const randomIntFromInterval = (min, max) => { // min and max included 
-    return Math.floor(Math.random() * (max - min + 1) + min);
   }
 
 
-  const askConfirmation = () => {
-    Alert.alert('Confirmation', 'Confirmez-vous la soumission de la proposition du livre?', [
-      /*{
-        text: 'Annuler',
-        onPress: () => console.log('Cancel Pressed'),
-        style: 'cancel',
-      },*/
-      {text: 'Oui', onPress: () => handlePart5Propos()},
-      {text: 'Non', onPress: () => {}}
-    ]);
-  }
-
-  
-  /*const handlePart5Propos = () => {
-    if(validateFormBeforeSendingIt()){
-      console.log('Correct Form!');
-      setIsLoading(true); setToLoad(<Loading callback={submitBook} infos={"La création du livre prend du temps! Veuillez patienter!"}/>);
-    }else{
-      console.log('Wait! Incorrect Form!');
-    }
-  }*/
 
   return (
     <View>
-        {isLoading && toLoad}
         <HeaderPropos1 navigation={navigation} />
         <ScrollView>
           <View style={styles.container}>
-
-            <Composition askConfirmation={askConfirmation} composition={composition} setComposition={setComposition} sujet={"livre"}/>
-           
+            <Composition composition={composition} setComposition={setComposition} sujet={"livre"} contact={contact} setContact={setContact} isLoading={isLoading} setIsLoading={setIsLoading} toLoad={toLoad} setToLoad={setToLoad} setReadyToSubmit={setReadyToSubmit}/>
           </View>
         </ScrollView>
     </View>
