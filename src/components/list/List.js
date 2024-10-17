@@ -42,17 +42,23 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
 
   
   
-  const renderNiveaux = (niveaux) => {
-    let toRender = [], i=0, id, niveau;
-    if (niveaux && niveaux.length > 0){
-      for (i=0; i<niveaux.length -1; i++) {
-        id = niveaux[i];
+  const renderNiveaux = (niveauxIds) => {
+    let toRender = [], i=0, id, niveau, delta;
+    if (niveauxIds && niveauxIds.length > 0){
+      for (i=0; i<niveauxIds.length -1; i++) {
+        id = niveauxIds[i];
         niveau = getNiveauById(id);
-        toRender[i] = (<Text key={niveau.id}>{niveau.nom}, </Text>);
+        delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
+        if(!isParentSomewhereElse(niveau, delta)){
+          toRender.push(<Text key={niveau.id}>{niveau.nom}, </Text>);
+        }
       }
-      id = niveaux[i];
+      id = niveauxIds[i];
       niveau = getNiveauById(id);
-      toRender[i] = (<Text key={niveau.id}>{niveau.nom}</Text>);
+      delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
+      if(!isParentSomewhereElse(niveau, delta)){
+        toRender.push(<Text key={niveau.id}>{niveau.nom}</Text>);
+      }
     }
     return toRender;
   }
@@ -66,13 +72,31 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
     }
     return null;
   }
+
+
+  const isParentSomewhereElse = (niveau, allNiveaux) => {
+    if(allNiveaux && niveau) {
+      for (let i = 0; i < allNiveaux.length; i++) {
+        let niveauToCheck = allNiveaux[i];
+        while (niveauToCheck) {
+          if (niveauToCheck.id == niveau.id) {
+            return true;
+          }
+          niveauToCheck = niveauToCheck.niveau_parent;
+        }
+      }
+    }
+
+    return false;
+  };
+  
   
 
   const Item = ({ item }) => (
     <Pressable
       onPress={() => {
         if(item.actif){
-          navigation.navigate('chapitre', {idLivre: item.id});
+          navigation.navigate('livre-scene', {idLivre: item.id});
         }else if(item.etat){
           if (item.etat == bookStates.ACCEPTE) {
             Alert.alert('Infos', 'Cette proposition de livre a été validée par Ecolux. Ce livre sera bientôt disponible', [{text: 'OK', onPress: () => {}}]);

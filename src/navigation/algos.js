@@ -369,6 +369,30 @@ export const deleteAttributeDeeplyFromObject = (obj, attributeToDelete, attribut
 
     return obj;
   };
+
+
+  export const printHistory = (partie, chemin) => {
+    let active = partie, val = "", error = false;
+    if(chemin) {
+        for (let i = 0; i < chemin.length; i++) {
+            if (active && active.sousParties && (chemin[i] != undefined) && (active.sousParties.length > chemin[i])){
+                active = active.sousParties[chemin[i]];
+                val = val + (active && ((active.titre && active.titre.trim()) || (active.nom && active.nom.trim()))) + " >> ";
+            }
+            else{
+                error = true;
+                break;
+            }
+        }
+
+        if(!error){
+            return val;
+        }else{
+            return "";
+        }
+    }
+    return "";
+}
   
 
 

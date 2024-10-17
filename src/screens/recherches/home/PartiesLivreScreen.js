@@ -40,7 +40,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
     fetch(API_SERVER + '/api/livres/' + idLivre + '/')
     .then((response) => response.json())
     .then((objectResponse) => {
-      //console.log(objectResponse); 
+      console.log(objectResponse); 
       setLivre(objectResponse);
     })
     .catch((error) => console.log(error))
@@ -78,7 +78,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
       {isLoading ? (
         <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />
       ) : 
-      ((livre && livre.parties && livre.parties.length > 0) ? (
+      ((livre && livre.composition) ? (
           <ScrollView>
             {livre.description && livre.description.trim() &&
             <Text style={{...styles.normalText, padding: 5, marginTop: 10, marginBottom: 20, marginHorizontal: 10, backgroundColor: blue, borderRadius: 10}}>
@@ -90,12 +90,6 @@ const PartiesLivreScreen = ({ route, navigation }) => {
             }
 
             <View style={{ marginVertical: 10, marginHorizontal: 10 }}>
-              {chemin && chemin.length > 0 && (
-                <TouchableOpacity onPress={() => setChemin([...chemin.slice(0, -1)])}>
-                  <Text><Ionicons name='arrow-undo-circle-outline' color='black' size={20}/> Retour</Text>
-                </TouchableOpacity>
-              )}
-
               <Parties
                 partie={livre.composition}
                 chemin={chemin}
@@ -113,9 +107,8 @@ const PartiesLivreScreen = ({ route, navigation }) => {
               </Text>
             </View>
             <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("rechercher")}>
-                <Text style={{...styles.normalText, padding: 5}}>
-                  <Ionicons name='arrow-undo-circle-outline' color='black' size={20}/> Retour
-                </Text>
+                  <Ionicons name='arrow-undo-circle-outline' color={blue} size={20}/> 
+                  <Text style={styles.btnText}> Retour</Text>
             </TouchableOpacity>
             </View>
         ) 
@@ -178,15 +171,20 @@ const styles = StyleSheet.create({
   normalText: {
     fontSize: 18,
     color: 'black'
-  }, 
-  btn: {
-    borderColor: 'gray',
+  },
+  btn:{
     borderRadius: 10,
+    borderColor: 'black',
     borderWidth: 1,
-    color: 'gray',
-    backgroundColor: 'white',
+    backgroundColor: 'black',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 10,
-    marginBottom: 15,
-    width: 120
-  }
+    paddingVertical: 5,
+  },
+   btnText:{
+    fontSize: 18,
+    color: blue
+  },
 });

@@ -1,6 +1,6 @@
 import { Platform } from 'react-native' 
 
-export const API_SERVER = "http://192.168.1.3:8000"//"https://ecolux.app"
+export const API_SERVER = "http://192.168.1.5:8000"//"https://ecolux.app"
 //WARNING DO NOT TOUCH! CRITICAL DATA!
 export const APP_VERSION_IN_STORE = {
   'APPLE_STORE': '13-05-2024', 

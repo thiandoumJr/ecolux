@@ -17,13 +17,61 @@ const HeaderCorr = ({livre, navigation }) => {
   }
 
 
+
   const renderNiveaux = (niveaux) => {
-    let toRender = [], i=0;
-    for (i=0; i<niveaux.length -1; i++) {
-      toRender[i] = (<Text>{niveaux[i].nom}, </Text>);
+    console.log(niveaux);
+    let toRender = [], i=0, niveau, delta;
+    if (niveaux && niveaux.length > 0){
+      for (i=0; i<niveaux.length -1; i++) {
+        niveau = niveaux[i];
+        delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
+        if(!isParentSomewhereElse(niveau, delta)){
+          toRender.push(<Text key={niveau.id}>{niveau.nom}, </Text>);
+        }
+      }
+      niveau = niveaux[i];
+      delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
+      if(!isParentSomewhereElse(niveau, delta)){
+        toRender.push(<Text key={niveau.id}>{niveau.nom}</Text>);
+      }
     }
-    toRender[i] = (<Text>{niveaux[i].nom}</Text>);
     return toRender;
+  }
+  
+
+  const isParentSomewhereElse = (niveau, allNiveaux) => {
+    if(allNiveaux && niveau) {
+      for (let i = 0; i < allNiveaux.length; i++) {
+        let niveauToCheck = allNiveaux[i];
+        while (niveauToCheck) {
+          if (niveauToCheck.id == niveau.id) {
+            return true;
+          }
+          niveauToCheck = niveauToCheck.niveau_parent;
+        }
+      }
+    }
+
+    return false;
+  };
+
+
+  if(!livre){
+    return (
+      <View style={styles.bande}>
+        <TouchableOpacity
+          style={styles.left}
+          // onPress={() =>
+          //   navigation.navigate("chapitre", {
+          //     item: item,
+          //   })
+          // }
+          onPress={() => navigation.goBack()}
+        >
+          <AntDesign name="left" size={40} color="black" />
+        </TouchableOpacity>
+      </View>
+    );
   }
 
 

@@ -1,52 +1,109 @@
-import React from "react";
+import {React, useState, useEffect} from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { printHistory } from "../../navigation/algos";
+import { blue, lightBlue } from "../../../assets/constants";
+import { Ionicons } from "@expo/vector-icons";
 
 const Parties = ({ partie, chemin, setChemin, finalAction }) => {
-    const partieCourante = selectPartieCourante(partie, chemin);
-    
-    const handleBack = () => {
-      setChemin(chemin.slice(0, -1));
-    };
+    const [partieCourante, setPartieCourante] = useState(null);
 
-
-    const handleItemPress = (index) => {
-        const item = partieCourante[index];
-        if (item.sousParties && Array.isArray(item.sousParties) && item.sousParties.length > 0) {
-          setChemin([...chemin, index]);
-        } else {
-          finalAction(item);
-        }
-    };
-      
     const selectPartieCourante = (partie, chemin) => {
+      let error = false;
+
+      if (partie && chemin) {
         for (let i = 0; i < chemin.length; i++) {
-          partie = partie[chemin[i]].sousParties;
+          if (partie && partie.sousParties && (chemin[i] != undefined) && (partie.sousParties.length > chemin[i])) {
+            partie = partie.sousParties[chemin[i]];
+          } else{
+            error = true;
+          }
         }
-        return partie;
+      }else{
+        error = true;
+      }
+        
+      if (error) {
+        return null;
+      }
+
+      return partie;
+    }
+    
+    const goBack = () => {
+      setChemin((c) => {
+        const c1 = c.slice(0, -1);
+        setPartieCourante(selectPartieCourante(partie, c1));
+        return c1;
+      });
     };
+
+
+
+    const handleItemPress = (item, index) => {
+      if(item && item.sousParties && (item.sousParties.length>0)) {
+        setPartieCourante(item);
+        setChemin((c) => {
+          c.push(index);
+          return [...c];
+        });
+      } else {
+          finalAction(partieCourante);
+      }
+    };
+
+
+    useEffect(() => {
+      console.log('okaaay');
+      setPartieCourante(selectPartieCourante(partie, chemin));
+    }, []);
+
+
+    
+    
+    
   
     return (
-      <View style={{ marginTop: 10, width: "100%" }}>
-        {chemin.length > 0 && (
-          <TouchableOpacity onPress={handleBack}>
-            <Text>Retour</Text>
-          </TouchableOpacity>
+      <View style={{ marginTop: 10, marginBottom: 40, width: "100%" }}>
+
+        {(chemin && (chemin.length > 0)) &&
+            <Text style={styles.link}>
+            {printHistory(partie, chemin)}
+            </Text>
+        }
+
+        {(chemin && chemin.length > 0) && (
+                <TouchableOpacity style={styles.btn} onPress={() => goBack()}>
+                    <Ionicons name="arrow-back-outline" color={blue} size={30}/>
+                    <Text style={styles.btnText}> Retour</Text>
+                </TouchableOpacity>
         )}
         
-        {partieCourante.map((item, index) => (
+        {partieCourante && partieCourante.sousParties ? partieCourante.sousParties.map((item, index) => (
           <TouchableOpacity
             key={partie + index}
-            style={{
-              width: "100%",
-              padding: 5,
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-            onPress={() => handleItemPress(index)}
+            style={styles.partie}
+            onPress={() => handleItemPress(item, index)}
           >
             <Text style={styles.normalText}>{item.nom}</Text>
           </TouchableOpacity>
-        ))}
+        )) : 
+          <Text style={{fontSize: 18 }}>
+              Aucun élément à afficher.
+          </Text>
+        }
+
+        {(chemin && chemin.length > 0) && (
+                <TouchableOpacity style={styles.btn} onPress={() => goBack()}>
+                    <Ionicons name="arrow-back-outline" color={blue} size={30}/>
+                    <Text style={styles.btnText}> Retour</Text>
+                </TouchableOpacity>
+        )}
+
+        {(chemin && (chemin.length > 0)) &&
+            <Text style={styles.link}>
+            {printHistory(partie, chemin)}
+            </Text>
+        }
       </View>
     );
 };
@@ -55,10 +112,46 @@ export default Parties;
 
 
 const styles = StyleSheet.create({
+    
     normalText: {
       fontSize: 18,
       color: 'black'
-    }
+    },
+    link: {
+      fontSize: 16,
+      alignSelf: "flex-start",
+      textDecorationLine:  'underline',
+      color: 'blue',
+      paddingLeft: 10,
+      marginVertical: 10
+    }, 
+    partie: {
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      borderRadius: 10,
+      borderColor: 'black',
+      borderWidth: 1,
+      backgroundColor: blue,
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+      marginVertical: 5
+    },
+    btn:{
+      borderRadius: 10,
+      borderColor: 'black',
+      borderWidth: 1,
+      backgroundColor: 'black',
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+    },
+     btnText:{
+      fontSize: 18,
+      color: blue
+    },
   });
   
 

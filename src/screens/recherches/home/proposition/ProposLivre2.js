@@ -26,7 +26,7 @@ const ProposLivre2 = ({ route, navigation }) => {
     myHeaders.append("Authorization", "Token " + userData.token);
     fetch(API_SERVER + "/api/propositions-livres/?matieres=[" + form1.matieresIdsSelected + "]" + 
     "&niveaux=[" + form1.niveauxIdsSelected + "]" + "&nbPage=" + form1.nbPage + "&nbChapitre=" + form1.nbChapitre
-   + "&pays=" + activePays.id, {
+    + "&actif=All" + "&pays=" + activePays.id, {
       headers: myHeaders,
     })
       .then((res) => res.json())

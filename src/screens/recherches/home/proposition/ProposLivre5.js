@@ -17,8 +17,8 @@ const ProposLivre5 = ({ route, navigation }) => {
   const { form1, couverture } = route.params;
   const [composition, setComposition] = useState({});
   const [contact, setContact] = useState(
-    (userData && userData.user && userData.user.indicatif && userData.user.tel)
-     ? (userData.user.indicatif + userData.user.tel) 
+    (userData && userData.user && userData.user.indicatif && userData.user.tel && userData.user.indicatif.trim() && userData.user.tel.trim())
+     ? (userData.user.indicatif.trim() + userData.user.tel.trim()) 
     : null
   );
 
