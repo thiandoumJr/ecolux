@@ -1,7 +1,7 @@
 import {React, useState, useEffect} from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Alert } from "react-native";
 import { printHistory } from "../../navigation/algos";
-import { blue, lightBlue } from "../../../assets/constants";
+import { blue, LABELS_PARTIES, lightBlue } from "../../../assets/constants";
 import { Ionicons } from "@expo/vector-icons";
 
 const Parties = ({ partie, chemin, setChemin, finalAction }) => {
@@ -41,13 +41,20 @@ const Parties = ({ partie, chemin, setChemin, finalAction }) => {
 
     const handleItemPress = (item, index) => {
       if(item && item.sousParties && (item.sousParties.length>0)) {
+        console.log("ééééééééééééééééé");
+        console.log(item.id);
+        console.log(item);
         setPartieCourante(item);
         setChemin((c) => {
           c.push(index);
           return [...c];
         });
-      } else {
-          finalAction(partieCourante);
+      } else if(item && item.id && item.category && (item.category == LABELS_PARTIES.EXO.key)){
+          console.log("###########");
+          console.log(item);
+          finalAction(item);
+      } else{
+        Alert.alert('Solutions inaccessibles', "Les solutions dans cette section sont inaccessibles pour le moment!");
       }
     };
 

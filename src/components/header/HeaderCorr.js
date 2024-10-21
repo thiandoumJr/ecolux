@@ -70,6 +70,12 @@ const HeaderCorr = ({livre, navigation }) => {
         >
           <AntDesign name="left" size={40} color="black" />
         </TouchableOpacity>
+
+        <Image
+            style={styles.imageH}
+            source={require("../../../assets/livre-ouvert.png")}
+            resizeMode="contain"
+          />
       </View>
     );
   }

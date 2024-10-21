@@ -237,6 +237,12 @@ const VisibilityStack = ({navigation}) => {
 
 const Navigation = () => {
   
+  const [celebrities, setCelebrities] = useState({
+    solution: null,
+    pass: null,
+    donation: null,
+    bulletin: null
+  });
   const [appVersion, setAppVersion] = useState(null);
   const [userData, setUserData] = useState({user: null, token: null});
   
@@ -246,8 +252,8 @@ const Navigation = () => {
 
   const [preferredBooks, setPreferredBooks] = useState([]);
   const [screen, setScreen] = useState("");
-  const [votes, setVotes] = useState([]);
-  const [solutions, setSolutions] = useState([]);
+  const [votes, setVotes] = useState(null);
+  const [solutions, setSolutions] = useState(null);
   const [isPassModalVisible, setIsPassModalVisible] = useState(false);
   const [isUpdateAppModalVisible, setIsUpdateAppModalVisible] = useState(false);
   const [pass, setPass] = useState({});
@@ -995,7 +1001,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
 
 
   return (
-    <AuthContext.Provider value={{userData, setUserData, updateUserData, screen, setScreen, solutions, setSolutions, votes, setVotes, pass, setPass, preferredBooks, setPreferredBooks, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage, appVersion, setAppVersion}}>
+    <AuthContext.Provider value={{userData, setUserData, updateUserData, screen, setScreen, solutions, setSolutions, celebrities, setCelebrities, votes, setVotes, pass, setPass, preferredBooks, setPreferredBooks, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage, appVersion, setAppVersion}}>
           <NavigationContainer theme={MyTheme}>
             {(userData && userData.user && userData.token && userData.user.statut)?
             (

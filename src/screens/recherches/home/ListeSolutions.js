@@ -19,32 +19,39 @@ import { API_SERVER, blue, gray, green, seuilGiveHimAChance, maxPropositionParDa
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import StarRating from "../../../components/star/StarRating";
 import { AuthContext } from "../../../navigation/index";
-import { getCustomJMYDateFormat, printClasse } from "../../../navigation/algos";
+import { getCustomJMYDateFormat, printClasse, renderHeaderExo, renderMiniHeaderExo, isHisClassDocumentation } from "../../../navigation/algos";
 import { saveUser } from "../../../navigation/UserData";
-import { estimatedDuration, getUserPays } from "../../../navigation/algos";
+import { estimatedDuration, getUserPays, randomIntFromInterval } from "../../../navigation/algos";
+import Diapo from "../../../components/other/Diapo";
+
+
 
 // create a component
 const ListeSolutions = ({ route, navigation }) => {
-  const { livre, chapitre, numExo } = route.params;
-  const { userData, setUserData, solutions, setSolutions, votes, setVotes, propositionCounter, setPropositionCounter, appVersion, setAppVersion} = useContext(AuthContext);
-  const [exo, setExo] = useState(null);
+  const { livre, epreuve, partie, chemin } = route.params;
+  const { userData, setUserData, solutions, setSolutions, celebrities, setCelebrities, votes, setVotes, propositionCounter, setPropositionCounter, appVersion, setAppVersion} = useContext(AuthContext);
   const [currentUserSolution, setCurrentUserSolution] = useState(null);
+  const [data, setData] = useState(null);
   const [isHere, setIsHere] = useState(false);
   const [isLoading, setIsloading] = useState(true); 
   const [selectedOrderingStrategy, setSelectedOrderingStrategy] = useState(1); 
+  const [activePays, setActivePays] = useState(userData && userData.user && userData.user.pays);
   const [previousPage, setPreviousPage] = useState("");
   const [nextPage, setNextPage] = useState("");
   const [isConfirmationModalVisible, setIsConfirmationModalVisible] = useState(false);
   const [isInfosModalVisible, setIsInfosModalVisible] = useState(false);
   const [isPhotoCouvertureModalVisible, setIsPhotoCouvertureModalVisible] = useState(false);
+  
 
   useEffect(() => {
-    if((!exo) || (!exo.exo)) {
-      requestExoAndSolutions(selectedOrderingStrategy);
+    if(!data) {
+      console.log("ààààààààààààààààààààà");
+      requestSolutions(selectedOrderingStrategy);
     }else{
-      //console.log(solutions);
-      //console.log(votes);
+      console.log(solutions);
+      console.log(votes);
     }
+  
    }, [votes, solutions]
   );
 
@@ -52,13 +59,14 @@ const ListeSolutions = ({ route, navigation }) => {
   const updateOrderingStrategy = (value) => {
     setSelectedOrderingStrategy(value);
     setIsloading(true);
-    requestExoAndSolutions(value);
+    requestSolutions(value);
   }
 
-    
+  
 
-  const requestExoAndSolutions = async (orderingStrategy) => {
-    fetch(API_SERVER + '/api/exos/?chapitre=' + chapitre.id + '&exo=' + numExo + '&orderingStrategy=' + orderingStrategy
+  const requestSolutions = async (orderingStrategy) => {
+    console.log("solutions");
+    fetch(API_SERVER + '/api/solutions/?partie=' + partie.id + '&orderingStrategy=' + orderingStrategy + (livre ? '&fromLivre=True' : (epreuve && '&fromEpreuve=True')) + '&pays=' + activePays.id
     , {
       method: 'GET',
       headers: {
@@ -74,26 +82,47 @@ const ListeSolutions = ({ route, navigation }) => {
         navigation.navigate("logout");
       }
 
-      setExo(objectResponse.results);
-      setSolutions(objectResponse.results.solutions);
-      setCurrentUserSolution(objectResponse.results.currentUserSolution);
-      setNextPage(objectResponse.next);
-      setPreviousPage(objectResponse.previous);
-      setIsloading(false);
+      if (objectResponse && objectResponse.results){
+          console.log("results");
+          console.log(objectResponse.results.solutions);
+          console.log("celebrity");
+          console.log(objectResponse.results.celebrity);
+          setData(objectResponse.results);
+          setSolutions(objectResponse.results.solutions);
+          setCurrentUserSolution(objectResponse.results.currentUserSolution);
+          setNextPage(objectResponse.next);
+          setPreviousPage(objectResponse.previous);
 
-      //update user's data
-      if(saveUser(objectResponse.results.user)){
-        setUserData((u) => {
-          return {...u, user: objectResponse.results.user};
-        });
+
+          if (celebrities) {
+            if (celebrities.solution && celebrities.solution.id) {
+              console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              
+              ; //no action
+            } else {
+              console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              setCelebrities({...celebrities, solution: objectResponse.results.celebrity});
+            }
+          } else {
+            console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+            setCelebrities({solution: objectResponse.results.celebrity});
+          }
+
+          //update user's data
+          if(saveUser(objectResponse.results.user)){
+            setUserData((u) => {
+              return {...u, user: objectResponse.results.user};
+            });
+          }
+
+          //update app version infos, DO NOT TOUCH !!
+          setAppVersion(objectResponse.results.APP_VERSION_IN_STORE);
+
       }
 
-      //update app version infos, DO NOT TOUCH !!
-      setAppVersion(objectResponse.results.APP_VERSION_IN_STORE);
+      setIsloading(false);
 
-
-      
-      if(objectResponse.results && objectResponse.results.solutions) {
+      if(objectResponse && objectResponse.results && objectResponse.results.solutions) {
         return objectResponse.results.solutions
       }else{
         return null;
@@ -119,18 +148,27 @@ const ListeSolutions = ({ route, navigation }) => {
       })
     .then((response) => response.json())
     .then((objectResponse) => {
-      setExo(objectResponse.results);
-      setSolutions(objectResponse.results.solutions);
-      setCurrentUserSolution(objectResponse.results.currentUserSolution); 
-      setNextPage(objectResponse.next);
-      setPreviousPage(objectResponse.previous);
+
+      if (objectResponse && objectResponse.results){
+          console.log("results");
+          console.log(objectResponse.results.solutions);
+          console.log("celebrity");
+          console.log(objectResponse.results.celebrity);
+          setData(objectResponse.results);
+          setSolutions(objectResponse.results.solutions);
+          setCurrentUserSolution(objectResponse.results.currentUserSolution);
+          setNextPage(objectResponse.next);
+          setPreviousPage(objectResponse.previous);
+      }
+
       setIsloading(false);
       
-      if(objectResponse.results && objectResponse.results.solutions) {
+      if(objectResponse && objectResponse.results && objectResponse.results.solutions) {
         return objectResponse.results.solutions
       }else{
         return null;
       }
+      
     })
     .then((solutions) => {
       requestCurrentUserVotes(solutions);
@@ -150,7 +188,7 @@ const ListeSolutions = ({ route, navigation }) => {
         }
       }
 
-      fetch(API_SERVER + '/api/votes/?solutionIds=' + JSON.stringify(solutionIds) + '&userId=' + userData.user.id
+      fetch(API_SERVER + '/api/votes/?solutionIds=' + JSON.stringify(solutionIds) + '&userId=' + userData.user.id + (livre ? '&fromLivre=True' : (epreuve && '&fromEpreuve=True'))
         , {
           method: 'GET',
           headers: {
@@ -177,8 +215,9 @@ const ListeSolutions = ({ route, navigation }) => {
         navigation.navigate("correction", {
           solution: item,
           livre: livre,
-          chapitre: chapitre,
-          exo: exo.exo,
+          epreuve: epreuve,
+          partie: partie,
+          chemin: chemin,
           currentUserSolution: currentUserSolution
         })
       }
@@ -258,10 +297,11 @@ const ListeSolutions = ({ route, navigation }) => {
     return (<Pressable
       onPress={() =>
         navigation.navigate("correction", {
-          livre: livre,
-          chapitre: chapitre,
-          exo: exo.exo,
           solution: item,
+          livre: livre,
+          epreuve: epreuve,
+          partie: partie,
+          chemin: chemin,
           currentUserSolution: currentUserSolution
         })
       }
@@ -342,50 +382,24 @@ const ListeSolutions = ({ route, navigation }) => {
     return <ItemProp item={item} navigation={navigation} />;
   };
 
-  const isHisClassBook = () => {
-    if(livre.branches && (livre.branches.length > 0) && userData.user.eleve && userData.user.eleve.branche && userData.user.eleve.branche.id) {
-        if (livre.branches.find((branche) => branche.id == userData.user.eleve.branche.id)){
-            return true;
-        }
-    }else if (livre.classes && (livre.classes.length > 0) && userData.user.eleve && userData.user.eleve.classe && userData.user.eleve.classe.id){
-        if(livre.classes.find((classe) => classe.id == userData.user.eleve.classe.id)){
-            return true;
-        }
-    }else if(livre.niveaux && (livre.niveaux.length > 0) && userData.user.eleve && userData.user.eleve.niveau && userData.user.eleve.niveau.id){
-        if(livre.niveaux.find((niveau) => niveau.id == userData.user.eleve.niveau.id)){
-            return true;
-        }
-    }
-    return false;
-  }
 
   return (
     <SafeAreaView style={{ flexDirection: 'column', flex: 1 }}>
-      <HeaderCorr livre={livre} navigation={navigation} />
+      {livre &&
+      <HeaderCorr livre={livre} navigation={navigation} />}
+      
       {isLoading ? (
         <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />
-      ) : ((exo && exo.exo) ? (
+      ) : (data ? (
         <ScrollView>
-        <View
-          style={[
-            {
-              flexDirection: "row",
-              alignItems: "center",
-              alignSelf: "center",
-              marginTop: 10,
-            },
-          ]}
-        >
-          <Text style={{ fontSize: 20 }}>Chapitre {chapitre.numero}</Text>
-     
-          <Entypo name="dot-single" size={25} color="black" />
-       
-          <Text style={{ fontSize: 20 }}>Exo {exo.exo.numero}</Text>
-        </View>
-        
 
         {(solutions && solutions.length>0) ? (
+      
           <View>
+            <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10}}>
+              {renderHeaderExo(livre.composition, chemin)}
+            </Text>
+
             <Picker style={styles.fieldChoice}
             selectedValue={selectedOrderingStrategy}
             onValueChange={(itemValue, itemIndex) => updateOrderingStrategy(itemValue)}>
@@ -394,34 +408,92 @@ const ListeSolutions = ({ route, navigation }) => {
               <Picker.Item label="par récence" value={3} key={3}/>
               <Picker.Item label="par réputation" value={4} key={4}/>
             </Picker>
+
             <FlatList 
               data={solutions}
               renderItem={renderProp}
               keyExtractor={(item) => item.id}
               extraData={[currentUserSolution, isHere]}
             />
-          </View>  
-          ) : (
-            <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", alignSelf: "center", marginVertical: 30, marginHorizontal: 5}}>
-                <Image source={require("../../../../assets/solution.png")} style={{width:100, height:100}} resizeMode="contain"/>
-                <Text style={{...styles.normalText, marginTop: 10, marginHorizontal: 20, fontSize: 18}}>
-                  Hey {userData.user.first_name}! On est le {getCustomJMYDateFormat(new Date().getTime())}. À vous de proposer la première solution à l'exo {exo.exo.numero}. Procurez-vous le livre {livre.nom} pour lire l'énoncé.
-                </Text>
-            </View>
-        ) 
-        }
 
-        {(previousPage || nextPage) ? (
-        <View style={styles.pagination}>
-          {previousPage ? (
-          <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(previousPage);}} style={styles.btnPagination}>
-            <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précedent</Text>
-          </TouchableOpacity> ) : <View></View>}
-          {nextPage ? (
-          <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(nextPage);}} style={styles.btnPagination}>
-            <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
-          </TouchableOpacity> ) : <View></View>}
-        </View> ) : ''}  
+            {(previousPage || nextPage) && (
+            <View style={styles.pagination}>
+              {previousPage ? (
+              <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(previousPage);}} style={styles.btnPagination}>
+                <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précedent</Text>
+              </TouchableOpacity> ) : <View></View>}
+              {nextPage ? (
+              <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(nextPage);}} style={styles.btnPagination}>
+                <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
+              </TouchableOpacity> ) : <View></View>}
+            </View> )}  
+
+
+            {(((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
+              data && (data.nbSolutions < data.maxSolutions) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) &&
+                <TouchableOpacity
+                  style={styles.btn}
+                  onPress={() => {
+                        if (isHisClassDocumentation(livre, userData.user)) {
+                            if (propositionCounter < maxPropositionParDay) {
+                              setIsConfirmationModalVisible(true); 
+                            }else{
+                              Alert.alert('Bravo', "Vous avez atteint le max de proposition par jour.", [
+                                {text: 'Ok', onPress: () => {}},
+                              ]);
+                            }
+                        }else{
+                          Alert.alert('Infos', "Des livres de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
+                            {text: 'Ok', onPress: () => {}},
+                          ]);
+                        }
+                  }}
+                >
+                  <Text style={styles.btnText}>Poster ma solution</Text>
+                </TouchableOpacity>
+            }
+
+          </View>  
+          ) : ((((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
+          data && (data.nbSolutions < data.maxSolutions) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) ?
+            <View style={{ flex: 1, color: 'white', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: 10 }}>
+              <Diapo
+                celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
+                beforeCelebrityShow={[["Hello", "Hi", "How"], "Oyé", 
+                {imageSource: require("../../../../assets/solution-etoile.png"), imageStyle:{width: 70, height: 70}
+                , imageResizeMode: "cover", text: "Youp"}
+                ]}
+                afterCelebrityShow={[{imageSource: require("../../../../assets/solution-etoile.png"), imageStyle:{width: 70, height: 70}
+                  , imageResizeMode: "cover", text: "Youp"}]}
+              />
+              
+              <TouchableOpacity
+                  style={styles.btn}
+                  onPress={() => {
+                        if (isHisClassDocumentation(livre, userData.user)) {
+                            if (propositionCounter < maxPropositionParDay) {
+                              setIsConfirmationModalVisible(true); 
+                            }else{
+                              Alert.alert('Bravo', "Vous avez atteint le max de proposition par jour.", [
+                                {text: 'Ok', onPress: () => {}},
+                              ]);
+                            }
+                        }else{
+                          Alert.alert('Infos', "Des livres de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
+                            {text: 'Ok', onPress: () => {}},
+                          ]);
+                        }
+                  }}
+                >
+                  <Text style={styles.btnText}>Poster ma solution</Text>
+              </TouchableOpacity>
+            </View>
+          :   <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10}}>
+                {renderHeaderExo(livre.composition, chemin)}
+              </Text>
+        )}
+
+        
 
 
         {(!isHere) && currentUserSolution && (currentUserSolution.id) && (
@@ -439,55 +511,6 @@ const ListeSolutions = ({ route, navigation }) => {
           </View>
         )}
 
-
-        {(((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
-          (exo.nbSolutions < exo.maxSolutions) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) ?
-          <View style={styles.button}>
-            <TouchableOpacity
-              style={{padding: 5}}
-              onPress={() => {
-                    if (isHisClassBook()) {
-                        if (propositionCounter < maxPropositionParDay) {
-                          setIsConfirmationModalVisible(true); 
-                        }else{
-                          Alert.alert('Bravo', "Vous avez atteint le max de proposition par jour.", [
-                            {text: 'Ok', onPress: () => {}},
-                          ]);
-                        }
-                    }else{
-                      Alert.alert('Infos', "Des livres de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
-                        {text: 'Ok', onPress: () => {}},
-                      ]);
-                    }
-              }}
-            >
-              <View style={{ flexDirection: "row", justifyContent: "center",  padding: 5, paddingRight: 7}}>
-                <View>
-                  <Ionicons name="sunny" color="yellow" size={30} />
-                </View>
-                <View style={{padding: 5}}>
-                  <Text
-                    style={{
-                      fontSize: 17,
-                      textAlign: "center",
-                    }}
-                  >
-                    Poster
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 17,
-                      textAlign: "center",
-                    }}
-                  >
-                    ma solution
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          </View> 
-        : ''
-        }
 
 
         {isConfirmationModalVisible && 
@@ -516,7 +539,7 @@ const ListeSolutions = ({ route, navigation }) => {
                 </View>
                 <View>
                   <Text style={{ marginTop: 10, fontSize: 18,}}>
-                    Vous allez proposer une solution nouvelle pour l’<Text>exo {exo.exo.numero}</Text> du <Text style={{ fontWeight: "bold" }}>chapitre {chapitre.numero}</Text>.
+                    Vous allez proposer une solution nouvelle pour <Text style={{...styles.normalText, fontWeight: "bold"}}>{renderMiniHeaderExo(livre.composition, chemin)}</Text>.
                   </Text>
                   <Text style={{ marginTop: 10, fontSize: 18 }}>
                     Assurez-vous qu’elle soit :
@@ -552,7 +575,7 @@ const ListeSolutions = ({ route, navigation }) => {
                   <TouchableOpacity
                       onPress={() => {
                         setIsConfirmationModalVisible(false);
-                        navigation.navigate("sol1", {livre: livre, chapitre: chapitre, exo: exo.exo})
+                        navigation.navigate("sol1", {livre: livre, partie: partie})
                       }}
                       style={{...styles.btn, backgroundColor: blue}}
                   >
@@ -612,7 +635,7 @@ const ListeSolutions = ({ route, navigation }) => {
                         <Image source={{uri: livre.couverture}} style={{width:120, height:150}} resizeMode="contain"/>
                       </TouchableOpacity>
                       <Text style={{...styles.normalText, marginTop: 10}}>
-                        Procurez-vous le livre {livre.nom} pour lire l'énoncé de l'exo {exo.exo.numero}. 
+                        Procurez-vous le livre {livre.nom} pour lire l'énoncé de {renderMiniHeaderExo(livre.composition, chemin)}. 
                       </Text>
                     </View>
                      
@@ -797,19 +820,20 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
   },
   btn:{
-    height: 40,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 10,
     borderColor: 'black',
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: 'black',
     marginTop: 40,
-    marginBottom: 20,
-    paddingHorizontal: 5
+    marginBottom: 20
   },
    btnText:{
     fontSize: 18,
-    color: 'black'
+    color: blue
   },
   numero: {
     width: 25,

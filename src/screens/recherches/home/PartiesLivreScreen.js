@@ -94,7 +94,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
                 partie={livre.composition}
                 chemin={chemin}
                 setChemin={setChemin}
-                finalAction={(item) => navigation.navigate("solutions", { livre: livre, partie: item})}
+                finalAction={(item) => navigation.navigate("solutions", { livre: livre, epreuve: null, partie: item, chemin: chemin})}
               />
             </View>
           </ScrollView>
@@ -120,7 +120,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
         setIsPreferredBook((i) => !i);
         removeFromPreferredBooks(idLivre);
         }}>
-          <Ionicons name='heart' color={blue} size={40}/>
+          <Ionicons name='heart' color={"black"} size={40}/>
       </TouchableOpacity>
     :
       <TouchableOpacity style={{position: "absolute", bottom: 5, right: 5}} 
@@ -128,7 +128,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
         setIsPreferredBook((i) => !i);
         addInPreferredBooks(idLivre);
         }}>
-          <Ionicons name='heart-outline' color={blue} size={40}/>
+          <Ionicons name='heart-outline' color={"black"} size={40}/>
       </TouchableOpacity>
     }
 

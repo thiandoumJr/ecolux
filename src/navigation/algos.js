@@ -202,17 +202,32 @@ export const printFullSelectedNiveaux = (selectedNiveaux) => {
 
 
 export const printClasse = (user) => {
-    let classe = ""; 
-    if(user.eleve && user.eleve.classe){
-      classe = user.eleve.classe.nom;
+    let val = "";
+    let niveau = null;
+  
+    if (user && user.eleve && user.eleve.niveau) {
+      niveau = user.eleve.niveau;
     }
-    
-    if (user.eleve && user.eleve.branche) {
-        classe = classe + " " + user.eleve.branche.nom;
+  
+    if (niveau && niveau.niveau_parent) {
+      val = val + niveau.niveau_parent.nom + " " + niveau.nom;
+    } else if (niveau) {
+      val = val + niveau.nom;
     }
-    
-    return classe;
-}
+  
+    return val;
+  };
+
+  
+export const isHisClassDocumentation = (documentation, user) => {
+    if(documentation && documentation.niveaux && (documentation.niveaux.length > 0) && user && user.eleve && user.eleve.niveau && user.eleve.niveau.id){
+        if(documentation.niveaux.find((niveau) => niveau.id == user.eleve.niveau.id)){
+            return true;
+        }
+    }
+    return false;
+};
+  
 
 
 export const fullNameUser = (user) => {
@@ -393,6 +408,72 @@ export const deleteAttributeDeeplyFromObject = (obj, attributeToDelete, attribut
     }
     return "";
 }
+
+
+
+export const getSteps = (partie, chemin) => {
+    let steps = [];
+    let active = partie, error = false;
+    if(chemin) {
+        for (let i = 0; i < chemin.length; i++) {
+            if (active && active.sousParties && (chemin[i] != undefined) && (active.sousParties.length > chemin[i])){
+                active = active.sousParties[chemin[i]];
+                steps.push(active && ((active.titre && active.titre.trim()) || (active.nom && active.nom.trim())));
+            }
+            else{
+                error = true;
+                break;
+            }
+        }
+
+        if(!error){
+            return steps;
+        }
+    }
+
+    return null;
+  };
+
+  
+export const renderHeaderExo = (partie, chemin) => {
+    let steps = getSteps(partie, chemin);
+    if(steps){
+        if (steps.length > 3) {
+            return steps[0] + ' >> ... >> ' + steps[steps.length - 2] + ' >> ' + steps[steps.length - 1];
+        } else if(steps.length > 0) {
+
+            let val = steps[0];
+            for(let i=1; i < steps.length; i++){
+                val = val + " >> " + steps[i];
+            }
+
+            return val;
+        }
+
+    }else{
+        return "";
+    }
+    
+  };
+  
+  
+
+  
+export const renderMiniHeaderExo = (partie, chemin) => {
+    let steps = getSteps(partie, chemin);
+    if(steps){
+        if (steps.length > 1) {
+            return steps[steps.length - 1] + ' - ' + steps[steps.length - 2];
+        } else if (steps.length == 1) {
+            return steps[0];
+        } else {
+            return "";
+        }
+    }else{
+        return "";
+    }
+  };
+  
   
 
 
