@@ -94,7 +94,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
                 partie={livre.composition}
                 chemin={chemin}
                 setChemin={setChemin}
-                finalAction={(item) => navigation.navigate("solutions", { livre: livre, epreuve: null, partie: item, chemin: chemin})}
+                finalAction={(item, path) => navigation.navigate("solutions", { livre: livre, epreuve: null, partie: item, chemin: path})}
               />
             </View>
           </ScrollView>
@@ -106,7 +106,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
                 Recherche sans résultat.
               </Text>
             </View>
-            <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("rechercher")}>
+            <TouchableOpacity style={styles.btn} onPress={() => navigation.goBack()}>
                   <Ionicons name='arrow-undo-circle-outline' color={blue} size={20}/> 
                   <Text style={styles.btnText}> Retour</Text>
             </TouchableOpacity>

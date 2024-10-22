@@ -172,7 +172,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     backgroundColor: blue,
     height: 110,
-    marginBottom: 5,
     elevation: 17,
   },
   right: {

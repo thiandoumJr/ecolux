@@ -10,16 +10,14 @@ import {
   TouchableOpacity, Alert,
   View, Text, ScrollView, Platform
 } from "react-native";
-import { API_SERVER, blue, expoCamera } from "../../../../../assets/constants";
-import Loading from "../../../../components/loading/loading";
+import { API_SERVER, blue, expoCamera } from "../../../../assets/constants";
+import Loading from "../../loading/loading";
 import * as MediaLibrary from 'expo-media-library';
-import * as FileSystem from 'expo-file-system';
 
-const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, userData, navigation, setPreviewVisible, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage }) => {
+const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton, titreLoading, consigne, confirmationQuestion, userData, finalAction, isLoadingCamera, setIsLoadingCamera}) => {
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
 
 
   const handleDelete = (id) => {
@@ -34,80 +32,7 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
     }
   };
 
-  const deleteSolution = (idSolution) =>  {
-    fetch(API_SERVER + "/api/solutions/add/"+ idSolution +"/", {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Token " + userData.token
-      }
-    })
-    .then((response) => {
-      console.log(response);
-    })
-    .catch((error) => console.log(error));
-  }
-
-  const submitAlbum = (albums, i, idSolution) =>  {
-    FileSystem.uploadAsync(API_SERVER + "/api/solutions/add/"+ idSolution +"/?numero="+(i+1), albums[i].uri, {
-      fieldName: 'photo',
-      httpMethod: 'PUT',
-      uploadType: FileSystem.FileSystemUploadType.MULTIPART,
-      headers: {"Authorization": "Token " + userData.token}
-    })
-    .then((res) => {
-        //console.log(res);
-        if(res.status == 201) {
-          if(i+1 < albums.length) {
-            submitAlbum(albums, i+1, idSolution);
-          }else{
-            setPropositionCounter(propositionCounter + 1);
-            setStats((s) => {
-              return {...s, nbPosts: s.nbPosts + 1};
-            });
-            Alert.alert('Success', "Votre solution a été soumise avec succés!", [{text: 'Ok', onPress: () => navigation.navigate("chapitre", {livre: livre.id})}]);
-          } 
-        }else{
-          deleteSolution(idSolution);
-          setIsLoading(false);
-        }
-    })
-    .catch((error) => {
-      console.log(error);
-      deleteSolution(idSolution);
-      setIsLoading(false);
-    })
-  }
-
-  const submitSolution = (albums) => {
-
-    fetch(API_SERVER + "/api/solutions/add/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Token " + userData.token
-      },
-      body: JSON.stringify({
-        exoId: exo.id,
-        camera: expoCamera,
-       }),
-    })
-    .then((res) => res.json())
-    .then((result) => {
-        if(result.id != null) {
-          
-          submitAlbum(albums, 0, result.id);
-            
-        }else{
-          //console.log(result);
-          Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
-            {text: 'Ok', onPress: () => {}},
-          ]);
-          setIsLoading(false);
-        }
-    })
-    .catch((error) => {console.log(error); setIsLoading(false);})
-  }
+  
 
   const randomIntFromInterval = (min, max) => { // min and max included 
     return Math.floor(Math.random() * (max - min + 1) + min);
@@ -127,15 +52,15 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
 
         if(albums.length == images.length){
           if (Platform.OS == "android"){
-            submitSolution(albums);
+            finalAction(albums);
           }else{
-            submitSolution(images);
+            finalAction(images);
           }
         }else{
           Alert.alert('Echec', 'Oups, requête non traitée. Veuillez appuyer à nouveau sur le bouton partager.', [
             {text: 'Ok', onPress: () => {}},
           ]);
-          setIsLoading(false);
+          setIsLoadingCamera(false);
         }
     
       }catch (error) {
@@ -143,7 +68,7 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
         Alert.alert('Echec', 'Oups, requête non traitée. Veuillez appuyer à nouveau sur le bouton partager.', [
           {text: 'Ok', onPress: () => {}},
         ]);
-        setIsLoading(false);
+        setIsLoadingCamera(false);
       }
     }
    
@@ -209,8 +134,8 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
   };
 
   const askConfirmation = () => {
-    Alert.alert('Confirmation', 'Confirmez-vous la soumission de la proposition de solution?', [
-      {text: 'Oui', onPress: () => {setIsLoading(true)}},
+    Alert.alert('Confirmation', confirmationQuestion, [
+      {text: 'Oui', onPress: () => {setIsLoadingCamera(true)}},
       {text: 'Non', onPress: () => {}},
     ]);
   }
@@ -227,7 +152,7 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
         zIndex: 1000,
       }}
     >
-      {isLoading && <Loading callback={__savePictures} infos={"Votre solution est entrain d'être uploader! Veuillez patienter!"}/>}
+      {isLoadingCamera && <Loading callback={__savePictures} infos={titreLoading}/>}
         
       <View
         style={{
@@ -238,6 +163,8 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
           width: "100%",
           height: 60,
           top: 0,
+          paddingVertical: 10,
+          paddingHorizontal: 5
         }}
       >
       <Text
@@ -245,9 +172,10 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
           fontSize: 18,
           fontWeight: "bold",
           paddingHorizontal: 10,
+          width: "90%"
         }}
       >
-        Votre solution pour l'exo {exo.numero}:
+        {titreGallery}:
       </Text>
 
       <TouchableOpacity
@@ -260,6 +188,12 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
     </View>
       <ScrollView>
         <View style={{ marginTop: 20, marginBottom: 20, justifyContent: "space-between" }}>
+          {images && images.length> 1 &&
+          <Text style={{ fontSize: 18, paddingHorizontal: 10, marginBottom: 10}}>
+            {consigne}
+          </Text>
+          }
+          
           <FlatList
             data={images}
             numColumns={2}
@@ -283,7 +217,7 @@ const Gallery = ({ images, setImages, setShowGallery, livre, chapitre, exo, user
             onPress={askConfirmation}
           >
             <Ionicons name="share-social" size={35} color="black" />          
-            <Text style={{ fontSize: 18}}>Partager la solution</Text>
+            <Text style={{ fontSize: 18}}>{titreButton}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

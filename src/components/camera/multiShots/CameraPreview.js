@@ -8,7 +8,7 @@ import {
   View
 } from "react-native";
 import Gallery from "./Gallery";
-import { blue } from "../../../../../assets/constants";
+import { blue } from "../../../../assets/constants";
 
 const CameraPreview = ({
   photo,
@@ -19,8 +19,7 @@ const CameraPreview = ({
   setPreviewVisible,
   setShowGallery,
   images,
-  setImages,
-  navigation,
+  setImages
 }) => {
   return (
     <View 

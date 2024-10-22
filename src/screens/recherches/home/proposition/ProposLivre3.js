@@ -5,7 +5,7 @@ import {
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import Step from "../../../../components/other/Step";
 import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
-import CameraOneShot from "../../../../components/camera/CameraOneShot";
+import CameraOneShot from "../../../../components/camera/oneShot/CameraOneShot";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 
 const ProposLivre3 = ({ route, navigation }) => {

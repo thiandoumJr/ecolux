@@ -463,7 +463,7 @@ export const renderMiniHeaderExo = (partie, chemin) => {
     let steps = getSteps(partie, chemin);
     if(steps){
         if (steps.length > 1) {
-            return steps[steps.length - 1] + ' - ' + steps[steps.length - 2];
+            return steps[steps.length - 2] + ' - ' + steps[steps.length - 1];
         } else if (steps.length == 1) {
             return steps[0];
         } else {

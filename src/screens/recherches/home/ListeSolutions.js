@@ -1,5 +1,5 @@
 //import liraries
-import { Entypo, Ionicons } from "@expo/vector-icons";
+import { Entypo, Ionicons, AntDesign } from "@expo/vector-icons";
 import React, { useEffect, useState, useContext } from "react";
 import {
   ActivityIndicator,
@@ -15,21 +15,24 @@ import {
   Platform
 } from "react-native"; 
 import { Picker } from "@react-native-picker/picker";
-import { API_SERVER, blue, gray, green, seuilGiveHimAChance, maxPropositionParDay, lightBlue, pays } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, green, seuilGiveHimAChance, maxPropositionParDay, lightBlue, pays, expoCamera } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import StarRating from "../../../components/star/StarRating";
 import { AuthContext } from "../../../navigation/index";
 import { getCustomJMYDateFormat, printClasse, renderHeaderExo, renderMiniHeaderExo, isHisClassDocumentation } from "../../../navigation/algos";
 import { saveUser } from "../../../navigation/UserData";
-import { estimatedDuration, getUserPays, randomIntFromInterval } from "../../../navigation/algos";
+import { estimatedDuration, getUserPays, randomIntFromInterval, getSteps } from "../../../navigation/algos";
 import Diapo from "../../../components/other/Diapo";
+import CameraMultiShots from "../../../components/camera/multiShots/CameraMultiShots";
+import * as FileSystem from 'expo-file-system';
+
 
 
 
 // create a component
 const ListeSolutions = ({ route, navigation }) => {
   const { livre, epreuve, partie, chemin } = route.params;
-  const { userData, setUserData, solutions, setSolutions, celebrities, setCelebrities, votes, setVotes, propositionCounter, setPropositionCounter, appVersion, setAppVersion} = useContext(AuthContext);
+  const { userData, setUserData, solutions, setSolutions, celebrities, setCelebrities, votes, setVotes, propositionCounter, setPropositionCounter, stats, setStats, appVersion, setAppVersion} = useContext(AuthContext);
   const [currentUserSolution, setCurrentUserSolution] = useState(null);
   const [data, setData] = useState(null);
   const [isHere, setIsHere] = useState(false);
@@ -41,6 +44,12 @@ const ListeSolutions = ({ route, navigation }) => {
   const [isConfirmationModalVisible, setIsConfirmationModalVisible] = useState(false);
   const [isInfosModalVisible, setIsInfosModalVisible] = useState(false);
   const [isPhotoCouvertureModalVisible, setIsPhotoCouvertureModalVisible] = useState(false);
+  const [isLightOn, setIsLightOn] = useState(false);
+
+  const [isLoadingCamera, setIsloadingCamera] = useState(false); 
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
+  const [tabShots, setTabShots] = useState([]);
   
 
   useEffect(() => {
@@ -51,9 +60,103 @@ const ListeSolutions = ({ route, navigation }) => {
       console.log(solutions);
       console.log(votes);
     }
+
+    const intervalId = setInterval(() => {
+      setIsLightOn(prevState => !prevState);
+    }, 2000); // 2000ms = 2 seconds
+
+    // Clean up the interval on component unmount
+    return () => clearInterval(intervalId);
   
    }, [votes, solutions]
   );
+
+
+
+  const deleteSolution = (idSolution) =>  {
+    fetch(API_SERVER + "/api/solutions/add/"+ idSolution +"/", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Token " + userData.token
+      }
+    })
+    .then((response) => {
+      console.log(response);
+    })
+    .catch((error) => console.log(error));
+  }
+
+  const submitAlbum = (albums, i, idSolution) =>  {
+    FileSystem.uploadAsync(API_SERVER + "/api/solutions/add/"+ idSolution +"/?numero="+(i+1), albums[i].uri, {
+      fieldName: 'photo',
+      httpMethod: 'PUT',
+      uploadType: FileSystem.FileSystemUploadType.MULTIPART,
+      headers: {"Authorization": "Token " + userData.token}
+    })
+    .then((res) => {
+        //console.log(res);
+        if(res.status == 201) {
+          if(i+1 < albums.length) {
+            submitAlbum(albums, i+1, idSolution);
+          }else{
+            Alert.alert('Success', "Votre solution a été soumise avec succés!"
+              , [{text: 'Ok', 
+                onPress: () => {
+                  setPropositionCounter(propositionCounter + 1);
+                  setStats((s) => {
+                    return {...s, nbPosts: s.nbPosts + 1};
+                  });
+                  setIsCameraActive(false);
+
+                  setIsloading(true);
+                  setData(null);
+                  setSolutions(null);
+                  setVotes(null);
+                }
+            }]);
+          } 
+        }else{
+          deleteSolution(idSolution);
+          setIsloadingCamera(false);
+        }
+    })
+    .catch((error) => {
+      console.log(error);
+      deleteSolution(idSolution);
+      setIsloadingCamera(false);
+    })
+  }
+
+  const submitSolution = (albums) => {
+
+    fetch(API_SERVER + "/api/solutions/add/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Token " + userData.token
+      },
+      body: JSON.stringify({
+        partieId: partie.id,
+        camera: expoCamera,
+       }),
+    })
+    .then((res) => res.json())
+    .then((result) => {
+        if(result.id != null) {
+          
+          submitAlbum(albums, 0, result.id);
+            
+        }else{
+          //console.log(result);
+          Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
+            {text: 'Ok', onPress: () => {}},
+          ]);
+          setIsloadingCamera(false);
+        }
+    })
+    .catch((error) => {console.log(error); setIsCameraActive(false);})
+  }
 
 
   const updateOrderingStrategy = (value) => {
@@ -396,7 +499,7 @@ const ListeSolutions = ({ route, navigation }) => {
         {(solutions && solutions.length>0) ? (
       
           <View>
-            <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10}}>
+            <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
               {renderHeaderExo(livre.composition, chemin)}
             </Text>
 
@@ -456,19 +559,25 @@ const ListeSolutions = ({ route, navigation }) => {
           </View>  
           ) : ((((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
           data && (data.nbSolutions < data.maxSolutions) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) ?
-            <View style={{ flex: 1, color: 'white', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: 10 }}>
-              <Diapo
+            <View style={{ flex: 1, backgroundColor: 'white', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingTop: 10, marginTop: 0 }}>
+              {/*<Diapo
                 celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
-                beforeCelebrityShow={[["Hello", "Hi", "How"], "Oyé", 
-                {imageSource: require("../../../../assets/solution-etoile.png"), imageStyle:{width: 70, height: 70}
-                , imageResizeMode: "cover", text: "Youp"}
+                beforeCelebrityShow={[[...getSteps(livre.composition, chemin)], "Proposes une solution à l'exo", 
+                
                 ]}
                 afterCelebrityShow={[{imageSource: require("../../../../assets/solution-etoile.png"), imageStyle:{width: 70, height: 70}
                   , imageResizeMode: "cover", text: "Youp"}]}
+              />*/}
+              <Diapo
+                celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
+                beforeCelebrityShow={[[...getSteps(livre.composition, chemin)],  "Proposes une solution à l'exo", "Procures toi le livre pour lire l'énoncé", 
+                
+                ]}
+                afterCelebrityShow={"Se challenger est la clé pour devenir plus fort"}
               />
               
               <TouchableOpacity
-                  style={styles.btn}
+                  style={{...styles.btn, backgroundColor: (isLightOn ? styles.lightOn.backgroundColor : styles.lightOff.backgroundColor)}}
                   onPress={() => {
                         if (isHisClassDocumentation(livre, userData.user)) {
                             if (propositionCounter < maxPropositionParDay) {
@@ -485,10 +594,10 @@ const ListeSolutions = ({ route, navigation }) => {
                         }
                   }}
                 >
-                  <Text style={styles.btnText}>Poster ma solution</Text>
+                  <Text style={{...styles.btnText, color: (isLightOn ? styles.lightOn.color : styles.lightOff.color)}}>Poster ma solution</Text>
               </TouchableOpacity>
             </View>
-          :   <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10}}>
+          :   <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
                 {renderHeaderExo(livre.composition, chemin)}
               </Text>
         )}
@@ -539,53 +648,21 @@ const ListeSolutions = ({ route, navigation }) => {
                 </View>
                 <View>
                   <Text style={{ marginTop: 10, fontSize: 18,}}>
-                    Vous allez proposer une solution nouvelle pour <Text style={{...styles.normalText, fontWeight: "bold"}}>{renderMiniHeaderExo(livre.composition, chemin)}</Text>.
+                    Prenez en photo toutes les parties de votre résolution de <Text style={{...styles.normalText, fontWeight: "bold"}}>{renderMiniHeaderExo(livre.composition, chemin)}</Text>, du début à la fin. 
+                    Veuillez prendre des photos claires et nettes.
                   </Text>
-                  <Text style={{ marginTop: 10, fontSize: 18 }}>
-                    Assurez-vous qu’elle soit :
-                  </Text>
-                  <View style={{ flexDirection: "row"}}>
-                    <View style={styles.numero}>
-                    <Text style={styles.textNumero}>
-                      {"1"}
-                    </Text>
-                    </View>
-                    <Text style={styles.smallBoldText}>{"lisible"}</Text>
-                  </View>
-                  <View style={{ flexDirection: "row"}}>
-                    <View style={styles.numero}>
-                      <Text style={styles.textNumero}>
-                        {"2"}
-                      </Text>
-                    </View>
-                    <Text style={styles.smallBoldText}>{"expliquée"}</Text>
-                    <Text style={styles.smallText}>{" et bien "}</Text>
-                    <Text style={styles.smallBoldText}>{"argumentée"}</Text>
-                  </View>
-                  <View style={{ flexDirection: "row"}}>
-                    <View style={styles.numero}>
-                      <Text style={styles.textNumero}>
-                        {"3"}
-                      </Text>
-                    </View>
-                    <Text style={styles.smallBoldText}>{"complète"}</Text>
-                  </View>
                 </View>
-                <View style={{flexDirection: "row", justifyContent: "space-around"}}>
+                <View style={{flexDirection: "row", justifyContent: "center"}}>
                   <TouchableOpacity
                       onPress={() => {
                         setIsConfirmationModalVisible(false);
-                        navigation.navigate("sol1", {livre: livre, partie: partie})
+                        setIsCameraActive(true);
                       }}
-                      style={{...styles.btn, backgroundColor: blue}}
+                      style={styles.btn}
                   >
+                    <Ionicons name="camera-outline" color={blue} size={25}/>
                     <Text style={styles.btnText}>
-                      Oui, c'est bon
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setIsConfirmationModalVisible(false)} style={{...styles.btn, backgroundColor: gray}}>
-                    <Text style={styles.btnText}>
-                      Non, j'améliore
+                      Prendre en photo
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -595,76 +672,23 @@ const ListeSolutions = ({ route, navigation }) => {
           </View>
         }
 
-      {isInfosModalVisible && 
-      
-      <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
-          <Modal 
-              visible={isInfosModalVisible} 
-              onRequestClose = {() => setIsInfosModalVisible(false)}
-              animationType="slide"
-              transparent={true}
-          >
-              <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
-                <View style={styles.container}>
-                  <ScrollView>
-                  <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                    <View style={{flexDirection: "row", alignItems: "center"}}>
-                      <Ionicons name='help-circle' color='black' size={30} />
-                      <Text style={{fontWeight: "bold", fontSize:20,}}>
-                        {" Aide"}
-                      </Text>
-                    </View>
-                    <TouchableOpacity onPress={() => setIsInfosModalVisible(false)}
-                        style={{
-                              justifyContent: "center",
-                              alignItems: "center",
-                              padding: 10}}>
-                      <Ionicons name='close-outline' color='red' size={40} />
-                    </TouchableOpacity>
-                  </View>
-                  <View style={{minHeight: 350, marginBottom: 50}}>
-      
-                    <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", alignSelf: "center"}}>
-                      <TouchableOpacity onPress={() => {
-                        if (Platform.OS != "ios") {
-                          setTimeout(() => {
-                            setIsPhotoCouvertureModalVisible(true);
-                          }, 100);
-                        }
-                      }}>
-                        <Image source={{uri: livre.couverture}} style={{width:120, height:150}} resizeMode="contain"/>
-                      </TouchableOpacity>
-                      <Text style={{...styles.normalText, marginTop: 10}}>
-                        Procurez-vous le livre {livre.nom} pour lire l'énoncé de {renderMiniHeaderExo(livre.composition, chemin)}. 
-                      </Text>
-                    </View>
-                     
-                  </View>
-                                
-                  </ScrollView>
-                </View>
-              </View>
-          </Modal>
-        </View>
-      }
         <View style={{marginBottom: 100}}></View>
         </ScrollView>
-    ) : ''
-    )}
-
-    {!isLoading &&
-        <View style={{position: "absolute", bottom: 5, flexDirection: "row", justifyContent: "space-between", alignItems: "center", width: "100%", paddingHorizontal: 5}}>
-          <View>
+    ) : 
+        (
+          <View style={{marginTop: 10, flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
+          <View style={styles.panel}>
+            <Text style={{fontSize: 18}}>
+              Recherche sans résultat.
+            </Text>
           </View>
-
-          <TouchableOpacity 
-            onPress={() => {
-              setIsInfosModalVisible(true);
-            }}>
-              <Ionicons name='help-circle' color={blue} size={50}/>
+          <TouchableOpacity style={styles.btn} onPress={() => navigation.goBack()}>
+                <Ionicons name='arrow-undo-circle-outline' color={blue} size={20}/> 
+                <Text style={styles.btnText}> Retour</Text>
           </TouchableOpacity>
-        </View>
-    }
+          </View>
+        ) 
+    )}
 
 
     {isPhotoCouvertureModalVisible &&
@@ -693,6 +717,33 @@ const ListeSolutions = ({ route, navigation }) => {
             </Modal>
         </View>
     }
+
+    {isCameraActive && (
+          <View style={{position: "absolute", flex:1, width: "100%", height: "100%", elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+            <CameraMultiShots tab={tabShots} setTab={setTabShots} showGallery={showGallery} setShowGallery={setShowGallery} 
+            isLoadingCamera={isLoadingCamera} setIsLoadingCamera={setIsloadingCamera} finalAction={submitSolution} 
+            titreGallery={"Votre solution pour " + renderMiniHeaderExo(livre.composition, chemin)}
+            titreLoading={"Votre solution est entrain d'être uploader! Veuillez patienter!"} titreButton={"Partager la solution"}
+            consigne={"Voici les photos de toutes les parties de votre résolution de l'exo. Veuillez vérifier que les photos sont claires, nettes, cadrées et dans le bon ordre avant de partager."}
+            confirmationQuestion={"Confirmez-vous la soumission de la proposition de solution?"}/>
+            
+            {!showGallery && 
+            <TouchableOpacity
+              style={{
+                position: "absolute",
+                right: 5,
+                top: 5,
+                elevation: 50,
+                zIndex: 50,
+              }}
+              onPress={() => setIsCameraActive(false)}
+            >
+              <AntDesign name="close" size={40} color="red" />
+            </TouchableOpacity>
+            }
+
+          </View>
+        )}
     </SafeAreaView>
   );
 };
@@ -833,6 +884,14 @@ const styles = StyleSheet.create({
   },
    btnText:{
     fontSize: 18,
+    color: blue
+  },
+  lightOn: {
+    backgroundColor: blue,
+    color: 'black'
+  },
+  lightOff: {
+    backgroundColor: 'black',
     color: blue
   },
   numero: {

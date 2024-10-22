@@ -2,10 +2,9 @@
 import React, { useEffect, useState, useContext, useRef } from "react";
 
 import {
-  AntDesign,
   Ionicons
 } from "@expo/vector-icons";
-import { Camera, FlashMode } from "expo-camera";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import {
   Alert, Text,
   TouchableOpacity,
@@ -13,18 +12,15 @@ import {
 } from "react-native";
 import CameraPreview from "./CameraPreview";
 import Gallery from "./Gallery";
-import { AuthContext } from "../../../../navigation/index";
-import Loading from "../../../../components/loading/loading";
-import { API_SERVER, blue, scrCamera, compressImageQuality } from "../../../../../assets/constants";
+import { AuthContext } from "../../../navigation/index";
+import Loading from "../../loading/loading";
+import { API_SERVER, blue, scrCamera, compressImageQuality } from "../../../../assets/constants";
 
 
 // create a component
-const CameraComp = ({ route, navigation }) => {
-  const {screen, setScreen, userData, setUserData, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage} = useContext(AuthContext);
-  const {livre, chapitre, exo} = route.params;
+const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGallery, isLoadingCamera, setIsLoadingCamera, titreGallery, titreLoading, titreButton, consigne, confirmationQuestion }) => {
+  const {screen, setScreen, userData, setUserData} = useContext(AuthContext);
   const [startCamera, setStartCamera] = useState(false);
-  const [showGallery, setShowGallery] = useState(false);
-  const [tab, setTab] = useState([]);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [capturedImage, setCapturedImage] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -32,6 +28,10 @@ const CameraComp = ({ route, navigation }) => {
   const [toLoad, setToLoad] = useState(null);
   const [dimCamera, setDimCamera] = useState({flex: 1});
   const cameraRef = useRef();
+  const [permission, requestPermission] = useCameraPermissions();
+  const [flashMode, setFlashMode] = useState("off");
+  const [cameraType, setCameraType] = useState("back");
+  const [torchState, setTorchState] = useState(false);
 
   const __retakePicture = () => {
     setPreviewVisible(false);
@@ -44,15 +44,15 @@ const CameraComp = ({ route, navigation }) => {
     setCapturedImage(null);
   };
 
-  let camera;
 
   const __startCamera = async () => {
-    const { status } = await Camera.requestCameraPermissionsAsync();
+    const { status } = await requestPermission();
+
     if (status === "granted") {
       // start the camera
       setStartCamera(true);
     } else {
-      Alert.alert("Access denied");
+      Alert.alert("Accés camera refusé");
     }
   };
 
@@ -120,19 +120,26 @@ const CameraComp = ({ route, navigation }) => {
       console.log('camera not started!');
     }
   };
-  const [flashMode, setFlashMode] = useState("off");
-  const [cameraType, setCameraType] = useState("back");
+
 
   const __handleFlashMode = () => {
-    if (flashMode === FlashMode.torch) {
-      setFlashMode(FlashMode.off);
-    } else if (flashMode === FlashMode.off) {
-      setFlashMode(FlashMode.torch);
+    if (flashMode == "on") {
+      setFlashMode("off");
+    } else if (flashMode == "off") {
+      setFlashMode("on");
     } else {
-      setFlashMode(FlashMode.auto);
+      setFlashMode("auto");
     }
-    console.log(flashMode);
   };
+
+  const __switchTorch = () => {
+    if (torchState == true) {
+      setTorchState(false);
+    } else if (torchState == false) {
+      setTorchState(true);
+    } 
+  };
+
   const __switchCamera = () => {
     if (cameraType === "back") {
       setCameraType("front");
@@ -140,6 +147,7 @@ const CameraComp = ({ route, navigation }) => {
       setCameraType("back");
     }
   };
+  
   return (
     <View
       style={{
@@ -165,7 +173,6 @@ const CameraComp = ({ route, navigation }) => {
           setShowGallery={setShowGallery}
           images={tab}
           setImages={setTab}
-          navigation={navigation}
         />
       )}
 
@@ -175,17 +182,15 @@ const CameraComp = ({ route, navigation }) => {
           setImages={setTab}
           setShowGallery={setShowGallery}
           setPreviewVisible = {setPreviewVisible}
-          navigation={navigation}
-          livre = {livre}
-          chapitre = {chapitre}
-          exo = {exo}
+          finalAction={finalAction}
+          isLoadingCamera={isLoadingCamera}
+          setIsLoadingCamera={setIsLoadingCamera}
+          titreGallery = {titreGallery}
+          titreLoading={titreLoading}
+          titreButton={titreButton}
+          consigne={consigne}
+          confirmationQuestion={confirmationQuestion}
           userData={userData}
-          propositionCounter={propositionCounter}
-          setPropositionCounter={setPropositionCounter}
-          stats={stats}
-          setStats={setStats}
-          message={message}
-          setMessage={setMessage}
         /> 
      )}
 
@@ -201,19 +206,18 @@ const CameraComp = ({ route, navigation }) => {
         </View>
       }
 
-      <Camera
-        type={cameraType}
-        flashMode={flashMode}
-        style={{...dimCamera}}
-        ref={cameraRef}
-        ratio="4:3"
+      <CameraView
+          facing={cameraType}
+          enableTorch={torchState}
+          style={{...dimCamera}}
+          ref={cameraRef}
+          ratio="4:3"
       >
-
-        
-      </Camera>
+                  
+      </CameraView>
 
       <View style={(dimCamera.height && dimCamera.width ? 
-                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 5, left: 5}
+                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height) - 50) + 10, left: 5}
                       : {position: "absolute", bottom: 90, left: 5}
                     )}>
                 {tab.length != 0 ? (
@@ -232,7 +236,7 @@ const CameraComp = ({ route, navigation }) => {
         </View>
 
         <View style={(dimCamera.height && dimCamera.width ? 
-                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 5, right: 5}
+                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height) - 50) + 10, right: 5}
                       : {position: "absolute", bottom: 90, right: 5}
                     )}>
         {tab.length != 0 ? (
@@ -254,18 +258,18 @@ const CameraComp = ({ route, navigation }) => {
         <View style={{
                   bottom: 0,
                   width: "100%",
-                  height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height)/2) : 75),
+                  height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height) - 50) : 75),
                   backgroundColor: "white",
                   flexDirection: "row",
                   justifyContent: "space-around",
                   alignItems: "center"
                 }}
         >
-          <TouchableOpacity onPress={__handleFlashMode} style={styles.action}>
-            {flashMode === "off" ? (
-            <Ionicons name="flash-off-outline" size={30} color="black" />
+          <TouchableOpacity onPress={__switchTorch} style={styles.action}>
+              {torchState == false ? (
+              <Ionicons name="flash-off-outline" size={30} color="black" />
             ) : (
-            <Ionicons name="flash-outline" size={30} color="black" />
+              <Ionicons name="flash-outline" size={30} color="black" />
             )}
           </TouchableOpacity>
 
@@ -282,18 +286,6 @@ const CameraComp = ({ route, navigation }) => {
         </View>
       </View>
 
-      <TouchableOpacity
-        style={{
-          position: "absolute",
-          right: 5,
-          top: 5,
-          elevation: 50,
-          zIndex: 50,
-        }}
-        onPress={() => navigation.goBack()}
-      >
-        <AntDesign name="close" size={40} color="red" />
-      </TouchableOpacity>
     </View>
   );
 };
@@ -305,6 +297,6 @@ const styles = StyleSheet.create({
 });
 
 
-export default CameraComp;
+export default CameraMultiShots;
 
 

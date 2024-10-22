@@ -11,12 +11,11 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { React, useEffect, useState, createContext, useRef } from "react";
 import { Image, SafeAreaView, View, Text, Modal, TouchableOpacity, StyleSheet, Alert, AppState, Platform } from "react-native";
 import { blue, gray, rankStudent, rankGradedStudent, rankProf, scrCamera, API_SERVER, propositionMaxBail, storageExpirationBail, APP_VERSION_IN_STORE, delayForChecking, paymentType } from "../../assets/constants";
-import CameraComp from "../screens/recherches/home/solution/CameraComp";
 import CameraCompDossier from "../screens/recherches/home/dossier/CameraCompDossier";
 import PartiesLivreScreen from "../screens/recherches/home/PartiesLivreScreen";
 import Corrections from "../screens/recherches/home/Corrections";
 import Dossier1 from '../screens/recherches/home/dossier/Dossier1';
-import Gallery from "../screens/recherches/home/solution/Gallery";
+import Gallery from "../components/camera/multiShots/Gallery";
 import Login from "../screens/user/Login";
 import Logout from "../screens/user/Logout";
 import AccountScreen from "../screens/user/Account";
@@ -29,7 +28,6 @@ import ProposLivre4 from "../screens/recherches/home/proposition/ProposLivre4";
 import ProposLivre5 from "../screens/recherches/home/proposition/ProposLivre5";
 import RetourCorrect from "../screens/recherches/home/RetourCorrect";
 import SearchScreen from "../screens/recherches/home/SearchSreen";
-import Solution1 from "../screens/recherches/home/solution/Solution1";
 import SupportScreen from "../screens/support/index";
 import SignUp1Screen from "../screens/user/signUp/Signup1";
 import SignUp2Screen from "../screens/user/signUp/Signup2";
@@ -38,7 +36,6 @@ import SignUp4Screen from "../screens/user/signUp/Signup4";
 import ForgottenPwd1 from '../screens/user/ForgottenPwd/ForgottenPwd1';
 import ForgottenPwd2 from '../screens/user/ForgottenPwd/ForgottenPwd2';
 import ForgottenPwd3 from '../screens/user/ForgottenPwd/ForgottenPwd3';
-import Photographe from '../components/photographe/Photographe';
 import { getUserData, savePaydunyaToken, getPaydunyaToken, saveUser, getPreferredBooks, getPropositionRate, resetPropositionRate, 
   savePropositionRate, hasExpired, getVoteStats, getPostStats, saveStats, getVueStats,
   getExpoNotificationToken, saveExpoNotificationToken, 
@@ -135,9 +132,6 @@ const LivreStack = ({navigation}) => {
       <Stack.Screen name="correction" component={Corrections} />
       <Stack.Screen name="var_solutions" component={VARScreen} />
       <Stack.Screen name="retour" component={RetourCorrect} />
-      <Stack.Screen name="sol1" component={Solution1} />
-      <Stack.Screen name="photographe" component={Photographe} />
-      <Stack.Screen name="camera" component={CameraComp} />
       <Stack.Screen name="gallery" component={Gallery} />
       <Stack.Screen name="prop_livre1" component={ProposLivre1} />
       <Stack.Screen name="prop_livre2" component={ProposLivre2} />

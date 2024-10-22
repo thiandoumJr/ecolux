@@ -41,7 +41,7 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
             if(index >= (numberOfDiapos.current)){
               index = 0;
             }
-            }, 5000);
+            }, 7000);
 
             return () => clearInterval(interval);
         }
@@ -146,7 +146,7 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
                 } 
                 else {
                     subRender.push(
-                    <Text style={styles.h2}>
+                    <Text style={styles.h3}>
                         {subData}
                     </Text>
                     );
@@ -189,15 +189,6 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
             {flexDirection: 'row', width: widthScreen.current * numberOfDiapos.current}
             , animatedStyle,
             ]}>
-
-            {console.log("Before")}
-            {console.log(toRenderBefore.length)}
-            {console.log(toRenderBefore)}
-            {console.log("After")}
-            {console.log(toRenderAfter.length)}
-            {console.log(toRenderAfter)}
-            {console.log(toRenderCelebrity)}
-            {console.log(celebrity)}
             
             {[...toRenderBefore.map((page, index) => (
               <View key={"before-"+index} style={{
@@ -240,7 +231,8 @@ const styles = StyleSheet.create({
       fontSize: 30,
       fontWeight: "bold",
       fontStyle: "italic",
-      color: "black"
+      color: "black",
+      textAlign: "center"
     },
     photo: {
       width: 150,
@@ -250,23 +242,31 @@ const styles = StyleSheet.create({
     name: {
       fontSize: 18,
       fontWeight: "bold",
-      color: "black"
+      color: "black",
+      textAlign: "center"
     },
     title: {
       fontSize: 18,
-      color: "black"
+      color: "black",
+      textAlign: "center"
     },
     h2: {
       fontSize: 30,
-      color: "black"
+      fontWeight: "bold",
+      color: "black",
+      textAlign: "center"
     },
     h3: {
       fontSize: 26,
-      color: "black"
+      fontWeight: "bold",
+      color: "black",
+      textAlign: "center"
     },
     h4: {
       fontSize: 21,
-      color: "black"
+      fontWeight: "bold",
+      color: "black",
+      textAlign: "center"
     },
     separator: {
       width: 90,

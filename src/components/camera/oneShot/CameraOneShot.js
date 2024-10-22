@@ -5,9 +5,9 @@ import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Alert, Text, TouchableOpacity, View, StyleSheet, Dimensions, Platform } from "react-native";
 import CameraPrev from "./CameraPrev";
-import { scrCamera, compressImageQuality } from "../../../assets/constants";
-import Loading from "../loading/loading";
-import { AuthContext } from "../../navigation";
+import { scrCamera, compressImageQuality } from "../../../../assets/constants";
+import Loading from "../../loading/loading";
+import { AuthContext } from "../../../navigation";
 import * as MediaLibrary from 'expo-media-library';
 
 // create a component

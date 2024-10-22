@@ -45,14 +45,11 @@ const Parties = ({ partie, chemin, setChemin, finalAction }) => {
         console.log(item.id);
         console.log(item);
         setPartieCourante(item);
-        setChemin((c) => {
-          c.push(index);
-          return [...c];
-        });
+        setChemin([...chemin, index]);
       } else if(item && item.id && item.category && (item.category == LABELS_PARTIES.EXO.key)){
           console.log("###########");
           console.log(item);
-          finalAction(item);
+          finalAction(item, [...chemin, index]);
       } else{
         Alert.alert('Solutions inaccessibles', "Les solutions dans cette section sont inaccessibles pour le moment!");
       }
