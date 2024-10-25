@@ -27,12 +27,13 @@ import * as SecureStore from 'expo-secure-store';
 import { AuthContext } from "../../../navigation/index";
 import { useNavigation } from "@react-navigation/native";
 import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence, getViewedPost, checkViewExistence} from "../../../navigation/UserData";
+import { renderHeaderExo, printClasse, renderMiniHeaderExo } from "../../../navigation/algos";
 
 
 // create a component
 const Corrections = ({ route }) => {
   const navigation = useNavigation();
-  const { livre, chapitre, exo, solution, currentUserSolution } = route.params;
+  const { livre, epreuve, partie, chemin, solution, currentUserSolution } = route.params;
   const { userData, setUserData, solutions, setSolutions, votes, setVotes, stats, setStats} = useContext(AuthContext);
   const [photos, setPhotos] = useState([]);
   const [isLoading, setIsloading] = useState(true); 
@@ -91,7 +92,7 @@ const Corrections = ({ route }) => {
   }, [navigation, AppState, votes, solutions]);
 
   const requestPhotosSolution = async () => {
-    fetch(API_SERVER + '/api/photosolution/?solutionId=' + solution.id 
+    fetch(API_SERVER + '/api/photosolution/?solutionId=' + solution.id
     , {
       method: 'GET',
       headers: {
@@ -106,7 +107,8 @@ const Corrections = ({ route }) => {
       setIsloading(false);
     })
     .catch((error) => {
-      navigation.navigate("rechercher");
+      navigation.goBack();
+      //navigation.navigate("rechercher");
       /*
       setIsloading(false); 
       Alert.alert('error', error, [{text: 'Ok', onPress: () => {}}]);
@@ -123,9 +125,7 @@ const Corrections = ({ route }) => {
       },
       body: JSON.stringify({
           vote: vote,
-          exo: exo.numero,
-          chapitre: chapitre.numero,
-          livre: livre.nom
+          partie: partie.id
        }),
     })
     .then((response) => {
@@ -139,7 +139,7 @@ const Corrections = ({ route }) => {
   }
  
   const putVote = (vote) => {
-    fetch(API_SERVER + "/api/votes/", {
+    fetch(API_SERVER + "/api/votes/?", {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -147,6 +147,7 @@ const Corrections = ({ route }) => {
       },
       body: JSON.stringify({
           vote: vote,
+          partie: partie.id
        }),
     })
     .then((response) => {
@@ -219,8 +220,8 @@ const Corrections = ({ route }) => {
   const downloadAllImages = (photos, i) => {
                   let url = photos[i].url;
                   FileSystem.downloadAsync(url, 
-                    FileSystem.documentDirectory + 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length)) 
-                  + '-chap' + chapitre.numero + '-exo' + exo.numero + '-sol' + solution.id  
+                    FileSystem.documentDirectory + (livre && 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length))) 
+                  + '-partie' + (partie && (partie.titre || partie.nom)) + '-sol' + solution.id  
                   + '-ele' + solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length)) 
                   + '-votes' + solution.score 
                   + '-' + (i+1) 
@@ -323,9 +324,9 @@ const Corrections = ({ route }) => {
   const renderSignalButton = (numero) => {
     if ((numero==1) || multipleDe3(numero)){
         return (
-           <TouchableOpacity onPress={() => {setIsSignalModalVisible(true)}}>
+           <TouchableOpacity onPress={() => {setIsSignalModalVisible(true)}} style={{flexDirection: "row", alignItems: "center", alignSelf:"flex-end"}}>
             <Text style={styles.signalButton}>
-              signaler
+              Signaler
             </Text>
            </TouchableOpacity>
         );
@@ -423,9 +424,7 @@ const postAlert = async () => {
         "Authorization": "Token "+ userData.token
     },
     body: JSON.stringify({
-          exo: exo.numero,
-          chapitre: chapitre.numero,
-          livre: livre.nom
+          partie: partie.id
     }),
     })
     .then((response) => {
@@ -443,7 +442,7 @@ const postAlert = async () => {
 }
 
 
-const notififyView = async () => {
+const notifyView = async () => {
   getViewedPost()
   .then((response) => {
       //console.log(response);
@@ -539,7 +538,7 @@ const disableSolution = () =>  {
   })
   .then((response) => {
     if(response.status == 200){
-      Alert.alert('Success', "Votre solution n'est plus accessible au public!", [{text: 'Ok', onPress: () => navigation.navigate('chapitre', {idLivre: livre.id})}]);
+      Alert.alert('Success', "Votre solution n'est plus accessible au public!", [{text: 'Ok', onPress: () => navigation.navigate('livre-scene', {idLivre: livre.id})}]);
     }else if(response.status == 400){
       Alert.alert('Echec', "Oups, requête non traitée!");
     }
@@ -613,7 +612,7 @@ const checkVoteFlag = () => {
           {
             setIsPhotoModalVisible(true);
             setIndexPhoto(item.numero -1);
-            notififyView();
+            notifyView();
           }
         }
       >
@@ -642,15 +641,13 @@ const checkVoteFlag = () => {
       {isLoading ? (
         <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />
       ) : (
-        <ScrollView>
+        <ScrollView style={{backgroundColor: "white"}}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", marginVertical: 10, marginHorizontal: 10}}>
             <View style={{width: 15}}></View>
             <View style={{flexDirection: "column", alignItems: "center"}}>
-              <View style={{flexDirection: "row"}}>
-                <Text style={{ fontSize: 20 }}>Chapitre {chapitre.numero}</Text>
-                <Entypo name="dot-single" size={25} color="black" />
-                <Text style={{ fontSize: 20 }}>Exo {exo.numero}</Text>
-              </View>
+            <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
+              {renderHeaderExo(livre.composition, chemin)}
+            </Text>
 
               {!solution.champion ?
                 <View style={styles.boussole}>
@@ -827,16 +824,22 @@ const checkVoteFlag = () => {
                 : <Text></Text>
               }
           </View>
-          
 
           <FlatList
             data={photos}
             renderItem={render}
             keyExtractor={(item) => item.id}
-            style={{marginBottom: 150}}
+            style={{marginBottom: 10}}
           />
 
+          <Text style={{...styles.normalText, alignSelf: "flex-end", textAlign: "right", marginTop: 10, marginBottom: 150, marginRight: 10, fontWeight: "bold", color: "blue"}}>
+              {"By " + solution.utilisateur.first_name + " " + solution.utilisateur.last_name + "\n" + printClasse(solution.utilisateur)}
+          </Text>
+
+
           {isLoading2 && toLoad}
+
+          
 
           {isVoteAuthorizationModalVisible && 
           
@@ -955,12 +958,12 @@ const checkVoteFlag = () => {
 
                 onSave = {(url) => {
                   FileSystem.downloadAsync(url, 
-                    FileSystem.documentDirectory + 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length)) 
-                  + '-chap' + chapitre.numero + '-exo' + exo.numero + '-sol' + solution.id  
-                  + '-ele' + solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length)) 
-                  + '-votes' + solution.score 
-                  + '-' + photos.find((item) => item.url == url).numero 
-                  + url.substring(url.lastIndexOf('.'))
+                    FileSystem.documentDirectory + (livre && 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length))) 
+                    + '-partie' + (partie && (partie.titre || partie.nom)) + '-sol' + solution.id  
+                    + '-ele' + solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length)) 
+                    + '-votes' + solution.score 
+                    + '-' + photos.find((item) => item.url == url).numero 
+                    + url.substring(url.lastIndexOf('.'))
                   )
                   .then(({uri}) => {
                       MediaLibrary.requestPermissionsAsync(false)

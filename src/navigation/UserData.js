@@ -74,6 +74,28 @@ export const resetStorage = async (data) => {
 }
 
 
+export const resetVisitedExos = async (data) => {
+  try{
+      await SecureStore.setItemAsync('visitedExos', JSON.stringify(data.visitedExos));
+      await SecureStore.setItemAsync('visitedExosStoredSince', new Date().toDateString());
+      return true;
+  }catch(err){
+      console.log("Problem ressetting storage");
+      return false;
+  }
+}
+
+export const getVisitedExos = async() => {
+  try{
+      let visitedExosStoredSince = await SecureStore.getItemAsync('visitedExosStoredSince');
+      let visitedExos = await SecureStore.getItemAsync('visitedExos');
+      return {visitedExos: JSON.parse(visitedExos), visitedExosStoredSince: visitedExosStoredSince};
+  }catch(e){
+      return null;
+  }
+}
+
+
 export const getAlertedPost = async() => {
   try{
       let storedSince = await SecureStore.getItemAsync('storedSince');
@@ -102,6 +124,18 @@ export const checkViewExistence = (views, solutionId) => {
   let found = false;
   for(let i=0; i<views.length; i++){
       if (views[i] == solutionId){
+          found = true;
+          break;
+      }
+  }
+  //console.log("L'existence d'une vue sur la solution "+solutionId+ " est:" + found);
+  return found;
+}
+
+export const checkExistence = (tab, id) => {
+  let found = false;
+  for(let i=0; i<tab.length; i++){
+      if (tab[i] == id){
           found = true;
           break;
       }

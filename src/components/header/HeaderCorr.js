@@ -19,7 +19,7 @@ const HeaderCorr = ({livre, navigation }) => {
 
 
   const renderNiveaux = (niveaux) => {
-    console.log(niveaux);
+    //console.log(niveaux);
     let toRender = [], i=0, niveau, delta;
     if (niveaux && niveaux.length > 0){
       for (i=0; i<niveaux.length -1; i++) {

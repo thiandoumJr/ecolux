@@ -1,6 +1,6 @@
 import { Platform } from 'react-native' 
 
-export const API_SERVER = "http://192.168.1.8:8000"//"https://ecolux.app"
+export const API_SERVER = "http://192.168.1.6:8000"//"https://ecolux.app"
 //WARNING DO NOT TOUCH! CRITICAL DATA!
 export const APP_VERSION_IN_STORE = {
   'APPLE_STORE': '13-05-2024', 
@@ -27,6 +27,7 @@ export const cartonRouge = -1
 export const cartonBlancheL = 0.1
 export const cartonBlancheR = 0.2
 export const storageExpirationBail = 7 //jours
+export const visitedExosExpirationBail = 0 //jours
 export const propositionMaxBail = 1 //jours
 export const maxPropositionParDay = 10 //propositions
 export const seuilGiveHimAChance = -1000 //points

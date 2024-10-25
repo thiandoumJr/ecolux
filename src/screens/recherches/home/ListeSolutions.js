@@ -15,12 +15,12 @@ import {
   Platform
 } from "react-native"; 
 import { Picker } from "@react-native-picker/picker";
-import { API_SERVER, blue, gray, green, seuilGiveHimAChance, maxPropositionParDay, lightBlue, pays, expoCamera } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, green, seuilGiveHimAChance, maxPropositionParDay, lightBlue, pays, expoCamera, visitedExosExpirationBail } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import StarRating from "../../../components/star/StarRating";
 import { AuthContext } from "../../../navigation/index";
 import { getCustomJMYDateFormat, printClasse, renderHeaderExo, renderMiniHeaderExo, isHisClassDocumentation } from "../../../navigation/algos";
-import { saveUser } from "../../../navigation/UserData";
+import { saveUser, hasExpired, checkExistence, resetVisitedExos, getVisitedExos } from "../../../navigation/UserData";
 import { estimatedDuration, getUserPays, randomIntFromInterval, getSteps } from "../../../navigation/algos";
 import Diapo from "../../../components/other/Diapo";
 import CameraMultiShots from "../../../components/camera/multiShots/CameraMultiShots";
@@ -50,15 +50,25 @@ const ListeSolutions = ({ route, navigation }) => {
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [tabShots, setTabShots] = useState([]);
-  
+
+  const [visitsNotified, setVisitsNotified] = useState(false);
+  const [audienceChercheurs, setAudienceChercheurs] = useState(null);
+
 
   useEffect(() => {
     if(!data) {
       console.log("ààààààààààààààààààààà");
       requestSolutions(selectedOrderingStrategy);
     }else{
-      console.log(solutions);
-      console.log(votes);
+      //console.log(solutions);
+      //console.log(votes);
+    }
+
+    if (!visitsNotified) {
+      setTimeout(() => {
+        notifyVisitedExos();
+      }, 1000);
+      setVisitsNotified(true);
     }
 
     const intervalId = setInterval(() => {
@@ -196,6 +206,8 @@ const ListeSolutions = ({ route, navigation }) => {
           setNextPage(objectResponse.next);
           setPreviousPage(objectResponse.previous);
 
+          setAudienceChercheurs(getAudienceChercheursSolutions((objectResponse.results.partie && objectResponse.results.partie.extra_data && objectResponse.results.partie.extra_data.visiteurs) || null, activePays));
+
 
           if (celebrities) {
             if (celebrities.solution && celebrities.solution.id) {
@@ -307,6 +319,101 @@ const ListeSolutions = ({ route, navigation }) => {
       .catch((error) => console.log(error))
     }
   };
+
+
+  const getAudienceChercheursSolutions = (visiteurs, pays) => {
+    if (visiteurs && pays && pays.id) {
+      let visite = visiteurs.find((v) => v.idPays == pays.id);
+      if (visite && visite.nbVisiteurs) {
+        if (visite.nbVisiteurs == 1) {
+          return "1 personne est venue chercher la solution (" + pays.nom + ")";
+        } else if (visite.nbVisiteurs > 1) {
+          return `${visite.nbVisiteurs} personnes sont venues chercher la solution (${pays.nom})`;
+        }
+      }
+
+    }
+    
+    return null;
+  };
+
+
+
+  const notifyVisitedExos  = async () => {
+    getVisitedExos()
+    .then((response) => {
+        console.log(response);
+        if (response && response.visitedExosStoredSince && response.visitedExos && Array.isArray(response.visitedExos)){
+            console.log('Good visits!');
+            if (hasExpired(response.visitedExosStoredSince, visitedExosExpirationBail)) {
+                console.log('expired!');
+                resetVisitedExos({visitedExos: [partie.id]})
+                .then((resp) => {
+                  if (resp == true) {
+                    console.log('Resetted!');
+                    postVisitedExos(response.visitedExos);
+                  }else {
+                    console.log('not resetted!');
+                  }
+                })
+            }else{
+                console.log('not expired!');
+                if (checkExistence(response.visitedExos, partie.id)){
+                    console.log('exists!');
+                }else{
+                    console.log('not exists!');          
+                    response.visitedExos.push(partie.id);
+                    SecureStore.setItemAsync('visitedExos', JSON.stringify(response.visitedExos))
+                    .then(()=> {
+                        console.log('updated!');
+                    })    
+                    .catch((err) => {
+                        console.log('not updated!');
+  
+                        resetVisitedExos({visitedExos: [partie.id]})
+                        .then((resp) => {
+                          if (resp == true) {
+                            console.log('Resetted!');
+                          }else {
+                            console.log('not resetted!');
+                          }
+                        })
+                    });
+                    
+                }
+            }
+        }else{
+          resetVisitedExos({visitedExos: [partie.id]})
+          .then((resp) => {
+            if (resp == true) {
+              console.log('Resetted!');
+            }else {
+              console.log('not resetted!');
+            }
+          })
+        }
+    })
+  }
+  
+  
+  const postVisitedExos = async (visitedExos) => {
+    fetch(API_SERVER + '/api/exos-visited/?ids='+JSON.stringify(visitedExos), {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Token "+ userData.token
+    }
+    })
+    .then((response) => {
+        if (response.status == 201){
+            console.log("Posted visit!");
+        }
+    })
+    .catch((error) => {
+      console.log(error);
+    });
+  }
+
 
 
   const ItemProp = ({ item, navigation }) => {
@@ -533,7 +640,7 @@ const ListeSolutions = ({ route, navigation }) => {
 
 
             {(((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
-              data && (data.nbSolutions < data.maxSolutions) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) &&
+              data && ((data.nbSolutions < data.maxSolutions) || userData.user.eleve.green_card) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) &&
                 <TouchableOpacity
                   style={styles.btn}
                   onPress={() => {
@@ -558,7 +665,7 @@ const ListeSolutions = ({ route, navigation }) => {
 
           </View>  
           ) : ((((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
-          data && (data.nbSolutions < data.maxSolutions) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) ?
+          data && ((data.nbSolutions < data.maxSolutions) || userData.user.eleve.green_card) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) ?
             <View style={{ flex: 1, backgroundColor: 'white', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingTop: 10, marginTop: 0 }}>
               {/*<Diapo
                 celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
@@ -568,9 +675,10 @@ const ListeSolutions = ({ route, navigation }) => {
                 afterCelebrityShow={[{imageSource: require("../../../../assets/solution-etoile.png"), imageStyle:{width: 70, height: 70}
                   , imageResizeMode: "cover", text: "Youp"}]}
               />*/}
+
               <Diapo
                 celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
-                beforeCelebrityShow={[[...getSteps(livre.composition, chemin)],  "Proposes une solution à l'exo", "Procures toi le livre pour lire l'énoncé", 
+                beforeCelebrityShow={[[...getSteps(livre.composition, chemin)], audienceChercheurs , "Proposes une solution à l'exo", "Procures toi le livre pour lire l'énoncé", 
                 
                 ]}
                 afterCelebrityShow={"Se challenger est la clé pour devenir plus fort"}
@@ -723,7 +831,7 @@ const ListeSolutions = ({ route, navigation }) => {
             <CameraMultiShots tab={tabShots} setTab={setTabShots} showGallery={showGallery} setShowGallery={setShowGallery} 
             isLoadingCamera={isLoadingCamera} setIsLoadingCamera={setIsloadingCamera} finalAction={submitSolution} 
             titreGallery={"Votre solution pour " + renderMiniHeaderExo(livre.composition, chemin)}
-            titreLoading={"Votre solution est entrain d'être uploader! Veuillez patienter!"} titreButton={"Partager la solution"}
+            titreLoading={"Votre solution est entrain d'être uploader! Veuillez patienter!"} titreButton={" Partager la solution "}
             consigne={"Voici les photos de toutes les parties de votre résolution de l'exo. Veuillez vérifier que les photos sont claires, nettes, cadrées et dans le bon ordre avant de partager."}
             confirmationQuestion={"Confirmez-vous la soumission de la proposition de solution?"}/>
             
