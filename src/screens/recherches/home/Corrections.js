@@ -28,6 +28,7 @@ import { AuthContext } from "../../../navigation/index";
 import { useNavigation } from "@react-navigation/native";
 import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence, getViewedPost, checkViewExistence} from "../../../navigation/UserData";
 import { renderHeaderExo, printClasse, renderMiniHeaderExo } from "../../../navigation/algos";
+import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 
 
 // create a component
@@ -838,6 +839,10 @@ const checkVoteFlag = () => {
 
 
           {isLoading2 && toLoad}
+
+
+
+          <CallAndBuySomething message={"Appelles pour acheter un livre"} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>
 
           
 

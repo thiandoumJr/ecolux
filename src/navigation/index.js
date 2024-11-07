@@ -38,9 +38,8 @@ import ForgottenPwd2 from '../screens/user/ForgottenPwd/ForgottenPwd2';
 import ForgottenPwd3 from '../screens/user/ForgottenPwd/ForgottenPwd3';
 import { getUserData, savePaydunyaToken, getPaydunyaToken, saveUser, getPreferredBooks, getPropositionRate, resetPropositionRate, 
   savePropositionRate, hasExpired, getVoteStats, getPostStats, saveStats, getVueStats,
-  getExpoNotificationToken, saveExpoNotificationToken, 
-  getLRUpdateVersion,
-  saveLRUpdateVersion} from "./UserData";
+  getExpoNotificationToken, saveExpoNotificationToken, getChallenges,
+  getLRUpdateVersion, saveLRUpdateVersion } from "./UserData";
 import { passValid, eligibleToPayAndPass, diffHoursFromNow } from "./algos";
 import NotKnownUser from "../screens/user/NotKnownUser";
 import CourseScreen from "../screens/profs/course/Course";
@@ -48,11 +47,13 @@ import VisibilityScreen from "../screens/profs/visibility/Visibility";
 import Candidature1Screen from "../screens/profs/candidature/Candidature1";
 import Loading from "../components/loading/loading";
 import VARScreen from '../screens/recherches/home/VARScreen';
-import ShopScreen from '../screens/recherches/home/ShopScreen';
 import InfosComponent from '../components/other/InfosComponent';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import ChallengesScreen from '../screens/epreuves/ChallengesScreen';
+import NouveauChallenge from '../screens/epreuves/NouveauChallenge';
+import ProposEpreuve1 from '../screens/epreuves/proposition/ProposEpreuve1';
 
 
 
@@ -145,6 +146,21 @@ const LivreStack = ({navigation}) => {
   );
 };
 
+
+const ChallengeStack = ({navigation}) => {
+  return (
+    <Stack.Navigator
+      screenOptions={() => ({headerShown: false,})}
+    >
+      <Stack.Screen name="challenge_welcome" component={ChallengesScreen} />
+      <Stack.Screen name="nouveau_challenge" component={NouveauChallenge} />
+      <Stack.Screen name="var_solutions" component={VARScreen} />
+      <Stack.Screen name="prop_epreuve1" component={ProposEpreuve1} />
+      <Stack.Screen name="logout" component={Logout} />
+    </Stack.Navigator>
+  );
+};
+
 const SupportStack = ({navigation}) => {
   return (
     <Stack.Navigator
@@ -160,7 +176,6 @@ const SupportStack = ({navigation}) => {
       })}
     >
       <Stack.Screen name="supportIndex" component={SupportScreen} />
-      <Stack.Screen name="shop" component={ShopScreen} />
       <Stack.Screen name="logout" component={Logout} />
     </Stack.Navigator>
   );
@@ -234,9 +249,11 @@ const Navigation = () => {
   const [celebrities, setCelebrities] = useState({
     solution: null,
     pass: null,
-    donation: null,
+    buy: null,
     bulletin: null
   });
+  const [ecoluxCompany, setEcoluxCompany] = useState(null);
+
   const [appVersion, setAppVersion] = useState(null);
   const [userData, setUserData] = useState({user: null, token: null});
   
@@ -245,6 +262,12 @@ const Navigation = () => {
   };
 
   const [preferredBooks, setPreferredBooks] = useState([]);
+
+  const [challenges, setChallenges] = useState([]);
+  const updateChallenges = (newState) => {
+    setChallenges(newState);
+  };
+
   const [screen, setScreen] = useState("");
   const [votes, setVotes] = useState(null);
   const [solutions, setSolutions] = useState(null);
@@ -292,6 +315,22 @@ const Navigation = () => {
     .then((objectResponse) => {
       //console.log(objectResponse);
       setPass({...objectResponse});
+
+      if (objectResponse && objectResponse.results) {
+        if (celebrities) {
+          if (celebrities.pass && celebrities.pass.id) {
+            console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
+            
+            ; //no action
+          } else {
+            console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+            setCelebrities({...celebrities, pass: objectResponse.results.celebrity});
+          }
+        } else {
+          console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+          setCelebrities({pass: objectResponse.results.celebrity});
+        }
+      }
        
       //Existe-il une demande de mise à jour prioritaire?
       if (objectResponse.APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.FORCE_UPDATE &&
@@ -713,6 +752,15 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
     .catch((error) => console.log(error));
 
 
+    getChallenges()
+    .then((response) => {
+      if (response.challenges && response.challenges.onGoing && response.challenges.onGoing.id) {
+          setChallenges(response.challenges);
+      }
+    })
+    .catch((error)=> console.log(error));
+
+
     //console.log("first check max proposition");
     checkMaxProposition();
 
@@ -995,7 +1043,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
 
 
   return (
-    <AuthContext.Provider value={{userData, setUserData, updateUserData, screen, setScreen, solutions, setSolutions, celebrities, setCelebrities, votes, setVotes, pass, setPass, preferredBooks, setPreferredBooks, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage, appVersion, setAppVersion}}>
+    <AuthContext.Provider value={{userData, setUserData, updateUserData, screen, setScreen, solutions, setSolutions, celebrities, setCelebrities, ecoluxCompany, setEcoluxCompany, votes, setVotes, pass, setPass, preferredBooks, setPreferredBooks, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage, appVersion, setAppVersion, challenges, setChallenges}}>
           <NavigationContainer theme={MyTheme}>
             {(userData && userData.user && userData.token && userData.user.statut)?
             (
@@ -1017,6 +1065,8 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                         let iconName;
                         if (route.name == "livre") {
                           iconName = focused ? "book" : "book-outline";
+                        } else if (route.name == "challenge") {
+                          iconName = focused ? "document-text" : "document-text-outline";
                         } else if (route.name == "support") {
                           iconName = focused ? "heart" : "heart-outline";
                         } else if (route.name == "user") {
@@ -1040,6 +1090,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
               }>
                 <Tab.Screen name="user" component={UserStack} />
                 <Tab.Screen name="livre" component={LivreStack} />
+                <Tab.Screen name="challenge" component={ChallengeStack} />
                 <Tab.Screen name="support" component={SupportStack} />
               </Tab.Navigator>
               ) : 
@@ -1124,6 +1175,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                         {" Votre Pass Annuel"}
                       </Text>
                     </View>
+              
                   
                     <Text style={{marginTop:10, fontSize:18}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
@@ -1159,18 +1211,29 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
               <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
                 <Modal 
                   visible={isUpdateAppModalVisible} 
-                  onRequestClose = {() => console.log("Update My Friend!")}
+                  onRequestClose = {() => setIsUpdateAppModalVisible(false)}
                   animationType="slide"
                   transparent={true}
                 >
                 <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
                   <View style={styles.container}>
+      
                     <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5}}>
-                      <Text style={{fontSize:20, fontWeight: "bold",}}>
+                      <View style={{flexDirection: "row", alignItems: "center"}}>
                         {(Platform.OS == 'android') && <Ionicons name='logo-google-playstore' color='green' size={30} />}
                         {(Platform.OS == 'ios') && <Ionicons name='logo-apple-appstore' color='green' size={30} />}
-                        {" Une nouvelle mise à jour"}
-                      </Text>
+                        <Text style={{fontSize:20, fontWeight: "bold",}}>
+                          {" Une nouvelle mise à jour"}
+                        </Text>
+                      </View>
+                      
+                      <TouchableOpacity onPress={() => setIsUpdateAppModalVisible(false)}
+                          style={{
+                                        justifyContent: "center",
+                                        alignItems: "center",
+                                        padding: 10}}>
+                          <Ionicons name='close-outline' color='red' size={40} />
+                      </TouchableOpacity>
                     </View>
                   
                     <Text style={{marginTop:10, fontSize:18}}>

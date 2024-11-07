@@ -25,12 +25,12 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
         }else{
             let index = 1;
             const interval = setInterval(() => {
-            /*console.log('width screen:');
+            console.log('width screen:');
             console.log(widthScreen.current);
             console.log('number of diapo:');
             console.log(numberOfDiapos.current);
             console.log('index:');
-            console.log(index);*/
+            console.log(index);
             translateX.value = withTiming(parseInt(((numberOfDiapos.current * widthScreen.current) / 2) - (widthScreen.current / 2) - (index * widthScreen.current)) 
             , {
                 duration: 500,
@@ -55,6 +55,7 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
 
   
     const constructDiapo = () => {
+      console.log(celebrity);
       let before = constructAsideRendering(beforeCelebrityShow);
       let after = constructAsideRendering(afterCelebrityShow);
       let celeb = constructCelebrityRendering();
@@ -140,7 +141,7 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
                   subRender.push(
                       <View style={styles.pageContent}>
                           <Image source={subData.imageSource} style={subData.imageStyle} resizeMode={subData.imageResizeMode}/>
-                          <Text style={styles.h4}>{subData.text}</Text>
+                          <Text style={styles.h3}>{subData.text}</Text>
                       </View>
                   );
                 } 

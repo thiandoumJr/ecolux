@@ -191,12 +191,37 @@ export const getPreferredBooks = async () => {
 };
 
 
+
 export const savePreferredBooks = async (books) => {
   try{
     await SecureStore.setItemAsync('books', JSON.stringify(books));
     return true;
   }catch(err){
       console.log("Problem resetting books!");
+      return false;
+  }
+}
+
+
+export const getChallenges = async () => {
+  try{
+    let challenges = await SecureStore.getItemAsync('challenges');
+
+    return {challenges: JSON.parse(challenges)};
+  }catch(e){
+
+    return null;
+  
+  }
+};
+
+
+export const saveChallenges = async (challenges) => {
+  try{
+    await SecureStore.setItemAsync('challenges', JSON.stringify(challenges));
+    return true;
+  }catch(err){
+      console.log("Problem resetting challenges!");
       return false;
   }
 }

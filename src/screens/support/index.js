@@ -9,10 +9,11 @@ import { savePaydunyaToken, saveUser } from "../../navigation/UserData";
 import {passValid, getSupportSince, getCustomJMYDateFormat} from "../../navigation/algos";
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
+import Diapo from "../../components/other/Diapo";
 
 /* <> </> */
 const SupportScreen = ({navigation}) => {
-    const { userData, setUserData, pass, setPass, appVersion, setAppVersion} = useContext(AuthContext);
+    const { userData, setUserData, pass, setPass, appVersion, setAppVersion, celebrities, setCelebrities} = useContext(AuthContext);
     const [isPassModalVisible, setIsPassModalVisible] = useState(false);
     const [isLoading2, setIsLoading2] = useState(false);
     const [toLoad, setToLoad] = useState();
@@ -115,7 +116,7 @@ const SupportScreen = ({navigation}) => {
         //console.log(pass);
         if(pass && pass.user && (pass.user.passPaid) && (passValid(pass.user.passTo))){
             Alert.alert('Supporter', ((userData.user && userData.user.first_name)? userData.user.first_name + ', \n': '') +  
-            'Vous supportez Ecolux !', [{text: 'Ok', onPress: () => {}}]);
+            'Vous êtes supporter de Ecolux !', [{text: 'Ok', onPress: () => {}}]);
         }else{
             setIsPassModalVisible(true);
         }
@@ -229,7 +230,7 @@ const SupportScreen = ({navigation}) => {
                 <ScrollView>
                     <TouchableOpacity style={styles.item} onPress={()=>{setToLoad(<Loading callback={() => getStoresLink()}/>); setIsLoading2(true);}}>
                         <Ionicons name="share-social" color="black" size={35} style={styles.contentItemLeft}/>
-                        <Text style={styles.text}> Partager l'app avec mes amis </Text>
+                        <Text style={styles.text}> Envoyer l'app à ? </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>
                     {
@@ -241,11 +242,6 @@ const SupportScreen = ({navigation}) => {
                     </TouchableOpacity>) : ''
                     } 
                     
-                    <TouchableOpacity style={styles.item} onPress={() => navigation.navigate("shop")}>
-                        <Ionicons name="hand-left-outline" color="black" size={35} style={styles.contentItemLeft}/>
-                        <Text style={styles.text}> Commander un produit </Text>
-                        <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
-                    </TouchableOpacity>
                     
                     {
                     (((Platform.OS == 'android') && appVersion && APP_VERSION_IN_STORE && appVersion.GOOGLE_PLAY_STORE && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE && appVersion.GOOGLE_PLAY_STORE.trim() && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim() && (appVersion.GOOGLE_PLAY_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim().toLowerCase()))) ?
@@ -307,32 +303,15 @@ const SupportScreen = ({navigation}) => {
                             </TouchableOpacity>
                         </View>
                 
-                        <View style={{ flexDirection: "column"}}>
-                            <Text style={styles.normalText}>
-                                {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
-                                Ecolux vous supporte t-il?{'\n'}{'\n'}
-                                Alors achetez le Pass Supporter pour:{'\n'} 
-                            </Text>
-            
-                            <View style={styles.itemList}>
-                                  <View style={styles.numero}>
-                                    <Text style={styles.textNumero}>
-                                        {"1"}
-                                    </Text>
-                                  </View>
-                                  <Text style={{...styles.normalText, flex: 1}}>Cheminer avec Ecolux pendant l'année scolaire;</Text>
-                            </View>
-                            <View style={styles.itemList}>
-                                  <View style={styles.numero}>
-                                     <Text style={styles.textNumero}>
-                                        {"2"}
-                                    </Text>
-                                  </View>
-                                  <Text style={{...styles.normalText, flex: 1}}>Gagner le badge de supporter de Ecolux;</Text>
-                            </View>
-                            <Text style={{fontWeight: "700", paddingHorizontal: 5}}>Le pass vous permet d'avoir le statut de supporter de Ecolux jusqu'au {getCustomJMYDateFormat(new Date().getTime() + 1000*60*60*24*365)}. Et vous revient à 1000 FCFA.</Text>
-                        </View>
-                        <View style={{flexDirection: "row", justifyContent: "space-around"}}>
+                        <Diapo
+                          celebrity={(celebrities.pass && celebrities.pass.id) ? celebrities.pass : null}
+                          beforeCelebrityShow={[{imageSource: require("../../../assets/supporters.png"), imageStyle:{width: 100, height: 100}
+                            , imageResizeMode: "cover", text: ((userData.user && userData.user.first_name)? ('Hey ' + userData.user.first_name + ', \n'): '') 
+                            + "Deviens supporter de Ecolux avec le pass supporter."}, "1 pass de 1000 FCFA valable toute l'année",
+                            "Moins chère que Internet\nMoins chère que Transport\nMoins chère que Fast-Food", "Et tout aussi utile"]}
+                        />
+
+                        <View style={{flexDirection: "row", justifyContent: "center"}}>
                           <TouchableOpacity
                               onPress={() => {
                                 console.log("Good boy!");
@@ -343,15 +322,10 @@ const SupportScreen = ({navigation}) => {
                                 }, 100);
                                  
                               }}
-                              style={{...styles.btn, backgroundColor: blue}}
+                              style={{...styles.btn, backgroundColor: 'black'}}
                           >
                             <Text style={styles.btnText}>
                               Acheter pass
-                            </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity onPress={() => setIsPassModalVisible(false)} style={{...styles.btn, backgroundColor: 'red'}}>
-                            <Text style={styles.btnText}>
-                              Annuler
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -389,10 +363,9 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: 'column',
         backgroundColor: 'white',
-        width: '94%',
+        width: '98%',
         borderRadius: 10,
-        marginHorizontal: '3%',
-        paddingHorizontal: '2%',
+        paddingHorizontal: 5,
         borderWidth: 1,
       },
       btn:{
@@ -409,7 +382,7 @@ const styles = StyleSheet.create({
        btnText:{
         
         fontSize: 18,
-        color: 'black'
+        color: blue
       },
       centeredView: {
         flex: 1,

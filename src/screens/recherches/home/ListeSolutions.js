@@ -25,6 +25,7 @@ import { estimatedDuration, getUserPays, randomIntFromInterval, getSteps } from 
 import Diapo from "../../../components/other/Diapo";
 import CameraMultiShots from "../../../components/camera/multiShots/CameraMultiShots";
 import * as FileSystem from 'expo-file-system';
+import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 
 
 
@@ -207,8 +208,7 @@ const ListeSolutions = ({ route, navigation }) => {
           setPreviousPage(objectResponse.previous);
 
           setAudienceChercheurs(getAudienceChercheursSolutions((objectResponse.results.partie && objectResponse.results.partie.extra_data && objectResponse.results.partie.extra_data.visiteurs) || null, activePays));
-
-
+          
           if (celebrities) {
             if (celebrities.solution && celebrities.solution.id) {
               console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
@@ -222,6 +222,8 @@ const ListeSolutions = ({ route, navigation }) => {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
             setCelebrities({solution: objectResponse.results.celebrity});
           }
+          
+          
 
           //update user's data
           if(saveUser(objectResponse.results.user)){
@@ -729,6 +731,9 @@ const ListeSolutions = ({ route, navigation }) => {
         )}
 
 
+        <CallAndBuySomething message={"Appelles pour acheter un livre"} style={{position: "absolute", bottom: 5, left: 5}}/>
+
+
 
         {isConfirmationModalVisible && 
           
@@ -741,6 +746,7 @@ const ListeSolutions = ({ route, navigation }) => {
             >
             <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
               <View style={styles.container}>
+                <ScrollView>
                 <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                   <Text style={{fontSize:20, fontWeight: 'bold'}}>
                     <Ionicons name="sunny" color="orange" size={30} />
@@ -774,6 +780,7 @@ const ListeSolutions = ({ route, navigation }) => {
                     </Text>
                   </TouchableOpacity>
                 </View>
+                </ScrollView>
               </View>
             </View>
             </Modal>

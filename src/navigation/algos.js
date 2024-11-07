@@ -227,6 +227,54 @@ export const isHisClassDocumentation = (documentation, user) => {
     }
     return false;
 };
+
+
+export const printSearchPath = (searchPath) => {
+    let val = "";
+    if (searchPath) {
+        for (let i = 0; i < searchPath.length - 1; i++) {
+        val = val + searchPath[i] + " >> ";
+        }
+        val = val + searchPath[searchPath.length - 1];
+    }
+    return val;
+  };
+
+export  const printNomTypeEpreuve = (typeEpreuve) => {
+    let val = "";
+    if(typeEpreuve.nom) {
+        val = val + typeEpreuve.nom;
+    }
+    /*if(typeEpreuve.aliases) {
+        val = val + " (" + typeEpreuve.aliases + ")";
+    }*/
+    return val;
+}
+                                  
+export const printLocaliteEcole = (ecole) => {
+    let val = ""; 
+    if(ecole && ecole.localite) {
+        let localite = ecole.localite;
+        let items = [];
+        while(localite && localite.nom) {
+            items.push(localite.nom);
+            localite = localite.localite_parente;
+        }
+                                          
+        if(items.length == 1) {
+            val = val + items[0];
+        } else if(items.length == 2) {
+            val = items[1] + "," + items[0];
+        } else if(items.length > 2) {
+            for(let i = items.length - 3; i < items.length - 1; i++) {
+                val = val + items[i] + ",";
+            }
+            val = val + items[items.length - 1];
+        }
+    }
+                                  
+    return val;
+}
   
 
 

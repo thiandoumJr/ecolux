@@ -16,7 +16,7 @@ import { AuthContext } from "../../../navigation/index";
 import Caller from "../../../components/loading/caller";
 
 const SearchScreen = ({ route, navigation }) => {
-  const {userData, setUserData, preferredBooks, setPreferredBooks} = useContext(AuthContext);
+  const {userData, setUserData, preferredBooks, setPreferredBooks, ecoluxCompany, setEcoluxCompany, celebrities, setCelebrities} = useContext(AuthContext);
   const {searchText} = route.params;
   
   const [data, setData] = useState({});
@@ -37,7 +37,6 @@ const SearchScreen = ({ route, navigation }) => {
   const [isLoading, setIsloading] = useState(false);
   const [toLoad, setToLoad] = useState("");
   const [isLoadingTag, setIsLoadingTag] = useState(false);
-  const [niveauReinit, setNiveauReinit] = useState(false);
 
   const levels = {
     firstLevelNiveaux: 1
@@ -86,6 +85,23 @@ const SearchScreen = ({ route, navigation }) => {
         setNextPage(resJson.next);
         setPreviousPage(resJson.previous);
         setUnavailableService(false);
+
+        if(resJson.results && resJson.results.celebrity && resJson.results.ecoluxCompany) {
+          if (celebrities) {
+            if (celebrities.buy && celebrities.buy.id) {
+              console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              
+              ; //no action
+            } else {
+              console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              setCelebrities({...celebrities, buy: resJson.results.celebrity});
+            }
+          } else {
+            console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+            setCelebrities({buy: resJson.results.celebrity});
+          }
+          setEcoluxCompany(resJson.results.ecoluxCompany);
+        }
       })
       .catch((error) => {
         console.log(error); setData({}); setNextPage(""); setPreviousPage("");
@@ -138,6 +154,24 @@ const SearchScreen = ({ route, navigation }) => {
         setPreviousPage(resJson.previous);
         setSearch("");
         setUnavailableService(false);
+
+        if(resJson.results && resJson.results.celebrity && resJson.results.ecoluxCompany) {
+          if (celebrities) {
+            if (celebrities.buy && celebrities.buy.id) {
+              console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              
+              ; //no action
+            } else {
+              console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              setCelebrities({...celebrities, buy: resJson.results.celebrity});
+            }
+          } else {
+            console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+            setCelebrities({buy: resJson.results.celebrity});
+          }
+          setEcoluxCompany(resJson.results.ecoluxCompany);
+        }
+        
       })
       .catch((error) => {
         console.log(error); setData({}); setNextPage(""); setPreviousPage(""); 

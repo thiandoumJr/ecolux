@@ -14,8 +14,9 @@ import {
 import { API_SERVER, blue, gray } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import Parties from "../../../components/other/Parties";
-import { AuthContext } from "../../../navigation/index";
+import { AuthContext } from "../../../navigation";
 import { savePreferredBooks } from "../../../navigation/UserData";
+import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 
 
 // create a component
@@ -97,6 +98,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
                 finalAction={(item, path) => navigation.navigate("solutions", { livre: livre, epreuve: null, partie: item, chemin: path})}
               />
             </View>
+            
           </ScrollView>
       ) :
           (
@@ -114,8 +116,11 @@ const PartiesLivreScreen = ({ route, navigation }) => {
         ) 
     )}
 
+
+    <CallAndBuySomething message={"Appelles pour acheter un livre"} style={{position: "absolute", bottom: 5, left: 5}}/>
+
     {isPreferredBook?
-      <TouchableOpacity style={{position: "absolute", bottom: 5, right: 5}} 
+      <TouchableOpacity style={{position: "absolute", bottom: 10, right: 10}} 
         onPress={() => {
         setIsPreferredBook((i) => !i);
         removeFromPreferredBooks(idLivre);
@@ -123,7 +128,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
           <Ionicons name='heart' color={"black"} size={40}/>
       </TouchableOpacity>
     :
-      <TouchableOpacity style={{position: "absolute", bottom: 5, right: 5}} 
+      <TouchableOpacity style={{position: "absolute", bottom: 10, right: 10}} 
         onPress={() => {
         setIsPreferredBook((i) => !i);
         addInPreferredBooks(idLivre);
