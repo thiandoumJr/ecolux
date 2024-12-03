@@ -17,8 +17,7 @@ const SignUp2Screen = ({navigation, route}) => {
         <View style={styles.container}>
             <View style={{width: '100%'}}>
             <Text style={styles.header}>Inscription</Text>
-            <Text style={styles.texte}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontWeight: "bold",}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>.
-            </Text>
+            <Text style={styles.consigne}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontWeight: "bold",}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>.</Text>
             </View>
 
             <ConfirmFormInscription form1={form1}/>
@@ -76,5 +75,11 @@ const styles = StyleSheet.create({
         
         fontSize: 18,
         color: 'black'
+      },
+      consigne: {
+        fontSize: 16,
+        fontStyle: "italic",
+        textAlign: "center",
+        color: 'blue',
       }
 });

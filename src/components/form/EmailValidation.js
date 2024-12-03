@@ -3,6 +3,7 @@ import { View, TextInput, Text, TouchableOpacity, StyleSheet, Alert, Modal, Imag
 import { gray, green, API_SERVER, blue } from "../../../assets/constants";
 import {Ionicons} from '@expo/vector-icons';
 import { generateCode } from "../../navigation/algos";
+import Link from "../other/Link";
 
 
 /* <> </> */ 
@@ -150,7 +151,16 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                                                 </Text>
                                             </View>
                                             <Text style={{...styles.normalText, flex: 1}}>espaces Réseaux sociaux ou Promotions</Text>
-                                        </View>
+                                    </View>
+                                </View>
+                                <View style={{flexDirection: "column", marginTop: 10, marginBottom: 20}}>
+                                    <View style={styles.numero}>
+                                        <Text style={styles.textNumero}>
+                                            {"Dernier recours"}
+                                        </Text>
+                                    </View>
+                                    <Text style={{...styles.normalText}}>Et après avoir chercher au niveau des endroits ci-dessus si vous ne parvenez pas à trouver l'email contenant le code envoyé par Ecolux et que votre adresse email <Text style={{...styles.normalText, fontWeight: "bold"}}>ne se termine pas par @gmail.com</Text> {"\n"}Nous vous invitons à en créer:</Text>
+                                    <Link url={"https://workspace.google.com/intl/fr/products/gmail/"} label={"en cliquant ici"}/>
                                 </View>
                                 </ScrollView>
                                 </View>
@@ -225,8 +235,9 @@ const styles = StyleSheet.create({
         borderWidth: 1,
       },
       numero: {
-        width: 25,
-        height: 25,
+        paddingHorizontal: 15,
+        paddingVertical: 5,
+        alignSelf: "flex-start",
         borderColor: "black",
         borderWidth: 1.5,
         marginRight: 10,

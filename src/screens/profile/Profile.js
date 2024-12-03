@@ -1534,7 +1534,7 @@ const  requestDisponibiliteChange = (value) => {
         </View>
         
         <View style={styles.infoSection}>
-            <View style={{flexDirection: "column"}}>
+            <View style={styles.infoSectionContent}>
               <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                 <Ionicons name='person-circle-outline' color='black' size={30}/>
                 <Text style={styles.infosHeader}>{" Nom"}</Text>
@@ -1571,7 +1571,7 @@ const  requestDisponibiliteChange = (value) => {
         
         
         <View style={styles.infoSection}>
-            <View style={{flexDirection: "column"}}>
+            <View style={styles.infoSectionContent}>
               <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                 <Ionicons name='mail' color='black' size={30}/>
                 <Text style={styles.infosHeader}>{" Email"}</Text>
@@ -1606,7 +1606,7 @@ const  requestDisponibiliteChange = (value) => {
 
 
         <View style={styles.infoSection}>
-            <View style={{flexDirection: "column"}}>
+            <View style={styles.infoSectionContent}>
               <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                 <Ionicons name='call' color='black' size={30}/>
                 <Text style={styles.infosHeader}>{" Téléphone"}</Text>
@@ -1638,7 +1638,7 @@ const  requestDisponibiliteChange = (value) => {
   
   
         <View style={styles.infoSection}>
-            <View style={{flexDirection: "column"}}>
+            <View style={styles.infoSectionContent}>
               <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                 <Ionicons name='ribbon' color='black' size={30}/>
                 <Text style={styles.infosHeader}>{" Statut"}</Text>
@@ -1672,7 +1672,7 @@ const  requestDisponibiliteChange = (value) => {
         {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
         &&
           <View style={styles.infoSection}>
-              <View style={{flexDirection: "column"}}>
+              <View style={styles.infoSectionContent}>
                 <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                   <Ionicons name='home' color='black' size={30}/>
                   <Text style={styles.infosHeader}>{" Classe"}</Text>
@@ -1694,7 +1694,7 @@ const  requestDisponibiliteChange = (value) => {
         {(userData.user.statut.rang == statusRank.PROFESSEUR)
         &&
           <View style={styles.infoSection}>
-              <View style={{flexDirection: "column"}}>
+              <View style={styles.infoSectionContent}>
                 <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                   <Ionicons name='home' color='black' size={30}/>
                   <Text style={styles.infosHeader}>{" Niveaux enseignés"}</Text>
@@ -1716,7 +1716,7 @@ const  requestDisponibiliteChange = (value) => {
         {(userData.user.statut.rang == statusRank.PROFESSEUR)
         &&
           <View style={styles.infoSection}>
-              <View style={{flexDirection: "column"}}>
+              <View style={styles.infoSectionContent}>
                 <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                   <Ionicons name='library' color='black' size={30}/>
                   <Text style={styles.infosHeader}>{" Matières enseignées"}</Text>
@@ -1739,7 +1739,7 @@ const  requestDisponibiliteChange = (value) => {
       <View style={styles.miniContainer}>    
 
       <View style={{...styles.infoSection, marginTop: 15}}>
-          <View style={{flexDirection: "column"}}>
+          <View style={styles.infoSectionContent}>
             <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
               <Ionicons name="disc-outline" color="black" size={30} />
               <Text style={styles.infosHeader}>{" Identifiant  "}</Text>
@@ -1755,7 +1755,7 @@ const  requestDisponibiliteChange = (value) => {
 
 
       <View style={{...styles.infoSection, marginTop: 15}}>
-          <View style={{flexDirection: "column"}}>
+          <View style={styles.infoSectionContent}>
             <View style={{flexDirection: "row"}}>
               <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                 <Ionicons name="key" color="black" size={30} />
@@ -2303,6 +2303,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginTop: 10,
+  },
+  infoSectionContent: {
+    flexDirection: "column", 
+    flex: 1,
+    marginRight: 5
   },
   smallText: {
     fontSize: 11

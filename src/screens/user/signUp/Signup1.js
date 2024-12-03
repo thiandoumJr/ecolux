@@ -36,7 +36,6 @@ const SignUp1Screen = ({navigation}) => {
     codeForEmailCheck: "",
   });
 
-
   const [form1Error, setForm1Error] = useState({
     prenomError: false,
     nomError: false,
@@ -59,11 +58,6 @@ const SignUp1Screen = ({navigation}) => {
     typeEnseignementErrorMessage: "",
     niveauErrorMessage: "",
     matiereErrorMessage: "",
-  });
-
-
-  const [hasRelated, setHasRelated] = useState({
-    hasRelatedNiveaux: false,
   });
 
 
@@ -402,38 +396,43 @@ const SignUp1Screen = ({navigation}) => {
             niveauMess = "Veuillez indiquer votre niveau!";
           }
         } else if (form1.selectedStatus.rang == statusRank.PROFESSEUR) {
-          if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
-            let countFullStartedSelection = 0, everyStartedSelectionIsFull = true;
-            for (let i = 0; i < form1.selectedNiveaux.length; i++) {
-                  let selection = form1.selectedNiveaux[i];
-                  let ids = form1.boxIds[i];
-                  if (selection && selection.length > 0 && ids && ids.length > 0) {
-                      if (selection[0] && (selection[0].length > 0)) {
-                        if(selection[0][0] == true){
-                          if (!isFullSelection(selection)) {
-                            everyStartedSelectionIsFull = false;
-                          } else {
-                              countFullStartedSelection = countFullStartedSelection + 1;
+            if (form1.selectedTypeEnseignement == 1) {
+              if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+                let countFullStartedSelection = 0, everyStartedSelectionIsFull = true;
+                for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+                      let selection = form1.selectedNiveaux[i];
+                      let ids = form1.boxIds[i];
+                      if (selection && selection.length > 0 && ids && ids.length > 0) {
+                          if (selection[0] && (selection[0].length > 0)) {
+                            if(selection[0][0] == true){
+                              if (!isFullSelection(selection)) {
+                                everyStartedSelectionIsFull = false;
+                              } else {
+                                  countFullStartedSelection = countFullStartedSelection + 1;
+                              }
+                            }
                           }
-                        }
                       }
-                  }
-            }
-                
-            if (countFullStartedSelection > 0 && everyStartedSelectionIsFull) {
+                }
+                    
+                if (countFullStartedSelection > 0 && everyStartedSelectionIsFull) {
+                    niveauErr = false;
+                    niveauMess = "";
+                } else {
+                    niveauErr = true;
+                    niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux où vous enseignez";
+                }
+              } else if (form1.trailingNiveauxSelectedObjs) {
                 niveauErr = false;
                 niveauMess = "";
-            } else {
+              } 
+              else {
                 niveauErr = true;
                 niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux où vous enseignez";
-            }
-          } else if (form1.trailingNiveauxSelectedObjs) {
-            niveauErr = false;
-            niveauMess = "";
-          } 
-          else {
-            niveauErr = true;
-            niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux où vous enseignez";
+              }
+          } else {
+              niveauErr = false;
+              niveauMess = "";
           }
         } else {
           niveauErr = false;
@@ -474,14 +473,13 @@ const SignUp1Screen = ({navigation}) => {
     <View style={styles.container}>
       <View style={{width: '100%'}}>
         <Text style={styles.header}>Inscription</Text>
-        <Text style={styles.texte}>Les infos que vous soumettez à l'inscription ne seront pas modifiables pendant <Text style={{fontWeight: "bold",}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.
-        </Text>
+        <Text style={styles.consigne}>Les infos que vous soumettez à l'inscription ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.</Text>
       </View>
+      
       <FormInscription navigation={navigation} 
                     form1={form1} setForm1={setForm1} 
                     form1Error={form1Error} setForm1Error={setForm1Error} 
                     form1ErrorMessage={form1ErrorMessage} setForm1ErrorMessage={setForm1ErrorMessage}
-                    hasRelated={hasRelated} setHasRelated={setHasRelated}   
       />
 
       {isLoading ? 

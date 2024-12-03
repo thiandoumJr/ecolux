@@ -45,8 +45,10 @@ const SignupMatieresScreen = ({navigation, route}) => {
           <View style={styles.container}>
             <View style={{width: '100%'}}>
               <Text style={styles.header}>Inscription</Text>
+
+              <Text style={styles.consigne}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.</Text>
              
-              <Text style={styles.texte}>
+              <Text style={{...styles.texte, marginTop: 10, fontWeight: "bold"}}>
                   Quelles matières ou disciplines enseignez-vous ?
               </Text>
 
@@ -54,6 +56,19 @@ const SignupMatieresScreen = ({navigation, route}) => {
                   form={formGlobal} setForm={setFormGlobal} 
                   formError={formGlobalError} setFormError={setFormGlobalError} 
                   formErrorMessage={formGlobalErrorMessage} setFormErrorMessage={setFormGlobalErrorMessage}
+
+                  finalAction={() => {
+                    setFormGlobal((f) => {
+                      let obj = {...f};
+                      navigation.navigate('sign_up_2', {form1: {...f}});
+
+                      return obj;
+                    });
+                  }} 
+                  
+                  cancelAction={() => {
+                    navigation.goBack();
+                  }}
               />
 
             </View>
@@ -102,6 +117,12 @@ const styles = StyleSheet.create({
     
     fontSize: 18,
     color: 'black'
+  },
+  consigne: {
+    fontSize: 16,
+    fontStyle: "italic",
+    textAlign: "center",
+    color: 'blue',
   }
 
 });
