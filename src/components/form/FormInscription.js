@@ -7,14 +7,15 @@ import {
   View, TouchableOpacity, Alert
 } from "react-native";
 import {Picker} from '@react-native-picker/picker';
-import { API_SERVER, blue, gray, green, pays } from "../../../assets/constants";
+import CheckBox from "expo-checkbox";
+import { API_SERVER, blue, lightBlue, gray, green, pays, statusRank } from "../../../assets/constants";
 import {Ionicons} from '@expo/vector-icons';
 import Loading from "../loading/loading";
 import NetInfo from "@react-native-community/netinfo";
 
 
 /* <> </> */
-const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error, form1ErrorMessage, setForm1ErrorMessage, hasRelated, setHasRelated}) => {
+const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1ErrorMessage, setForm1ErrorMessage}) => {
 
   //Rule: Don't use Hooks or Call set inside another block level than function component block level 
 
@@ -26,10 +27,6 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
   const [allData, setAllData] = useState({
     statuses: [],
     niveaux: []
-  });
-
-  const [rendered, setRendered] = useState({
-    renderedNiveaux: [],
   });
 
   useEffect(() => {
@@ -155,10 +152,30 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
     return toRender;
   }
 
+ 
+
   const updateStatus = (idStatusToSet) => {
     let statusToSet = allData.statuses.find((item) => item.id == idStatusToSet); 
-    setForm1({...form1, selectedStatus: statusToSet, selectedNiveaux: []});
-    chooseFirstNiveau(statusToSet);
+    setForm1((f) => ({...f, 
+        selectedStatus: statusToSet,
+        selectedTypeEnseignement: 0,
+        typeEnseignementToRender: [],
+        matieresToRender: [],
+        selectedMatieres: [],
+        niveauxToRender: [],
+        selectedNiveaux: [],
+        boxIds: [],
+        boxTabsToRender: [],
+        allTouchedObjs: [],
+    }));
+
+    if (statusToSet) {
+      if ((statusToSet.rang == statusRank.ELEVE) || (statusToSet.rang == statusRank.ETUDIANT)) { 
+        chooseFirstNiveau(statusToSet); 
+      } else if (statusToSet.rang == statusRank.PROFESSEUR) { 
+        chooseTypeEnseignement(statusToSet); 
+      }
+    } 
 
     if(form1Error.statusError){
       setForm1Error((f) => {let obj = {...f, statusError: false}; return obj;});
@@ -166,42 +183,119 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
     }
   }
 
+
+  const chooseTypeEnseignement = (status) => {
+    let toRender = []; 
+    toRender.push(
+    <View style={styles.section}> 
+        <Text style={styles.sectionHeader}>
+            Q'enseignez-vous? 
+        </Text> 
+        <Picker style={styles.sectionField} selectedValue={0} 
+          onValueChange={(itemValue, itemIndex) => updateTypeEnseignement(itemValue, status)} itemStyle={{color: "black"}}
+        > 
+          <Picker.Item label="---" value={0} key="enseign-0"/> 
+          <Picker.Item label="Matières Scolaires" value={1} key="enseign-1"/> 
+          <Picker.Item label="Autres Disciplines" value={2} key="enseign-2"/> 
+        </Picker> 
+        {form1Error.typeEnseignementError?(<Text style={styles.error}>{form1ErrorMessage.typeEnseignementErrorMessage}</Text>):''}
+    </View> 
+    );
+    
+    setForm1((f) => ({...f, typeEnseignementToRender: toRender, selectedTypeEnseignement: 0}));
+    
+    if (form1Error.typeEnseignementError) {
+      setForm1Error((f) => ({...f, typeEnseignementError: false}));
+      setForm1ErrorMessage((f) => ({...f, typeEnseignementErrorMessage: ""}));
+    }
+  }
+
+
+  const updateTypeEnseignement = (itemValue, status) => { 
+    let toRender = []; 
+    toRender.push(
+      <View style={styles.section}> 
+          <Text style={styles.sectionHeader}>
+              Q'enseignez-vous? 
+          </Text> 
+          <Picker style={styles.sectionField} selectedValue={itemValue} 
+            onValueChange={(itemValue, itemIndex) => updateTypeEnseignement(itemValue, status)} itemStyle={{color: "black"}}
+          > 
+            <Picker.Item label="---" value={0} key="enseign-0"/> 
+            <Picker.Item label="Matières Scolaires" value={1} key="enseign-1"/> 
+            <Picker.Item label="Autres Disciplines" value={2} key="enseign-2"/> 
+          </Picker> 
+          {form1Error.typeEnseignementError?(<Text style={styles.error}>{form1ErrorMessage.typeEnseignementErrorMessage}</Text>):''}
+      </View> 
+    );
+    
+    setForm1((f) => ({...f, 
+      typeEnseignementToRender: toRender, 
+      selectedTypeEnseignement: Number(itemValue),
+      matieresToRender: [],
+      selectedMatieres: [],
+      niveauxToRender: [],
+      selectedNiveaux: [],
+      boxIds: [],
+      boxTabsToRender: [], 
+    }));
+
+    if (form1Error.typeEnseignementError) { 
+      setForm1Error((f) => ({ ...f, typeEnseignementError: false, })); 
+      setForm1ErrorMessage((f) => ({ ...f, typeEnseignementErrorMessage: ""})); 
+    }
+
+    if (itemValue == 1) { 
+      addNiveauPicker(status);
+    }
+  };
+    
+    
+   
+
   const chooseFirstNiveau = (status) => {
     let toRender = [];
     let pickerItems = [<Picker.Item label="---" value={0} key="0" />];
+
+    //console.log("OOOOOOOOOOOOOOOOOOOOO");
+    //console.log(status.niveaux);
   
-    if (status) {
+    if (status && status.niveaux) {
       for (let i = 0; i < allData.niveaux.length; i++) {
         if (status.niveaux.includes(allData.niveaux[i].id)) {
           pickerItems.push(<Picker.Item label={allData.niveaux[i].nom} value={allData.niveaux[i].id} key={allData.niveaux[i].id} />);
         }
       }
-    }
+
+      if (pickerItems.length > 1) {
+        toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
+            {pickerItems}
+          </Picker>
+        );
+
+
+        setForm1((f) => ({...f, niveauxToRender: toRender, selectedNiveaux: [], boxIds: [], boxTabsToRender: []}));
+
+      }
   
-    if (pickerItems.length > 1) {
-      toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
-          {pickerItems}
-        </Picker>
-      );
-
-      setRendered({
-        renderedNiveaux: toRender
-      });
-
-      setHasRelated({
-        hasRelatedNiveau: true
-      });
+  
+        
+  
     }else{
-      
-      setRendered({
-        renderedNiveaux: null
-      });
-
-      setHasRelated({
-        hasRelatedNiveau: false      
-      });
+        
+        setForm1((f) => ({...f, niveauxToRender: [], selectedNiveaux: [], boxIds: [], boxTabsToRender: []}));
+    
+  
     }
+
+
+    setForm1Error((f) => ({...f, niveauError: false }));
+    setForm1ErrorMessage((f) => ({...f, niveauErrorMessage: "" }));
+  
+    
   };
+
+
 
 
   const updateFirstNiveau = (idNiveauToSet, status) => {
@@ -216,41 +310,37 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
         }
       }
 
-      let nextPickerItemsToRender = [];
 
-      if (niveauToSet && niveauToSet.sous_niveaux && (niveauToSet.sous_niveaux.length > 0)) {
-        nextPickerItemsToRender = [<Picker.Item label="---" value={0} key="0" />];
-    
-        for (let i = 0; i < niveauToSet.sous_niveaux.length; i++) {
-          nextPickerItemsToRender.push(<Picker.Item label={niveauToSet.sous_niveaux[i].nom} value={niveauToSet.sous_niveaux[i].id} key={"niveau"+niveauToSet.sous_niveaux[i].id} />);
+      if ((status.rang == statusRank.ELEVE) || (status.rang == statusRank.ETUDIANT)) {
+        let toRender = [];
+        let nextPickerItemsToRender = [];
+
+        if (niveauToSet && niveauToSet.sous_niveaux && (niveauToSet.sous_niveaux.length > 0)) {
+          nextPickerItemsToRender = [<Picker.Item label="---" value={0} key="0" />];
+      
+          for (let i = 0; i < niveauToSet.sous_niveaux.length; i++) {
+            nextPickerItemsToRender.push(<Picker.Item label={niveauToSet.sous_niveaux[i].nom} value={niveauToSet.sous_niveaux[i].id} key={"niveau"+niveauToSet.sous_niveaux[i].id} />);
+          }
         }
-      }
-    
-      let toRender = [];
 
-      toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={idNiveauToSet} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
+        toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={idNiveauToSet} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
             {pickerItemsToUpdate}
           </Picker>);
 
-      if (nextPickerItemsToRender && nextPickerItemsToRender.length > 0) {
-          toRender.push(<Picker style={styles.sectionFieldChoiceTree} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, 1, toRender, [niveauToSet])} itemStyle={{ color: "black" }}>
-            {nextPickerItemsToRender}
-          </Picker>);
-      }
+        if (nextPickerItemsToRender && nextPickerItemsToRender.length > 0) {
+            toRender.push(<Picker style={styles.sectionFieldChoiceTree} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, 1, toRender, [niveauToSet])} itemStyle={{ color: "black" }}>
+              {nextPickerItemsToRender}
+            </Picker>);
+        }
+
+        setForm1((f) => ({...f, selectedNiveaux: [niveauToSet], niveauxToRender: toRender}));
       
-      setRendered({
-        renderedNiveaux: toRender
-      });
+      } 
 
-      setForm1((f) => ({...f, selectedNiveaux: [niveauToSet]}));
+      }
 
-    }
-
-
-    if (form1Error.niveauError) {
       setForm1Error((f) => ({...f, niveauError: false }));
       setForm1ErrorMessage((f) => ({...f, niveauErrorMessage: "" }));
-    }
   };
 
 
@@ -305,11 +395,8 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
             );
           }
 
-          setRendered({
-            renderedNiveaux: toRender
-          });
 
-          setForm1((f) => ({...f, selectedNiveaux: [...(selectedNiveaux.slice(0, indexPickerNiveau)), niveauToSet]}));
+          setForm1((f) => ({...f, selectedNiveaux: [...(selectedNiveaux.slice(0, indexPickerNiveau)), niveauToSet], niveauxToRender: toRender}));
       } 
     }
 
@@ -319,6 +406,416 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
     }
     
   };
+
+
+  const defineNiveauPickerItemsToAdd = (niveaux, currentNiveauxToRender) => {
+    console.log("RRRRRRRRRRRRRRRRR");
+    console.log(niveaux);
+    let pickerItems = [
+      <Picker.Item
+        label="---"
+        value={0}
+        key={"picker-item-" + currentNiveauxToRender.length + "-" + "0"}
+      />
+    ];
+    if (niveaux && niveaux.length > 0) {
+      for (let i = 0; i < niveaux.length; i++) {
+        pickerItems.push(
+          <Picker.Item
+            label={niveaux[i].nom}
+            value={niveaux[i].id}
+            key={"picker-item-" + currentNiveauxToRender.length + "-" + niveaux[i].id}
+          />
+        );
+      }
+    } 
+    console.log(pickerItems);
+    return pickerItems;
+  }
+
+
+  const addNiveauPicker = (status) => {
+    
+    setForm1((f) => {
+
+      let niveaux = [];
+      for (let i = 0; i < allData.niveaux.length; i++) {
+        if (status.niveaux.includes(allData.niveaux[i].id)) {
+          niveaux.push(allData.niveaux[i]);
+        }
+      }
+
+      if (niveaux && Array.isArray(niveaux) && niveaux.length > 0) {
+
+          let group = [];
+        
+          group.push(
+            <Picker
+              style={{...styles.sectionFieldChoice, marginTop: 30}}
+              selectedValue={0}
+              onValueChange={(itemValue, itemIndex) => {
+                console.log(f.niveauxToRender);
+                updateNiveauPicker(niveaux, itemValue, f.niveauxToRender.length)
+              }
+              }
+            >
+              {defineNiveauPickerItemsToAdd(niveaux, f.niveauxToRender)}
+            </Picker>
+          );
+
+          console.log("IIIIIIIIIIIIIIIIIIIIIIIIIII");
+
+          return {
+            ...f,
+            niveauxToRender: [...(f.niveauxToRender), group],
+            boxTabsToRender: [...(f.boxTabsToRender), []],
+            selectedNiveaux: [...(f.selectedNiveaux), [false]],
+            boxIds: [...(f.boxIds), [0]],
+            allTouchedObjs: [...(f.allTouchedObjs)],
+          }
+    }else {
+      return {...f}
+    }
+  
+    });
+
+
+    console.log("HHHHHHHHHHHHHHHHHHHHHHHHH");
+
+    if(form1Error.niveauError) {
+      setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
+    }
+
+    console.log("JJJJJJJJJJJJJJJJJJJJJJJJJJJJ");
+  };
+
+
+
+
+  const updateNiveauPicker = (niveaux, idNiveauToSet, indexInPickerTab) => {
+    
+    setForm1((f) => {
+      
+      let boxIds = [];
+      let toRender = [];
+      let boxTabsToRender = [];
+      let selectedNiveaux = [];
+      let i = 0;
+      console.log("-------------------------");
+      console.log(f.niveauxToRender);
+      console.log(f.niveauxToRender.length);
+      console.log(indexInPickerTab);
+      for (i = 0; i < indexInPickerTab; i++) {
+        toRender[i] = f.niveauxToRender[i];
+        boxTabsToRender[i] = f.boxTabsToRender[i];
+        selectedNiveaux[i] = f.selectedNiveaux[i];
+        boxIds[i] = f.boxIds[i];
+      }
+      console.log("************************");
+    
+      let group = [];
+      group.push(
+        <Picker
+          style={{...styles.sectionFieldChoice, marginTop: 30}}
+          selectedValue={idNiveauToSet}
+          onValueChange={(itemValue, itemIndex) =>
+            updateNiveauPicker(niveaux, itemValue, indexInPickerTab)
+          }
+        >
+          {defineNiveauPickerItemsToAdd(niveaux, f.niveauxToRender)}
+        </Picker>
+      );
+
+      console.log(group);
+
+      console.log("+++++++++++++++++++++++++++++");
+      let ids = [];
+      let checkBoxItems = [];
+      let selection = [];
+      let niveauOnPicker = niveauOnPicker = searchForNiveau(niveaux, idNiveauToSet);
+
+      console.log("44444444444444444444444444");
+      if (niveauOnPicker && niveauOnPicker.sous_niveaux) {
+        for (let i = 0; i < niveauOnPicker.sous_niveaux.length; i++) {
+          ids[i] = niveauOnPicker.sous_niveaux[i].id;
+          selection[i] = false;
+          checkBoxItems[i] = (
+            <View style={styles.box}>
+              <CheckBox
+                key={"box-" + f.niveauxToRender.length + "-" + niveauOnPicker.sous_niveaux[i].id}
+                value={false}
+                onValueChange={(newValue) => updateBox(niveaux, newValue, i, indexInPickerTab, 1)}
+                color={blue}
+              />
+              <Text style={styles.textBox}>
+                {niveauOnPicker.sous_niveaux[i].nom}
+              </Text>
+            </View>
+          );
+        }
+        console.log("33333333333333333333333333333");
+      }else{
+        console.log("11111111111111111111111111");
+      }
+      if (checkBoxItems.length > 0) {
+        group.push(
+          <View style={styles.listBox}>
+            {checkBoxItems}
+          </View>
+        );
+        console.log("222222222222222222222222222222");
+      }
+    
+      console.log(toRender);
+      console.log(boxTabsToRender);
+      console.log(selectedNiveaux);
+      console.log(boxIds);
+      toRender[indexInPickerTab] = group;
+      console.log("aaaaaaaaaaaaaaaaaaaaaaaaa");
+      boxTabsToRender[indexInPickerTab] = [[], checkBoxItems];
+      console.log("bbbbbbbbbbbbbbbbbbbbb");
+      selectedNiveaux[indexInPickerTab] = [[true], selection];
+      console.log("cccccccccccccccccccc");
+      boxIds[indexInPickerTab] = [[idNiveauToSet], ids];
+      console.log("----------------------------------");
+      for (i = indexInPickerTab + 1; i < f.niveauxToRender.length; i++) {
+        toRender[i] = f.niveauxToRender[i];
+        boxTabsToRender[i] = f.boxTabsToRender[i];
+        selectedNiveaux[i] = f.selectedNiveaux[i];
+        boxIds[i] = f.boxIds[i];
+      }
+      console.log("0000000000000000000000000000000");
+      
+      return {
+        ...f,
+        niveauxToRender: toRender,
+        boxTabsToRender: boxTabsToRender,
+        selectedNiveaux: selectedNiveaux,
+        boxIds: boxIds,
+        allTouchedObjs: [...(f.allTouchedObjs), niveauOnPicker],
+      }});
+
+
+      
+      setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
+    
+  };
+
+
+
+  const updateBox = (niveaux, value, indexInListBox, indexInPickerTab, levelBox) => {
+    setForm1((f) => {
+      let toRender = [];
+      let boxTabsToRender = [];
+      let selectedNiveaux = [];
+      let boxIds = [];
+      let i = 0;
+      for (i = 0; i < indexInPickerTab; i++) {
+        toRender[i] = f.niveauxToRender[i];
+        boxTabsToRender[i] = f.boxTabsToRender[i];
+        selectedNiveaux[i] = f.selectedNiveaux[i];
+        boxIds[i] = f.boxIds[i];
+      }
+
+      //console.log("&&&&&&&&&&&&&&&&&&&&&&&&&&&");
+      
+      let group = [];
+      let boxTabs = [];
+      let j = 0;
+      let selection = [];
+      let ids = [];
+      /*console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@");
+      console.log(f.niveauxToRender[indexInPickerTab]);
+      console.log(levelBox);*/
+      for (j = 0; j < levelBox; j++) {
+        group[j] = f.niveauxToRender[indexInPickerTab][j];
+        selection[j] = f.selectedNiveaux[indexInPickerTab][j];
+        boxTabs[j] = f.boxTabsToRender[indexInPickerTab][j];
+        ids[j] = f.boxIds[indexInPickerTab][j];
+      }
+
+      let checkBoxItems = [];
+      let boxSelection = [];
+      let k = 0;
+      /*console.log("#######################");
+      console.log(f.boxTabsToRender[indexInPickerTab][levelBox]);
+      console.log(indexInListBox);*/
+      for (k = 0; k < indexInListBox; k++) {
+        checkBoxItems[k] = f.boxTabsToRender[indexInPickerTab][levelBox][k];
+        boxSelection[k] = f.selectedNiveaux[indexInPickerTab][levelBox][k];
+      }
+  
+      let touchedNiveau = searchForNiveau(niveaux, f.boxIds[indexInPickerTab][levelBox][indexInListBox]);
+      if(touchedNiveau) {
+        checkBoxItems[indexInListBox] = (
+          <View style={styles.box}>
+            <CheckBox
+              key={"box-" + indexInPickerTab + "-" + touchedNiveau.id}
+              value={value}
+              onValueChange={(newValue) => updateBox(niveaux, newValue, indexInListBox, indexInPickerTab, levelBox)}
+              color={blue}
+            />
+            <Text style={styles.textBox}>{touchedNiveau.nom}</Text>
+          </View>
+        );
+        boxSelection[indexInListBox] = value;
+      }else{
+        checkBoxItems[indexInListBox] = f.boxTabsToRender[indexInPickerTab][levelBox][indexInListBox];      
+        boxSelection[indexInListBox] = f.selectedNiveaux[indexInPickerTab][levelBox][indexInListBox];
+
+      }
+      for (k = indexInListBox + 1; k < f.boxTabsToRender[indexInPickerTab][levelBox].length; k++) {
+        checkBoxItems[k] = f.boxTabsToRender[indexInPickerTab][levelBox][k];
+        boxSelection[k] = f.selectedNiveaux[indexInPickerTab][levelBox][k];
+      }
+
+      /*console.log("ààààààààààààààààààààààà");
+      console.log(checkBoxItems);*/
+    
+      if(checkBoxItems.length > 0) {
+        group[levelBox] = (
+          <View style={styles.listBox}>
+            {checkBoxItems}
+          </View>
+        );
+        boxTabs[levelBox] = checkBoxItems;
+        selection[levelBox] = boxSelection;
+        ids[levelBox] = f.boxIds[indexInPickerTab][levelBox];  
+      }
+
+      // make next level box selon les checked box
+      let checkedNiveauxIds = [];
+      for (let l = 0; l < selection[levelBox].length; l++) {
+        if (selection[levelBox][l]) {
+          checkedNiveauxIds.push(ids[levelBox][l]);
+        }
+      }
+
+      let checkedNiveaux = checkedNiveauxIds.map((id) => searchForNiveau(niveaux, id));
+
+      //Re-construct next levelBox
+      let nextCheckBoxItems = [];
+      let nextSelection = [];
+      let nextIds = [];
+      let counter = -1;
+      for (let l = 0; l < checkedNiveaux.length; l++) {
+        if (checkedNiveaux[l].sous_niveaux) {
+          for (let m = 0; m < checkedNiveaux[l].sous_niveaux.length; m++) { 
+            counter = counter + 1;
+            /*console.log("éééééééééééééééééééééé");
+            console.log(counter);*/
+            nextIds[counter] = checkedNiveaux[l].sous_niveaux[m].id;
+            nextSelection[counter] = false;
+
+            let currentCounter = counter;
+            nextCheckBoxItems[counter] = (
+              <View style={styles.box}>
+                <CheckBox
+                  key={"box-" + indexInPickerTab + "-" + checkedNiveaux[l].sous_niveaux[m].id}
+                  value={false}
+                  onValueChange={(newValue) => {
+                    updateBox(niveaux, newValue, currentCounter, indexInPickerTab, levelBox + 1);
+                  }}
+                  color={blue}
+                />
+                <Text style={styles.textBox}>{checkedNiveaux[l].sous_niveaux[m].nom}</Text>
+              </View>
+            );
+          }
+        }
+      }
+
+
+      if(nextCheckBoxItems.length > 0 ){
+        group[levelBox + 1] = (
+          <View style={styles.listBox}>
+            {nextCheckBoxItems}
+          </View>
+        );
+        boxTabs[levelBox + 1] = nextCheckBoxItems;
+        selection[levelBox + 1] = nextSelection;
+        ids[levelBox + 1] = nextIds;
+      }
+
+      
+      toRender[indexInPickerTab] = group;
+      boxTabsToRender[indexInPickerTab] = boxTabs;
+      selectedNiveaux[indexInPickerTab] = selection;
+      boxIds[indexInPickerTab] = ids;
+
+
+      for (i = indexInPickerTab + 1; i < f.niveauxToRender.length; i++) {
+        toRender[i] = f.niveauxToRender[i];
+        boxTabsToRender[i] = f.boxTabsToRender[i];
+        selectedNiveaux[i] = f.selectedNiveaux[i];
+        boxIds[i] = f.boxIds[i];
+      }
+    
+      return {
+        ...f,
+        niveauxToRender: toRender,
+        boxTabsToRender: boxTabsToRender,
+        selectedNiveaux: selectedNiveaux,
+        boxIds: boxIds,
+        allTouchedObjs: (touchedNiveau && touchedNiveau.id && value) ? [...f.allTouchedObjs, touchedNiveau] : f.allTouchedObjs
+      }
+    });
+
+
+
+    setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
+    
+    
+  };
+
+
+  const removeNiveauPicker = () => {
+    if (form1.niveauxToRender.length > 0) {
+      setForm1((f) => ({
+        ...f,
+        niveauxToRender: f.niveauxToRender.slice(0, -1),
+        boxTabsToRender: f.boxTabsToRender.slice(0, -1),
+        selectedNiveaux: f.selectedNiveaux.slice(0, -1),
+        boxIds: f.boxIds.slice(0, -1)
+      }));
+    }
+
+
+    if(form1Error.niveauError) {
+      setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
+    }
+  };
+
+
+  const searchForNiveau = (niveaux, id) => {
+    if (!niveaux.length) {
+      return undefined;
+    }
+  
+    // Efficiently iterate through niveaux using for loop
+    for (let i = 0; i < niveaux.length; i++) {
+      let niveau = niveaux[i];
+  
+      if (niveau.id == id) {
+        return niveau;
+      } else if (niveau.sous_niveaux && niveau.sous_niveaux.length > 0) {
+        // Recursively search sub-niveaux if ID not found in current niveau
+        let foundNiveau = searchForNiveau(niveau.sous_niveaux, id);
+        if (foundNiveau) {
+          // Found a match in sub-niveaux, return it
+          return foundNiveau;
+        }
+      }
+    }
+  
+    // No match found in any niveau or sub-niveau, return undefined
+    return undefined;
+  };
+
 
 
   
@@ -341,14 +838,14 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
       </View>
       <View style={styles.section}>
           <Text style={styles.sectionHeader}>
-            Pays d'étude
+            Pays d'étude ou d'enseignement
           </Text>
           <TouchableOpacity onPress={() => setIsPaysModalVisible(true)} style={styles.sectionField}>
             <View style={{flexDirection: 'row', justifyContent: "space-between", alignItems: "center", marginHorizontal: 10, marginTop: 4}}>
             <Text style={{fontSize: 18}}>
               {form1.pays && form1.pays.nom
                 ? form1.pays.nom
-                : "Où étudiez-vous?"}
+                : "Où étudiez-vous ?"}
             </Text>
             <Ionicons name="caret-down-outline" size={25} color="black" />
             </View>
@@ -373,19 +870,50 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
             <TextInput style={styles.sectionField} onChangeText={updatePhoneNumber} value={form1.phoneNumber}/>
           </View>
         </View>
+        {form1Error.phoneNumberError?(<Text style={styles.error}>{form1ErrorMessage.phoneNumberErrorMessage}</Text>):''}
       </View>
       {form1.isStaticStatus ? 
-        <View style={{...styles.section, flexDirection: "column"}}>
-          <View style={{flexDirection: "row"}}>
-            <Text style={styles.sectionHeader}>{"Classe   "}</Text>
-            <TouchableOpacity onPress={() => {
-                  setForm1((f) => {return {...f, isStaticStatus: !(f.isStaticStatus)}});
-            }}>
-              <Ionicons name="pencil-sharp" color="black" size={20}/>
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.sectionValue}>{form1.staticStatus}</Text>
-        </View> 
+        (form1.selectedStatus && 
+          (((form1.selectedStatus.rang == statusRank.ELEVE) || (form1.selectedStatus.rang == statusRank.ETUDIANT)) ?
+            <View style={{...styles.section, flexDirection: "column"}}>
+              <View style={{flexDirection: "row"}}>
+                <Text style={styles.sectionHeader}>{"Classe   "}</Text>
+                <TouchableOpacity onPress={() => {
+                      setForm1((f) => {return {...f, isStaticStatus: !(f.isStaticStatus), staticStatus: "", selectedStatus: null, isStaticMatieres: false}});
+                }}>
+                  <Ionicons name="pencil-sharp" color="black" size={20}/>
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.sectionValue}>{form1.staticStatus}</Text>
+            </View> 
+              :
+            ((form1.selectedStatus.rang == statusRank.PROFESSEUR) ? 
+              <View style={{...styles.section, flexDirection: "column"}}>
+                <View style={{flexDirection: "row"}}>
+                  <Text style={styles.sectionHeader}>{"Classes enseignées   "}</Text>
+                  <TouchableOpacity onPress={() => {
+                        setForm1((f) => {return {...f, isStaticStatus: !(f.isStaticStatus), staticStatus: "", selectedStatus: null, isStaticMatieres: false}});
+                  }}>
+                    <Ionicons name="pencil-sharp" color="black" size={20}/>
+                  </TouchableOpacity>
+                </View>
+                <Text style={styles.sectionValue}>{form1.staticStatus}</Text>
+                <Text style={styles.sectionValue}>{form1.staticMatieres}</Text>
+              </View> 
+                :
+              <View style={{...styles.section, flexDirection: "column"}}>
+                    <View style={{flexDirection: "row"}}>
+                      <Text style={styles.sectionHeader}>{"Classe   "}</Text>
+                      <TouchableOpacity onPress={() => {
+                            setForm1((f) => {return {...f, isStaticStatus: !(f.isStaticStatus), staticStatus: "", selectedStatus: null, isStaticMatieres: false}});
+                      }}>
+                        <Ionicons name="pencil-sharp" color="black" size={20}/>
+                      </TouchableOpacity>
+                    </View>
+                    <Text style={styles.sectionValue}>{form1.staticStatus}</Text>
+              </View>
+            ))
+      )  
       :
       (
       <View>
@@ -405,12 +933,37 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
               <ActivityIndicator style={{ alignSelf: 'center', marginTop: styles.section.marginTop }} />
             : '')
           }
-          {(rendered && rendered.renderedNiveaux && rendered.renderedNiveaux.length > 0)  ?
-          (<View style={styles.section2}>
-            <Text style={styles.sectionHeader}>Niveau</Text>
-            {rendered.renderedNiveaux}
-            {form1Error.niveauError?(<Text style={styles.error}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
-          </View>) : ''}
+
+          {form1.typeEnseignementToRender}
+
+          {form1.selectedStatus && 
+            (((form1.selectedStatus.rang == statusRank.ELEVE) || (form1.selectedStatus.rang == statusRank.ETUDIANT)) 
+              ? ((form1 && form1.niveauxToRender && (form1.niveauxToRender.length > 0))  ?
+                  <View style={styles.section2}>
+                    <Text style={styles.sectionHeader}>Niveau</Text>
+                    {form1.niveauxToRender}
+                    {form1Error.niveauError?(<Text style={styles.error}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
+                  </View> : '')
+              : 
+              ((form1.selectedStatus.rang == statusRank.PROFESSEUR) ? 
+                ((form1 && form1.niveauxToRender && (form1.niveauxToRender.length > 0))  ?
+                <View style={styles.section2}>
+                  <Text style={styles.sectionHeader}>Niveaux enseignés</Text>
+                  {form1.niveauxToRender}
+                  {form1 && form1.niveauxToRender && form1.niveauxToRender.length > 0 &&
+                    <View style={{flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center'}}>
+                      <TouchableOpacity onPress={() => removeNiveauPicker()} style={{padding: 10}}>
+                        <Ionicons name="remove-circle-outline" size={35} color="gray" />
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => addNiveauPicker(form1.selectedStatus)} style={{padding: 10}}>
+                        <Ionicons name="add-circle-outline" size={35} color="gray" />
+                      </TouchableOpacity>
+                    </View>}
+                  {form1Error.niveauError?(<Text style={styles.error}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
+                </View> : '')
+                : ''
+              )
+          )}
       </View>
       )
     }
@@ -427,7 +980,7 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
                   transparent={true}
               >
                   <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
-                    <View style={styles.container}>
+                    <View style={{...styles.container, backgroundColor:"white"}}>
                       <ScrollView>
                         <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                           <View style={{flexDirection: "row", alignItems: "center"}}>
@@ -462,10 +1015,29 @@ const FormInscription = ({navigation, form1, setForm1, form1Error, setForm1Error
 export default FormInscription;
 
 const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'column',
+    backgroundColor: lightBlue,
+    width: '94%',
+    borderRadius: 10,
+    marginHorizontal: '3%',
+    marginTop: 30,
+    marginBottom: 100,
+    paddingHorizontal: '2%',
+    paddingTop: 10,
+    alignItems: 'center',
+    borderWidth: 1
+  },
   header: {
     fontWeight: "bold",
-    fontSize: 25,
-    alignSelf: 'center'
+    fontSize: 22,
+    alignSelf: 'flex-start',
+    marginLeft: 10,
+    marginVertical: 10,
+  },
+  header2: {
+    fontWeight: "bold",
+    fontSize: 21,
   },
   texte: {
     fontSize: 18
@@ -481,10 +1053,8 @@ const styles = StyleSheet.create({
   sectionHeader:{
     fontSize: 20
   },
-  sectionValue: {
-    fontWeight: "bold",
-    fontSize: 18,
-    color: 'black'
+  sectionValue:{
+    fontSize: 18
   },
   sectionField: {
     width: '100%',
@@ -494,8 +1064,7 @@ const styles = StyleSheet.create({
     borderColor: 'black',
     fontSize: 18,
     color: 'black',
-    paddingHorizontal: 10,
-    alignSelf: "center"
+    paddingHorizontal: 10
   },
   sectionFieldChoice: {
     width: '100%',
@@ -504,7 +1073,71 @@ const styles = StyleSheet.create({
     borderColor: 'black',
     fontSize: 18,
     color: 'black',
+    paddingHorizontal: 10,
+    marginTop: 10
+  },
+  sectionMultipleChoiceField: {
+    width: '80%',
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: 'black',
+    fontSize: 18,
+    color: 'black',
+    paddingHorizontal: 10,
+    marginVertical: 10
+  },
+  sectionSharedField: {
+    width: '45%',
+    height: 40,
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: 'black',
+    
+    fontSize: 18,
+    color: 'black',
     paddingHorizontal: 10
+  },
+  sectionShared: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center'
+  },
+  box:{
+    flexDirection:"row",
+    alignItems: "center", 
+    marginHorizontal: 10
+  },
+  listBox:{
+    marginTop: 30,
+    flexDirection: 'row',
+    flexWrap: "wrap",
+    justifyContent: 'center'
+  }, 
+  textBox:{
+    marginLeft: 2,  
+    fontSize: 18
+  }, 
+  btn:{
+    width: '30%',
+    height: 40,
+    borderRadius: 10,
+    borderColor: 'black',
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'black',
+    marginTop: 40,
+    marginBottom: 20
+  },
+   btnText:{
+    
+    fontSize: 18,
+    color: blue
+  },
+  error: {
+    
+    fontSize: 14,
+    color: 'red'
   },
   sectionFieldChoiceTree: {
     width: '100%',
@@ -515,28 +1148,6 @@ const styles = StyleSheet.create({
     color: 'black',
     paddingHorizontal: 10,
     marginTop: 5,
-  },
-  sectionSharedField: {
-    width: '45%',
-    backgroundColor: 'white',
-    borderWidth: 1,
-    borderColor: 'black',
-    fontSize: 18,
-    color: 'black',
-    paddingHorizontal: 10
-  },
-  error: {
-    fontSize: 14,
-    color: 'red'
-  },
-  container: {
-    flexDirection: 'column',
-    backgroundColor: 'white',
-    width: '94%',
-    borderRadius: 10,
-    marginHorizontal: '3%',
-    paddingHorizontal: '2%',
-    borderWidth: 1
   },
   centeredView: {
     flex: 1,

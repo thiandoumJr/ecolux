@@ -62,16 +62,20 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
           {printNomTypeEpreuve(item)}
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity style={{ padding: 5 }} onPress={() => {
-        setIsTypeEpreuveModalVisible(false);
-        setTypeEpreuveSearch((t) => ({
-          ...t,
-          typeEpreuve: item,
-          error: false,
-          errorMessage: "",
-        }));
-      }}>
+      <TouchableOpacity style={{ padding: 5, flexDirection: "column", alignItems: "center", justifyContent: "center" }} 
+        onPress={() => {
+          setIsTypeEpreuveModalVisible(false);
+          setTypeEpreuveSearch((t) => ({
+            ...t,
+            typeEpreuve: item,
+            error: false,
+            errorMessage: "",
+          }));
+        }}>
         <Ionicons name="checkmark-circle-sharp" size={35} color={green} />
+        <Text style={{...styles.smallText, fontSize: 10}}>
+          Choisir
+        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -133,6 +137,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                 </TouchableOpacity>
             </View>
         )}
+        {(typeEpreuveSearch && typeEpreuveSearch.error)?(<Text style={styles.error}>{typeEpreuveSearch.errorMessage}</Text>):''}
       </View>
 
       {isTypeEpreuveModalVisible && 
@@ -157,7 +162,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                   </TouchableOpacity>
                 </View>
                 <View>
-                    <Text style={{...styles.consigne}}>Indiquez le en cliquant sur le bouton vert <Ionicons name="checkmark-circle-sharp" size={25} color={green} /> correspondant Oubien parcourez en cliquant sur le type d'épreuve.</Text>
+                    <Text style={{...styles.consigne}}>Indiquez le en cliquant sur le bouton choisir <Ionicons name="checkmark-circle-sharp" size={25} color={green} /> correspondant Oubien parcourez en cliquant sur le type d'épreuve.</Text>
 
 
                     {isLoading ?

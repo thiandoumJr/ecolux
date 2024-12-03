@@ -19,19 +19,19 @@ const ProposLivre4 = ({ route, navigation }) => {
         <ScrollView>
         <View>
           <Text style={styles.header}>
-            Nouvelle proposition de livre:
+            Nouvelle proposition d'épreuve:
           </Text>
         </View>
-        <Step title={"Etape 3"} backward={()=>navigation.goBack()} forward={() => navigation.navigate("prop_livre5", {form1: form1, couverture: couverture, navigation: navigation})}/> 
+        <Step title={"Etape 3"} backward={()=>navigation.goBack()} forward={() => navigation.navigate("prop_epreuve5", {form1: form1, couverture: couverture, navigation: navigation})}/> 
         <View style={styles.container}>
         <View>
           <Text style={styles.header2}>
-            Hierarchisation du livre
+            Hierarchisation de l'épreuve
           </Text>
           <Text style={styles.texte}>
-          Nous allons maintenant décrire la hierarchisation du livre : Des Sous-Parties Aux Chapitres Aux autres Sous-parties Aux Numéros d'exos. 
+          Nous allons maintenant décrire la hierarchisation de l'épreuve : Des Sous-Parties Aux autres Sous-parties Aux Numéros d'exos. 
           </Text>
-          <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre5", {form1: form1, couverture: couverture})}>
+          <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_epreuve5", {form1: form1, couverture: couverture})}>
               <Text style={styles.btnText}>
                 Commencer
               </Text>

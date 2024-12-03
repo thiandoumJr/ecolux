@@ -129,6 +129,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                 </TouchableOpacity>
             </View>
         )}
+        {(ecoleSearch && ecoleSearch.error)?(<Text style={styles.error}>{ecoleSearch.errorMessage}</Text>):''}
       </View>
 
       {isEcoleModalVisible && 

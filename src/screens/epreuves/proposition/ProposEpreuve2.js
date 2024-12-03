@@ -1,11 +1,11 @@
 import {React, useContext, useState, useEffect} from "react";
 import { StyleSheet, Text, View, ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
-import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
-import List from "../../../../components/list/List";
-import { API_SERVER, blue, gray, green, acceptedBook } from "../../../../../assets/constants";
-import { AuthContext } from "../../../../navigation/index";
+import HeaderPropos1 from "../../../components/header/HeaderPropos1";
+import ListEpreuve from "../../../components/list/List";
+import { API_SERVER, blue, gray, green } from "../../../../assets/constants";
+import { AuthContext } from "../../../navigation";
 
-const ProposLivre2 = ({ route, navigation }) => {
+const ProposEpreuve2 = ({ route, navigation }) => {
   const { form1 } = route.params;
   const {userData, setUserData} = useContext(AuthContext);
   const [activePays, setActivePays] = useState(userData && userData.user && userData.user.pays);
@@ -24,9 +24,11 @@ const ProposLivre2 = ({ route, navigation }) => {
     var myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
     myHeaders.append("Authorization", "Token " + userData.token);
-    fetch(API_SERVER + "/api/propositions-livres/?matieres=[" + form1.matieresIdsSelected + "]" + 
-    "&niveaux=[" + form1.niveauxIdsSelected + "]" + "&nbPage=" + form1.nbPage + "&nbChapitre=" + form1.nbChapitre
-    + "&actif=All" + "&pays=" + activePays.id, {
+    fetch(API_SERVER + "/api/epreuves/propositions-epreuves/?matieres=[" + form1.matieresIdsSelected + "]" + 
+    "&niveaux=[" + form1.niveauxIdsSelected + "]" + "&nbPage=" + form1.nbPage
+    + "&actif=All" + "&pays=" + activePays.id + "&typeEpreuve=" + ((form1.typeEpreuve && form1.typeEpreuve.id) || 0)
+    + "&numero=" + (form1.numero || 0) + "&anneeScolaire=" + form1.anneeScolaire + "&ecole=" + ((form1.ecole && form1.ecole.id) || 0) 
+    , {
       headers: myHeaders,
     })
       .then((res) => res.json())
@@ -60,7 +62,7 @@ const ProposLivre2 = ({ route, navigation }) => {
 
   const redirect = () => {
     setRedirected(true);
-    navigation.navigate("prop_livre3", {navigation: navigation, form1: form1});
+    navigation.navigate("prop_epreuve3", {navigation: navigation, form1: form1});
   }
 
 
@@ -76,17 +78,17 @@ const ProposLivre2 = ({ route, navigation }) => {
         
         <View>
           <Text style={{...styles.header, marginTop: 10, marginHorizontal: 10}}>
-            Propositions de Livres similaires dans Ecolux:
+            Propositions d'épreuves similaires dans Ecolux:
           </Text>
           <View style={styles.section}>
             <Text style={styles.normalText}>
-                Chaque livre n'est répertorié <Text style={{fontWeight: "bold",}}>qu'une seule fois</Text> dans la plateforme. Vérifiez son existence avant de poursuivre. 
+                Chaque épreuve n'est répertoriée <Text style={{fontWeight: "bold",}}>qu'une seule fois</Text> dans la plateforme. Vérifiez son existence avant de poursuivre. 
             </Text>
           </View>
-          {data && data.propositionsLivre && (data.propositionsLivre.length > 0) ? (
+          {data && data.propositionsEpreuve && (data.propositionsEpreuve.length > 0) ? (
           <View>
-            <List
-              propositionsLivre={data.propositionsLivre}
+            <ListEpreuve
+              propositionsEpreuve={data.propositionsEpreuve}
               matieres={data.matieres}
               niveaux={data.niveaux}
               navigation={navigation}
@@ -102,14 +104,14 @@ const ProposLivre2 = ({ route, navigation }) => {
               Résultat: 
             </Text>
             <Text style={styles.normalText}>
-              Aucun livre similaire n'a été encore accepté dans la plateforme. 
+              Aucune épreuve similaire n'a été encore acceptée dans la plateforme. 
             </Text>
             </View>
             ) : redirect()
             )
           } 
           <View style={{flexDirection: "row", justifyContent: "space-around", marginBottom: 50}}>
-              <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre3", {navigation: navigation, form1: form1})}>
+              <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_epreuve3", {navigation: navigation, form1: form1})}>
                   <Text style={styles.btnText}>Poursuivre ma proposition</Text>
               </TouchableOpacity>
                 
@@ -184,4 +186,4 @@ const styles = StyleSheet.create({
     color: blue
   },
 });
-export default ProposLivre2;
+export default ProposEpreuve2;

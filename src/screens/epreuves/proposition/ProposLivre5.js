@@ -7,7 +7,7 @@ import {
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
 import { AuthContext } from "../../../../navigation/index";
-import Composition from "../../../../components/other/Composition";
+import Composition from "../../../components/other/Composition";
 import { deleteListOfAttributeDeeplyFromObject} from "../../../../navigation/algos";
 import Loading from "../../../../components/loading/loading";
 import * as FileSystem from 'expo-file-system';
@@ -94,7 +94,12 @@ const ProposLivre5 = ({ route, navigation }) => {
           .catch((error) => console.log(error))
       }
     })
-    .catch((error) => console.log(error));
+    .catch((error) => {
+      console.log(error);
+      setIsLoading(false);
+      setToLoad(null);
+      setReadyToSubmit(false);
+    });
 
   }
 

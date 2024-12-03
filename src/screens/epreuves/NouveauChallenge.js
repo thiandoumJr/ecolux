@@ -127,7 +127,7 @@ const NouveauChallenge = ({navigation}) => {
                               )
                       }
                       <Text style={{...styles.normalText, fontWeight: "700"}}>
-                          {item.sous_type_epreuve ? item.sous_type_epreuve.nom + ' ' + item.numero + ' ' + renderMatieres(item.matieres) : ""}
+                          {item.type_epreuve ? item.type_epreuve.nom + ' ' + item.numero + ' ' + renderMatieres(item.matieres) : ""}
                       </Text>
                       <Text style={styles.normalText}>
                           {renderNiveaux(item.niveaux) + ' ' + item.annee_scolaire}

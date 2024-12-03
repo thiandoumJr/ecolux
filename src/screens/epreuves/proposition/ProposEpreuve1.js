@@ -51,10 +51,8 @@ const ProposEpreuve1 = ({ route, navigation }) => {
   const [form1, setForm1] = useState({
     titre: "",
     nbPage: 0,
-    ecole: null,
-    newEcoleProposition: null,
     numero: 0,
-    anneeScolaire: null,
+    anneeScolaire: "",
     matieresToRender: [],
     selectedMatieres: [],
     niveauxToRender: [],
@@ -613,6 +611,30 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
 
 
+  const updateAnneeScolaire = (value) => {
+    setForm1((f) => {
+      return {...f, anneeScolaire: value};
+    });
+
+    if(form1Error.anneeScolaireError) {
+      setForm1Error((f) => {let obj = {...f, anneeScolaireError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, anneeScolaireErrorMessage: ""}; return obj;});
+    }
+  }
+
+  const updateNumero = (value) => {
+    setForm1((f) => {
+      return {...f, numero: value};
+    });
+
+    if(form1Error.numeroError) {
+      setForm1Error((f) => {let obj = {...f, numeroError: false}; return obj;});
+      setForm1ErrorMessage((f) => {let obj = {...f, numeroErrorMessage: ""}; return obj;});
+    }
+  }
+
+
+
   const isFullSelection = (selection) => {
     for (let i = 0; i < selection.length; i++) {
         let sousSelection = selection[i];
@@ -681,11 +703,16 @@ const ProposEpreuve1 = ({ route, navigation }) => {
       console.log('Correct Form!');
       //console.log(form1);
       try {
-        navigation.navigate('prop_livre2', { form1: {
+        navigation.navigate('prop_epreuve2', { form1: {
           titre: form1.titre,
           nbPage: form1.nbPage,
+          typeEpreuve: (typeEpreuveSearch && (typeEpreuveSearch.typeEpreuve || typeEpreuveSearch.newTypeEpreuveProposition)),
+          numero: form1.numero,
+          anneeScolaire: form1.anneeScolaire,
+          ecole: (ecoleSearch && (ecoleSearch.ecole || ecoleSearch.newEcoleProposition)),
           matieresIdsSelected: getMatieresIdsSelected(),
-          niveauxIdsSelected: getNiveauxIdsSelected()
+          niveauxIdsSelected: getNiveauxIdsSelected(),
+          nbPage: form1.nbPage
           } 
         });
       } catch (e) {
@@ -713,6 +740,80 @@ const ProposEpreuve1 = ({ route, navigation }) => {
     }
     setForm1Error((f) => {let obj = {...f, titreError: titreErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, titreErrorMessage: titreMess}; return obj;});
+
+
+    let typeEpreuveErr, typeEpreuveMess;
+    if(typeEpreuveSearch && (
+        (typeEpreuveSearch.typeEpreuve && typeEpreuveSearch.typeEpreuve.id) 
+          || (typeEpreuveSearch.newTypeEpreuveProposition && typeEpreuveSearch.newTypeEpreuveProposition.nom)
+          )
+    ) {
+        typeEpreuveErr = false;
+        typeEpreuveMess = "";
+    }else{
+        typeEpreuveErr = true;
+        typeEpreuveMess = "Veuillez renseigner le type d'épreuve!";
+    }
+    setTypeEpreuveSearch((t) => ({...t, error: typeEpreuveErr, errorMessage: typeEpreuveMess}));
+
+
+
+    let numeroErr, numeroMess;
+    if(form1.numero){
+      if((isNaN(Number(form1.numero.trim()))) || (Number(form1.numero.trim()) <= 0)){
+        numeroErr = true;
+        numeroMess = "Veuillez renseigner le numéro de l'épreuve.\nExemple: 1 pour TD n°1, 2 pour Devoir n°2, 5 pour Devoir n°5, 2 pour Composition n°2!"; 
+      }else{
+        numeroErr = false;
+        numeroMess = "";
+      }
+    }else{
+      numeroErr = true;
+      numeroMess = "Veuillez renseigner le numéro de l'épreuve.\nExemple: 1 pour TD n°1, 2 pour Devoir n°2, 5 pour Devoir n°5, 2 pour Composition n°2!";
+    }
+    setForm1Error((f) => {let obj = {...f, numeroError: numeroErr}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, numeroErrorMessage: numeroMess}; return obj;});
+
+
+
+    let anneeScolaireErr, anneeScolaireMess;
+    let anneeScolaire = form1.anneeScolaire.replace(/\s/g,"");
+    let regex = new RegExp("[0-9]{4}-[0-9]{4}");
+    if((anneeScolaire.length != 9) || (!anneeScolaire.match(regex))){
+        anneeScolaireErr = true;
+        anneeScolaireMess = "Veuillez renseigner l'année scolaire au format xxxx-xxxx! Exemple: 2024-2025, 2018-2019, 1998-1999";   
+    }else{
+      anneeScolaireErr = false;
+      anneeScolaireMess = "";
+    }
+    setForm1Error((f) => {let obj = {...f, anneeScolaireError: anneeScolaireErr}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, anneeScolaireErrorMessage: anneeScolaireMess}; return obj;});
+
+
+
+    let ecoleErr, ecoleMess;
+    if(typeEpreuveSearch && (
+        (typeEpreuveSearch.typeEpreuve && typeEpreuveSearch.typeEpreuve.est_pour_eleves_dune_seule_ecole) 
+          || (typeEpreuveSearch.newTypeEpreuveProposition && typeEpreuveSearch.newTypeEpreuveProposition.typeEpreuveParent
+            && typeEpreuveSearch.newTypeEpreuveProposition.typeEpreuveParent.est_pour_eleves_dune_seule_ecole)
+          )
+    ) {
+        if(ecoleSearch && (
+          (ecoleSearch.ecole && ecoleSearch.ecole.id)
+            ||
+          (ecoleSearch.newEcoleProposition && ecoleSearch.newEcoleProposition.nom && ecoleSearch.newEcoleProposition.localite)
+        )) {
+            ecoleErr = false;
+            ecoleMess = "";
+        }else{
+            ecoleErr = true;
+            ecoleMess = "Veuillez renseigner l'école d'origine!";
+        }
+    }else{
+      ecoleErr = false;
+      ecoleMess = "";
+    }
+    setEcoleSearch((e) => ({...e, error: ecoleErr, errorMessage: ecoleMess}));
 
 
     //Si au moins une matiére est indiquée
@@ -768,11 +869,11 @@ const ProposEpreuve1 = ({ route, navigation }) => {
             niveauMess = "";
         } else {
             niveauErr = true;
-            niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux auxquels cette épreuve est destinée";
+            niveauMess = "Veuillez préciser jusqu'au bout de la hierarchie les niveaux auxquels cette épreuve est destinée";
         }
     } else {
       niveauErr = true;
-      niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux auxquels cette épreuve est destinée";
+      niveauMess = "Veuillez préciser jusqu'au bout de la hierarchie les niveaux auxquels cette épreuve est destinée";
     }
     setForm1Error((f) => {let obj = {...f, niveauError: niveauErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: niveauMess}; return obj;});
@@ -795,7 +896,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
     setForm1ErrorMessage((f) => {let obj = {...f, nbPageErrorMessage: nbPageMess}; return obj;});
 
 
-    if(!(titreErr || matiereErr || niveauErr || nbPageErr)){
+    if(!(titreErr || typeEpreuveErr || numeroErr || anneeScolaireErr || ecoleErr || matiereErr || niveauErr || nbPageErr)){
       return true;
     }else{
       return false;
@@ -833,7 +934,19 @@ const ProposEpreuve1 = ({ route, navigation }) => {
               </View>
 
               <TypeEpreuveSelection typeEpreuveSearch={typeEpreuveSearch} setTypeEpreuveSearch={setTypeEpreuveSearch}/>
-              
+
+              <View style={styles.section}>
+                <Text style={styles.sectionHeader}>Numéro de l'épreuve</Text>
+                <TextInput style={styles.sectionField} onChangeText={updateNumero} value={form1.numero}/>
+                {form1Error.numeroError?(<Text style={styles.error}>{form1ErrorMessage.numeroErrorMessage}</Text>):''}
+              </View>
+
+              <View style={styles.section}>
+                <Text style={styles.sectionHeader}>Année scolaire de l'épreuve</Text>
+                <TextInput style={styles.sectionField} onChangeText={updateAnneeScolaire} value={form1.anneeScolaire}/>
+                {form1Error.anneeScolaireError?(<Text style={styles.error}>{form1ErrorMessage.anneeScolaireErrorMessage}</Text>):''}
+              </View>
+
               {typeEpreuveSearch && (
                 (typeEpreuveSearch.typeEpreuve && typeEpreuveSearch.typeEpreuve.est_pour_eleves_dune_seule_ecole) 
                   || (typeEpreuveSearch.newTypeEpreuveProposition && typeEpreuveSearch.newTypeEpreuveProposition.typeEpreuveParent

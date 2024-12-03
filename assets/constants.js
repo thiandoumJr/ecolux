@@ -1,6 +1,6 @@
 import { Platform } from 'react-native' 
 
-export const API_SERVER = "http://192.168.1.3:8000"//"https://ecolux.app"
+export const API_SERVER = "http://192.168.1.7:8000"//"https://ecolux.app"
 //WARNING DO NOT TOUCH! CRITICAL DATA!
 export const APP_VERSION_IN_STORE = {
   'APPLE_STORE': '13-05-2024', 
@@ -31,7 +31,7 @@ export const visitedExosExpirationBail = 0 //jours
 export const propositionMaxBail = 1 //jours
 export const maxPropositionParDay = 10 //propositions
 export const seuilGiveHimAChance = -1000 //points
-export const delayBetweenTwoPrincipalesInfosUpdates = 1 //mois
+export const delayBetweenTwoPrincipalesInfosUpdates = 0 //mois
 export const moyenneRequiseToVote = 13 
 export const solutionVerte = 1
 export const maxNumberOfExercise = 300
@@ -76,6 +76,11 @@ export const bookStates = {
 };
 
   
+export const statusRank = {
+  ELEVE: 1,
+  ETUDIANT: 2,
+  PROFESSEUR: 3
+};
 
   
 

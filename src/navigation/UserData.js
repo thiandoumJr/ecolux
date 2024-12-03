@@ -5,6 +5,7 @@ export const saveUserData = async (user, token) => {
   try{
       //dissociate user & eleve to avoid risk to reach the max size of a value in secure store(2048M)
       await SecureStore.setItemAsync('eleve', JSON.stringify(user.eleve));
+      await SecureStore.setItemAsync('professeur', JSON.stringify(user.professeur));
       await SecureStore.setItemAsync('user', JSON.stringify({...user, eleve: null}));
       await SecureStore.setItemAsync('token', token);
       return true;
@@ -18,7 +19,8 @@ export const saveUser = async (user) => {
   try{
       //dissociate user & eleve to avoid risk to reach the max size of a value in secure store(2048M)
       await SecureStore.setItemAsync('eleve', JSON.stringify(user.eleve));
-      await SecureStore.setItemAsync('user', JSON.stringify({...user, eleve: null}));
+      await SecureStore.setItemAsync('professeur', JSON.stringify(user.professeur));
+      await SecureStore.setItemAsync('user', JSON.stringify({...user, eleve: null, professeur: null}));
       return true;
   }catch (err){
       console.log('Problem updating user!');
@@ -29,12 +31,15 @@ export const saveUser = async (user) => {
 
 export const getUserData = async () => {
   try{
-    //Reassociate user & eleve to form a single object
+    //Reassociate user & eleve & professeur to form a single object   
     let user = await SecureStore.getItemAsync('user');
     let eleve = await SecureStore.getItemAsync('eleve');
+    let professeur = await SecureStore.getItemAsync('professeur'); 
     user = JSON.parse(user);
     eleve = JSON.parse(eleve);
+    professeur = JSON.parse(professeur);
     user.eleve = eleve;
+    user.professeur = professeur;
 
     let token = await SecureStore.getItemAsync('token');
 

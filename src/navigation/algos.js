@@ -198,6 +198,40 @@ export const printFullSelectedNiveaux = (selectedNiveaux) => {
   
     return val;
 };
+
+export const selectTrailingNiveauxObjs = (niveaux) => {
+    let selected = [];
+
+    if (niveaux && niveaux.length > 0) {
+        for (let i = 0; i < niveaux.length; i++) {
+            if (!(niveaux[i].sous_niveaux && niveaux[i].sous_niveaux.length > 0)) {
+                selected.push(niveaux[i]);
+            }
+        }
+    }
+
+    return selected;
+};
+
+
+export const printMatieresSelected = (selectedMatieres) => {
+    let val = "";
+    
+    if (selectedMatieres && selectedMatieres.length > 0) {
+      for (let i = 0; i < selectedMatieres.length - 1; i++) {
+        val = val + selectedMatieres[i].nom + ", ";
+      }
+  
+      val = val + selectedMatieres[selectedMatieres.length - 1].nom;
+    }
+  
+    return val;
+};
+
+
+export const getIdsFromObjs = (objs) => {
+    return objs.map(o => o.id);
+}
   
 
 
@@ -217,6 +251,74 @@ export const printClasse = (user) => {
   
     return val;
   };
+
+
+export const printNiveau = (niveau) => { 
+    //console.log(niveau);
+    let val = "";
+    let flatTreeUpDown = []; 
+    let i = 0; 
+    while (niveau && niveau.nom) { 
+        flatTreeUpDown.push(niveau); 
+        niveau = niveau.niveau_parent;
+    } 
+    flatTreeUpDown = flatTreeUpDown.reverse(); 
+    if (flatTreeUpDown.length > 0) { 
+        for (i = 0; i < flatTreeUpDown.length - 1; i++) {
+            val = val + flatTreeUpDown[i].nom + ", "; 
+        }
+        val = val + flatTreeUpDown[i].nom;
+    }
+     
+    return val; 
+};
+
+
+export const printNiveaux = (niveaux) => {
+    let val = "";
+    let i = 0;
+    if (niveaux && niveaux.length > 0) {
+        for (i = 0; i < niveaux.length - 1; i++) {
+            val = val + niveaux[i].nom + ", ";
+        }
+    }
+
+    val = val + niveaux[i].nom;
+    return val;
+};
+    
+    
+export const isTab1IncludedInTab2 = (tab1, tab2) => { 
+    if (tab1 && tab1.length > 0 && tab2 && tab2.length > 0) {
+        for (let i = 0; i < tab1.length; i++) { 
+            let found = false;
+            if (tab1[i] && tab1[i].id)  {
+                for (let j = 0; j < tab2.length; j++) { 
+                    if (tab2[j] && (tab2[j].id == tab1[i].id)) { 
+                        found = true;
+                        break;
+                    } 
+                } 
+                if (!found) {
+                    return false; 
+                } 
+            } 
+            else if (tab1[i]) {
+                for (let j = 0; j < tab2.length; j++) { 
+                    if (tab2[j] && (tab2[j] == tab1[i])) { 
+                        found = true;
+                        break;
+                    } 
+                } 
+                if (!found) {
+                    return false; 
+                } 
+            }
+        }
+        return true;
+    } 
+    return false;
+}    
 
   
 export const isHisClassDocumentation = (documentation, user) => {

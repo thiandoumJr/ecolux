@@ -83,7 +83,7 @@ const ChallengesScreen = ({navigation}) => {
                         )}
 
                         <Text style={{...styles.normalText, fontWeight : "700" }}>
-                            {onGoingChallenge.sous_type_epreuve? onGoingChallenge.sous_type_epreuve.nom + " " + onGoingChallenge.numero + " " + printDisciplines(onGoingChallenge.disciplines): "Document"}   
+                            {onGoingChallenge.type_epreuve? onGoingChallenge.type_epreuve.nom + " " + onGoingChallenge.numero + " " + printDisciplines(onGoingChallenge.matieres): "Document"}   
                         </Text>
 
                         <Text style={styles.normalText}>

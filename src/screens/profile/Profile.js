@@ -10,7 +10,7 @@ import {
   Switch, Modal, Alert
 } from "react-native";
 import {Ionicons} from '@expo/vector-icons';
-import { API_SERVER, gray, green, idProf, idStudent, delayBetweenTwoPrincipalesInfosUpdates, blue, lightBlue, pays } from "../../../assets/constants";
+import { API_SERVER, statusRank, gray, green, idProf, idStudent, delayBetweenTwoPrincipalesInfosUpdates, blue, lightBlue, pays } from "../../../assets/constants";
 import { AuthContext } from "../../navigation/index";
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system';
@@ -19,9 +19,11 @@ import { savePaydunyaToken, saveUser, saveUserData } from "../../navigation/User
 import Loading from "../../components/loading/loading";
 import FormInscription from "../../components/form/FormInscription";
 import ConfirmFormInscription from "../../components/form/ConfirmFormInscription";
+import MatieresSelection from "../../components/form/MatieresSelection";
 import EmailValidation from "../../components/form/EmailValidation";
 import PasswordCheck from "../../components/form/PasswordCheck";
 import SettingNewPassword from "../../components/form/SettingNewPassword";
+import { printNiveau, printNiveaux, isTab1IncludedInTab2, getIdsFromObjs, printMatieresSelected, selectTrailingNiveauxObjs } from "../../navigation/algos";
 
 const ProfileScreen = ({ navigation }) => {
   const {userData, setUserData, updateUserData} = useContext(AuthContext);
@@ -32,6 +34,7 @@ const ProfileScreen = ({ navigation }) => {
   const [scoring, setScoring] = useState(null);
   const [authorizations, setAuthorizations] = useState(null);
   const [modeDiscret, setModeDiscret] = useState((userData.user && userData.user.eleve) ? userData.user.eleve.mode_discret : false);
+  const [disponibilite, setDisponibilite] = useState((userData.user && userData.user.professeur) ? userData.user.professeur.est_disponible : false);
   const [isScoreModalVisible, setIsScoreModalVisible] = useState(false);
   const [isPasswordModalVisible, setIsPasswordModalVisible] = useState(false);
   const [isPhotoModalVisible, setIsPhotoModalVisible] = useState(false);
@@ -48,19 +51,6 @@ const ProfileScreen = ({ navigation }) => {
     error: false,
     errorMessage: ""
   });
-
-  const printClasse = (u) => {
-    let classe = ""; 
-    if(u.user.eleve && u.user.eleve.classe){
-      classe = u.user.eleve.classe.nom;
-    }
-    
-    if (u.user.eleve && u.user.eleve.branche) {
-        classe = classe + " " + u.user.eleve.branche.nom;
-    }
-    
-    return classe;
-  }
 
 
 
@@ -81,40 +71,101 @@ const ProfileScreen = ({ navigation }) => {
     email: userData.user.email,
     pays: {...getUserPays(userData.user.indicatif)},
     phoneNumber: (userData.user.tel.indexOf(userData.user.indicatif) != -1 ? userData.user.tel.substring(userData.user.indicatif.length) : userData.user.tel),
-    selectedStatus: userData.user.statut,
-    selectedNiveau: (userData.user.eleve ? userData.user.eleve.niveau : null),
-    selectedClasse: (userData.user.eleve ? userData.user.eleve.classe : null),
-    selectedBranche: (userData.user.eleve ? userData.user.eleve.branche : null),
-    isStaticStatus: (printClasse(userData)?true:false),
-    staticStatus: printClasse(userData),
-    step: 0,
+    ...(userData && userData.user && userData.user.statut && 
+      ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) ? 
+          (userData.user.eleve && userData.user.eleve.niveau ?
+              { selectedNiveauObj : userData.user.eleve.niveau, 
+                trailingNiveauxObjsSelected: null,
+                isStaticStatus: true, 
+                staticStatus: printNiveau(userData.user.eleve.niveau)
+              } : 
+              { selectedNiveauObj: null,
+                trailingNiveauxObjsSelected: null,
+                isStaticStatus: true,
+                staticStatus: "Inconnue"
+              }
+          )
+    : (userData.user.statut.rang == statusRank.PROFESSEUR ? 
+        (userData.user.professeur && userData.user.professeur.niveaux_enseignes ? 
+          { trailingNiveauxObjsSelected: selectTrailingNiveauxObjs(userData.user.professeur.niveaux_enseignes), 
+            selectedNiveauObj: null, 
+            isStaticStatus: true, 
+            staticStatus: printNiveaux(selectTrailingNiveauxObjs(userData.user.professeur.niveaux_enseignes)),
+          } : 
+          { trailingNiveauxObjsSelected: null,
+            selectedNiveauObj: null 
+            , isStaticStatus: true
+            , staticStatus: "Inconnue"
+          }
+        ) : 
+        {}
+      )),
+      ...(userData && userData.user && userData.user.statut && 
+          (userData.user.statut.rang == statusRank.PROFESSEUR ? 
+            (userData.user.professeur && userData.user.professeur.matieres_enseignees && 
+              (userData.user.professeur.matieres_enseignees.length > 0) ? 
+              {
+                matieresObjsSelected: userData.user.professeur.matieres_enseignees,
+                isStaticMatieres: true, 
+                staticMatieres: printMatieresSelected(userData.user.professeur.matieres_enseignees)
+              } :
+              {
+                matieresObjsSelected: null
+                , isStaticMatieres: true 
+                , staticMatieres: "Aucune Matière"
+              }
+            ) 
+            : {}
+          )),
+          ...(userData && userData.user && userData.user.statut && 
+            (userData.user.statut.rang == statusRank.PROFESSEUR) && 
+              userData.user.professeur && userData.user.professeur.prenom && userData.user.professeur.nom
+              && userData.user.professeur.prenom.trim() && userData.user.professeur.nom.trim() 
+              && userData.user.professeur.est_identifie ?
+                {
+                  prenom: userData.user.professeur.prenom,
+                  nom: userData.user.professeur.nom
+                } :
+                {}
+              ),
+
+    selectedStatus: (userData && userData.user && userData.user.statut) || null,
+    matieresToRender: [],
+    selectedMatieres: [],
+    niveauxToRender: [],
+    selectedNiveaux: [],
+    typeEnseignementToRender: [],
+    selectedTypeEnseignement: 0,
+    boxIds: [],
+    boxTabsToRender: [],
+    allTouchedObjs: [],
+    codeForEmailCheck: "",
+    step: 0
   });
 
-  const [hasRelated, setHasRelated] = useState({
-    hasRelatedNiveau: false,
-    hasRelatedClasse: false,
-    hasRelatedBranche: false
-  });
 
   const [form1Error, setForm1Error] = useState({
     prenomError: false,
     nomError: false,
     emailError: false,
+    paysError: false,
     phoneNumberError: false,
     statusError: false,
+    typeEnseignementError: false,
     niveauError: false,
-    classeError: false,
-    brancheError: false
+    matiereError: false,
   });
+
   const [form1ErrorMessage, setForm1ErrorMessage] = useState({
     prenomErrorMessage: "",
     nomErrorMessage: "",
     emailErrorMessage: "",
+    paysErrorMessage: "",
     phoneNumberErrorMessage: "",
     statusErrorMessage: "",
+    typeEnseignementErrorMessage: "",
     niveauErrorMessage: "",
-    classeErrorMessage: "",
-    brancheErrorMessage: ""
+    matiereErrorMessage: "",
   });
 
 
@@ -150,6 +201,111 @@ const ProfileScreen = ({ navigation }) => {
 
     return data;
   }
+
+
+  const getTrailingNiveauxIdsSelected = () => {
+    let selectedIds = [];
+    let trailingSelectedIds = [];
+    let trailingSelectedObjs = [];
+
+    if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+      console.log("MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM");
+      console.log(form1.selectedNiveaux);
+      console.log(form1.boxIds);
+      for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+          let selection = form1.selectedNiveaux[i];
+          let ids = form1.boxIds[i];
+          if (selection && selection.length > 0 && ids && ids.length > 0) {
+            for (let j = 0; j < selection.length; j++) {
+              let sousSelection = selection[j];
+              let sousIds = ids[j];
+              if (sousSelection && (sousSelection.length > 0) && sousIds && (sousIds.length > 0) && (sousSelection.length == sousIds.length)) {
+                for (let k = 0; k < sousSelection.length; k++) {
+                  if ((sousSelection[k] == true) && (!selectedIds.includes(sousIds[k]))){
+                    selectedIds.push(sousIds[k]);
+                  }
+                }
+              }
+            }
+        }
+      }
+    }
+
+    if (form1.allTouchedObjs && (form1.allTouchedObjs.length > 0) && selectedIds) {
+      for (let i = 0; i < selectedIds.length; i++) {
+        let obj = form1.allTouchedObjs.find((obj) => obj.id == selectedIds[i]);
+        if (!(obj.sous_niveaux && obj.sous_niveaux.length > 0)) {
+          trailingSelectedObjs.push(obj);
+          trailingSelectedIds.push(obj.id);
+        }
+      }
+    }
+
+    return trailingSelectedIds;
+  }
+
+
+  const getTrailingNiveauxObjsSelected = () => {
+    let selectedIds = [];
+    let trailingSelectedIds = [];
+    let trailingSelectedObjs = [];
+
+    if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+      console.log("MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM");
+      console.log(form1.selectedNiveaux);
+      console.log(form1.boxIds);
+      for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+          let selection = form1.selectedNiveaux[i];
+          let ids = form1.boxIds[i];
+          if (selection && selection.length > 0 && ids && ids.length > 0) {
+            for (let j = 0; j < selection.length; j++) {
+              let sousSelection = selection[j];
+              let sousIds = ids[j];
+              if (sousSelection && (sousSelection.length > 0) && sousIds && (sousIds.length > 0) && (sousSelection.length == sousIds.length)) {
+                for (let k = 0; k < sousSelection.length; k++) {
+                  if ((sousSelection[k] == true) && (!selectedIds.includes(sousIds[k]))){
+                    selectedIds.push(sousIds[k]);
+                  }
+                }
+              }
+            }
+        }
+      }
+    }
+
+    if (form1.allTouchedObjs && (form1.allTouchedObjs.length > 0) && selectedIds) {
+      for (let i = 0; i < selectedIds.length; i++) {
+        let obj = form1.allTouchedObjs.find((obj) => obj.id == selectedIds[i]);
+        if (!(obj.sous_niveaux && obj.sous_niveaux.length > 0)) {
+          trailingSelectedObjs.push(obj);
+          trailingSelectedIds.push(obj.id);
+        }
+      }
+    }
+
+    return trailingSelectedObjs;
+  }
+
+  const isFullSelection = (selection) => {
+    for (let i = 0; i < selection.length; i++) {
+        let sousSelection = selection[i];
+        if (sousSelection && sousSelection.length > 0) {
+            let found = false;
+            for (let j = 0; j < sousSelection.length; j++) {
+                if (sousSelection[j] == true) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+    }
+    return true;
+  };
+
+
 
 
 
@@ -240,8 +396,21 @@ const ProfileScreen = ({ navigation }) => {
     setForm1ErrorMessage((f) => {let obj = {...f, emailErrorMessage: emailMess}; return obj;});
 
 
+
+    let paysErr, paysMess;
+    if (form1.pays && form1.pays.indicatif) {
+      paysErr = false;
+      paysMess = "";
+    } else {
+      paysErr = true;
+      paysMess = "Veuillez sélectionner votre pays d'étude!";
+    }
+    setForm1Error((f) => {let obj = {...f, paysError: paysErr}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, paysErrorMessage: paysMess}; return obj;});
+
+
     let phoneNumberErr, phoneNumberMess;
-    if(form1.phoneNumber){
+    if(form1.phoneNumber && form1.phoneNumber.trim()){
       if(form1.phoneNumber.trim().length == 0){
         phoneNumberErr = true;
         phoneNumberMess = "Veuillez bien renseigner votre numéro!"; 
@@ -250,25 +419,23 @@ const ProfileScreen = ({ navigation }) => {
         phoneNumberMess = "";
       }
     }else{
-      phoneNumberErr = true;
-      phoneNumberMess = "Veuillez bien renseigner votre numéro!";
+      phoneNumberErr = false
+      phoneNumberMess = "";
     }
 
-    if(form1.pays && form1.pays.indicatif){
-      if(form1.pays.indicatif.trim().length == 0){
+    if(form1.phoneNumber && form1.phoneNumber.trim()){
+      if(!(form1.pays && form1.pays.indicatif && form1.pays.indicatif.trim())){
         phoneNumberErr = true;
         phoneNumberMess = "Veuillez bien renseigner l'indicatif de votre téléphone!"; 
       }
-    }else{
-      phoneNumberErr = true;
-      phoneNumberMess = "Veuillez bien renseigner l'indicatif de votre téléphone!";
     }
     setForm1Error((f) => {let obj = {...f, phoneNumberError: phoneNumberErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, phoneNumberErrorMessage: phoneNumberMess}; return obj;});
 
 
-    let phone = form1.phoneNumber.replace(/\s/g,"");
-    if(!phoneNumberErr){
+    
+    if(form1.phoneNumber && form1.phoneNumber.trim() && form1.pays && form1.pays.indicatif && form1.pays.indicatif.trim()){
+      let phone = form1.phoneNumber.replace(/\s/g,"");
       let regex = new RegExp("[0-9]{" + form1.pays.tel + "}");
       if((phone.length != form1.pays.tel) || (!phone.match(regex))){
         phoneNumberErr = true;
@@ -277,6 +444,7 @@ const ProfileScreen = ({ navigation }) => {
         setForm1ErrorMessage((f) => {let obj = {...f, phoneNumberErrorMessage: phoneNumberMess}; return obj;});
       }
     }
+
 
     let statusErr, statusMess;
     if(form1.selectedStatus){
@@ -295,71 +463,94 @@ const ProfileScreen = ({ navigation }) => {
     setForm1ErrorMessage((f) => {let obj = {...f, statusErrorMessage: statusMess}; return obj;});
 
 
+    let typeEnseignementErr, typeEnseignementMess; 
+    if (form1.selectedStatus && (form1.selectedStatus == statusRank.PROFESSEUR) && (!form1.selectedTypeEnseignement)) { 
+      typeEnseignementErr = true; 
+      typeEnseignementMess = "Veuillez indiquer ce que vous enseignez"; 
+    } else {
+     typeEnseignementErr = false; 
+     typeEnseignementMess = ""; 
+    }
+    setForm1Error((f) => {let obj = {...f, typeEnseignementError: typeEnseignementErr}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, typeEnseignementErrorMessage: typeEnseignementMess}; return obj;});
+
+
+
     let niveauErr, niveauMess;
-    if(hasRelated.hasRelatedNiveau){
-      if(form1.selectedNiveau){
-        if(form1.selectedNiveau.id == 0){
-          niveauErr = true;
-          niveauMess = "Veuillez renseigner votre niveau!";
-        }else{
+    if (form1.selectedStatus) {
+        if ((form1.selectedStatus.rang == statusRank.ELEVE) || (form1.selectedStatus.rang == statusRank.ETUDIANT)) {
+          if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0) {
+            let lastSelection = form1.selectedNiveaux[form1.selectedNiveaux.length - 1];
+            if (!lastSelection || (lastSelection.sous_niveaux && lastSelection.sous_niveaux.length > 0)) {
+              niveauErr = true;
+              niveauMess = "Veuillez continuer à indiquer votre niveau!";
+            } else {
+              niveauErr = false;
+              niveauMess = "";
+            }
+          } else if (form1.selectedNiveauObj) {
+            niveauErr = false;
+            niveauMess = "";
+          }
+          else {
+            niveauErr = true;
+            niveauMess = "Veuillez indiquer votre niveau!";
+          }
+        } else if (form1.selectedStatus.rang == statusRank.PROFESSEUR) {
+            if (form1.selectedTypeEnseignement == 1) {
+              if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+                let countFullStartedSelection = 0, everyStartedSelectionIsFull = true;
+                for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+                      let selection = form1.selectedNiveaux[i];
+                      let ids = form1.boxIds[i];
+                      if (selection && selection.length > 0 && ids && ids.length > 0) {
+                          if (selection[0] && (selection[0].length > 0)) {
+                            if(selection[0][0] == true){
+                              if (!isFullSelection(selection)) {
+                                everyStartedSelectionIsFull = false;
+                              } else {
+                                  countFullStartedSelection = countFullStartedSelection + 1;
+                              }
+                            }
+                          }
+                      }
+                }
+                    
+                if (countFullStartedSelection > 0 && everyStartedSelectionIsFull) {
+                    niveauErr = false;
+                    niveauMess = "";
+                } else {
+                    niveauErr = true;
+                    niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux où vous enseignez";
+                }
+              } else if (form1.trailingNiveauxSelectedObjs) {
+                niveauErr = false;
+                niveauMess = "";
+              } 
+              else {
+                niveauErr = true;
+                niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux où vous enseignez";
+              }
+          } else {
+              niveauErr = false;
+              niveauMess = "";
+          }
+        } else {
           niveauErr = false;
           niveauMess = "";
         }
-      }else{
-        niveauErr = true;
-        niveauMess = "Veuillez renseigner votre niveau!";
-      }
-    }else{
-      niveauErr = false;
-      niveauMess = "";
+
     }
     setForm1Error((f) => {let obj = {...f, niveauError: niveauErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: niveauMess}; return obj;});
 
 
-    let classeErr, classeMess;
-    if(hasRelated.hasRelatedClasse){
-      if(form1.selectedClasse){
-        if(form1.selectedClasse.id == 0){
-          classeErr = true;
-          classeMess = "Veuillez renseigner votre classe!";
-        }else{
-          classeErr = false;
-          classeMess = "";
-        }
-      }else{
-        classeErr = true;
-        classeMess = "Veuillez renseigner votre classe!";
-      }
-    }else{
-      classeErr = false;
-      classeMess = "";
-    }
-    setForm1Error((f) => {let obj = {...f, classeError: classeErr}; return obj;});
-    setForm1ErrorMessage((f) => {let obj = {...f, classeErrorMessage: classeMess}; return obj;});
+    /*console.log(paysErr);
+    console.log(statusErr);
+    console.log(typeEnseignementErr);
+    console.log(niveauErr);*/
 
-    let brancheErr, brancheMess;
-    if(hasRelated.hasRelatedBranche){
-      if(form1.selectedBranche){
-        if(form1.selectedBranche.id == 0){
-          brancheErr = true;
-          brancheMess = "Veuillez renseigner votre branche!";
-        }else{
-          brancheErr = false; 
-          brancheMess = "";
-        }
-      }else{
-        brancheErr = true;
-        brancheMess = "Veuillez renseigner votre branche!";
-      }
-    }else{
-      brancheErr = false;
-      brancheMess = "";
-    }
-    setForm1Error((f) => {let obj = {...f, brancheError: brancheErr}; return obj;});
-    setForm1ErrorMessage((f) => {let obj = {...f, brancheErrorMessage: brancheMess}; return obj;});
-
-    if(!(nomErr || prenomErr || emailErr || phoneNumberErr || statusErr || niveauErr || classeErr || brancheErr)){
+    if(!(nomErr || prenomErr || emailErr || paysErr || phoneNumberErr || statusErr || typeEnseignementErr || niveauErr)){
       return true;
     }else{
       return false;
@@ -376,6 +567,8 @@ const ProfileScreen = ({ navigation }) => {
   }
 
 
+  
+
   const checkAnythingElseThanMailUpdate = () => {
     if((form1.prenom.trim() != userData.user.first_name) 
       || (form1.nom.trim() != userData.user.last_name)
@@ -384,6 +577,7 @@ const ProfileScreen = ({ navigation }) => {
       return true;
     }
 
+    console.log(1);
     if(
       (form1.selectedStatus || userData.user.statut) && 
       ((form1.selectedStatus && (!userData.user.statut)) || ((!form1.selectedStatus) && userData.user.statut) || (form1.selectedStatus.id != userData.user.statut.id))
@@ -391,29 +585,36 @@ const ProfileScreen = ({ navigation }) => {
       return true;
     }
 
+    console.log(2);
+
+    let initialNiveauObj = (userData.user.eleve && userData.user.eleve.niveau) || null;
+    let selectedNiveauObj = ((form1.selectedNiveaux && form1.selectedNiveaux.length > 0) ? form1.selectedNiveaux[form1.selectedNiveaux.length - 1] : null);
+    console.log(initialNiveauObj);
+    console.log(selectedNiveauObj);
     if(
-      (form1.selectedNiveau || userData.user.eleve.niveau) && 
-      ((form1.selectedNiveau && (!userData.user.eleve.niveau)) || ((!form1.selectedNiveau) && userData.user.eleve.niveau) || (form1.selectedNiveau.id != userData.user.eleve.niveau.id))
+      (selectedNiveauObj || initialNiveauObj) && 
+      ((selectedNiveauObj && (!initialNiveauObj)) || ((!selectedNiveauObj) && initialNiveauObj) || (selectedNiveauObj.id != initialNiveauObj.id))
     ){
       return true;
     }
 
+    console.log(3);
 
-    if(
-      (form1.selectedClasse || userData.user.eleve.classe) && 
-      ((form1.selectedClasse && (!userData.user.eleve.classe)) || ((!form1.selectedClasse) && userData.user.eleve.classe) || (form1.selectedClasse.id != userData.user.eleve.classe.id))
+
+    let initialTrailingNiveauxObjs = selectTrailingNiveauxObjs(userData.user.professeur && userData.user.professeur && userData.user.professeur.niveaux_enseignes);
+    let selectedTrailingNiveauxObjs = getTrailingNiveauxObjsSelected(form1.allTouchedObjs);
+    
+
+    if (((selectedTrailingNiveauxObjs && (selectedTrailingNiveauxObjs.length > 0)) || (initialTrailingNiveauxObjs && (initialTrailingNiveauxObjs.length > 0))) 
+      && ((selectedTrailingNiveauxObjs && (selectedTrailingNiveauxObjs.length > 0) && (!(initialTrailingNiveauxObjs && (initialTrailingNiveauxObjs.length > 0)))) 
+          || ((!(selectedTrailingNiveauxObjs && (selectedTrailingNiveauxObjs.length > 0))) && (initialTrailingNiveauxObjs && (initialTrailingNiveauxObjs.length > 0))) 
+          || (!isTab1IncludedInTab2(selectedTrailingNiveauxObjs, initialTrailingNiveauxObjs))
+        )
     ){
       return true;
     }
 
-
-    if(
-      (form1.selectedBranche || userData.user.eleve.branche) && 
-      ((form1.selectedBranche && (!userData.user.eleve.branche)) || ((!form1.selectedBranche) && userData.user.eleve.branche) || (form1.selectedBranche.id != userData.user.eleve.branche.id))
-    ){
-      return true;
-    }
-
+    console.log(4);
     return false;
   }
 
@@ -431,7 +632,40 @@ const ProfileScreen = ({ navigation }) => {
             form1SavedState.current = {...form1};
             //console.log(form1SavedState.current)
             setForm1({...form1, email: userData.user.email, prenom: form1.prenom.trim(), nom: form1.nom.trim(), 
-              phoneNumber: form1.pays.indicatif.trim() + form1.phoneNumber.replace(/\s/g, ""), step:2});
+              phoneNumber: form1.pays.indicatif.trim() + form1.phoneNumber.replace(/\s/g, ""),
+              ... (form1.selectedStatus && 
+                (((form1.selectedStatus.rang == statusRank.ELEVE) || (form1.selectedStatus.rang == statusRank.ETUDIANT)) ? 
+                    { 
+                      trailingNiveauxObjsSelected: null,
+                      ...(form1.isStaticStatus ? 
+                          {
+                            selectedNiveauObj: userData.user.eleve.niveau
+                          } 
+                            :
+                          {
+                            selectedNiveauObj: form1.selectedNiveaux[form1.selectedNiveaux.length - 1]
+                          }
+                        ),
+                      step: 3
+                    } 
+              : (form1.selectedStatus.rang == statusRank.PROFESSEUR ? 
+                  { 
+                    selectedNiveauObj: null,
+                    ...(form1.isStaticStatus ? 
+                      {
+                        trailingNiveauxObjsSelected: selectTrailingNiveauxObjs(userData.user.professeur.niveaux_enseignes)
+                      } 
+                        :
+                      {
+                        trailingNiveauxObjsSelected: getTrailingNiveauxObjsSelected(form1.allTouchedObjs)
+                      }
+                    ),
+                    step: 2
+                  }
+                    : 
+                  {}
+                )))
+            });
           }else{
             cancelInfosPrincipalesUpdate();
             Alert.alert('Aucune modification notée', "Vous n'avez effectué aucune modification de vos infos principales!", [{text: 'OK', onPress: () => {}}]);
@@ -445,7 +679,7 @@ const ProfileScreen = ({ navigation }) => {
 
   const handleConfirmation = () => {
     if(form1.confirmationEmail){
-      setForm1({...form1, step: 3});
+      setForm1({...form1, step: 4});
     }else{
       setToLoad(<Loading callback={requestPrincipalesInfosUpdate}/>); 
       setIsLoading2(true);
@@ -596,66 +830,114 @@ const ProfileScreen = ({ navigation }) => {
   const cancelInfosPrincipalesUpdate = () => {
     setIsPrincipalesInfosModalVisible(false);
 
+
     setForm1({
       prenom: userData.user.first_name,
       nom: userData.user.last_name,
       email: userData.user.email,
       pays: {...getUserPays(userData.user.indicatif)},
       phoneNumber: (userData.user.tel.indexOf(userData.user.indicatif) != -1 ? userData.user.tel.substring(userData.user.indicatif.length) : userData.user.tel),
-      selectedStatus: userData.user.statut,
-      selectedNiveau: (userData.user.eleve ? userData.user.eleve.niveau : null),
-      selectedClasse: (userData.user.eleve ? userData.user.eleve.classe : null),
-      selectedBranche: (userData.user.eleve ? userData.user.eleve.branche : null),
-      isStaticStatus: true,
-      staticStatus: printClasse(userData),
-      step: 1,
-    });
+      ...(userData && userData.user && userData.user.statut && 
+        ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) ? 
+            (userData.user.eleve && userData.user.eleve.niveau ?
+                { selectedNiveauObj : userData.user.eleve.niveau, 
+                  trailingNiveauxObjsSelected: null,
+                  isStaticStatus: true, 
+                  staticStatus: printNiveau(userData.user.eleve.niveau)
+                } : 
+                { selectedNiveauObj: null,
+                  trailingNiveauxObjsSelected: null
+                  , isStaticStatus: true
+                  , staticStatus: "Inconnue"
+                }
+            )
+      : (userData.user.statut.rang == statusRank.PROFESSEUR ? 
+          (userData.user.professeur && userData.user.professeur.niveaux_enseignes ? 
+            { trailingNiveauxObjsSelected: selectTrailingNiveauxObjs(userData.user.professeur.niveaux_enseignes), 
+              selectedNiveauObj: null, 
+              isStaticStatus: true, 
+              staticStatus: printNiveaux(selectTrailingNiveauxObjs(userData.user.professeur.niveaux_enseignes))
+            } : 
+            { trailingNiveauxObjsSelected: null,
+              selectedNiveauObj: null,  
+              isStaticStatus: true
+              , staticStatus: "Inconnue"
+            }
+          ) : 
+          {}
+        )),
+      ...(userData && userData.user && userData.user.statut && 
+            (userData.user.statut.rang == statusRank.PROFESSEUR ? 
+              (userData.user.professeur && userData.user.professeur.matieres_enseignees && 
+                (userData.user.professeur.matieres_enseignees.length > 0) ? 
+                {
+                  matieresObjsSelected: userData.user.professeur.matieres_enseignees,
+                  isStaticMatieres: true, 
+                  staticMatieres: printMatieresSelected(userData.user.professeur.matieres_enseignees)
+                } :
+                {
+                  matieresObjsSelected: null
+                  , isStaticMatieres: true 
+                  , staticMatieres: "Aucune Matière"
+                }
+              ) 
+              : {}
+        )),
+        ...(userData && userData.user && userData.user.statut && 
+              (userData.user.statut.rang == statusRank.PROFESSEUR) && 
+                userData.user.professeur && userData.user.professeur.prenom && userData.user.professeur.nom
+                && userData.user.professeur.prenom.trim() && userData.user.professeur.nom.trim() 
+                && userData.user.professeur.est_identifie ?
+                  {
+                    prenom: userData.user.professeur.prenom,
+                    nom: userData.user.professeur.nom
+                  } :
+                  {}
+        ),
 
+        selectedStatus: (userData && userData.user && userData.user.statut) || null,
+        matieresToRender: [],
+        selectedMatieres: [],
+        niveauxToRender: [],
+        selectedNiveaux: [],
+        boxIds: [],
+        boxTabsToRender: [],
+        typeEnseignementToRender: [],
+        selectedTypeEnseignement: 0,
+        allTouchedObjs: [],
+        step: 1
+      
+    });
+  
+  
     setForm1Error({
       prenomError: false,
       nomError: false,
       emailError: false,
+      paysError: false,
       phoneNumberError: false,
       statusError: false,
+      typeEnseignementError: false,
       niveauError: false,
-      classeError: false,
-      brancheError: false
+      matiereError: false,
     });
-
+  
     setForm1ErrorMessage({
       prenomErrorMessage: "",
       nomErrorMessage: "",
       emailErrorMessage: "",
+      paysErrorMessage: "",
       phoneNumberErrorMessage: "",
       statusErrorMessage: "",
+      typeEnseignementErrorMessage: "",
       niveauErrorMessage: "",
-      classeErrorMessage: "",
-      brancheErrorMessage: ""
-    });
-
-    setHasRelated({
-      hasRelatedNiveau: false,
-      hasRelatedClasse: false,
-      hasRelatedBranche: false
+      matiereErrorMessage: "",
     });
   }
 
-  const printClasseFromForm = () => {
-    let classe = "";
-
-    if(form1.selectedClasse){
-      classe = form1.selectedClasse.nom;
-    }
-    
-    if (form1.selectedBranche) {
-        classe = classe + " " + form1.selectedBranche.nom;
-    }
-    
-    return classe;
-  }
 
   const goBackToStep1 = () => {
-    setForm1({...(form1SavedState.current), isStaticStatus: (printClasseFromForm()?true:false), staticStatus: printClasseFromForm()});
+    setForm1({...(form1SavedState.current)});
   }
 
 
@@ -717,6 +999,12 @@ const ProfileScreen = ({ navigation }) => {
           }
         })
         .catch((err) => navigation.navigate('logout'))
+      }else if(response.status == 401){
+        Alert.alert('Echec', 'Oups, requête non traitée!', [
+          {text: 'Ok', onPress: () => navigation.navigate('logout')},
+        ]);
+        setIsLoading2(false);
+        setToLoad('');
       }else if(response.status == 404){
         setIsLoading2(false);
         setToLoad('');
@@ -766,6 +1054,12 @@ const ProfileScreen = ({ navigation }) => {
           }
         })
         .catch((err) => navigation.navigate('logout'))
+      }else if(response.status == 401){
+        Alert.alert('Echec', 'Oups, requête non traitée!', [
+          {text: 'Ok', onPress: () => navigation.navigate('logout')},
+        ]);
+        setIsLoading2(false);
+        setToLoad('');
       }else {
         setIsLoading2(false);
         setToLoad('');
@@ -795,15 +1089,22 @@ const ProfileScreen = ({ navigation }) => {
       },
       body: JSON.stringify({
         principalesInfosUpdate: true,
-        first_name: form1.prenom,
-        last_name: form1.nom,
-        email: form1.email,
-        tel: form1.phoneNumber,
+        first_name: form1.prenom && form1.prenom.trim(),
+        last_name: form1.nom && form1.nom.trim(),
+        email: form1.email && form1.email.trim(),
+        tel: form1.phoneNumber && form1.phoneNumber.trim(),
         indicatif: form1.pays.indicatif,
         statut: form1.selectedStatus.id,
-        niveau: (form1.selectedNiveau? form1.selectedNiveau.id : null),
-        classe: (form1.selectedClasse? form1.selectedClasse.id : null),
-        branche: (form1.selectedBranche? form1.selectedBranche.id : null),
+        ...(form1.selectedNiveauObj ?
+              {niveau: form1.selectedNiveauObj.id} 
+            : (form1.trailingNiveauxObjsSelected ?
+                {
+                  niveaux_enseignes: getIdsFromObjs(form1.trailingNiveauxObjsSelected),
+                  matieres_enseignees: (form1.matieresObjsSelected ? getIdsFromObjs(form1.matieresObjsSelected) : undefined)
+                }
+                : {}
+              )
+            )
       })
     })
     .then((response) => {
@@ -827,20 +1128,81 @@ const ProfileScreen = ({ navigation }) => {
                 email: u.user.email,
                 pays: {...getUserPays(u.user.indicatif)},
                 phoneNumber: (u.user.tel.indexOf(u.user.indicatif) != -1 ? u.user.tel.substring(u.user.indicatif.length) : u.user.tel),
-                selectedStatus: u.user.statut,
-                selectedNiveau: u.user.eleve.niveau,
-                selectedClasse: u.user.eleve.classe,
-                selectedBranche: u.user.eleve.branche,
-                isStaticStatus: (printClasse(u)?true:false),
-                staticStatus: printClasse(u),
-                step: 1
+                ... (u && u.user && u.user.statut && 
+                  ((u.user.statut.rang == statusRank.ELEVE) || (u.user.statut.rang == statusRank.ETUDIANT)) ? 
+                      (u.user.eleve && u.user.eleve.niveau ?
+                          { selectedNiveauObj : u.user.eleve.niveau, 
+                            trailingNiveauxObjsSelected: null,
+                            isStaticStatus: true, 
+                            staticStatus: printNiveau(u.user.eleve.niveau)
+                          } : 
+                          { selectedNiveauObj: null,
+                            trailingNiveauxObjsSelected: null,
+                            isStaticStatus: true,
+                            staticStatus: "Inconnue"
+                          }
+                      )
+                : (u.user.statut.rang == statusRank.PROFESSEUR ? 
+                    (u.user.professeur && u.user.professeur.niveaux_enseignes ? 
+                      { trailingNiveauxObjsSelected: selectTrailingNiveauxObjs(u.user.professeur.niveaux_enseignes), 
+                        selectedNiveauObj: null, 
+                        isStaticStatus: true, 
+                        staticStatus: printNiveaux(selectTrailingNiveauxObjs(u.user.professeur.niveaux_enseignes))
+                      } : 
+                      { trailingNiveauxObjsSelected: null,
+                        selectedNiveauObj: null, 
+                          isStaticStatus: true
+                        , staticStatus: "Inconnue"
+                      }
+                    ) : 
+                    {}
+                  )),
+                  ...(u && u.user && u.user.statut && 
+                    (u.user.statut.rang == statusRank.PROFESSEUR ? 
+                      (u.user.professeur && u.user.professeur.matieres_enseignees && 
+                        (u.user.professeur.matieres_enseignees.length > 0) ? 
+                        {
+                          matieresObjsSelected: u.user.professeur.matieres_enseignees,
+                          isStaticMatieres: true, 
+                          staticMatieres: printMatieresSelected(u.user.professeur.matieres_enseignees)
+                        } :
+                        {
+                          matieresObjsSelected: null
+                          , isStaticMatieres: true 
+                          , staticMatieres: "Aucune Matière"
+                        }
+                      ) 
+                      : {}
+                    )),
+
+                  ...(u && u.user && u.user.statut && 
+                      (u.user.statut.rang == statusRank.PROFESSEUR) && 
+                        u.user.professeur && u.user.professeur.prenom && u.user.professeur.nom
+                        && u.user.professeur.prenom.trim() && u.user.professeur.nom.trim() 
+                        && u.user.professeur.est_identifie ?
+                          {
+                            prenom: u.user.professeur.prenom,
+                            nom: u.user.professeur.nom
+                          } :
+                          {}
+                      ),
+                
+                  step: 1
+                
               });
               return {...u};
             });
           }
         })
         .catch((err) => navigation.navigate('logout'))
-      }else{
+      }else if(response.status == 401){
+        Alert.alert('Echec', 'Oups, requête non traitée!', [
+          {text: 'Ok', onPress: () => navigation.navigate('logout')},
+        ]);
+        setIsLoading2(false);
+        setToLoad('');
+      }
+      else{
         Alert.alert('Echec', 'Oups, requête non traitée!', [
           {text: 'Ok', onPress: () => {}},
         ]);
@@ -893,7 +1255,14 @@ const ProfileScreen = ({ navigation }) => {
                 }
             })
             .catch((err) => navigation.navigate('logout'));
-        }else{
+        } else if(response.status == 401){
+          Alert.alert('Echec', 'Oups, requête non traitée!', [
+            {text: 'Ok', onPress: () => navigation.navigate('logout')},
+          ]);
+          setIsLoading2(false);
+          setToLoad('');
+        }
+        else{
             Alert.alert('Echec', value ? "Echec d'activation du mode discret" : "Echec de désactivation du mode discret!", [{text: 'Ok', onPress: () => {}}]);
             setIsLoading2(false);
             setToLoad('');
@@ -906,6 +1275,63 @@ const ProfileScreen = ({ navigation }) => {
         setToLoad('');
     });
 }
+
+
+const updateDisponibilite = (value) => {
+  setDisponibilite(value);
+  setIsLoading2(true);
+  setToLoad(<Loading callback={() => requestDisponibiliteChange(value)} />);
+}
+
+
+
+
+const  requestDisponibiliteChange = (value) => {
+  fetch(API_SERVER + '/api/profil/change/',
+  {
+      method: 'POST',
+      headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Token ' + userData.token
+      },
+      body: JSON.stringify({
+          est_disponible: value
+      })
+  })
+  .then((response) => {
+      if(response.status == 200){
+          Alert.alert((value ? 'Disponible' : 'Indisponible'), value? 'Vous êtes désormais disponible pour les cours particuliers, si votre dossier de candidature est valide.' : 'Vous êtes actuellement indisponible pour les cours particuliers', [{text: 'Ok', onPress: () => {}}]);
+          setIsLoading2(false);
+          setToLoad('');
+          response.json()
+          .then((resp) => {
+              if(!saveUser(resp.user)){
+                  navigation.navigate('logout');
+              }else{
+                  updateUserData((u) => {return {...u, user: resp.user}});
+              }
+          })
+          .catch((err) => navigation.navigate('logout'));
+      } else if(response.status == 401){
+        Alert.alert('Echec', 'Oups, requête non traitée!', [
+          {text: 'Ok', onPress: () => navigation.navigate('logout')},
+        ]);
+        setIsLoading2(false);
+        setToLoad('');
+      } else{
+          Alert.alert('Echec', value ? "Echec de mise à jour de votre disponibilité pour les cours particuliers" : "Echec de mise à jour de votre disponibilité pour les cours particuliers", [{text: 'Ok', onPress: () => {}}]);
+          setIsLoading2(false);
+          setToLoad('');
+      }
+  })
+  .catch((err) => {
+      Alert.alert('Echec', 'Oups, requête non traitée!', [{text: 'Ok', onPress: () => {}}]);
+      console.log(err);
+      setIsLoading2(false);
+      setToLoad('');
+  });
+}
+
 
   const updateLastPwd = (text) => {
     setFormPwd((f) => {return {...f, lastPwd: text, error: false, errorMessage: ""}});
@@ -949,7 +1375,7 @@ const ProfileScreen = ({ navigation }) => {
 
   const renderAuthorizations = () => {
     let toRender = [];
-    let authorizations = userData.user.eleve.authorizations;
+    let authorizations = userData.user && userData.user.eleve && userData.user.eleve.authorizations;
     if (!authorizations){
       return null;
     }
@@ -969,6 +1395,7 @@ const ProfileScreen = ({ navigation }) => {
   return (
 
   <ScrollView>
+    {userData && userData.user && userData.user.statut &&
     <View style={styles.container}>
       <View style={{flexDirection: "row", justifyContent: "space-between"}}>
         <View style = {{flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
@@ -1004,25 +1431,74 @@ const ProfileScreen = ({ navigation }) => {
           }
         </View>
 
-        {userData.user.eleve && userData.user.eleve.mode_discret?
-          <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
-            <Ionicons name='body-outline' color='black' size={20}/>
-            <Text style={styles.smallText}>privée</Text>
-          </View> :
-          <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
-            <Ionicons name='earth' color='black' size={20}/>
-            <Text style={styles.smallText}>publique</Text>
-          </View>     
+        {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
+        ? 
+
+          (userData.user.eleve && userData.user.eleve.mode_discret?
+            <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+              <Ionicons name='body-outline' color='black' size={20}/>
+              <Text style={styles.smallText}>privée</Text>
+            </View> :
+            <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+              <Ionicons name='earth' color='black' size={20}/>
+              <Text style={styles.smallText}>publique</Text>
+            </View>     
+          ) : ((userData.user.statut.rang == statusRank.PROFESSEUR) ? 
+
+            <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+              <Ionicons name='earth' color='black' size={20}/>
+              <Text style={styles.smallText}>publique</Text>
+            </View> 
+
+            : '')
         }
+            
       </View>
 
 
 
+      {(userData.user.statut.rang == statusRank.PROFESSEUR)
+      &&
       <View style={{...styles.pack, marginTop: 50}}>
-            <Text style={styles.infosHeader}>
+        <View style={{...styles.infoSection, marginTop: 15}}>
+          <View style={{flexDirection: "column", alignItems: "flex-start"}}>
+            <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
+              <Ionicons name="alarm" color="black" size={30}/>
+              <Text style={styles.infosHeader}>{" Cours particuliers"}</Text>
+            </View> 
+            
+            <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
+              <Switch trackColor={{false: "gray", true: "green"}} 
+                      onValueChange={updateDisponibilite}
+                      value={disponibilite}
+              />
+              <Text style={styles.info}> {disponibilite ? "Disponible" : "Indisponible"} </Text> 
+            </View> 
+
+          </View>
+          <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+              <Ionicons name='earth' color='black' size={20}/>
+              <Text style={styles.smallText}>publique</Text>
+          </View> 
+        </View>
+        <Text style={styles.smallText}>
+            Si vous êtes disponible et que votre candidature est validée, Ecolux pourrait vous aider à trouver plus d’élèves à enseigner
+        </Text>
+      </View>
+      }
+        
+    
+      
+
+
+      {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
+        &&
+      <View style={{...styles.pack, marginTop: 50}}>
+            <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
               <Ionicons name="star" color="black" size={30} />
-              {" Score"}
-            </Text>
+              <Text style={styles.infosHeader}>{" Score"}</Text>
+            </View>
+
             <TouchableOpacity onPress={() => setIsScoreModalVisible(true)} style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "nowrap"}}>
               {userData.user.eleve
                ?
@@ -1046,6 +1522,7 @@ const ProfileScreen = ({ navigation }) => {
               </View>
             </TouchableOpacity>
       </View>
+      }
 
     
       <View style={styles.pack}>
@@ -1058,95 +1535,204 @@ const ProfileScreen = ({ navigation }) => {
         
         <View style={styles.infoSection}>
             <View style={{flexDirection: "column"}}>
-              <Text style={styles.infosHeader}>
+              <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                 <Ionicons name='person-circle-outline' color='black' size={30}/>
-                {" Nom"}
-              </Text>
+                <Text style={styles.infosHeader}>{" Nom"}</Text>
+              </View>
+    
               <Text style={styles.info}>
                 {userData.user.first_name + " " + userData.user.last_name}
               </Text>
             </View>
 
-            {userData.user.eleve && userData.user.eleve.mode_discret?
-              <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
-                <Ionicons name='body-outline' color='black' size={20}/>
-                <Text style={styles.smallText}>privée</Text>
-              </View> :
-              <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
-                <Ionicons name='earth' color='black' size={20}/>
-                <Text style={styles.smallText}>publique</Text>
-              </View>      
-            }
+
+            {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
+              ? 
+
+                (userData.user.eleve && userData.user.eleve.mode_discret?
+                  <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+                    <Ionicons name='body-outline' color='black' size={20}/>
+                    <Text style={styles.smallText}>privée</Text>
+                  </View> :
+                  <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+                    <Ionicons name='earth' color='black' size={20}/>
+                    <Text style={styles.smallText}>publique</Text>
+                  </View> 
+                ) : ((userData.user.statut.rang == statusRank.PROFESSEUR) ? 
+
+                  <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+                    <Ionicons name='earth' color='black' size={20}/>
+                    <Text style={styles.smallText}>publique</Text>
+                  </View> 
+
+                  : '')
+              }
         </View>
         
         
         <View style={styles.infoSection}>
             <View style={{flexDirection: "column"}}>
-              <Text style={styles.infosHeader}>
+              <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                 <Ionicons name='mail' color='black' size={30}/>
-                {" Email"}
-              </Text>
+                <Text style={styles.infosHeader}>{" Email"}</Text>
+              </View>
+
               <Text style={styles.info}>
                 {userData.user.email}
               </Text>
             </View>
-            <View style={{flexDirection: "column", alignItems: "center"}}>
+
+
+            {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
+              ? 
+
+              <View style={{flexDirection: "column", alignItems: "center"}}>
                 <Ionicons name='body-outline' color='black' size={20}/>
                 <Text style={styles.smallText}>privée</Text>
-            </View>
+              </View>
+              
+            : ((userData.user.statut.rang == statusRank.PROFESSEUR) ? 
+
+                  <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+                    <Ionicons name='earth' color='black' size={20}/>
+                    <Text style={styles.smallText}>publique</Text>
+                  </View> 
+
+                  : '')
+            }
+
+            
         </View>
 
 
         <View style={styles.infoSection}>
             <View style={{flexDirection: "column"}}>
-              <Text style={styles.infosHeader}>
-                <Ionicons name='call' color='black' size={30}/> 
-                {" Téléphone"}
-              </Text>
+              <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
+                <Ionicons name='call' color='black' size={30}/>
+                <Text style={styles.infosHeader}>{" Téléphone"}</Text>
+              </View>
+
               <Text style={styles.info}>
                 {userData.user.tel}
               </Text>
             </View>
-            <View style={{flexDirection: "column", alignItems: "center"}}>
+
+            {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
+              ? 
+
+              <View style={{flexDirection: "column", alignItems: "center"}}>
                 <Ionicons name='body-outline' color='black' size={20}/>
                 <Text style={styles.smallText}>privée</Text>
-            </View>
+              </View>
+              
+            : ((userData.user.statut.rang == statusRank.PROFESSEUR) ? 
+
+                  <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+                    <Ionicons name='earth' color='black' size={20}/>
+                    <Text style={styles.smallText}>publique</Text>
+                  </View> 
+
+                  : '')
+            }
         </View>
   
   
         <View style={styles.infoSection}>
             <View style={{flexDirection: "column"}}>
-              <Text style={styles.infosHeader}>
+              <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                 <Ionicons name='ribbon' color='black' size={30}/>
-                {" Statut"}
-              </Text>
+                <Text style={styles.infosHeader}>{" Statut"}</Text>
+              </View>
+          
               <Text style={styles.info}>
                 {userData.user.statut.nom}
               </Text>
             </View>
-            <View style={{flexDirection: "column", alignItems: "center"}}>
-              <Ionicons name='earth' color='black' size={20}/>
-              <Text style={styles.smallText}>publique</Text>
-            </View>
+
+            {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
+              ? 
+
+              <View style={{flexDirection: "column", alignItems: "center"}}>
+                <Ionicons name='earth' color='black' size={20}/>
+                <Text style={styles.smallText}>publique</Text>
+              </View>
+              
+            : ((userData.user.statut.rang == statusRank.PROFESSEUR) ? 
+
+                  <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
+                    <Ionicons name='earth' color='black' size={20}/>
+                    <Text style={styles.smallText}>publique</Text>
+                  </View> 
+
+                  : '')
+            }            
            
         </View>
         
-        <View style={styles.infoSection}>
-            <View style={{flexDirection: "column"}}>
-              <Text style={styles.infosHeader}>
-                <Ionicons name='home' color='black' size={30}/>
-                {" Classe"}
-              </Text>
-              <Text style={styles.info}>
-                {printClasse(userData)}
-              </Text>
-            </View>
-            <View style={{flexDirection: "column", alignItems: "center"}}>
-                <Ionicons name='earth' color='black' size={20}/>
-                <Text style={styles.smallText}>publique</Text>
-            </View>
-           
-        </View>
+        {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
+        &&
+          <View style={styles.infoSection}>
+              <View style={{flexDirection: "column"}}>
+                <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
+                  <Ionicons name='home' color='black' size={30}/>
+                  <Text style={styles.infosHeader}>{" Classe"}</Text>
+                </View>
+               
+                <Text style={styles.info}>
+                  {printNiveau(userData.user.eleve.niveau)}
+                </Text>
+              </View>
+              <View style={{flexDirection: "column", alignItems: "center"}}>
+                  <Ionicons name='earth' color='black' size={20}/>
+                  <Text style={styles.smallText}>publique</Text>
+              </View>
+            
+          </View>
+        }
+
+
+        {(userData.user.statut.rang == statusRank.PROFESSEUR)
+        &&
+          <View style={styles.infoSection}>
+              <View style={{flexDirection: "column"}}>
+                <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
+                  <Ionicons name='home' color='black' size={30}/>
+                  <Text style={styles.infosHeader}>{" Niveaux enseignés"}</Text>
+                </View>
+              
+                <Text style={styles.info}>
+                  {printNiveaux(selectTrailingNiveauxObjs((userData.user.professeur && userData.user.professeur.niveaux_enseignes) || null)) || "---"}
+                </Text>
+              </View>
+              <View style={{flexDirection: "column", alignItems: "center"}}>
+                  <Ionicons name='earth' color='black' size={20}/>
+                  <Text style={styles.smallText}>publique</Text>
+              </View>
+            
+          </View>
+        }
+
+
+        {(userData.user.statut.rang == statusRank.PROFESSEUR)
+        &&
+          <View style={styles.infoSection}>
+              <View style={{flexDirection: "column"}}>
+                <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
+                  <Ionicons name='library' color='black' size={30}/>
+                  <Text style={styles.infosHeader}>{" Matières enseignées"}</Text>
+                </View>
+                
+                <Text style={styles.info}>
+                  {printMatieresSelected((userData.user.professeur && userData.user.professeur.matieres_enseignees)) || "Aucune Matière"}
+                </Text>
+              </View>
+              <View style={{flexDirection: "column", alignItems: "center"}}>
+                  <Ionicons name='earth' color='black' size={20}/>
+                  <Text style={styles.smallText}>publique</Text>
+              </View>
+            
+          </View>
+        }
       </View>
 
 
@@ -1154,10 +1740,11 @@ const ProfileScreen = ({ navigation }) => {
 
       <View style={{...styles.infoSection, marginTop: 15}}>
           <View style={{flexDirection: "column"}}>
-            <Text style={styles.infosHeader}>
-                <Ionicons name="disc-outline" color="black" size={30} />
-                {" Identifiant  "}
-            </Text>
+            <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
+              <Ionicons name="disc-outline" color="black" size={30} />
+              <Text style={styles.infosHeader}>{" Identifiant  "}</Text>
+            </View>
+
             <Text style={styles.info}>@{userData.user.username ? userData.user.username : "student"+userData.user.id}</Text>
           </View>
           <View style={{flexDirection: "column", alignItems: "center"}}>
@@ -1170,10 +1757,11 @@ const ProfileScreen = ({ navigation }) => {
       <View style={{...styles.infoSection, marginTop: 15}}>
           <View style={{flexDirection: "column"}}>
             <View style={{flexDirection: "row"}}>
-              <Text style={styles.infosHeader}>
+              <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                 <Ionicons name="key" color="black" size={30} />
-                {" Mot de passe  "}
-              </Text>
+                <Text style={styles.infosHeader}>{" Mot de passe  "}</Text>
+              </View>
+
               <TouchableOpacity onPress={() => setIsPasswordModalVisible(true)}>
                 <Ionicons name="pencil-sharp" color="black" size={30}/>
               </TouchableOpacity>
@@ -1186,13 +1774,16 @@ const ProfileScreen = ({ navigation }) => {
           </View>
       </View>
 
-      {(userData.user.eleve && userData.user.eleve.authorizations && (userData.user.eleve.authorizations.length > 0)) &&
+      {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
+      &&
+      (userData.user.eleve && userData.user.eleve.authorizations && (userData.user.eleve.authorizations.length > 0)) &&
         <View style={{flexDirection: "column", marginTop: 15}}>
-            
-              <Text style={styles.infosHeader}>
-                  <Ionicons name="flag" color="black" size={30} />
-                  {" Autorisations de votes"}
-              </Text>
+
+              <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
+                <Ionicons name="flag" color="black" size={30} />
+                <Text style={styles.infosHeader}>{" Autorisations de votes"}</Text>
+              </View>
+ 
               <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "nowrap"}}>
                 {authorizations}
 
@@ -1204,14 +1795,16 @@ const ProfileScreen = ({ navigation }) => {
         </View>
       }
       
-      
+      {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
+      &&
       <View style={{flexDirection: "column"}}>
         <View style={{...styles.infoSection, marginTop: 15}}>
           <View style={{flexDirection: "column", alignItems: "flex-start"}}>
-            <Text style={styles.infosHeader}>
+            <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
               <Ionicons name="eye-off" color="black" size={30}/>
-              {" mode discret"}
-            </Text>
+              <Text style={styles.infosHeader}>{" mode discret"}</Text>
+            </View>
+
             <Switch trackColor={{false: "gray", true: "green"}} 
                     onValueChange={updateModeDiscret}
                     value={modeDiscret}
@@ -1228,6 +1821,11 @@ const ProfileScreen = ({ navigation }) => {
           vos publications seront anonymisées et certaines infos de votre profil deviennent privées.
         </Text>
       </View>
+      }
+
+      </View>
+
+      <View style={{margin: 15}}>
       </View>
 
       {isLoading2 && toLoad}
@@ -1541,12 +2139,11 @@ const ProfileScreen = ({ navigation }) => {
                         </TouchableOpacity>
                     </View>
 
-                    <Text style={styles.normalText}>Les infos que vous soumettez ne seront pas modifiables pendant <Text>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+                    <Text style={styles.consigne}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.</Text>
                     
                     <FormInscription navigation={navigation} form1={form1} setForm1={setForm1} 
                                   form1Error={form1Error} setForm1Error={setForm1Error}
                                   form1ErrorMessage={form1ErrorMessage} setForm1ErrorMessage={setForm1ErrorMessage}
-                                  hasRelated={hasRelated} setHasRelated={setHasRelated}
                     />
                     <View style={{flexDirection: "row", justifyContent: "space-around"}}>
                           <TouchableOpacity
@@ -1566,7 +2163,41 @@ const ProfileScreen = ({ navigation }) => {
                 </ScrollView>
                 }
 
-                {form1.step == 2 && 
+                {form1.step === 2 && (
+                    <ScrollView>
+                        <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+                            <Text style={{fontWeight: "bold", fontSize:20,}}>
+                              {" Matières enseignées"}
+                            </Text>
+                            <TouchableOpacity onPress={() => goBackToStep1()}
+                                style={{
+                                      justifyContent: "center",
+                                      alignItems: "center",
+                                      padding: 10}}>
+                              <Ionicons name='close-outline' color='red' size={40} />
+                            </TouchableOpacity>
+                        </View>
+                        <Text style={styles.consigne}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+
+                        <Text style={{...styles.normalText, marginTop: 10, fontWeight: "bold"}}>
+                            Quelles matières ou disciplines enseignez-vous ?
+                        </Text>
+                        <MatieresSelection form={form1} setForm={setForm1} formError={form1Error} setFormError={setForm1Error} formErrorMessage={form1ErrorMessage} setFormErrorMessage={setForm1ErrorMessage} 
+                          finalAction={() => {
+                            setForm1((f) => ({
+                                ...f,
+                                step: 3
+                            }));
+                          }} 
+                          
+                          cancelAction={() => {
+                            goBackToStep1();
+                          }}
+                        />
+                    </ScrollView>
+                )}
+
+                {form1.step == 3 && 
                 <ScrollView>
                     <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                         <Text style={{fontWeight: "bold", fontSize:20,}}>
@@ -1581,7 +2212,7 @@ const ProfileScreen = ({ navigation }) => {
                         </TouchableOpacity>
                     </View>
 
-                    <Text style={styles.normalText}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>.</Text>                    
+                    <Text style={styles.consigne}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>.</Text>                    
                     
                     <ConfirmFormInscription form1={form1}/>
                     
@@ -1603,14 +2234,14 @@ const ProfileScreen = ({ navigation }) => {
                 </ScrollView>
                 }
 
-                {form1.step == 3 &&
+                {form1.step == 4 &&
                 <ScrollView>
                     <EmailValidation email={form1.email} 
                       actionInSuccess={() => {
                         setToLoad(<Loading callback={() => requestPrincipalesInfosUpdate()}/>); 
                         setIsLoading2(true);
                       }} 
-                      actionInFailure={() => setForm1({...form1, step: 2})}
+                      actionInFailure={() => setForm1({...form1, step: 3})}
                     />
                 </ScrollView> 
                 }
@@ -1621,6 +2252,7 @@ const ProfileScreen = ({ navigation }) => {
       }
 
     </View>
+    }
   </ScrollView>
   );
 
@@ -1752,6 +2384,12 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     padding: 5,
     margin: 5,
+  },
+  consigne: {
+    fontSize: 16,
+    fontStyle: "italic",
+    textAlign: "center",
+    color: 'blue',
   }
 
 

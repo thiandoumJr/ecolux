@@ -1,5 +1,5 @@
 import {View, Text, StyleSheet} from "react-native";
-import { printFullSelectedNiveaux } from "../../navigation/algos";
+import { printFullSelectedNiveaux, printMatieresSelected } from "../../navigation/algos";
 
 
 /* <> </> */
@@ -31,11 +31,34 @@ const ConfirmFormInscription = ({form1}) => {
                 <Text style={styles.sectionHeader}>statut</Text>
                 <Text style={styles.sectionValue}>{form1.selectedStatus ? form1.selectedStatus.nom : 'Unknown'}</Text>
             </View>
-            {form1.selectedNiveau ? (
+
+            {form1.selectedNiveauObj ? 
             <View style={styles.section}>
                 <Text style={styles.sectionHeader}>niveau</Text>
-                <Text style={styles.sectionValue}>{printFullSelectedNiveaux(form1.selectedNiveaux)}</Text>
-            </View>) : ''}
+                <Text style={styles.sectionValue}>{printFullSelectedNiveaux([form1.selectedNiveauObj])}</Text>
+            </View> : 
+            (form1.trailingNiveauxObjsSelected && form1.trailingNiveauxObjsSelected.length > 0? 
+                <View style={styles.section}>
+                    <Text style={styles.sectionHeader}>
+                        Niveaux enseignés
+                    </Text>
+                    <Text style={styles.sectionValue}>
+                        {printFullSelectedNiveaux(form1.trailingNiveauxObjsSelected)}
+                    </Text>
+                </View>
+                : ''
+            )}
+            {form1.matieresObjsSelected && form1.matieresObjsSelected.length > 0?
+                <View style={styles.section}>
+                    <Text style={styles.sectionHeader}>
+                        Matières enseignées
+                    </Text>
+                    <Text style={styles.sectionValue}>
+                        {printMatieresSelected(form1.matieresObjsSelected)}
+                    </Text>
+                    </View>
+                : null
+            }
         </View>
     );
 }

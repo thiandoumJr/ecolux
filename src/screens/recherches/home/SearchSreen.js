@@ -273,7 +273,7 @@ const SearchScreen = ({ route, navigation }) => {
           setIsloading(true); 
           onSearch();
           //resetting tag filters
-          if(tagFiltering.level != levels.levelNiveaux){
+          if(tagFiltering.level != levels.firstLevelNiveaux){
             requestNiveaux();
           }
         }} search={search} setSearch={setSearch} />

@@ -6,7 +6,7 @@ import {
   ScrollView,
   TouchableOpacity, ActivityIndicator
 } from "react-native";
-import { API_SERVER, gray, green, delayBetweenTwoPrincipalesInfosUpdates, lightBlue } from "../../../../assets/constants";
+import { API_SERVER, gray, green, delayBetweenTwoPrincipalesInfosUpdates, lightBlue, statusRank } from "../../../../assets/constants";
 import FormInscription from "../../../components/form/FormInscription";
 import { generateCode } from "../../../navigation/algos";
 
@@ -24,7 +24,15 @@ const SignUp1Screen = ({navigation}) => {
     pays: null,
     phoneNumber: "",
     selectedStatus: null,
-    selectedNiveaux: null,
+    selectedTypeEnseignement: 0,
+    typeEnseignementToRender: [],
+    matieresToRender: [],
+    selectedMatieres: [],
+    niveauxToRender: [],
+    selectedNiveaux: [],
+    boxIds: [],
+    boxTabsToRender: [],
+    allTouchedObjs: [],
     codeForEmailCheck: "",
   });
 
@@ -36,7 +44,9 @@ const SignUp1Screen = ({navigation}) => {
     paysError: false,
     phoneNumberError: false,
     statusError: false,
+    typeEnseignementError: false,
     niveauError: false,
+    matiereError: false,
   });
 
   const [form1ErrorMessage, setForm1ErrorMessage] = useState({
@@ -46,13 +56,165 @@ const SignUp1Screen = ({navigation}) => {
     paysErrorMessage: "",
     phoneNumberErrorMessage: "",
     statusErrorMessage: "",
+    typeEnseignementErrorMessage: "",
     niveauErrorMessage: "",
+    matiereErrorMessage: "",
   });
 
 
   const [hasRelated, setHasRelated] = useState({
     hasRelatedNiveaux: false,
   });
+
+
+  const getNiveauxIdsSelected = () => {
+    let selectedIds = [];
+  
+    if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+      for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+        let selection = form1.selectedNiveaux[i];
+        let ids = form1.boxIds[i];
+        if (selection && selection.length > 0 && ids && ids.length > 0) {
+          for (let j = 0; j < selection.length; j++) {
+            let sousSelection = selection[j];
+            let sousIds = ids[j];
+            if (sousSelection && (sousSelection.length > 0) && sousIds && (sousIds.length > 0) && (sousSelection.length == sousIds.length)) {
+              for (let k = 0; k < sousSelection.length; k++) {
+                if ((sousSelection[k] === true) && (!selectedIds.includes(sousIds[k]))){
+                  selectedIds.push(sousIds[k]);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return selectedIds;
+  };
+
+
+  const getNiveauxObjsSelected = (niveaux) => {
+    let selectedIds = getNiveauxIdsSelected();
+    let selectedObjs = [];
+    if (niveaux && (niveaux.length > 0)) {
+      for (let i = 0; i < selectedIds.length; i++) {
+        let obj = niveaux.find((obj) => obj.id == selectedIds[i]);
+        if (obj) {
+          selectedObjs.push(obj);
+        }
+      }
+    }
+    return selectedObjs;
+  };
+
+
+  const getTrailingNiveauxIdsSelected = () => {
+    let selectedIds = [];
+    let trailingSelectedIds = [];
+    let trailingSelectedObjs = [];
+
+    if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+      console.log("MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM");
+      console.log(form1.selectedNiveaux);
+      console.log(form1.boxIds);
+      for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+          let selection = form1.selectedNiveaux[i];
+          let ids = form1.boxIds[i];
+          if (selection && selection.length > 0 && ids && ids.length > 0) {
+            for (let j = 0; j < selection.length; j++) {
+              let sousSelection = selection[j];
+              let sousIds = ids[j];
+              if (sousSelection && (sousSelection.length > 0) && sousIds && (sousIds.length > 0) && (sousSelection.length == sousIds.length)) {
+                for (let k = 0; k < sousSelection.length; k++) {
+                  if ((sousSelection[k] == true) && (!selectedIds.includes(sousIds[k]))){
+                    selectedIds.push(sousIds[k]);
+                  }
+                }
+              }
+            }
+        }
+      }
+    }
+
+    if (form1.allTouchedObjs && (form1.allTouchedObjs.length > 0) && selectedIds) {
+      for (let i = 0; i < selectedIds.length; i++) {
+        let obj = form1.allTouchedObjs.find((obj) => obj.id == selectedIds[i]);
+        if (!(obj.sous_niveaux && obj.sous_niveaux.length > 0)) {
+          trailingSelectedObjs.push(obj);
+          trailingSelectedIds.push(obj.id);
+        }
+      }
+    }
+
+    return trailingSelectedIds;
+  }
+
+
+  const getTrailingNiveauxObjsSelected = () => {
+    let selectedIds = [];
+    let trailingSelectedIds = [];
+    let trailingSelectedObjs = [];
+
+    if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+      console.log("MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM");
+      console.log(form1.selectedNiveaux);
+      console.log(form1.boxIds);
+      for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+          let selection = form1.selectedNiveaux[i];
+          let ids = form1.boxIds[i];
+          if (selection && selection.length > 0 && ids && ids.length > 0) {
+            for (let j = 0; j < selection.length; j++) {
+              let sousSelection = selection[j];
+              let sousIds = ids[j];
+              if (sousSelection && (sousSelection.length > 0) && sousIds && (sousIds.length > 0) && (sousSelection.length == sousIds.length)) {
+                for (let k = 0; k < sousSelection.length; k++) {
+                  if ((sousSelection[k] == true) && (!selectedIds.includes(sousIds[k]))){
+                    selectedIds.push(sousIds[k]);
+                  }
+                }
+              }
+            }
+        }
+      }
+    }
+
+    if (form1.allTouchedObjs && (form1.allTouchedObjs.length > 0) && selectedIds) {
+      for (let i = 0; i < selectedIds.length; i++) {
+        let obj = form1.allTouchedObjs.find((obj) => obj.id == selectedIds[i]);
+        if (!(obj.sous_niveaux && obj.sous_niveaux.length > 0)) {
+          trailingSelectedObjs.push(obj);
+          trailingSelectedIds.push(obj.id);
+        }
+      }
+    }
+
+    return trailingSelectedObjs;
+  }
+  
+
+
+
+  const isFullSelection = (selection) => {
+    for (let i = 0; i < selection.length; i++) {
+        let sousSelection = selection[i];
+        if (sousSelection && sousSelection.length > 0) {
+            let found = false;
+            for (let j = 0; j < sousSelection.length; j++) {
+                if (sousSelection[j] == true) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+    }
+    return true;
+  };
+
+
 
   const checkEmailExistence = async (email) => {
     fetch(API_SERVER + '/api/utilisateurs/exists/' + email)
@@ -69,7 +231,12 @@ const SignUp1Screen = ({navigation}) => {
           setForm1Error((f) => {let obj = {...f, emailError: false}; return obj;});
           setForm1ErrorMessage((f) => {let obj = {...f, emailErrorMessage: ''}; return obj;});
           console.log('Total Success!');
-          navigation.navigate('sign_up_2',{form1: {...form1, codeForEmailCheck: generateCode(6), email: email, prenom: form1.prenom.trim(), nom: form1.nom.trim(), phoneNumber: form1.pays.indicatif.trim() + form1.phoneNumber.replace(/\s/g,""), selectedNiveau: (form1.selectedNiveaux && form1.selectedNiveaux.length>0) ? form1.selectedNiveaux[form1.selectedNiveaux.length - 1] : null}});
+
+          if (form1.selectedStatus && ((form1.selectedStatus.rang == statusRank.ELEVE) || (form1.selectedStatus.rang == statusRank.ETUDIANT))) {
+            navigation.navigate('sign_up_2', {form1: {...form1, codeForEmailCheck: generateCode(6), email: email, prenom: form1.prenom.trim(), nom: form1.nom.trim(), phoneNumber: form1.pays.indicatif.trim() + form1.phoneNumber.replace(/\s/g,""), selectedNiveauObj: (form1.selectedNiveaux && form1.selectedNiveaux.length>0) ? form1.selectedNiveaux[form1.selectedNiveaux.length - 1] : null}});
+          }else if (form1.selectedStatus && (form1.selectedStatus.rang == statusRank.PROFESSEUR)) {             
+            navigation.navigate('sign_up_matieres', {form1: {...form1, codeForEmailCheck: generateCode(6), email: email, prenom: form1.prenom.trim(), nom: form1.nom.trim(), phoneNumber: form1.pays.indicatif.trim() + form1.phoneNumber.replace(/\s/g,""), trailingNiveauxObjsSelected: getTrailingNiveauxObjsSelected(), trailingNiveauxIdsSelected: getTrailingNiveauxIdsSelected()}});
+          }
         }
       }
     })
@@ -77,6 +244,7 @@ const SignUp1Screen = ({navigation}) => {
     .finally(() => setIsLoading(false));
   }
   
+
 
   const validateFormBeforeSendingIt = () => {
     let prenomErr, prenomMess;
@@ -146,9 +314,8 @@ const SignUp1Screen = ({navigation}) => {
     setForm1ErrorMessage((f) => {let obj = {...f, paysErrorMessage: paysMess}; return obj;});
 
 
-
-/*  let phoneNumberErr, phoneNumberMess;
-    if(form1.phoneNumber){
+    let phoneNumberErr, phoneNumberMess;
+    if(form1.phoneNumber && form1.phoneNumber.trim()){
       if(form1.phoneNumber.trim().length == 0){
         phoneNumberErr = true;
         phoneNumberMess = "Veuillez bien renseigner votre numéro!"; 
@@ -157,25 +324,23 @@ const SignUp1Screen = ({navigation}) => {
         phoneNumberMess = "";
       }
     }else{
-      phoneNumberErr = true;
-      phoneNumberMess = "Veuillez bien renseigner votre numéro!";
+      phoneNumberErr = false
+      phoneNumberMess = "";
     }
 
-    if(form1.pays && form1.pays.indicatif){
-      if(form1.pays.indicatif.trim().length == 0){
+    if(form1.phoneNumber && form1.phoneNumber.trim()){
+      if(!(form1.pays && form1.pays.indicatif && form1.pays.indicatif.trim())){
         phoneNumberErr = true;
         phoneNumberMess = "Veuillez bien renseigner l'indicatif de votre téléphone!"; 
       }
-    }else{
-      phoneNumberErr = true;
-      phoneNumberMess = "Veuillez bien renseigner l'indicatif de votre téléphone!";
     }
     setForm1Error((f) => {let obj = {...f, phoneNumberError: phoneNumberErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, phoneNumberErrorMessage: phoneNumberMess}; return obj;});
 
 
-    let phone = form1.phoneNumber.replace(/\s/g,"");
-    if(!phoneNumberErr){
+    
+    if(form1.phoneNumber && form1.phoneNumber.trim() && form1.pays && form1.pays.indicatif && form1.pays.indicatif.trim()){
+      let phone = form1.phoneNumber.replace(/\s/g,"");
       let regex = new RegExp("[0-9]{" + form1.pays.tel + "}");
       if((phone.length != form1.pays.tel) || (!phone.match(regex))){
         phoneNumberErr = true;
@@ -183,7 +348,8 @@ const SignUp1Screen = ({navigation}) => {
         setForm1Error((f) => {let obj = {...f, phoneNumberError: phoneNumberErr}; return obj;});
         setForm1ErrorMessage((f) => {let obj = {...f, phoneNumberErrorMessage: phoneNumberMess}; return obj;});
       }
-    } */
+    }
+
 
     let statusErr, statusMess;
     if(form1.selectedStatus){
@@ -202,30 +368,89 @@ const SignUp1Screen = ({navigation}) => {
     setForm1ErrorMessage((f) => {let obj = {...f, statusErrorMessage: statusMess}; return obj;});
 
 
+    let typeEnseignementErr, typeEnseignementMess; 
+    if (form1.selectedStatus && (form1.selectedStatus == statusRank.PROFESSEUR) && (!form1.selectedTypeEnseignement)) { 
+      typeEnseignementErr = true; 
+      typeEnseignementMess = "Veuillez indiquer ce que vous enseignez"; 
+    } else {
+     typeEnseignementErr = false; 
+     typeEnseignementMess = ""; 
+    }
+    setForm1Error((f) => {let obj = {...f, typeEnseignementError: typeEnseignementErr}; return obj;});
+    setForm1ErrorMessage((f) => {let obj = {...f, typeEnseignementErrorMessage: typeEnseignementMess}; return obj;});
+
+
+
     let niveauErr, niveauMess;
-    if (hasRelated.hasRelatedNiveaux) {
-      if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0) {
-        let lastSelection = form1.selectedNiveaux[form1.selectedNiveaux.length - 1];
-        if (!lastSelection || (lastSelection.sous_niveaux && lastSelection.sous_niveaux.length > 0)) {
-          niveauErr = true;
-          niveauMess = "Veuillez continuer à indiquer votre niveau!";
+    if (form1.selectedStatus) {
+        if ((form1.selectedStatus.rang == statusRank.ELEVE) || (form1.selectedStatus.rang == statusRank.ETUDIANT)) {
+          if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0) {
+            let lastSelection = form1.selectedNiveaux[form1.selectedNiveaux.length - 1];
+            if (!lastSelection || (lastSelection.sous_niveaux && lastSelection.sous_niveaux.length > 0)) {
+              niveauErr = true;
+              niveauMess = "Veuillez continuer à indiquer votre niveau!";
+            } else {
+              niveauErr = false;
+              niveauMess = "";
+            }
+          } else if (form1.selectedNiveauObj) {
+            niveauErr = false;
+            niveauMess = "";
+          }
+          else {
+            niveauErr = true;
+            niveauMess = "Veuillez indiquer votre niveau!";
+          }
+        } else if (form1.selectedStatus.rang == statusRank.PROFESSEUR) {
+          if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+            let countFullStartedSelection = 0, everyStartedSelectionIsFull = true;
+            for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+                  let selection = form1.selectedNiveaux[i];
+                  let ids = form1.boxIds[i];
+                  if (selection && selection.length > 0 && ids && ids.length > 0) {
+                      if (selection[0] && (selection[0].length > 0)) {
+                        if(selection[0][0] == true){
+                          if (!isFullSelection(selection)) {
+                            everyStartedSelectionIsFull = false;
+                          } else {
+                              countFullStartedSelection = countFullStartedSelection + 1;
+                          }
+                        }
+                      }
+                  }
+            }
+                
+            if (countFullStartedSelection > 0 && everyStartedSelectionIsFull) {
+                niveauErr = false;
+                niveauMess = "";
+            } else {
+                niveauErr = true;
+                niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux où vous enseignez";
+            }
+          } else if (form1.trailingNiveauxSelectedObjs) {
+            niveauErr = false;
+            niveauMess = "";
+          } 
+          else {
+            niveauErr = true;
+            niveauMess = "Veuillez préciser jusqu'au bout, de haut en bas, les niveaux où vous enseignez";
+          }
         } else {
           niveauErr = false;
           niveauMess = "";
         }
-      } else {
-        niveauErr = true;
-        niveauMess = "Veuillez indiquer votre niveau!";
-      }
-    } else {
-      niveauErr = false;
-      niveauMess = "";
+
     }
     setForm1Error((f) => {let obj = {...f, niveauError: niveauErr}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: niveauMess}; return obj;});
 
 
-    if(!(nomErr || prenomErr || emailErr || paysErr || statusErr || niveauErr)){
+    /*console.log(paysErr);
+    console.log(statusErr);
+    console.log(typeEnseignementErr);
+    console.log(niveauErr);*/
+
+    if(!(nomErr || prenomErr || emailErr || paysErr || phoneNumberErr || statusErr || typeEnseignementErr || niveauErr)){
       return true;
     }else{
       return false;

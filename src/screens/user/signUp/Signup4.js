@@ -2,6 +2,7 @@ import { React, useState } from "react";
 import { ScrollView, StyleSheet, Alert, View, Text } from "react-native";
 import { gray, green, API_SERVER, lightBlue } from "../../../../assets/constants";
 import SettingNewPassword from "../../../components/form/SettingNewPassword";
+import { getIdsFromObjs } from "../../../navigation/algos"; 
 
 /* <> </> */
 const SignUp4Screen = ({navigation, route}) => {
@@ -28,14 +29,16 @@ const SignUp4Screen = ({navigation, route}) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            first_name: form1.prenom,
-            last_name: form1.nom,
-            email: form1.email,
-            tel: form1.phoneNumber,
+            first_name: form1.prenom && form1.prenom.trim(),
+            last_name: form1.nom && form1.nom.trim(),
+            email: form1.email && form1.email.trim(),
+            tel: form1.phoneNumber && form1.phoneNumber.trim(),
             indicatif: form1.pays.indicatif,
             password: formSetPwd.motDePasse,
             statut: form1.selectedStatus.id,
-            niveau: (form1.selectedNiveau? form1.selectedNiveau.id : null),
+            niveau: (form1.selectedNiveauObj? form1.selectedNiveauObj.id : null),
+            niveaux: (form1.trailingNiveauxObjsSelected && form1.trailingNiveauxObjsSelected.length > 0) ? getIdsFromObjs(form1.trailingNiveauxObjsSelected) : null,
+            matieres: (form1.matieresObjsSelected && form1.matieresObjsSelected.length > 0) ? getIdsFromObjs(form1.matieresObjsSelected) : null
           }),
         })
           .then((response) => {

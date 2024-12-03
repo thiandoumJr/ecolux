@@ -31,6 +31,7 @@ import SearchScreen from "../screens/recherches/home/SearchSreen";
 import SupportScreen from "../screens/support/index";
 import SignUp1Screen from "../screens/user/signUp/Signup1";
 import SignUp2Screen from "../screens/user/signUp/Signup2";
+import SignupMatieresScreen from '../screens/user/signUp/SignupMatieres';
 import SignUp3Screen from "../screens/user/signUp/Signup3";
 import SignUp4Screen from "../screens/user/signUp/Signup4";
 import ForgottenPwd1 from '../screens/user/ForgottenPwd/ForgottenPwd1';
@@ -54,6 +55,8 @@ import Constants from 'expo-constants';
 import ChallengesScreen from '../screens/epreuves/ChallengesScreen';
 import NouveauChallenge from '../screens/epreuves/NouveauChallenge';
 import ProposEpreuve1 from '../screens/epreuves/proposition/ProposEpreuve1';
+import ProposEpreuve2 from '../screens/epreuves/proposition/ProposEpreuve2';
+import ProposEpreuve3 from '../screens/epreuves/proposition/ProposEpreuve3';
 
 
 
@@ -112,6 +115,7 @@ const AuthStack = ({navigation}) => {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="login" component={Login} />
       <Stack.Screen name="sign_up_1" component={SignUp1Screen} />
+      <Stack.Screen name="sign_up_matieres" component={SignupMatieresScreen} />
       <Stack.Screen name="sign_up_2" component={SignUp2Screen} />
       <Stack.Screen name="sign_up_3" component={SignUp3Screen} />
       <Stack.Screen name="sign_up_4" component={SignUp4Screen} />
@@ -156,6 +160,8 @@ const ChallengeStack = ({navigation}) => {
       <Stack.Screen name="nouveau_challenge" component={NouveauChallenge} />
       <Stack.Screen name="var_solutions" component={VARScreen} />
       <Stack.Screen name="prop_epreuve1" component={ProposEpreuve1} />
+      <Stack.Screen name="prop_epreuve2" component={ProposEpreuve2} />
+      <Stack.Screen name="prop_epreuve3" component={ProposEpreuve3} />
       <Stack.Screen name="logout" component={Logout} />
     </Stack.Navigator>
   );

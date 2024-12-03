@@ -2,7 +2,7 @@ import {React, useContext, useState, useEffect} from "react";
 import { StyleSheet, Text, View, ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import List from "../../../../components/list/List";
-import { API_SERVER, blue, gray, green, acceptedBook } from "../../../../../assets/constants";
+import { API_SERVER, blue, gray, green } from "../../../../../assets/constants";
 import { AuthContext } from "../../../../navigation/index";
 
 const ProposLivre2 = ({ route, navigation }) => {
