@@ -119,6 +119,18 @@ export const eligibleToPayAndPass = (user, passInfo, stats) => {
 }
 
 
+
+export const eligibleToPassProf = (user, passInfo) => {
+    if (user && user.professeur && user.professeur.nbre_potentiels_clients_since_pass_paid && passInfo && passInfo.amortissement
+        && (user.professeur.nbre_potentiels_clients_since_pass_paid >= passInfo.amortissement)
+    ) {
+        return true;
+    } else {
+        return false;
+    }
+};
+
+
 export const getStringMonth = (numero)  => {
     if(numero == 0){
         return "janvier";

@@ -2,7 +2,7 @@ import {React, useState, useContext, useRef, useEffect} from "react";
 import {Text, TouchableOpacity, StyleSheet, View, ScrollView, AppState, Alert, Modal, Image, Platform} from "react-native";
 import {Ionicons} from '@expo/vector-icons';
 import ShareApp from '../../components/shareApp/shareApp'; 
-import {API_SERVER, blue, APP_VERSION_IN_STORE} from '../../../assets/constants';
+import {API_SERVER, blue, APP_VERSION_IN_STORE, statusRank} from '../../../assets/constants';
 import Loading from "../../components/loading/loading";
 import { AuthContext } from "../../navigation/index";
 import { savePaydunyaToken, saveUser } from "../../navigation/UserData";
@@ -19,13 +19,14 @@ const SupportScreen = ({navigation}) => {
     const [toLoad, setToLoad] = useState();
     const paydunyaToken = useRef("");
     const userId = useRef(0);
+    const userStatus = useRef(0);
     const browserLaunched = useRef(false);
 
     useEffect(() => {
         const beingOpened = AppState.addEventListener('change', (nextAppState) => {
-            if ((/active|foreground/.test(nextAppState)) && (browserLaunched.current == true) && (paydunyaToken.current) && (userId.current)) {
+            if ((/active|foreground/.test(nextAppState)) && (browserLaunched.current == true) && (paydunyaToken.current) && (userId.current) && (userStatus.current)) {
               console.log('Coming from browser!');
-              checkPayment(paydunyaToken.current, userId.current, 1, 30);
+              checkPayment(paydunyaToken.current, userId.current, userStatus.current, 1, 30);
               browserLaunched.current = false;
             }
           });
@@ -123,9 +124,9 @@ const SupportScreen = ({navigation}) => {
     }
 
 
-    const checkPayment = (billToken, userId, times, maxTimes) =>{
+    const checkPayment = (billToken, userId, userStatus, times, maxTimes) =>{
         if (times <= maxTimes ) {
-          fetch(API_SERVER + '/paydunya/check/?billToken=' + billToken + '&userId=' + userId 
+          fetch(API_SERVER + '/paydunya/check/?billToken=' + billToken + '&userId=' + userId + '&userStatus=' + userStatus
           , { 
             method: "GET",
             headers: {
@@ -134,7 +135,7 @@ const SupportScreen = ({navigation}) => {
           })
           .then((response) => {
             if(response.status == 200){
-              setTimeout(()=>checkPayment(billToken, userId, times+1, maxTimes), 10000);
+              setTimeout(()=>checkPayment(billToken, userId, userStatus, times+1, maxTimes), 10000);
               console.log('checking!')
     
             }else if(response.status == 201){
@@ -169,7 +170,7 @@ const SupportScreen = ({navigation}) => {
       }
 
 
-    const usePaydunya = async(sum) => {
+    const usePaydunya = async(sum, tagline, description) => {
         let myHeaders = new Headers();
         myHeaders.append("Content-Type", "application/json");
         myHeaders.append("Authorization", "Token " + userData.token);
@@ -178,6 +179,8 @@ const SupportScreen = ({navigation}) => {
             headers: myHeaders,
             body: JSON.stringify({
                 'total_amount': sum,
+                'tagline': tagline,
+                'description': description
             })
         })
         .then((response) => { 
@@ -193,6 +196,7 @@ const SupportScreen = ({navigation}) => {
                   .then((resp)=>{
                     browserLaunched.current = true;
                     userId.current = userData.user.id;
+                    userStatus.current = userData.user.statut && userData.user.statut.rang;
                     paydunyaToken.current = result.token;
                     if(resp.type != 'opened'){
                       console.log('not opened!');
@@ -234,7 +238,9 @@ const SupportScreen = ({navigation}) => {
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>
                     {
-                    (!((userData.user.passPaid) && (passValid(userData.user.passTo))) && pass && pass.user && (pass.user.id == userData.user.id)) ?
+                    ((!((userData.user.passPaid) && (passValid(userData.user.passTo)))) && userData.user.statut 
+                    && (userData.user.statut.rang == statusRank.ELEVE || userData.user.statut.rang == statusRank.ETUDIANT) 
+                    && pass && pass.user && (pass.user.id == userData.user.id)) ?
                     (<TouchableOpacity style={styles.item} onPress={() => checkPass()}>
                         <Ionicons name="heart" color="black" size={35} style={styles.contentItemLeft}/>
                         <Text style={styles.text}> Acheter pass supporter </Text>
@@ -308,7 +314,7 @@ const SupportScreen = ({navigation}) => {
                           beforeCelebrityShow={[{imageSource: require("../../../assets/supporters.png"), imageStyle:{width: 100, height: 100}
                             , imageResizeMode: "cover", text: ((userData.user && userData.user.first_name)? ('Hey ' + userData.user.first_name + ', \n'): '') 
                             + "Deviens supporter de Ecolux avec le pass supporter."}, "1 pass de 1000 FCFA valable toute l'année",
-                            "Moins chère que Internet\nMoins chère que Transport\nMoins chère que Fast-Food", "Et tout aussi utile"]}
+                            "Moins chère qu'une pizza et tout aussi utile."]}
                         />
 
                         <View style={{flexDirection: "row", justifyContent: "center"}}>
@@ -317,7 +323,9 @@ const SupportScreen = ({navigation}) => {
                                 console.log("Good boy!");
                                 setIsPassModalVisible(false);
                                 setTimeout(() => {
-                                  setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa)} infos={"En attente de votre achat de passe !"}/>); 
+                                  setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Supporters de Ecolux"
+                                    , "Renouvellement pass annuel à "+str(pass.amount_fcfa)+" FCFA pour " + userData.user.first_name + "!")} 
+                                    infos={"En attente de votre achat de passe !"}/>); 
                                   setIsLoading2(true);
                                 }, 100);
                                  

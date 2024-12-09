@@ -10,7 +10,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { React, useEffect, useState, createContext, useRef } from "react";
 import { Image, SafeAreaView, View, Text, Modal, TouchableOpacity, StyleSheet, Alert, AppState, Platform } from "react-native";
-import { blue, gray, rankStudent, rankGradedStudent, rankProf, scrCamera, API_SERVER, propositionMaxBail, storageExpirationBail, APP_VERSION_IN_STORE, delayForChecking, paymentType } from "../../assets/constants";
+import { blue, gray, rankStudent, rankGradedStudent, rankProf, statusRank, scrCamera, API_SERVER, propositionMaxBail, storageExpirationBail, APP_VERSION_IN_STORE, delayForChecking, paymentType } from "../../assets/constants";
 import CameraCompDossier from "../screens/recherches/home/dossier/CameraCompDossier";
 import PartiesLivreScreen from "../screens/recherches/home/PartiesLivreScreen";
 import Corrections from "../screens/recherches/home/Corrections";
@@ -41,11 +41,11 @@ import { getUserData, savePaydunyaToken, getPaydunyaToken, saveUser, getPreferre
   savePropositionRate, hasExpired, getVoteStats, getPostStats, saveStats, getVueStats,
   getExpoNotificationToken, saveExpoNotificationToken, getChallenges,
   getLRUpdateVersion, saveLRUpdateVersion } from "./UserData";
-import { passValid, eligibleToPayAndPass, diffHoursFromNow } from "./algos";
+import { passValid, eligibleToPayAndPass, eligibleToPassProf, diffHoursFromNow } from "./algos";
 import NotKnownUser from "../screens/user/NotKnownUser";
 import CourseScreen from "../screens/profs/course/Course";
 import VisibilityScreen from "../screens/profs/visibility/Visibility";
-import Candidature1Screen from "../screens/profs/candidature/Candidature1";
+import CandidatureScreen from "../screens/profs/candidature/Candidature";
 import Loading from "../components/loading/loading";
 import VARScreen from '../screens/recherches/home/VARScreen';
 import InfosComponent from '../components/other/InfosComponent';
@@ -202,7 +202,7 @@ const CandidatureStack = ({navigation}) => {
         },
       })}
     >
-      <Stack.Screen name="candidature-1" component={Candidature1Screen} />
+      <Stack.Screen name="candidature-1" component={CandidatureScreen} />
     </Stack.Navigator>
   );
 };
@@ -278,6 +278,7 @@ const Navigation = () => {
   const [votes, setVotes] = useState(null);
   const [solutions, setSolutions] = useState(null);
   const [isPassModalVisible, setIsPassModalVisible] = useState(false);
+  const [isPassProfModalVisible, setIsPassProfModalVisible] = useState(false);
   const [isUpdateAppModalVisible, setIsUpdateAppModalVisible] = useState(false);
   const [pass, setPass] = useState({});
   const [message, setMessage] = useState({title: "", content: ""});
@@ -299,6 +300,7 @@ const Navigation = () => {
   const [infosComponent, setInfosComponent] = useState(null);
   const paydunyaToken = useRef("");
   const userId = useRef(0);
+  const userStatus = useRef(0);
   const browserLaunched = useRef(false);
 
   const [notification, setNotification] = useState(false);
@@ -322,63 +324,107 @@ const Navigation = () => {
       //console.log(objectResponse);
       setPass({...objectResponse});
 
-      if (objectResponse && objectResponse.results) {
-        if (celebrities) {
-          if (celebrities.pass && celebrities.pass.id) {
-            console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
-            
-            ; //no action
-          } else {
-            console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-            setCelebrities({...celebrities, pass: objectResponse.results.celebrity});
-          }
-        } else {
-          console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-          setCelebrities({pass: objectResponse.results.celebrity});
-        }
-      }
-       
-      //Existe-il une demande de mise à jour prioritaire?
-      if (objectResponse.APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.FORCE_UPDATE &&
-        (((Platform.OS == 'android') && APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE 
-        && objectResponse.APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim() && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim() && (objectResponse.APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim().toLowerCase())))){
-        //Si Oui
-        setIsUpdateAppModalVisible(true);
-        setIsPassModalVisible(false);
-      } else if (objectResponse.APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.FORCE_UPDATE &&
-        (((Platform.OS == 'ios') && APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.APPLE_STORE && APP_VERSION_IN_STORE.APPLE_STORE 
-        && objectResponse.APP_VERSION_IN_STORE.APPLE_STORE.trim() && APP_VERSION_IN_STORE.APPLE_STORE.trim() && (objectResponse.APP_VERSION_IN_STORE.APPLE_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.APPLE_STORE.trim().toLowerCase())))){
-        //Si Oui
-        setIsUpdateAppModalVisible(true);
-        setIsPassModalVisible(false);  
-      }
-      else{
-        //Si Non
-        //Continuons avec la strategie de pass
+      if (data.user && data.user.statut && 
+        ((data.user.statut.rang == statusRank.ELEVE) || (data.user.statut.rang == statusRank.ETUDIANT))) {
 
-        setStats((s) => {
-
-          if(objectResponse && objectResponse.user && !((objectResponse.user.passPaid) && (passValid(objectResponse.user.passTo)))){
-            //console.log("Pass Invalid!");
-            //console.log(objectResponse.passInfo.strategy == objectResponse.STRATEGY_PAY_AND_PASS);
-            if((objectResponse.passInfo.strategy == objectResponse.STRATEGY_PAY_AND_PASS) && eligibleToPayAndPass(objectResponse.user, objectResponse.passInfo, s) && (!paydunyaToken.current)){
-              setIsPassModalVisible(true);
-              setIsUpdateAppModalVisible(false);
-            }else {
-              setIsPassModalVisible(false);
+        if (objectResponse && objectResponse.results) {
+          if (celebrities) {
+            if (celebrities.pass && celebrities.pass.id) {
+              console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              
+              ; //no action
+            } else {
+              console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              setCelebrities({...celebrities, pass: objectResponse.results.celebrity});
             }
+          } else {
+            console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+            setCelebrities({pass: objectResponse.results.celebrity});
           }
+        }
+        
+        //Existe-il une demande de mise à jour prioritaire?
+        if (objectResponse.APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.FORCE_UPDATE &&
+          (((Platform.OS == 'android') && APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE 
+          && objectResponse.APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim() && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim() && (objectResponse.APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim().toLowerCase())))){
+          //Si Oui
+          setIsUpdateAppModalVisible(true);
+          setIsPassModalVisible(false);
+        } else if (objectResponse.APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.FORCE_UPDATE &&
+          (((Platform.OS == 'ios') && APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.APPLE_STORE && APP_VERSION_IN_STORE.APPLE_STORE 
+          && objectResponse.APP_VERSION_IN_STORE.APPLE_STORE.trim() && APP_VERSION_IN_STORE.APPLE_STORE.trim() && (objectResponse.APP_VERSION_IN_STORE.APPLE_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.APPLE_STORE.trim().toLowerCase())))){
+          //Si Oui
+          setIsUpdateAppModalVisible(true);
+          setIsPassModalVisible(false);  
+        }
+        else{
+          //Si Non
+          //Continuons avec la strategie de pass
 
-          return {...s};
-        });
+          setStats((s) => {
+
+            if(objectResponse && objectResponse.user && !((objectResponse.user.passPaid) && (passValid(objectResponse.user.passTo)))){
+              //console.log("Pass Invalid!");
+              //console.log(objectResponse.passInfo.strategy == objectResponse.STRATEGY_PAY_AND_PASS);
+              if((objectResponse.passInfo.strategy == objectResponse.STRATEGY_PAY_AND_PASS) && eligibleToPayAndPass(objectResponse.user, objectResponse.passInfo, s) && (!paydunyaToken.current)){
+                setIsPassModalVisible(true);
+                setIsUpdateAppModalVisible(false);
+              }else {
+                setIsPassModalVisible(false);
+              }
+            }
+
+            return {...s};
+          });
+        }
+      } else if (data.user && data.user.statut && (data.user.statut.rang == statusRank.PROFESSEUR)) {
+        if (objectResponse && objectResponse.results) {
+          if (celebrities) {
+            if (celebrities.passProf && celebrities.passProf.id) {
+              console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              
+              ; //no action
+            } else {
+              console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+              setCelebrities({...celebrities, passProf: objectResponse.results.celebrity});
+            }
+          } else {
+            console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
+            setCelebrities({passProf: objectResponse.results.celebrity});
+          }
+        }
+
+        //Existe-il une demande de mise à jour prioritaire?
+        if (objectResponse.APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.FORCE_UPDATE &&
+          (((Platform.OS == 'android') && APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE 
+          && objectResponse.APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim() && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim() && (objectResponse.APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim().toLowerCase())))){
+          //Si Oui
+          setIsUpdateAppModalVisible(true);
+          setIsPassProfModalVisible(false);
+        } else if (objectResponse.APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.FORCE_UPDATE &&
+          (((Platform.OS == 'ios') && APP_VERSION_IN_STORE && objectResponse.APP_VERSION_IN_STORE.APPLE_STORE && APP_VERSION_IN_STORE.APPLE_STORE 
+          && objectResponse.APP_VERSION_IN_STORE.APPLE_STORE.trim() && APP_VERSION_IN_STORE.APPLE_STORE.trim() && (objectResponse.APP_VERSION_IN_STORE.APPLE_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.APPLE_STORE.trim().toLowerCase())))){
+          //Si Oui
+          setIsUpdateAppModalVisible(true);
+          setIsPassProfModalVisible(false);  
+        }
+        else if (objectResponse.user && objectResponse.user.professeur 
+          && (!(objectResponse.user.professeur.passPaid && (passValid(objectResponse.user.professeur.passTo))))) {
+          if (eligibleToPassProf(objectResponse.user, objectResponse.passInfo) && (!paydunyaToken.current)) {
+            setIsUpdateAppModalVisible(false);
+            setIsPassProfModalVisible(true);
+          } else {
+            setIsPassProfModalVisible(false);
+          }
+        }
       }
     })
     .catch((error) => console.log(error));
   }
   
-  const checkPayment = (billToken, userId, times, maxTimes, invoiceType = "" , orderId = 0) =>{
+  const checkPayment = (billToken, userId, userStatus, times, maxTimes, invoiceType = "" , orderId = 0) =>{
     if (times <= maxTimes ) {
-      fetch(API_SERVER + '/paydunya/check/?billToken=' + billToken + '&userId=' + userId 
+      fetch(API_SERVER + '/paydunya/check/?billToken=' + billToken + '&userId=' + userId + '&userStatus=' + userStatus
       , { 
         method: "GET",
         headers: {
@@ -387,7 +433,7 @@ const Navigation = () => {
       })
       .then((response) => {
         if(response.status == 200){
-          setTimeout(()=>checkPayment(billToken, userId, times+1, maxTimes, invoiceType, orderId), 10000);
+          setTimeout(()=>checkPayment(billToken, userId, userStatus, times+1, maxTimes, invoiceType, orderId), 10000);
 
         }else if(response.status == 201){
           response.json()
@@ -403,25 +449,34 @@ const Navigation = () => {
             console.log(error);
           })
           .finally(() => {
-            Alert.alert('Success', 'Votre pass annuel a été renouvellé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+            if ((userStatus == statusRank.ELEVE) || (userStatus == statusRank.ETUDIANT)) {
+                Alert.alert('Success', 'Votre Pass Supporter a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+            } else if (data.user && data.user.statut && (data.user.statut.rang == statusRank.PROFESSEUR)) {
+              Alert.alert('Success', 'Votre Pass Prof a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+            } else {
+              Alert.alert('Success', 'Votre Pass a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+            }
+
             setIsPassModalVisible(false);
+            setIsPassProfModalVisible(false);
             setIsLoading2(false);
             setToLoad('');
             savePaydunyaToken("");
           });
           
         }else{
-          Alert.alert('Expiration page de paiement', "La page de paiement ouverte précédemment dans votre navigateur a expiré, veuillez bien fermer cette page. Le renouvellement de votre pass supporter a échoué!", [{text: 'Ok', onPress: () => {}}]);
+          Alert.alert('Expiration page de paiement', "La page de paiement ouverte précédemment dans votre navigateur a expiré, veuillez bien fermer cette page. Le renouvellement de votre pass a échoué!", [{text: 'Ok', onPress: () => {}}]);
         }
       })
       .catch((error) => {
-        Alert.alert('Expiration page de paiement', "La page de paiement ouverte précédemment dans votre navigateur a expiré, veuillez bien fermer cette page. Le renouvellement de votre pass supporter a échoué!", [{text: 'Ok', onPress: () => {}}]);
+        Alert.alert('Expiration page de paiement', "La page de paiement ouverte précédemment dans votre navigateur a expiré, veuillez bien fermer cette page. Le renouvellement de votre pass a échoué!", [{text: 'Ok', onPress: () => {}}]);
       })
     }
   }
 
   const checkPaymentAndPassStrategyAndUpdates = (billToken, data) => {
       fetch(API_SERVER + '/paydunya/check/?billToken=' + billToken + '&userId=' + data.user.id 
+        + '&userStatus=' + (data.user && data.user.statut && data.user.statut.rang) || 0
       , { 
         method: "GET",
         headers: {
@@ -444,24 +499,31 @@ const Navigation = () => {
             console.log(error);
           })
           .finally(() => {
-            Alert.alert('Success', 'Votre pass supporter a été renouvellé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+            if (data.user && data.user.statut && 
+              ((data.user.statut.rang == statusRank.ELEVE) || (data.user.statut.rang == statusRank.ETUDIANT))) {
+                Alert.alert('Success', 'Votre Pass Supporter a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+            } else if (data.user && data.user.statut && (data.user.statut.rang == statusRank.PROFESSEUR)) {
+              Alert.alert('Success', 'Votre Pass Prof a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+            } else {
+              Alert.alert('Success', 'Votre Pass a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+            }
           });
           
         }
         else{
-          Alert.alert('Expiration page de paiement', "La page de paiement ouverte précédemment dans votre navigateur a expiré, veuillez bien fermer cette page. Le renouvellement de votre pass supporter a échoué!", [{text: 'Ok', onPress: () => {}}]);
+          Alert.alert('Expiration page de paiement', "La page de paiement ouverte précédemment dans votre navigateur a expiré, veuillez bien fermer cette page. Le renouvellement de votre pass a échoué!", [{text: 'Ok', onPress: () => {}}]);
         }
       })
       .then((response) => {
           checkPassStrategyAndUpdates(data);
       })
       .catch((error) => {
-        Alert.alert('Expiration page de paiement', "La page de paiement ouverte précédemment dans votre navigateur a expiré, veuillez bien fermer cette page. Le renouvellement de votre pass supporter a échoué!", [{text: 'Ok', onPress: () => {}}]);
+        Alert.alert('Expiration page de paiement', "La page de paiement ouverte précédemment dans votre navigateur a expiré, veuillez bien fermer cette page. Le renouvellement de votre pass a échoué!", [{text: 'Ok', onPress: () => {}}]);
       })
       .finally(() => {savePaydunyaToken("");});
   }
 
-  const usePaydunya = async(sum) => {
+  const usePaydunya = async(sum, tagline, description) => {
     let myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
     myHeaders.append("Authorization", "Token " + userData.token);
@@ -470,6 +532,8 @@ const Navigation = () => {
         headers: myHeaders,
         body: JSON.stringify({
             'total_amount': sum,
+            'tagline': tagline,
+            'description': description
         })
     })
     .then((response) => { 
@@ -485,6 +549,7 @@ const Navigation = () => {
               .then((resp)=>{
                 browserLaunched.current = true;
                 userId.current = userData.user.id;
+                userStatus.current = userData.user.statut && userData.user.statut.rang;
                 paydunyaToken.current = result.token;
                 if(resp.type != 'opened'){
                   console.log('not opened!');
@@ -726,7 +791,6 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
     })
     .then((resp) => {
       if(resp){
-        if((resp.user.statut.rang == rankStudent) || (resp.user.statut.rang == rankGradedStudent)){
           getPaydunyaToken()
           .then((token)=>{
             //console.log('paydunya Token: ' + token);
@@ -741,7 +805,6 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
           .finally(() => {
             savePaydunyaToken("");
           });
-        }
       }
     })
     .catch((error) => console.log(error))
@@ -816,9 +879,9 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
 
     const beingOpened = AppState.addEventListener('change', (nextAppState) => {
       if (/active|foreground/.test(nextAppState)) {
-        if ((browserLaunched.current == true) && (paydunyaToken.current) && (userId.current)) {
+        if ((browserLaunched.current == true) && (paydunyaToken.current) && (userId.current) && (userStatus.current)) {
           console.log('Coming from browser!')
-          checkPayment(paydunyaToken.current, userId.current, 1, 30);
+          checkPayment(paydunyaToken.current, userId.current, userStatus.current, 1, 30);
           browserLaunched.current = false;
         }else{
           
@@ -919,9 +982,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
               })
               .then((resp) => {
                 if(resp){
-                  if((resp.user.statut.rang == rankStudent) || (resp.user.statut.rang == rankGradedStudent)){
                         checkPassStrategyAndUpdates(resp);
-                  }
                 }
               })
               .catch((error) => console.log(error))
@@ -1185,7 +1246,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                   
                     <Text style={{marginTop:10, fontSize:18}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
-                      Merci de renouveler votre pass annuel. Ecolux en a grand besoin pour vous servir.
+                      Merci de renouveler votre pass annuel. Moins chère qu'une pizza et tout aussi utile.
                     </Text>
                     <View style={{flexDirection: "row", justifyContent: "center"}}>
                       <TouchableOpacity
@@ -1193,7 +1254,58 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                             console.log('Good boy!');
                             setIsPassModalVisible(false);
                             setTimeout(() => {
-                                setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa)} infos={"En attente de votre achat de passe !"}/>); 
+                                setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Supporters de Ecolux"
+                                  , "Renouvellement pass annuel à "+str(pass.amount_fcfa)+" FCFA pour " + userData.user.first_name + "!")} 
+                                  infos={"En attente de votre achat de passe !"}/>); 
+                                setIsLoading2(true);
+                            }, 100);
+
+                          }}
+                          style={{...styles.btn, backgroundColor: blue}}
+                      >
+                        <Text style={styles.btnText}>
+                          Renouveler mon pass
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+                </Modal>
+              </View>
+            }
+            
+            
+            {isPassProfModalVisible && userData && userData.token && pass && pass.amount_fcfa &&
+              
+              <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+                <Modal 
+                  visible={isPassProfModalVisible} 
+                  onRequestClose = {() => console.log("Help please!")}
+                  animationType="slide"
+                  transparent={true}
+                >
+                <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
+                  <View style={styles.container}>
+                    <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5}}>
+                      <Text style={{fontSize:20, fontWeight: "bold",}}>
+                        <Ionicons name='flag' color='red' size={30} />
+                        {" Votre Pass Prof"}
+                      </Text>
+                    </View>
+              
+                  
+                    <Text style={{marginTop:10, fontSize:18}}>
+                      {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
+                      Votre Pass Prof a expiré, Merci de le renouveler. Ecolux pour grossir vos gains.
+                    </Text>
+                    <View style={{flexDirection: "row", justifyContent: "center"}}>
+                      <TouchableOpacity
+                          onPress={() => {
+                            console.log('Good Prof!');
+                            setIsPassModalVisible(false);
+                            setTimeout(() => {
+                                setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Pass Professeur indépendant"
+                                  , "Renouvellement Pass Prof à "+str(pass.amount_fcfa)+" FCFA pour " + userData.user.first_name + "!")} infos={"En attente de votre achat de passe !"}/>); 
                                 setIsLoading2(true);
                             }, 100);
 

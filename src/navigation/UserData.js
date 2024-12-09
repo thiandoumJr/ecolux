@@ -170,9 +170,35 @@ export const savePaydunyaToken = async (token) => {
   }
 }
 
+
 export const getPaydunyaToken = async () => {
   try{
     let token = await SecureStore.getItemAsync('paydunyaToken');
+
+    return token;
+  }catch(e){
+
+    return null;
+  
+  }
+};
+
+
+
+export const savePaydunyaToken2 = async (token) => {
+  try{
+      await SecureStore.setItemAsync('paydunyaToken2', token);
+      return true;
+  }catch(err){
+      console.log("Problem setting token");
+      return false;
+  }
+}
+
+
+export const getPaydunyaToken2 = async () => {
+  try{
+    let token = await SecureStore.getItemAsync('paydunyaToken2');
 
     return token;
   }catch(e){
