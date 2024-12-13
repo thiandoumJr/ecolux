@@ -376,22 +376,27 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
 
 
     const askConfirmation = () => {
-        Alert.alert('Confirmation', 'Confirmez-vous la soumission de la proposition?', [
-          /*{
-            text: 'Annuler',
-            onPress: () => console.log('Cancel Pressed'),
-            style: 'cancel',
-          },*/
-          {text: 'Oui', onPress: () => {
-            if (!contact) {
-                setIsEditModalVisible(false);
-                setIsLoading(true); setToLoad(<Contact setContact={setContact} setIsLoading={setIsLoading} setReadyToSubmit={setReadyToSubmit}/>);
-            }else{
-                setReadyToSubmit(true);
-            }
-          }},
-          {text: 'Non', onPress: () => {}}
-        ]);
+        if(!(composition && composition.sousParties && composition.sousParties.length > 0)){
+            setReadyToSubmit(false);
+            Alert.alert('Composition', "Veuillez définir la composition de l'épreuve.");
+        }else{
+            Alert.alert('Confirmation', 'Confirmez-vous la soumission de la proposition?', [
+            /*{
+                text: 'Annuler',
+                onPress: () => console.log('Cancel Pressed'),
+                style: 'cancel',
+            },*/
+            {text: 'Oui', onPress: () => {
+                    if (!contact) {
+                        setIsEditModalVisible(false);
+                        setIsLoading(true); setToLoad(<Contact setContact={setContact} setIsLoading={setIsLoading} setReadyToSubmit={setReadyToSubmit}/>);
+                    }else{
+                        setReadyToSubmit(true);
+                    }
+            }},
+            {text: 'Non', onPress: () => {}}
+            ]);
+        }
     }
 
       
@@ -430,7 +435,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
             ))
         : 
             <Text style={{fontSize: 18 }}>
-                Aucun élément. Veuillez les ajouter.
+                Aucun élément. Veuillez les ajouter en appuyant sur <Text style={{fontSize: 18, fontWeight: "bold"}}>Ajouter/Modifier</Text>.
             </Text>
         }
 
@@ -473,7 +478,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                             <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-around"}}>
                             <Ionicons name='key' color='black' size={30} />
                             <Text style={{fontWeight: "bold", fontSize:20,}}>
-                                {" Éléments dans "}{(chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : 'livre'}
+                                {" Éléments dans "}{(chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : 'épreuve'}
                             </Text>
                             </View>
                             <TouchableOpacity onPress={() => {
@@ -495,7 +500,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                                     {printHistory()}
                                 </Text>}
                                 <Text style={styles.normalText}>
-                                    {"Décrivons ce qui suit dans la"} <Text style={{...styles.normalText, fontWeight: "bold"}}>{" hierarchisation de " + ((chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : 'livre')}</Text> 
+                                    {"Décrivons ce qui suit dans la"} <Text style={{...styles.normalText, fontWeight: "bold"}}>{" hierarchisation de " + ((chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : 'épreuve')}</Text> 
                                     {". Il peut s'agir de sous-parties, de chapitres ou d'exos. Cochez une case en bas pour décrire.\n"}
                                 </Text>
                                 <View style={styles.box}>

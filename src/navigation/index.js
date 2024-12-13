@@ -57,6 +57,8 @@ import NouveauChallenge from '../screens/epreuves/NouveauChallenge';
 import ProposEpreuve1 from '../screens/epreuves/proposition/ProposEpreuve1';
 import ProposEpreuve2 from '../screens/epreuves/proposition/ProposEpreuve2';
 import ProposEpreuve3 from '../screens/epreuves/proposition/ProposEpreuve3';
+import ProposEpreuve4 from '../screens/epreuves/proposition/ProposEpreuve4';
+import ProposEpreuve5 from '../screens/epreuves/proposition/ProposEpreuve5';
 
 
 
@@ -162,6 +164,8 @@ const ChallengeStack = ({navigation}) => {
       <Stack.Screen name="prop_epreuve1" component={ProposEpreuve1} />
       <Stack.Screen name="prop_epreuve2" component={ProposEpreuve2} />
       <Stack.Screen name="prop_epreuve3" component={ProposEpreuve3} />
+      <Stack.Screen name="prop_epreuve4" component={ProposEpreuve4} />
+      <Stack.Screen name="prop_epreuve5" component={ProposEpreuve5} />
       <Stack.Screen name="logout" component={Logout} />
     </Stack.Navigator>
   );
@@ -256,7 +260,8 @@ const Navigation = () => {
     solution: null,
     pass: null,
     buy: null,
-    bulletin: null
+    bulletin: null,
+    passProf: null,
   });
   const [ecoluxCompany, setEcoluxCompany] = useState(null);
 
@@ -327,7 +332,7 @@ const Navigation = () => {
       if (data.user && data.user.statut && 
         ((data.user.statut.rang == statusRank.ELEVE) || (data.user.statut.rang == statusRank.ETUDIANT))) {
 
-        if (objectResponse && objectResponse.results) {
+        if (objectResponse) {
           if (celebrities) {
             if (celebrities.pass && celebrities.pass.id) {
               console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
@@ -335,11 +340,11 @@ const Navigation = () => {
               ; //no action
             } else {
               console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-              setCelebrities({...celebrities, pass: objectResponse.results.celebrity});
+              setCelebrities({...celebrities, pass: objectResponse.celebrity});
             }
           } else {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-            setCelebrities({pass: objectResponse.results.celebrity});
+            setCelebrities({pass: objectResponse.celebrity});
           }
         }
         
@@ -378,7 +383,7 @@ const Navigation = () => {
           });
         }
       } else if (data.user && data.user.statut && (data.user.statut.rang == statusRank.PROFESSEUR)) {
-        if (objectResponse && objectResponse.results) {
+        if (objectResponse) {
           if (celebrities) {
             if (celebrities.passProf && celebrities.passProf.id) {
               console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
@@ -386,11 +391,11 @@ const Navigation = () => {
               ; //no action
             } else {
               console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-              setCelebrities({...celebrities, passProf: objectResponse.results.celebrity});
+              setCelebrities({...celebrities, passProf: objectResponse.celebrity});
             }
           } else {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-            setCelebrities({passProf: objectResponse.results.celebrity});
+            setCelebrities({passProf: objectResponse.celebrity});
           }
         }
 
@@ -409,11 +414,14 @@ const Navigation = () => {
           setIsPassProfModalVisible(false);  
         }
         else if (objectResponse.user && objectResponse.user.professeur 
-          && (!(objectResponse.user.professeur.passPaid && (passValid(objectResponse.user.professeur.passTo))))) {
-          if (eligibleToPassProf(objectResponse.user, objectResponse.passInfo) && (!paydunyaToken.current)) {
+          && (!(objectResponse.user.professeur.passPaid && passValid(objectResponse.user.professeur.passTo)))) {
+          if (eligibleToPassProf(objectResponse.user, objectResponse.amortissement) && (!paydunyaToken.current)) {
+            console.log("Yesssssssssssssss");
+
             setIsUpdateAppModalVisible(false);
             setIsPassProfModalVisible(true);
           } else {
+            console.log("Noooooooooooooooo");
             setIsPassProfModalVisible(false);
           }
         }
@@ -451,7 +459,7 @@ const Navigation = () => {
           .finally(() => {
             if ((userStatus == statusRank.ELEVE) || (userStatus == statusRank.ETUDIANT)) {
                 Alert.alert('Success', 'Votre Pass Supporter a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
-            } else if (data.user && data.user.statut && (data.user.statut.rang == statusRank.PROFESSEUR)) {
+            } else if (userStatus == statusRank.PROFESSEUR) {
               Alert.alert('Success', 'Votre Pass Prof a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
             } else {
               Alert.alert('Success', 'Votre Pass a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
@@ -545,18 +553,27 @@ const Navigation = () => {
             //On garde le token au cas où il ne revient pas dans l'app afin dé checker à son retour
             savePaydunyaToken(result.token)
             .then(()=>{ 
+              console.log(result.response_text);
               WebBrowser.openBrowserAsync(result.response_text, { showInRecents: true })
               .then((resp)=>{
                 browserLaunched.current = true;
-                userId.current = userData.user.id;
-                userStatus.current = userData.user.statut && userData.user.statut.rang;
+                userId.current = userData.user.id  || 0;
+                userStatus.current = (userData.user.statut && userData.user.statut.rang) || 0;
                 paydunyaToken.current = result.token;
+                console.log('ooooooooooooooooooooooppppppppppppppppp');
+                console.log(resp.type);
                 if(resp.type != 'opened'){
                   console.log('not opened!');
                 }else{
                   console.log('opened!');
                 }
+              }).catch((error) => {
+                Alert.alert('Echec', "Votre navigateur ne s'est pas ouvert pour le paiement.", [{text: 'Ok', onPress: () => {}}]);
+                
+                savePaydunyaToken("");
+                // Handle the error appropriately
               })
+
               .catch((error)=>{
                 savePaydunyaToken("");
                 //console.log(error);
@@ -1255,7 +1272,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                             setIsPassModalVisible(false);
                             setTimeout(() => {
                                 setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Supporters de Ecolux"
-                                  , "Renouvellement pass annuel à "+str(pass.amount_fcfa)+" FCFA pour " + userData.user.first_name + "!")} 
+                                  , "Renouvellement pass annuel à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
                                   infos={"En attente de votre achat de passe !"}/>); 
                                 setIsLoading2(true);
                             }, 100);
@@ -1296,7 +1313,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                   
                     <Text style={{marginTop:10, fontSize:18}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
-                      Votre Pass Prof a expiré, Merci de le renouveler. Ecolux pour grossir vos gains.
+                      Votre Pass Prof a expiré, Merci de le renouveler. Moins chère qu'une pizza et tout aussi utile.
                     </Text>
                     <View style={{flexDirection: "row", justifyContent: "center"}}>
                       <TouchableOpacity
@@ -1305,7 +1322,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                             setIsPassModalVisible(false);
                             setTimeout(() => {
                                 setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Pass Professeur indépendant"
-                                  , "Renouvellement Pass Prof à "+str(pass.amount_fcfa)+" FCFA pour " + userData.user.first_name + "!")} infos={"En attente de votre achat de passe !"}/>); 
+                                  , "Renouvellement Pass Prof à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} infos={"En attente de votre achat de passe !"}/>); 
                                 setIsLoading2(true);
                             }, 100);
 

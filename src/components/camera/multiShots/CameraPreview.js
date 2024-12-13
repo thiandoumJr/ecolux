@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
-import Gallery from "./Gallery";
 import { blue } from "../../../../assets/constants";
 
 const CameraPreview = ({
@@ -26,8 +25,8 @@ const CameraPreview = ({
     style={{
       position: 'absolute',
       flex: 1,
-      elevation: 1000,
-      zIndex: 1000,
+      elevation: 2000,
+      zIndex: 2000,
     }}>
       {photo && (
         <Modal

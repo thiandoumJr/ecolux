@@ -300,11 +300,29 @@ const NouveauChallenge = ({navigation}) => {
                                     </TouchableOpacity> 
                                 </View>
                                 }
-                                <FlatList 
-                                    data={activeSet.types_epreuves ? activeSet.types_epreuves : activeSet.ecoles}
-                                    renderItem={renderItem} 
-                                    keyExtractor={(item) => item.id} 
-                                />
+                                
+                                {((activeSet.types_epreuves && activeSet.types_epreuves.length > 0) || (activeSet.ecoles && activeSet.ecoles.length > 0)
+                                ? 
+                                    <FlatList 
+                                        data={activeSet.types_epreuves ? activeSet.types_epreuves : activeSet.ecoles}
+                                        renderItem={renderItem} 
+                                        keyExtractor={(item) => item.id} 
+                                    />
+                                :
+                                    <View style={{flexDirection: "column", marginVertical: 10, marginHorizontal: 5}}>
+                                        <View style={{...styles.pack}}>
+                                            <Text style = {{...styles.normalText, textAlign: "center"}}> 
+                                                Aucune épreuve disponible {searchPath && (searchPath.length>0) && ("pour " + searchPath[searchPath.length - 1])}
+                                            </Text>
+                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {activeSet: activeSet})}>
+                                                <Text style={styles.btnText}>
+                                                    Ajouter une épreuve
+                                                </Text>
+                                            </TouchableOpacity>
+                                        </View>      
+                                    </View>
+                                )}
+                                
                                 {(activeSet.previousPage || activeSet.nextPage) && 
                                     <View style={styles.pagination}>
                                         {activeSet.previousPage ? 

@@ -105,7 +105,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
             >
                 <Text style={{...styles.btnText, color: "black"}}>Choisir</Text>
             </TouchableOpacity>
-        : (typeEpreuveSearch.typeEpreuve ?
+        : (typeEpreuveSearch.typeEpreuve && typeEpreuveSearch.typeEpreuve.id ?
             <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginHorizontal: 10}}>
                 <Text style={{...styles.normalText, fontWeight: "bold", flex: 1}}>
                     {typeEpreuveSearch.typeEpreuve.nom} <Text style={styles.smallText}>{typeEpreuveSearch.typeEpreuve.aliases && 
@@ -250,12 +250,17 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                               <TouchableOpacity onPress={() => {
                                   setIsAddTypeEpreuveModalVisible(true);
                                   setIsTypeEpreuveModalVisible(false);
-                                  setTypeEpreuveSearch((t) => ({
-                                    ...t,
-                                    newTypeEpreuveProposition: {
-                                      typeEpreuveParent: ((typeEpreuveSearch.typeEpreuveParent && typeEpreuveSearch.typeEpreuveParent.id) || 0)
+                                  setTypeEpreuveSearch((t) => {
+                                    console.log("yyyyyyyyyyyyrrrrrrrrrrrrrrrrrrrr");
+                                    console.log(t);
+                                    return {
+                                      ...t,
+                                      newTypeEpreuveProposition: {
+                                        typeEpreuveParent: ((t.typeEpreuveParent && t.typeEpreuveParent.id) ? {...(t.typeEpreuveParent)} :
+                                         ((t.typeEpreuve && t.typeEpreuve.id) ? {...(t.typeEpreuve)} : null))
+                                      }
                                     }
-                                  }));
+                                  });
                                 }}
                                 style={{padding: 5, alignSelf: "center", flexDirection: "column", alignItems:"center"}}>
                                     <Ionicons name="add-circle" color={blue} size={40} />

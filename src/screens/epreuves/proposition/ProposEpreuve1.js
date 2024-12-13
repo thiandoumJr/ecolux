@@ -706,10 +706,13 @@ const ProposEpreuve1 = ({ route, navigation }) => {
         navigation.navigate('prop_epreuve2', { form1: {
           titre: form1.titre,
           nbPage: form1.nbPage,
-          typeEpreuve: (typeEpreuveSearch && (typeEpreuveSearch.typeEpreuve || typeEpreuveSearch.newTypeEpreuveProposition)),
+          typeEpreuve: (typeEpreuveSearch && (
+            (typeEpreuveSearch.typeEpreuve && typeEpreuveSearch.typeEpreuve.id && typeEpreuveSearch.typeEpreuve) || 
+            typeEpreuveSearch.newTypeEpreuveProposition 
+          )),
           numero: form1.numero,
           anneeScolaire: form1.anneeScolaire,
-          ecole: (ecoleSearch && (ecoleSearch.ecole || ecoleSearch.newEcoleProposition)),
+          ecole: (ecoleSearch && ((ecoleSearch.ecole && ecoleSearch.ecole.id && ecoleSearch.ecole) || ecoleSearch.newEcoleProposition)),
           matieresIdsSelected: getMatieresIdsSelected(),
           niveauxIdsSelected: getNiveauxIdsSelected(),
           nbPage: form1.nbPage

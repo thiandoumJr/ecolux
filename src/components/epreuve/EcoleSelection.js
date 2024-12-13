@@ -96,7 +96,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
             >
                 <Text style={{...styles.btnText, color: "black"}}>Choisir</Text>
             </TouchableOpacity>
-        : (ecoleSearch.ecole ?
+        : ((ecoleSearch.ecole && ecoleSearch.ecole.id) ?
               <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginHorizontal: 10}}>
                   {ecoleSearch.ecole.nom ?
                       <Text style={{...styles.normalText, fontWeight: "bold", flex: 1}}>

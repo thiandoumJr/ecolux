@@ -74,11 +74,25 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
   };
 
   const definingDimCamera = async () => {
-    let sizes = await cameraRef.current.getAvailablePictureSizesAsync("4:3");
+    
     //console.log(sizes);
     let width = Dimensions.get("window").width;
-    //console.log(width);
+    let height = Dimensions.get("window").height;
 
+    //console.log(width);
+    let A4_PAPER_HEIGHT_mm = 297;
+    let A4_PAPER_WIDTH_mm = 210;
+
+
+    if (width < height) {
+      setDimCamera({height: parseInt((A4_PAPER_HEIGHT_mm * width)/A4_PAPER_WIDTH_mm), width: width});
+    } else {
+      setDimCamera({height: height, width: parseInt((A4_PAPER_WIDTH_mm * height) / A4_PAPER_HEIGHT_mm)});
+    }
+
+    
+
+    /*let sizes = await cameraRef.current.getAvailablePictureSizesAsync("4:3");
     let closest = null;
     //console.log(parseInt(sizes[0].toLowerCase().split("x")[0]));
     if((sizes.length > 0) && (sizes[0].toLowerCase().indexOf("x") > 0)){
@@ -92,9 +106,12 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
     }
     if(closest && closest.height && closest.width){
       setDimCamera({height: parseInt((closest.height * width)/closest.width), width: width});
-    }
-    //console.log({height: parseInt((closest.height * width)/closest.width), width: width});
+      //console.log({height: parseInt((closest.height * width)/closest.width), width: width});
+      //console.log({height: closest.height, width: closest.width});
+      //console.log({height: parseInt((A4_PAPER_HEIGHT_mm * width)/A4_PAPER_WIDTH_mm), width: width});
+    }*/
   }
+
 
   useEffect(() => {
     if(!startCamera){
@@ -183,28 +200,28 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
                   flex: 1,
                 }}
               >
-                {dimCamera.height && dimCamera.width && 
-                  <View style={{flex: 1, backgroundColor: "white"}}>
-                  
-                  </View>
-                }
           
-                
+                <View style={(dimCamera.height && dimCamera.width ? 
+                        {backgroundColor: "white", height: parseInt((Dimensions.get("window").height - dimCamera.height)/2)} 
+                      : {backgroundColor: "white", height: 75}  
+                  )}>
+                </View>
+          
                 <CameraView
-                  facing={cameraType}
-                  enableTorch={torchState}
-                  style={{...dimCamera}}
-                  ref={cameraRef}
-                  ratio="4:3"
+                    facing={cameraType}
+                    enableTorch={torchState}
+                    style={{...dimCamera}}
+                    ref={cameraRef}
+                    ratio="4:3"
                 >
-                  
+                            
                 </CameraView>
         
         
                 <View style={{
                           bottom: 0,
                           width: "100%",
-                          height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height) - 50) : 75),
+                          height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height)/2) : 75),
                           backgroundColor: "white",
                           flexDirection: "row",
                           justifyContent: "space-around",

@@ -6,11 +6,11 @@ import {
   ScrollView,
   View,
 } from "react-native";
-import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
-import Step from "../../../../components/other/Step";
-import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
+import HeaderPropos1 from "../../../components/header/HeaderPropos1";
+import Step from "../../../components/other/Step";
+import { API_SERVER, blue, gray, green, lightBlue } from "../../../../assets/constants";
 
-const ProposLivre4 = ({ route, navigation }) => {
+const ProposEpreuve4 = ({ route, navigation }) => {
   const { form1, couverture } = route.params;
 
   return (
@@ -91,4 +91,4 @@ const styles = StyleSheet.create({
     color: 'black'
   },
 });
-export default ProposLivre4;
+export default ProposEpreuve4;

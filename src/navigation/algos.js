@@ -120,12 +120,16 @@ export const eligibleToPayAndPass = (user, passInfo, stats) => {
 
 
 
-export const eligibleToPassProf = (user, passInfo) => {
-    if (user && user.professeur && user.professeur.nbre_potentiels_clients_since_pass_paid && passInfo && passInfo.amortissement
-        && (user.professeur.nbre_potentiels_clients_since_pass_paid >= passInfo.amortissement)
+export const eligibleToPassProf = (user, amortissement) => {
+    console.log(user.professeur.nbre_potentiels_clients_since_pass_paid);
+    console.log(amortissement);
+    if (user && user.professeur && user.professeur.nbre_potentiels_clients_since_pass_paid && amortissement
+        && (user.professeur.nbre_potentiels_clients_since_pass_paid >= amortissement)
     ) {
+        console.log("Yesssssssssssssss");
         return true;
     } else {
+        console.log("Nooooooooooooooo");
         return false;
     }
 };

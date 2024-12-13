@@ -897,7 +897,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
                     <Ionicons name="pencil-sharp" color="black" size={20}/>
                   </TouchableOpacity>
                 </View>
-                <Text style={styles.sectionValue}>{form1.staticStatus}</Text>
+                <Text style={{...styles.sectionValue, fontWeight: "bold"}}>{form1.staticStatus}</Text>
                 <Text style={styles.sectionValue}>{form1.staticMatieres}</Text>
               </View> 
                 :

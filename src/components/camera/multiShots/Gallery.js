@@ -148,8 +148,8 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
         backgroundColor: "white",
         width: "100%",
         height: "100%",
-        elevation: 1000,
-        zIndex: 1000,
+        elevation: 2000,
+        zIndex: 2000,
       }}
     >
       {isLoadingCamera && <Loading callback={__savePictures} infos={titreLoading}/>}

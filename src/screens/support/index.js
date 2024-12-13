@@ -324,7 +324,7 @@ const SupportScreen = ({navigation}) => {
                                 setIsPassModalVisible(false);
                                 setTimeout(() => {
                                   setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Supporters de Ecolux"
-                                    , "Renouvellement pass annuel à "+str(pass.amount_fcfa)+" FCFA pour " + userData.user.first_name + "!")} 
+                                    , "Renouvellement pass annuel à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
                                     infos={"En attente de votre achat de passe !"}/>); 
                                   setIsLoading2(true);
                                 }, 100);

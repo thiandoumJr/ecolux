@@ -48,7 +48,7 @@ const ConfirmFormInscription = ({form1}) => {
                 </View>
                 : ''
             )}
-            {form1.matieresObjsSelected && form1.matieresObjsSelected.length > 0?
+            {(!form1.selectedNiveauObj) && form1.matieresObjsSelected && form1.matieresObjsSelected.length > 0?
                 <View style={styles.section}>
                     <Text style={styles.sectionHeader}>
                         Matières enseignées

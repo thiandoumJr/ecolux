@@ -4,21 +4,22 @@ import {
   StyleSheet,
   View, Alert,
 } from "react-native";
-import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
-import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
-import { AuthContext } from "../../../../navigation/index";
+import HeaderPropos1 from "../../../components/header/HeaderPropos1";
+import { API_SERVER, blue, gray, green, lightBlue } from "../../../../assets/constants";
+import { AuthContext } from "../../../navigation";
 import Composition from "../../../components/other/Composition";
-import { deleteListOfAttributeDeeplyFromObject} from "../../../../navigation/algos";
-import Loading from "../../../../components/loading/loading";
+import { deleteListOfAttributeDeeplyFromObject} from "../../../navigation/algos";
+import Loading from "../../../components/loading/loading";
 import * as FileSystem from 'expo-file-system';
 
-const ProposLivre5 = ({ route, navigation }) => {
+const ProposEpreuve5 = ({ route, navigation }) => {
   const {userData, setUserData, message, setMessage} = useContext(AuthContext);
   const { form1, couverture } = route.params;
   const [composition, setComposition] = useState({});
   const [contact, setContact] = useState(
-    (userData && userData.user && userData.user.indicatif && userData.user.tel && userData.user.indicatif.trim() && userData.user.tel.trim())
-     ? (userData.user.indicatif.trim() + userData.user.tel.trim()) 
+    (userData && userData.user && userData.user.indicatif && userData.user.tel && userData.user.indicatif.trim() && userData.user.tel.trim()
+     && (userData.user.tel.trim().length > 5))
+     ? (userData.user.tel.trim()) 
     : null
   );
 
@@ -30,7 +31,7 @@ const ProposLivre5 = ({ route, navigation }) => {
     if(readyToSubmit){
       console.log("Oookaayy");
       setIsLoading(true);
-      setToLoad(<Loading callback={submitBook} infos={"Proposition en cours de soumission! Veuillez patienter!"}/>);
+      setToLoad(<Loading callback={submitEpreuve} infos={"Proposition en cours de soumission! Veuillez patienter!"}/>);
     }
   }, [readyToSubmit]);
 
@@ -44,22 +45,16 @@ const ProposLivre5 = ({ route, navigation }) => {
           )
           .catch((error) => console.log(error))
            */
-  const submitBook = () => {
+  const submitEpreuve = () => {
     
     console.log("//////////////////////////////////////");
-    fetch(API_SERVER + "/api/propositions-livres/add/", {
-      method: "POST",
+    fetch(API_SERVER + "/api/epreuves/propositions-epreuves/add/"+ form1.idEpreuve + "/", {
+      method: "PUT",
       headers: {
         "Content-Type": "application/json",
         "Authorization": "Token " + userData.token
       },
       body: JSON.stringify({
-          nom: form1.nom,
-          nbre_pages: form1.nbPage,
-          nbre_chapitres: form1.nbChapitre,
-          est_corrige: form1.est_corrige,
-          niveaux_ids_selected: form1.niveauxIdsSelected,
-          matieres_ids_selected: form1.matieresIdsSelected,
           phone_number_author: contact,
           composition: composition && deleteListOfAttributeDeeplyFromObject({sousParties: composition.sousParties, areTitres: (composition.areTitres || false), areNumeros: (composition.areNumeros || false)}, ["toRender", "areTitres", "areNumeros", "label", "autre", "debut", "nombre"], "sousParties")
        }),
@@ -67,7 +62,7 @@ const ProposLivre5 = ({ route, navigation }) => {
     .then((response) => {
       console.log("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
       if(response.status == 201) {
-          return response.json();
+          Alert.alert("Success", "La proposition d'épreuve a été finalisée avec succès!", [{text: 'Ok', onPress: () => navigation.navigate("challenge_welcome")}]);
       }else{
           //console.log(response);
           Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
@@ -77,22 +72,6 @@ const ProposLivre5 = ({ route, navigation }) => {
           setToLoad(null);
           setReadyToSubmit(false);
        }
-    })
-    .then((result) => {
-        //console.log(result);
-        if (result && result.id) {
-          FileSystem.uploadAsync(API_SERVER + "/api/propositions-livres/add/"+ result.id +"/", couverture.uri, {
-            fieldName: 'couverture',
-            httpMethod: 'PUT',
-            uploadType: FileSystem.FileSystemUploadType.MULTIPART,
-            headers: {"Authorization": "Token " + userData.token}
-          })
-          .then((result) => {
-                  //console.log(result);
-                  Alert.alert("Success", "La proposition de livre a été soumise avec succés!", [{text: 'Ok', onPress: () => navigation.navigate("rechercher")}]);
-          })
-          .catch((error) => console.log(error))
-      }
     })
     .catch((error) => {
       console.log(error);
@@ -110,7 +89,7 @@ const ProposLivre5 = ({ route, navigation }) => {
         <HeaderPropos1 navigation={navigation} />
         <ScrollView>
           <View style={styles.container}>
-            <Composition composition={composition} setComposition={setComposition} sujet={"livre"} contact={contact} setContact={setContact} isLoading={isLoading} setIsLoading={setIsLoading} toLoad={toLoad} setToLoad={setToLoad} setReadyToSubmit={setReadyToSubmit}/>
+            <Composition composition={composition} setComposition={setComposition} sujet={"épreuve"} contact={contact} setContact={setContact} isLoading={isLoading} setIsLoading={setIsLoading} toLoad={toLoad} setToLoad={setToLoad} setReadyToSubmit={setReadyToSubmit}/>
           </View>
         </ScrollView>
     </View>
@@ -200,4 +179,4 @@ const styles = StyleSheet.create({
 });
 
 
-export default ProposLivre5;
+export default ProposEpreuve5;
