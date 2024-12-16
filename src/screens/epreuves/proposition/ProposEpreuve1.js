@@ -18,6 +18,7 @@ import { AuthContext } from "../../../navigation";
 import TypeEpreuveSelection from "../../../components/epreuve/TypeEpreuveSelection";
 import EcoleSelection from "../../../components/epreuve/EcoleSelection";
 import LocaliteSelection from "../../../components/form/LocaliteSelection";
+import { getIdsFromObjs } from "../../../navigation/algos";
 
 const ProposEpreuve1 = ({ route, navigation }) => {
   const {userData, setUserData} = useContext(AuthContext);
@@ -58,7 +59,8 @@ const ProposEpreuve1 = ({ route, navigation }) => {
     niveauxToRender: [],
     selectedNiveaux: [],
     boxIds: [],
-    boxTabsToRender: []
+    boxTabsToRender: [],
+    allTouchedObjs: [],
   });
 
 
@@ -260,7 +262,8 @@ const ProposEpreuve1 = ({ route, navigation }) => {
       niveauxToRender: [...(f.niveauxToRender), group],
       boxTabsToRender: [...(f.boxTabsToRender), []],
       selectedNiveaux: [...(f.selectedNiveaux), [false]],
-      boxIds: [...(f.boxIds), [0]]
+      boxIds: [...(f.boxIds), [0]],
+      allTouchedObjs: [...(f.allTouchedObjs)],
     }});
 
     if(form1Error.niveauError) {
@@ -367,6 +370,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
         boxTabsToRender: boxTabsToRender,
         selectedNiveaux: selectedNiveaux,
         boxIds: boxIds,
+        allTouchedObjs: [...(f.allTouchedObjs), niveauOnPicker],
       }});
 
 
@@ -529,6 +533,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
         boxTabsToRender: boxTabsToRender,
         selectedNiveaux: selectedNiveaux,
         boxIds: boxIds,
+        allTouchedObjs: (touchedNiveau && touchedNiveau.id && value) ? [...f.allTouchedObjs, touchedNiveau] : f.allTouchedObjs
       }
     });
 
@@ -695,6 +700,48 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
     return selectedIds;
   };
+
+
+  const getTrailingNiveauxObjsSelected = () => {
+    let selectedIds = [];
+    let trailingSelectedIds = [];
+    let trailingSelectedObjs = [];
+
+    if (form1.selectedNiveaux && form1.selectedNiveaux.length > 0 && form1.boxIds && form1.boxIds.length > 0) {
+      console.log("MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM");
+      console.log(form1.selectedNiveaux);
+      console.log(form1.boxIds);
+      for (let i = 0; i < form1.selectedNiveaux.length; i++) {
+          let selection = form1.selectedNiveaux[i];
+          let ids = form1.boxIds[i];
+          if (selection && selection.length > 0 && ids && ids.length > 0) {
+            for (let j = 0; j < selection.length; j++) {
+              let sousSelection = selection[j];
+              let sousIds = ids[j];
+              if (sousSelection && (sousSelection.length > 0) && sousIds && (sousIds.length > 0) && (sousSelection.length == sousIds.length)) {
+                for (let k = 0; k < sousSelection.length; k++) {
+                  if ((sousSelection[k] == true) && (!selectedIds.includes(sousIds[k]))){
+                    selectedIds.push(sousIds[k]);
+                  }
+                }
+              }
+            }
+        }
+      }
+    }
+
+    if (form1.allTouchedObjs && (form1.allTouchedObjs.length > 0) && selectedIds) {
+      for (let i = 0; i < selectedIds.length; i++) {
+        let obj = form1.allTouchedObjs.find((obj) => obj.id == selectedIds[i]);
+        if (!(obj.sous_niveaux && obj.sous_niveaux.length > 0)) {
+          trailingSelectedObjs.push(obj);
+          trailingSelectedIds.push(obj.id);
+        }
+      }
+    }
+
+    return trailingSelectedObjs;
+  }
     
 
 
@@ -714,7 +761,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
           anneeScolaire: form1.anneeScolaire,
           ecole: (ecoleSearch && ((ecoleSearch.ecole && ecoleSearch.ecole.id && ecoleSearch.ecole) || ecoleSearch.newEcoleProposition)),
           matieresIdsSelected: getMatieresIdsSelected(),
-          niveauxIdsSelected: getNiveauxIdsSelected(),
+          niveauxIdsSelected: getIdsFromObjs(getTrailingNiveauxObjsSelected()),
           nbPage: form1.nbPage
           } 
         });

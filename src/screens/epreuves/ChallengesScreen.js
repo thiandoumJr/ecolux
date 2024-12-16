@@ -1,16 +1,21 @@
 import React, { useContext, useState, useEffect } from "react";
 import { AuthContext } from "../../navigation";
 import { ActivityIndicator, ScrollView, View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
-import { blue } from "../../../assets/constants";
+import { API_SERVER, blue } from "../../../assets/constants";
+import { printMatieresSelected, printNiveaux } from "../../navigation/algos";
+
 
 const ChallengesScreen = ({navigation}) => {
-    const {challenges, setChallenges, updateChallenges} = useContext(AuthContext);
+    const {userData, setUserData, updateUserData, challenges, setChallenges, updateChallenges} = useContext(AuthContext);
     const [isLoading, setIsLoading] = useState(true);
     const [onGoingChallenge, setOnGoingChallenge] = useState(null);
 
     
     useEffect(()=>{
         if (challenges && challenges.onGoing && challenges.onGoing.id) {
+            console.log("okkaaayyyy");
+            console.log(challenges)
+            console.log(challenges.onGoing.id);
             requestChallenge(challenges.onGoing.id);
         } else {
             setIsLoading(false);
@@ -61,10 +66,10 @@ const ChallengesScreen = ({navigation}) => {
             
             {onGoingChallenge && onGoingChallenge.documents && (onGoingChallenge.documents.length>0) ?
                 <View style= {{flexDirection:"column"}}>
-                    <Text style= {{...styles.normalText, fontWeight : "bold"}}>
-                        Challenge en cours :
+                    <Text style= {{...styles.consigne, fontSize: 20, fontWeight : "bold", alignSelf: "flex-start", marginVertical: 10}}>
+                        {"Challenge en cours :"}
                     </Text>
-                    <TouchableOpacity style={{flexDirection:"column", alignItems: "center", marginVertical: 10,marginHorizontal:5}} 
+                    <TouchableOpacity style={{flexDirection:"column", alignItems: "center", marginVertical: 10, marginHorizontal:5}} 
                     onPress = {() => navigation.navigate('challenge_scene', {challenge: onGoingChallenge})} >
                         
                         {onGoingChallenge.documents[0].pdf
@@ -83,11 +88,11 @@ const ChallengesScreen = ({navigation}) => {
                         )}
 
                         <Text style={{...styles.normalText, fontWeight : "700" }}>
-                            {onGoingChallenge.type_epreuve? onGoingChallenge.type_epreuve.nom + " " + onGoingChallenge.numero + " " + printDisciplines(onGoingChallenge.matieres): "Document"}   
+                            {onGoingChallenge.type_epreuve? onGoingChallenge.type_epreuve.nom + " " + onGoingChallenge.numero + " " + printMatieresSelected(onGoingChallenge.matieres): "Document"}   
                         </Text>
 
                         <Text style={styles.normalText}>
-                            {printNiveau(onGoingChallenge.niveau) + " " + onGoingChallenge.annee_scolaire}     
+                            {printNiveaux(onGoingChallenge.niveaux) + " " + onGoingChallenge.annee_scolaire}     
                         </Text>
 
                         {onGoingChallenge.ecole && 
@@ -165,4 +170,10 @@ const styles = StyleSheet.create({
       color: 'black',
       fontStyle: 'italic',
     },
+    consigne: {
+      fontSize: 16,
+      fontStyle: "italic",
+      textAlign: "center",
+      color: 'blue',
+    }
 });

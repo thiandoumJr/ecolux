@@ -4,7 +4,7 @@ import { API_SERVER, blue, lightBlue } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { saveChallenges, getChallenges } from "../../navigation/UserData";
-import { printSearchPath, printNomTypeEpreuve, printLocaliteEcole } from "../../navigation/algos";
+import { printSearchPath, printNomTypeEpreuve, printLocaliteEcole, printMatieresSelected, printNiveaux } from "../../navigation/algos";
 
 const NouveauChallenge = ({navigation}) => {
     const {userData, setUserData, updateUserData, challenges, setChallenges, updateChallenges} = useContext(AuthContext);
@@ -62,31 +62,26 @@ const NouveauChallenge = ({navigation}) => {
               setActiveSet({ ...data });
 
               if (data.niveaux) {
-                let filteredData = [];
+                let resultData = [];
                 for (let i = 0; i < data.niveaux.length; i++) {
                     let niveau = data.niveaux[i];
-                    let idNiveau = niveau && niveau.id;
-                    let val = "";
+                    let idNiveau = (niveau && niveau.id) || 0;
+                    let val = (niveau && niveau.nom) || "inconnu";
             
-                    while (niveau) {
-                        val = val + niveau.nom + " >> ";
-                        niveau = niveau.niveau_parent;
-                    }
-            
-                    filteredData.push({ id: idNiveau, value: val });
+                    resultData.push({ id: idNiveau, value: val });
                 }
             
                 setActiveSet((a) => {
-                    return { ...a, filteredData: filteredData };
+                    return { ...a, resultData: resultData, filteredData: [...resultData]};
                 });
             } else if (data.matieres) {
                 setActiveSet((a) => {
-                    return { ...a, filteredData: 
-                        data.matieres.map((mat) => ({ id: mat.id, value: mat.nom })) 
+                    return { ...a, resultData: data.matieres.map((mat) => ({ id: mat.id, value: mat.nom }))
+                        , filteredData: data.matieres.map((mat) => ({ id: mat.id, value: mat.nom })) 
                     };
                 });
             } else if (data.annees) {
-                setActiveSet((a) => ({...a, filteredData: a.annees}));
+                setActiveSet((a) => ({...a, resultData: a.annees, filteredData: a.annees}));
             }
             /* If this doesn’t work, try to define the same only inside the setActiveSet() */
       
@@ -100,7 +95,10 @@ const NouveauChallenge = ({navigation}) => {
       }
       
       const renderEpreuves = ({ item }) => (item && item.documents && item.documents.length > 0) 
-                ? (<TouchableOpacity onPress={() => navigation.navigate('challenge-scene', { challenge: item })}
+                ? (<TouchableOpacity onPress={() => {
+                                    console.log(item.documents);
+                                    navigation.navigate('challenge_welcome', { challenge: item });
+                                }}
                                     style={{
                                             width: "100%",
                                             paddingVertical: 10,
@@ -127,10 +125,10 @@ const NouveauChallenge = ({navigation}) => {
                               )
                       }
                       <Text style={{...styles.normalText, fontWeight: "700"}}>
-                          {item.type_epreuve ? item.type_epreuve.nom + ' ' + item.numero + ' ' + renderMatieres(item.matieres) : ""}
+                          {item.type_epreuve ? item.type_epreuve.nom + ' ' + item.numero + ' ' + printMatieresSelected(item.matieres) : ""}
                       </Text>
                       <Text style={styles.normalText}>
-                          {renderNiveaux(item.niveaux) + ' ' + item.annee_scolaire}
+                          {printNiveaux(item.niveaux) + ' ' + item.annee_scolaire}
                       </Text>
                       <TouchableOpacity style={styles.btn} 
                         onPress={() => 
@@ -156,7 +154,9 @@ const NouveauChallenge = ({navigation}) => {
                     setIsLoading(true);
               
                     if (activeSet.types_epreuves) {
-                      requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:item.id, nomTypeEpreuve:printNomTypeEpreuve(item)});
+                      requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:item.id, nomTypeEpreuve:printNomTypeEpreuve(item)
+                        , idNiveau:(activeSet.idNiveau || 0), idEcole:(activeSet.idEcole || 0)
+                      });
                     } else if (activeSet.ecoles) {
                       requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:(activeSet.idTypeEpreuve || 0), nomTypeEpreuve:(activeSet.nomTypeEpreuve || ''), idEcole:item.id, nomEcole:(item.nom + ' (' + printLocaliteEcole(item) + ')')});
                     } else {
@@ -219,9 +219,19 @@ const NouveauChallenge = ({navigation}) => {
                 } else {
                     return null;
                 }
+                
+                console.log("rrrrrrrrrrrreeeeeeeeeeeeeeeeeeeeee");
+                console.log(item);
+
+                setHistory((h) => {
+                    let next = [...h, activeSet];
+                    console.log(next);
+                    return next;
+                });
+
+                setSearchPath((sp) => [...sp, item.id ? item.value : item]);
                                       
-                setHistory((h) => [...h, activeSet]);
-            }}  style={{ width: '100%', padding: 2, justifyContent: 'center', alignItems: 'center' }}>
+            }}  style={styles.line}>
             <Text style={styles.normalText}>{(item && item.id) ? item.value : item}</Text>
         </TouchableOpacity>
         );
@@ -246,7 +256,7 @@ const NouveauChallenge = ({navigation}) => {
                     <ActivityIndicator style={{marginTop: 10, alignSelf: "center"}} />
                 :
                 <View style= {{flexDirection:"column", marginTop: 10, marginHorizontal: 10, marginBottom: 50}} >
-                    <Text style= {{...styles.normalText, fontWeight: "bold", marginVertical: 10}}>
+                    <Text style= {{...styles.consigne, fontSize: 20, fontWeight : "bold", alignSelf: "flex-start", marginVertical: 10}}>
                         Choisissez votre nouveau Challenge
                     </Text>
                     {(searchPath && (searchPath.length > 0)) &&
@@ -303,7 +313,7 @@ const NouveauChallenge = ({navigation}) => {
                                 
                                 {((activeSet.types_epreuves && activeSet.types_epreuves.length > 0) || (activeSet.ecoles && activeSet.ecoles.length > 0)
                                 ? 
-                                    <FlatList 
+                                    <FlatList style={{width: "100%"}}
                                         data={activeSet.types_epreuves ? activeSet.types_epreuves : activeSet.ecoles}
                                         renderItem={renderItem} 
                                         keyExtractor={(item) => item.id} 
@@ -352,16 +362,16 @@ const NouveauChallenge = ({navigation}) => {
                     :
                         ((activeSet && ((activeSet.niveaux && (activeSet.niveaux.length > 0)) || (activeSet.matieres && (activeSet.matieres.length > 0)) || (activeSet.annees && (activeSet.annees.length > 0)))) 
                         ?   
-                            <View style= {{flexDirection:"column", marginTop:10, alignItems:"center"}}> 
-                                <TextInput style={{borderRadius:6, width:"91%", backgroundColor:"white", padding:5, borderColor:blue, borderWidth:1}}
+                            <View style= {{flexDirection:"column", marginTop:10, alignItems:"center", width: "100%"}}> 
+                                <TextInput style={{borderRadius:6, width:"50%", backgroundColor:"white", padding:5, borderColor:blue, borderWidth:1, marginBottom: 10}}
                                     onChangeText = {(newText) => setActiveSet((a) => ({...a, textSearch: newText,
-                                        filteredData: a.filteredData && a.filteredData.filter((item) => item && item.id && item.value ? item.value.toLowerCase().contains(newText) : (item ? item.toLowerCase().contains(newText) : false))
+                                        filteredData: a.resultData && a.resultData.filter((item) => (item && item.id && item.value) ? item.value.toLowerCase().includes(newText.toLowerCase()) : (item ? item.toLowerCase().includes(newText.toLowerCase()) : false))
                                                                 }))
                                                     }
                                     value = {activeSet.textSearch}
-                                    placeholder= {"taper quelque chose ......"} 
+                                    placeholder= {"Rechercher ..."} 
                                 />
-                                <FlatList data = {activeSet.filteredData}
+                                <FlatList data = {activeSet.filteredData} style={{width: "100%"}}
                                     renderItem = {renderData}
                                     keyExtractor = {(item)=> (item.id ? item.id : item)} 
                                 />
@@ -521,6 +531,12 @@ const styles = StyleSheet.create({
       color: 'blue',
       paddingLeft: 10,
       marginVertical: 10
+    },
+    consigne: {
+      fontSize: 16,
+      fontStyle: "italic",
+      textAlign: "center",
+      color: 'blue',
     }
   });
 

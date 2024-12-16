@@ -1127,7 +1127,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
 
 
   return (
-    <AuthContext.Provider value={{userData, setUserData, updateUserData, screen, setScreen, solutions, setSolutions, celebrities, setCelebrities, ecoluxCompany, setEcoluxCompany, votes, setVotes, pass, setPass, preferredBooks, setPreferredBooks, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage, appVersion, setAppVersion, challenges, setChallenges}}>
+    <AuthContext.Provider value={{userData, setUserData, updateUserData, screen, setScreen, solutions, setSolutions, celebrities, setCelebrities, ecoluxCompany, setEcoluxCompany, votes, setVotes, pass, setPass, preferredBooks, setPreferredBooks, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage, appVersion, setAppVersion, challenges, setChallenges, updateChallenges}}>
           <NavigationContainer theme={MyTheme}>
             {(userData && userData.user && userData.token && userData.user.statut)?
             (
