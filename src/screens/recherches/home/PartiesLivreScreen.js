@@ -24,7 +24,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
   const { idLivre } = route.params;
   const {preferredBooks, setPreferredBooks} = useContext(AuthContext);
   const [livre, setLivre] = useState(null);
-  const [isLoading, setIsloading] = useState(true); 
+  const [isLoading, setIsLoading] = useState(true); 
   const [isPreferredBook, setIsPreferredBook] = useState(preferredBooks.includes(idLivre));
   const [chemin, setChemin] = useState([]);
   
@@ -33,7 +33,10 @@ const PartiesLivreScreen = ({ route, navigation }) => {
   useEffect(() => {
     if (idLivre && !(livre && livre.id)) {
       requestLivre();
+    }else{
+      setIsLoading(false);
     }
+      
   }, [livre]);
   
 
@@ -45,7 +48,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
       setLivre(objectResponse);
     })
     .catch((error) => console.log(error))
-    .finally(() => setIsloading(false));
+    .finally(() => setIsLoading(false));
   }
 
 

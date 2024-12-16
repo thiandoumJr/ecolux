@@ -1,3 +1,4 @@
+import { Zocial } from "@expo/vector-icons";
 
 export const passValid = (date) => {
     if(!date){
@@ -393,6 +394,20 @@ export const printLocaliteEcole = (ecole) => {
                                   
     return val;
 }
+
+export const getPhotos = (documents) => {
+    let ph = [];
+    if (documents && documents.length > 0) {
+      for (let i = 0; i < documents.length; i++) {
+        if (documents[i] && documents[i].image) {
+          ph.push({...documents[i], url: documents[i].image});
+        }
+      }
+    }
+    console.log("(((((((((((((((((((((àààààààààààààààààààààà");
+    console.log(ph);
+    return ph;
+};
   
 
 

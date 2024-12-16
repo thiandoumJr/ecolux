@@ -59,6 +59,7 @@ import ProposEpreuve2 from '../screens/epreuves/proposition/ProposEpreuve2';
 import ProposEpreuve3 from '../screens/epreuves/proposition/ProposEpreuve3';
 import ProposEpreuve4 from '../screens/epreuves/proposition/ProposEpreuve4';
 import ProposEpreuve5 from '../screens/epreuves/proposition/ProposEpreuve5';
+import PartiesEpreuveScreen from '../screens/epreuves/PartiesEpreuveScreen';
 
 
 
@@ -159,6 +160,8 @@ const ChallengeStack = ({navigation}) => {
       screenOptions={() => ({headerShown: false,})}
     >
       <Stack.Screen name="challenge_welcome" component={ChallengesScreen} />
+      <Stack.Screen name="challenge_scene" component={PartiesEpreuveScreen}/>
+      <Stack.Screen name="solutions" component={ListeSolutions} />
       <Stack.Screen name="nouveau_challenge" component={NouveauChallenge} />
       <Stack.Screen name="var_solutions" component={VARScreen} />
       <Stack.Screen name="prop_epreuve1" component={ProposEpreuve1} />

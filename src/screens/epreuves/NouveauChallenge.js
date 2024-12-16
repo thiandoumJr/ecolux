@@ -97,7 +97,7 @@ const NouveauChallenge = ({navigation}) => {
       const renderEpreuves = ({ item }) => (item && item.documents && item.documents.length > 0) 
                 ? (<TouchableOpacity onPress={() => {
                                     console.log(item.documents);
-                                    navigation.navigate('challenge_welcome', { challenge: item });
+                                    navigation.navigate('challenge_scene', { challenge: item });
                                 }}
                                     style={{
                                             width: "100%",
@@ -112,6 +112,7 @@ const NouveauChallenge = ({navigation}) => {
                               <Image 
                                   source={require("../../../assets/pdf.png")} 
                                   style={{ height: 128, width: 128 }} 
+                                  resizeMode="contain"
                               />
                           ) : (
                               item.documents[0].image ?
@@ -121,7 +122,7 @@ const NouveauChallenge = ({navigation}) => {
                                       resizeMode="cover" 
                                   />
                                   : 
-                                  <Image source={require('../../../assets/file.png')} style={styles.image} resizeMode="cover" />
+                                  <Image source={require('../../../assets/file.png')} style={styles.image} resizeMode="contain" />
                               )
                       }
                       <Text style={{...styles.normalText, fontWeight: "700"}}>

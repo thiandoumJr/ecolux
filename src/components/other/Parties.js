@@ -88,7 +88,7 @@ const Parties = ({ partie, chemin, setChemin, finalAction }) => {
             style={styles.partie}
             onPress={() => handleItemPress(item, index)}
           >
-            <Text style={styles.normalText}>{item.nom}</Text>
+            <Text style={styles.normalText}>{ item.titre || item.nom }</Text>
           </TouchableOpacity>
         )) : 
           <Text style={{fontSize: 18 }}>

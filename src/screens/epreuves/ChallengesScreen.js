@@ -70,7 +70,7 @@ const ChallengesScreen = ({navigation}) => {
                         {"Challenge en cours :"}
                     </Text>
                     <TouchableOpacity style={{flexDirection:"column", alignItems: "center", marginVertical: 10, marginHorizontal:5}} 
-                    onPress = {() => navigation.navigate('challenge_scene', {challenge: onGoingChallenge})} >
+                    onPress = {() => navigation.navigate('challenge_scene', {challenge: onGoingChallenge})}>
                         
                         {onGoingChallenge.documents[0].pdf
                         ? 
