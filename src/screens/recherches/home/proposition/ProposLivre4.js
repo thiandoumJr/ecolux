@@ -15,7 +15,7 @@ const ProposLivre4 = ({ route, navigation }) => {
 
   return (
     <View>
-        <HeaderPropos1 navigation={navigation} />
+        <HeaderPropos1 isLivre={true} navigation={navigation} />
         <ScrollView>
         <View>
           <Text style={styles.header}>

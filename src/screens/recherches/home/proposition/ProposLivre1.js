@@ -827,7 +827,7 @@ const ProposLivre1 = ({ navigation }) => {
 
   return (
       <View>
-        <HeaderPropos1 navigation={navigation} />
+        <HeaderPropos1 isLivre={true} navigation={navigation} />
         <ScrollView>
         {isLoading ? 
           <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />

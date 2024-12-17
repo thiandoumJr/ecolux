@@ -71,7 +71,7 @@ const ProposLivre2 = ({ route, navigation }) => {
         <ActivityIndicator style={{ justifyContent: "center", marginTop: 200 }} />
       ) : (
       <View>
-        <HeaderPropos1 navigation={navigation} />
+        <HeaderPropos1 isLivre={true} navigation={navigation} />
         <ScrollView style={{ marginBottom: 120}} >
         
         <View>

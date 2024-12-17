@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import ImageViewer from "react-native-image-zoom-viewer";
 import HeaderCorr from "../../../components/header/HeaderCorr";
+import HeaderEpreuve from "../../../components/header/HeaderEpreuve";
 import Loading from "../../../components/loading/loading";
 import * as FileSystem from "expo-file-system";
 import * as MediaLibrary from 'expo-media-library';
@@ -27,7 +28,7 @@ import * as SecureStore from 'expo-secure-store';
 import { AuthContext } from "../../../navigation/index";
 import { useNavigation } from "@react-navigation/native";
 import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence, getViewedPost, checkViewExistence} from "../../../navigation/UserData";
-import { renderHeaderExo, printClasse, renderMiniHeaderExo } from "../../../navigation/algos";
+import { renderHeaderExo, printNiveau, renderMiniHeaderExo, getPhotos, printNomTypeEpreuve } from "../../../navigation/algos";
 import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 
 
@@ -50,6 +51,13 @@ const Corrections = ({ route }) => {
   const [indexPhoto, setIndexPhoto] = useState(0);
   const [isLoading2, setIsLoading2] = useState(false);
   const [toLoad, setToLoad] = useState();
+
+  const [isDocumentModalVisible, setIsDocumentModalVisible] = useState(false);
+  const [photosEpreuve, setPhotosEpreuve] = useState([]);
+    
+  useEffect(() => {
+    setPhotosEpreuve(getPhotos(epreuve && epreuve.documents));
+  }, []);
   
   
 
@@ -221,9 +229,10 @@ const Corrections = ({ route }) => {
   const downloadAllImages = (photos, i) => {
                   let url = photos[i].url;
                   FileSystem.downloadAsync(url, 
-                    FileSystem.documentDirectory + (livre && 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length))) 
+                    FileSystem.documentDirectory + (livre && ('livre' + (livre.nom && livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length))))) 
+                    + (epreuve && ('epreuve' + (epreuve.type_epreuve && epreuve.type_epreuve.nom && epreuve.type_epreuve.nom.substring(0, (epreuve.type_epreuve.nom.length > 10 ? 10 : epreuve.type_epreuve.nom.length)))))
                   + '-partie' + (partie && (partie.titre || partie.nom)) + '-sol' + solution.id  
-                  + '-ele' + solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length)) 
+                  + '-ele' + (solution.utilisateur && solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length))) 
                   + '-votes' + solution.score 
                   + '-' + (i+1) 
                   + url.substring(url.lastIndexOf('.'))
@@ -539,7 +548,14 @@ const disableSolution = () =>  {
   })
   .then((response) => {
     if(response.status == 200){
-      Alert.alert('Success', "Votre solution n'est plus accessible au public!", [{text: 'Ok', onPress: () => navigation.navigate('livre-scene', {idLivre: livre.id})}]);
+      Alert.alert('Success', "Votre solution n'est plus accessible au public!", [{text: 'Ok', onPress: () => {
+          if (livre) {
+            navigation.navigate('livre_scene', {idLivre: livre.id});
+          }else if (epreuve) {
+            navigation.navigate('challenge_scene', {challenge: epreuve});
+          }
+      } 
+    }]);
     }else if(response.status == 400){
       Alert.alert('Echec', "Oups, requête non traitée!");
     }
@@ -555,8 +571,18 @@ const disableSolution = () =>  {
 
 
 const isHisClassBook = () => {
-  if(livre.niveaux && (livre.niveaux.length > 0)){
-      if(livre.niveaux.find((niveau) => niveau.id == userData.user.eleve.niveau.id)){
+  if(livre && livre.niveaux && (livre.niveaux.length > 0)){
+      if(livre.niveaux.find((niveau) => niveau && (niveau.id == userData.user.eleve.niveau.id))){
+          return true;
+      }
+  }
+  return false;
+}
+
+
+const isHisEpreuve = () => {
+  if(epreuve && epreuve.niveaux && (epreuve.niveaux.length > 0)){
+      if(epreuve.niveaux.find((niveau) => niveau && (niveau.id == userData.user.eleve.niveau.id))){
           return true;
       }
   }
@@ -567,22 +593,37 @@ const isHisClassBook = () => {
 const checkVoteFlag = () => {
   let hasAuthorization = false;
   for (let i=0; i<userData.user.eleve.authorizations.length; i++){
+    if(livre) {
       for(let j=0; j<livre.matieres.length; j++){
           if(userData.user.eleve.authorizations[i].id == livre.matieres[j].id){
               hasAuthorization = true;
           }
       }
+    } else if(epreuve) {
+      for(let j=0; j<epreuve.matieres.length; j++){
+          if(userData.user.eleve.authorizations[i].id == epreuve.matieres[j].id){
+              hasAuthorization = true;
+          }
+      }
+    }
   }
+
   if(hasAuthorization){
-      if(solution.utilisateur.id != userData.user.id){
+      if(solution.utilisateur && (solution.utilisateur.id != userData.user.id)){
           if((!currentUserSolution) || (!currentUserSolution.id)) {
               if(userData.user.eleve.reputation >=0){
-                  if(isHisClassBook()){
+                  if((livre && isHisClassBook()) || (epreuve && isHisEpreuve())){
                       return true;
                   }else{
+                    if(livre) {
                       Alert.alert('Autorisation de vote', 'Vous ne pouvez voter que pour les solutions des livres de votre classe.',
-                      [{text: 'Ok', onPress: () => {}}]);
-                      return false;
+                        [{text: 'Ok', onPress: () => {}}]);
+                    } else if(epreuve) {
+                      Alert.alert('Autorisation de vote', 'Vous ne pouvez voter que pour les solutions des epreuves de votre classe.',
+                        [{text: 'Ok', onPress: () => {}}]);
+                    }
+                    
+                    return false;
                   }
               }else{
                   Alert.alert('Autorisation de vote', 'Pour voter, il faut vous refaire un bon score en postant des solutions bien appréciées.',
@@ -637,7 +678,11 @@ const checkVoteFlag = () => {
 
   return (
     <View>
-      <HeaderCorr livre={livre} navigation={navigation}/>
+      {livre &&
+      <HeaderCorr livre={livre} navigation={navigation} />}
+
+      {epreuve &&
+      <HeaderEpreuve epreuve={epreuve} navigation={navigation} setIsDocumentModalVisible={setIsDocumentModalVisible}/>}
 
       {isLoading ? (
         <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />
@@ -646,9 +691,17 @@ const checkVoteFlag = () => {
           <View style={{ flexDirection: "row", justifyContent: "space-between", marginVertical: 10, marginHorizontal: 10}}>
             <View style={{width: 15}}></View>
             <View style={{flexDirection: "column", alignItems: "center"}}>
-            <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
-              {renderHeaderExo(livre.composition, chemin)}
-            </Text>
+
+              {livre &&
+                  <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                      {renderHeaderExo(livre.composition, chemin)}
+                  </Text>}
+
+              {epreuve &&
+                  <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                      {renderHeaderExo(epreuve.composition, chemin)}
+                  </Text>}
+           
 
               {!solution.champion ?
                 <View style={styles.boussole}>
@@ -797,7 +850,7 @@ const checkVoteFlag = () => {
           
 
           <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between"}}>
-              {((solution.utilisateur.id == userData.user.id) && (solution.nb_vues > 0)) ?
+              {(solution.utilisateur && (solution.utilisateur.id == userData.user.id) && (solution.nb_vues > 0)) ?
                 <Text 
                   style={{
                     fontSize: 20,
@@ -812,7 +865,7 @@ const checkVoteFlag = () => {
 
                 
 
-              {((solution.utilisateur.id == userData.user.id) && (solution.carton != solutionVerte) && (!solution.champion) && (solution.active)) ?
+              {(solution.utilisateur && (solution.utilisateur.id == userData.user.id) && (solution.carton != solutionVerte) && (!solution.champion) && (solution.active)) ?
                 <TouchableOpacity onPress={() => setIsDeleteSolutionModalVisible(true)} 
                   style={{
                     paddingHorizontal: 5,
@@ -829,21 +882,31 @@ const checkVoteFlag = () => {
           <FlatList
             data={photos}
             renderItem={render}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item && item.id}
             style={{marginBottom: 10}}
           />
 
           <Text style={{...styles.normalText, alignSelf: "flex-end", textAlign: "right", marginTop: 10, marginBottom: 150, marginRight: 10, fontWeight: "bold", color: "blue"}}>
-              {"By " + solution.utilisateur.first_name + " " + solution.utilisateur.last_name + "\n" + printClasse(solution.utilisateur)}
+              {solution.utilisateur && ((solution.utilisateur.eleve && (!solution.utilisateur.eleve.mode_discret)) ? 
+                  ("By " + (solution.utilisateur.first_name + " " + solution.utilisateur.last_name + "\n" + printNiveau(solution.utilisateur.eleve.niveau)))
+                    : 
+                  ("By un élève anonyme" + "\n" + printNiveau(solution.utilisateur && solution.utilisateur.eleve && solution.utilisateur.eleve.niveau))
+              )}
           </Text>
 
 
           {isLoading2 && toLoad}
 
+          {livre &&
+          <CallAndBuySomething message={"Appelles pour acheter un livre"} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>}
 
+          {epreuve &&
+            <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>}
 
-          <CallAndBuySomething message={"Appelles pour acheter un livre"} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>
-
+          {epreuve &&
+              <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 2, elevation: 1000, zIndex: 1000, bottom: 5, right: 5}}>
+                  <Ionicons name="eye-outline" color='black' size={40} />
+              </TouchableOpacity>}
           
 
           {isVoteAuthorizationModalVisible && 
@@ -880,7 +943,12 @@ const checkVoteFlag = () => {
                   <TouchableOpacity
                       onPress={() => {
                         setIsVoteAuthorizationModalVisible(false); 
-                        navigation.navigate('dossier1', {livre: livre}); 
+                        if(livre) {
+                          navigation.navigate('dossier1', {livre: livre}); 
+                        } else if(epreuve) {
+                          navigation.navigate('dossier1', {epreuve: epreuve}); 
+                        }
+                        
                       }}
                       style={{...styles.btn, backgroundColor: blue}}
                   >
@@ -926,10 +994,19 @@ const checkVoteFlag = () => {
                   </TouchableOpacity>
                   </View>
                 
-                  <Text style={{marginTop:10, fontSize:18}}>
-                    En signalant ce post, vous affirmez qu'il n'a rien à voir avec l'exercice du livre. {"\n"}
-                    Des sanctions peuvent en découler.
-                  </Text>
+                  {livre &&
+                    <Text style={{marginTop:10, fontSize:18}}>
+                      En signalant ce post, vous affirmez qu'il n'a rien à voir avec l'exercice du livre. {"\n"}
+                      Des sanctions peuvent en découler.
+                    </Text>}
+
+                  {epreuve &&
+                    <Text style={{marginTop:10, fontSize:18}}>
+                      En signalant ce post, vous affirmez qu'il n'a rien à voir avec l'exercice de l'épreuve. {"\n"}
+                      Des sanctions peuvent en découler.
+                    </Text>}
+
+                  
                   <View style={{flexDirection: "row", justifyContent: "space-around"}}>
                     <TouchableOpacity
                         onPress={() => {setIsSignalModalVisible(false); setToLoad(<Loading callback={alertThisPost}/>); setIsLoading2(true); }}
@@ -963,9 +1040,10 @@ const checkVoteFlag = () => {
 
                 onSave = {(url) => {
                   FileSystem.downloadAsync(url, 
-                    FileSystem.documentDirectory + (livre && 'livre' + livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length))) 
+                    FileSystem.documentDirectory + (livre && ('livre' + (livre.nom && livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length))))) 
+                    + (epreuve && ('epreuve' + (epreuve.type_epreuve && epreuve.type_epreuve.nom && epreuve.type_epreuve.nom.substring(0, (epreuve.type_epreuve.nom.length > 10 ? 10 : epreuve.type_epreuve.nom.length)))))
                     + '-partie' + (partie && (partie.titre || partie.nom)) + '-sol' + solution.id  
-                    + '-ele' + solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length)) 
+                    + '-ele' + (solution.utilisateur && solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length))) 
                     + '-votes' + solution.score 
                     + '-' + photos.find((item) => item.url == url).numero 
                     + url.substring(url.lastIndexOf('.'))
@@ -1047,6 +1125,64 @@ const checkVoteFlag = () => {
             </Modal>
           </View>
         }
+
+
+
+        {isDocumentModalVisible && epreuve && epreuve.documents && (epreuve.documents.length > 0) && epreuve.documents[0] && 
+              (epreuve.documents[0].pdf ? (
+    
+                <WebView
+                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
+                  source={{
+                    uri: epreuve.documents[0].pdf,
+                  }}
+                />
+                      
+              ) : (epreuve.documents[0].image ?
+                  <View style={{
+                      position: 'absolute', flex: 1, elevation: 1000, zIndex: 1000, backgroundColor: 'black'
+                  }}>
+                      <Modal
+                          visible={isDocumentModalVisible}
+                          onRequestClose={() => { 
+                              setIsDocumentModalVisible(false); 
+                          }}
+                          animationType="slide"
+                          transparent={false}
+                      >
+                        <ImageViewer 
+                            imageUrls={photosEpreuve} index={0} 
+                            onSave={(url) => {
+                                FileSystem.downloadAsync(
+                                    url, 
+                                    FileSystem.documentDirectory + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photosEpreuve.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
+                                ).then(({uri}) => {
+                                    MediaLibrary.requestPermissionsAsync(false)
+                                    .then(
+                                        MediaLibrary.createAssetAsync(uri)
+                                        .then((album) => {
+                                            Alert.alert('Téléchargé', "L'image a été téléchargé avec succés !"
+                                                              , [{text: 'Ok', onPress: () => {}}]);
+                                            })
+                                        .catch((error) => console.log(error))
+                                    ).catch((error) => console.log(error))
+                                            
+                                })
+                                .catch((error) => console.log(error))
+                            }}
+                        />
+                        <View style={{ bottom: 50, flexDirection: "row", justifyContent: "center" }}>
+                            <TouchableOpacity onPress={() => setIsDocumentModalVisible(false)} style={{ paddingVertical: 10 }}>
+                                <Text style={{ ...styles.normalText, color: "white" }}>
+                                <Ionicons name="arrow-undo-outline" color="white" size={24} /> retour
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+    
+                      </Modal>
+                  </View> : '')
+    
+        )}
 
         </ScrollView>
       )}

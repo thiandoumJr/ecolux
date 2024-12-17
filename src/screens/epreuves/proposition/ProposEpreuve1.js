@@ -22,16 +22,14 @@ import { getIdsFromObjs } from "../../../navigation/algos";
 
 const ProposEpreuve1 = ({ route, navigation }) => {
   const {userData, setUserData} = useContext(AuthContext);
-  const {activeSet, setActiveSet} = route.params;
+  const {addEpreuvePreparation} = route.params;
 
   const [activePays, setActivePays] = useState(userData && userData.user && userData.user.pays);
   const [isLoading, setIsloading] = useState(true); 
 
   const [typeEpreuveSearch, setTypeEpreuveSearch] = useState({
     typeEpreuve: { 
-      nom: (activeSet && activeSet.nomTypeEpreuve) || null,
-      id: (activeSet && activeSet.idTypeEpreuve) || 0,
-      est_pour_eleves_dune_seule_ecole: (activeSet && activeSet.est_pour_eleves_dune_seule_ecole) || false
+      ...(addEpreuvePreparation && addEpreuvePreparation.typeEpreuve ? {...addEpreuvePreparation.typeEpreuve} : {})
     },
     newTypeEpreuveProposition: null,
     error: false,
@@ -40,8 +38,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
   const [ecoleSearch, setEcoleSearch] = useState({
     ecole: { 
-      nom: (activeSet && activeSet.nomEcole) || null,
-      id: (activeSet && activeSet.idEcole) || 0
+      ...(addEpreuvePreparation && addEpreuvePreparation.ecole ? {...addEpreuvePreparation.ecole} : {})
     },
     newEcoleProposition: null,
     error: false,
@@ -957,7 +954,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
   return (
       <View>
-        <HeaderPropos1 navigation={navigation} />
+        <HeaderPropos1 isLivre={false} navigation={navigation} />
         <ScrollView>
         {isLoading ? 
           <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} />

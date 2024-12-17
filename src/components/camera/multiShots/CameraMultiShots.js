@@ -171,8 +171,9 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
         flex: 1,
         top: 0,
         backgroundColor: "black",
-        // width: "100%",
-        // height: "100%",
+        width: Dimensions.get("window").width, 
+        height: Dimensions.get("window").height, 
+        borderWidth: 0,
       }}
     >
       {screen != scrCamera && config()}
@@ -215,6 +216,9 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
     <View
       style={{
         flex: 1,
+        width: Dimensions.get("window").width, 
+        height: Dimensions.get("window").height, 
+        borderWidth: 0,
       }}
     >
 
@@ -275,7 +279,8 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
 
         <View style={{
                   bottom: 0,
-                  width: "100%",
+                  borderWidth: 0,
+                  width: Dimensions.get("window").width, 
                   height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height)/2) : 75),
                   backgroundColor: "white",
                   flexDirection: "row",

@@ -1,6 +1,6 @@
 import {React, useState, useContext} from "react";
 import {
-  StyleSheet, Text, TouchableOpacity, ScrollView, View, Alert
+  StyleSheet, Text, TouchableOpacity, ScrollView, View, Alert, Dimensions
 } from "react-native";
 import HeaderPropos1 from "../../../components/header/HeaderPropos1";
 import Step from "../../../components/other/Step";
@@ -246,7 +246,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
 
   return (
     <View>
-        <HeaderPropos1 navigation={navigation} />
+        <HeaderPropos1 isLivre={false} navigation={navigation} />
         <ScrollView>
         <View>
           <Text style={styles.header}>
@@ -306,7 +306,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
 
 
         {isCameraActive && (
-          <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+          <View style={{position: "absolute", width: Dimensions.get("window").width, height: Dimensions.get("window").height, borderWidth: 0, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
             <CameraMultiShots tab={tabShots} setTab={setTabShots} showGallery={showGallery} setShowGallery={setShowGallery} 
             isLoadingCamera={isLoadingCamera} setIsLoadingCamera={setIsloadingCamera} finalAction={submitEpreuveWithPhotos} 
             titreGallery={"Photos de l'épreuve "}

@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import { blue } from "../../../assets/constants";
 
-const HeaderPropos1 = ({ item, navigation }) => {
+const HeaderPropos1 = ({ isLivre, navigation }) => {
   return (
     <View style={styles.bande}>
       <View>
@@ -22,9 +22,13 @@ const HeaderPropos1 = ({ item, navigation }) => {
       <View style={{ flex: 1 }}>
         <TouchableOpacity
           style={styles.btnQuit}
-          onPress={() =>
-            navigation.navigate("rechercher")
-          }
+          onPress={() => {
+            if (isLivre) {
+              navigation.navigate("rechercher");
+            }else{
+              navigation.navigate("challenge_welcome");
+            }
+          }}
         >
           <Text style={styles.btnText}>
             Quitter

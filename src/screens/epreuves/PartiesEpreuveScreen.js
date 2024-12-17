@@ -91,7 +91,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
                             onSave={(url) => {
                                 FileSystem.downloadAsync(
                                     url, 
-                                    FileSystem.documentDirectory + printNomTypeEpreuve(challenge.type_epreuve) + "_" + photos.find((item) => item.url == url).numero + url.substring(url.lastIndexof('.'))
+                                    FileSystem.documentDirectory + printNomTypeEpreuve(challenge.type_epreuve) + "_" + photos.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
                                 ).then(({uri}) => {
                                     MediaLibrary.requestPermissionsAsync(false)
                                     .then(

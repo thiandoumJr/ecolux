@@ -72,7 +72,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
             errorMessage: "",
           }));
         }}>
-        <Ionicons name="checkmark-circle-sharp" size={35} color={green} />
+        <Ionicons name="checkmark-circle-sharp" size={35} color="black"/>
         <Text style={{...styles.smallText, fontSize: 10}}>
           Choisir
         </Text>
@@ -162,7 +162,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                   </TouchableOpacity>
                 </View>
                 <View>
-                    <Text style={{...styles.consigne}}>Indiquez le en cliquant sur le bouton choisir <Ionicons name="checkmark-circle-sharp" size={25} color={green} /> correspondant Oubien parcourez en cliquant sur le type d'épreuve.</Text>
+                    <Text style={{...styles.consigne}}>Indiquez le en cliquant sur le bouton choisir <Ionicons name="checkmark-circle-sharp" size={25} color="black" /> correspondant Oubien parcourez en cliquant sur le type d'épreuve.</Text>
 
 
                     {isLoading ?

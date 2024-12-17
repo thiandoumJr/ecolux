@@ -260,7 +260,7 @@ export const printClasse = (user) => {
       niveau = user.eleve.niveau;
     }
   
-    if (niveau && niveau.niveau_parent) {
+    if (niveau && niveau.niveau_parent && niveau.niveau_parent.nom) {
       val = val + niveau.niveau_parent.nom + " " + niveau.nom;
     } else if (niveau) {
       val = val + niveau.nom;
@@ -413,10 +413,10 @@ export const getPhotos = (documents) => {
 
 export const fullNameUser = (user) => {
     let fullName = "";
-    if(user.first_name) {
+    if(user && user.first_name) {
         fullName = fullName + user.first_name;
     }
-    if(user.last_name) {
+    if(user && user.last_name) {
         fullName = fullName + (fullName? " " : "") + user.last_name;
     }
     return fullName;

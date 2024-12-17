@@ -1,6 +1,6 @@
 import {React, useState} from "react";
 import { TouchableOpacity, Text, Pressable, Image, View, StyleSheet, Dimensions, Modal } from "react-native";
-import { printClasse, fullNameUser } from "../../navigation/algos";
+import { printNiveau, fullNameUser } from "../../navigation/algos";
 import { Entypo, Ionicons } from "@expo/vector-icons";
 import { blue, gray } from "../../../assets/constants";
 import { estimatedDuration } from "../../navigation/algos";
@@ -40,7 +40,7 @@ const VARSolutionItem = ({navigation, solution}) => {
                     />
                     )}
                     <Text style={styles.prettySmallText} numberOfLines={2}>{fullNameUser(solution.utilisateur)}</Text>
-                    <Text style={styles.prettySmallText} numberOfLines={2}>{printClasse(solution.utilisateur)}</Text>
+                    <Text style={styles.prettySmallText} numberOfLines={2}>{printNiveau(solution.utilisateur && solution.utilisateur.eleve && solution.utilisateur.eleve.niveau)}</Text>
                 </View>  
             </View>    
             <View style={{flexDirection: "row"}}>

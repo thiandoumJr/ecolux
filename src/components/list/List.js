@@ -96,7 +96,7 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
     <Pressable
       onPress={() => {
         if(item.actif){
-          navigation.navigate('livre-scene', {idLivre: item.id});
+          navigation.navigate('livre_scene', {idLivre: item.id});
         }else if(item.etat){
           if (item.etat == bookStates.ACCEPTE) {
             Alert.alert('Infos', 'Cette proposition de livre a été validée par Ecolux. Ce livre sera bientôt disponible', [{text: 'OK', onPress: () => {}}]);

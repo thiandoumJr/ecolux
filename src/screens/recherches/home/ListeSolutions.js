@@ -16,18 +16,20 @@ import {
 } from "react-native"; 
 import { Picker } from "@react-native-picker/picker";
 import { API_SERVER, blue, gray, green, seuilGiveHimAChance, maxPropositionParDay, lightBlue, pays, expoCamera, visitedExosExpirationBail } from "../../../../assets/constants";
-import HeaderCorr from "../../../components/header/HeaderCorr";
 import StarRating from "../../../components/star/StarRating";
 import { AuthContext } from "../../../navigation/index";
-import { getCustomJMYDateFormat, printClasse, renderHeaderExo, renderMiniHeaderExo, isHisClassDocumentation } from "../../../navigation/algos";
+import { getCustomJMYDateFormat, printNiveau, renderHeaderExo, renderMiniHeaderExo, isHisClassDocumentation } from "../../../navigation/algos";
 import { saveUser, hasExpired, checkExistence, resetVisitedExos, getVisitedExos } from "../../../navigation/UserData";
 import { estimatedDuration, getUserPays, randomIntFromInterval, getSteps, getPhotos, printNomTypeEpreuve } from "../../../navigation/algos";
 import Diapo from "../../../components/other/Diapo";
 import CameraMultiShots from "../../../components/camera/multiShots/CameraMultiShots";
-import * as FileSystem from 'expo-file-system';
 import WebView  from "react-native-webview";
 import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
+import HeaderCorr from "../../../components/header/HeaderCorr";
 import HeaderEpreuve from "../../../components/header/HeaderEpreuve";
+import ImageViewer from "react-native-image-zoom-viewer";
+import * as FileSystem from "expo-file-system";
+import * as MediaLibrary from 'expo-media-library';
 
 
 
@@ -51,9 +53,6 @@ const ListeSolutions = ({ route, navigation }) => {
   const [isDocumentModalVisible, setIsDocumentModalVisible] = useState(false);
   const [photos, setPhotos] = useState([]);
   
-    useEffect(() => {
-      setPhotos(getPhotos(epreuve && epreuve.documents));
-     }, []);
   
   const [isLightOn, setIsLightOn] = useState(false);
 
@@ -65,7 +64,9 @@ const ListeSolutions = ({ route, navigation }) => {
   const [visitsNotified, setVisitsNotified] = useState(false);
   const [audienceChercheurs, setAudienceChercheurs] = useState(null);
 
-
+  useEffect(() => {
+    setPhotos(getPhotos(epreuve && epreuve.documents));
+   }, []);
 
 
   useEffect(() => {
@@ -496,7 +497,7 @@ const ListeSolutions = ({ route, navigation }) => {
                   )
             }
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5 }}>
-              {printClasse(item.utilisateur)}
+              {printNiveau(item && item.utilisateur && item.utilisateur.eleve && item.utilisateur.eleve.niveau)}
             </Text>
 
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5 }}>
@@ -588,7 +589,7 @@ const ListeSolutions = ({ route, navigation }) => {
             }
               
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5 }}>
-              {printClasse(item.utilisateur)}
+              {printNiveau(item && item.utilisateur && item.utilisateur.eleve && item.utilisateur.eleve.niveau)}
             </Text>
 
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5 }}>
@@ -637,12 +638,12 @@ const ListeSolutions = ({ route, navigation }) => {
       
           <View>
             {livre &&
-            <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
+            <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
               {renderHeaderExo(livre.composition, chemin)}
             </Text>}
 
             {epreuve &&
-            <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
+            <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
               {renderHeaderExo(epreuve.composition, chemin)}
             </Text>}
 
@@ -713,12 +714,12 @@ const ListeSolutions = ({ route, navigation }) => {
               />*/}
               
               {livre &&
-              <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
+              <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
                 {renderHeaderExo(livre.composition, chemin)}
               </Text>}
 
               {epreuve &&
-              <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
+              <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
                 {renderHeaderExo(epreuve.composition, chemin)}
               </Text>}
 
@@ -726,7 +727,7 @@ const ListeSolutions = ({ route, navigation }) => {
               {livre &&
                 <Diapo
                   celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
-                  beforeCelebrityShow={[[...getSteps(livre.composition, chemin)], audienceChercheurs , "Proposes une solution à l'exo", "Procures toi le livre pour lire l'énoncé", 
+                  beforeCelebrityShow={[audienceChercheurs , "Proposes une solution à l'exo", "Procures toi le livre pour lire l'énoncé", 
            
                   ]}
                   afterCelebrityShow={"Se challenger est la clé pour devenir plus fort"}
@@ -736,7 +737,7 @@ const ListeSolutions = ({ route, navigation }) => {
               {epreuve &&
                 <Diapo
                   celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
-                  beforeCelebrityShow={[[...getSteps(epreuve.composition, chemin)], audienceChercheurs , "Proposes une solution à l'exo", 
+                  beforeCelebrityShow={[audienceChercheurs , "Proposes une solution à l'exo", 
                   
                   ]}
                   afterCelebrityShow={"Se challenger est la clé pour devenir plus fort"}
@@ -931,7 +932,7 @@ const ListeSolutions = ({ route, navigation }) => {
                             onSave={(url) => {
                                 FileSystem.downloadAsync(
                                     url, 
-                                    FileSystem.documentDirectory + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photos.find((item) => item.url == url).numero + url.substring(url.lastIndexof('.'))
+                                    FileSystem.documentDirectory + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photos.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
                                 ).then(({uri}) => {
                                     MediaLibrary.requestPermissionsAsync(false)
                                     .then(
@@ -961,7 +962,7 @@ const ListeSolutions = ({ route, navigation }) => {
     )}
 
     {isCameraActive && (
-          <View style={{position: "absolute", flex:1, width: "100%", height: "100%", elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+          <View style={{position: "absolute", flex:1, width: Dimensions.get("window").width, height: Dimensions.get("window").height, borderWidth: 0, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
             <CameraMultiShots tab={tabShots} setTab={setTabShots} showGallery={showGallery} setShowGallery={setShowGallery} 
             isLoadingCamera={isLoadingCamera} setIsLoadingCamera={setIsloadingCamera} finalAction={submitSolution} 
             titreGallery={"Votre solution pour " + (livre ? renderMiniHeaderExo(livre.composition, chemin) : (epreuve ? renderMiniHeaderExo(epreuve.composition, chemin) : ''))}

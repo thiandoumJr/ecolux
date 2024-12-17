@@ -87,7 +87,7 @@ const ChallengesScreen = ({navigation}) => {
 
                         )}
 
-                        <Text style={{...styles.normalText, fontWeight : "700" }}>
+                        <Text style={{...styles.normalText, fontWeight : "700", marginTop: 10 }}>
                             {onGoingChallenge.type_epreuve? onGoingChallenge.type_epreuve.nom + " " + onGoingChallenge.numero + " " + printMatieresSelected(onGoingChallenge.matieres): "Document"}   
                         </Text>
 
@@ -154,8 +154,7 @@ const styles = StyleSheet.create({
     },
     image: {
         width: 150,
-        height: undefined,
-        aspectRatio: 1
+        height: 170
     },
     title: {
       fontWeight: "500",

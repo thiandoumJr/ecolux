@@ -3,20 +3,29 @@ import React, { useState, useContext, useEffect } from "react";
 
 import {
   StyleSheet, ActivityIndicator,
-  Text, TouchableOpacity, View, ScrollView, Alert
+  Text, TouchableOpacity, View, ScrollView, Alert, Dimensions
 } from "react-native";
-import { API_SERVER, blue, gray, green, moyenneRequiseToVote } from "../../../../../assets/constants";
+import { API_SERVER, blue, gray, green, moyenneRequiseToVote, expoCamera } from "../../../../../assets/constants";
 import HeaderTitle from "../../../../components/header/HeaderTitle";
 import { AuthContext } from "../../../../navigation/index";
 import ListDossier from "../../../../components/list/ListDossier";
+import CameraMultiShots from "../../../../components/camera/multiShots/CameraMultiShots";
+import { Ionicons, AntDesign } from "@expo/vector-icons";
+import * as FileSystem from "expo-file-system";
+
 
 // create a component
 const Dossier1 = ({ route, navigation }) => {
 
-  const { livre } = route.params;
+  const { livre, epreuve } = route.params;
   const [isLoading, setIsloading] = useState(true); 
   const {userData, setUserData} = useContext(AuthContext);
   const [dossiers, setDossiers] = useState([]);
+
+  const [isLoadingCamera, setIsloadingCamera] = useState(false); 
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
+  const [tabShots, setTabShots] = useState([]);
   
   useEffect(() => {
     GetUserDossiers();
@@ -41,20 +50,83 @@ const Dossier1 = ({ route, navigation }) => {
   };
 
   const deleteDossier = (idDossier) =>  {
-    setDossiers(dossiers.filter((dossier) => dossier.id != idDossier))
+    setDossiers(dossiers.filter((dossier) => dossier.id != idDossier));
 
     fetch(API_SERVER + "/api/dossiers/add/"+ idDossier +"/", {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Token " + userData.token
-      }
-    })
-    .then((response) => {
-      //console.log(response);
-    })
-    .catch((error) => console.log(error));
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Token " + userData.token
+        }
+      })
+      .then((response) => {
+        //console.log(response);
+      })
+      .catch((error) => console.log(error));
   };
+
+
+
+  const submitAlbum = (albums, i, idDossier) =>  {
+      FileSystem.uploadAsync(API_SERVER + "/api/dossiers/add/"+ idDossier +"/?numero="+(i+1), albums[i].uri, {
+        fieldName: 'photo',
+        httpMethod: 'PUT',
+        uploadType: FileSystem.FileSystemUploadType.MULTIPART,
+        headers: {"Authorization": "Token " + userData.token}
+      })
+      .then((res) => {
+          //console.log(res);
+          if(res.status == 201) {
+            if(i+1 < albums.length) {
+              submitAlbum(albums, i+1, idDossier);
+            }else{
+              Alert.alert('Success', "Votre dossier a été soumis avec succés!"
+                , [{text: 'Ok', 
+                  onPress: () => {
+                    setIsCameraActive(false);
+                  }
+              }]);
+            } 
+          }else{
+            deleteDossier(idDossier);
+            setIsloadingCamera(false);
+          }
+      })
+      .catch((error) => {
+        console.log(error);
+        deleteDossier(idDossier);
+        setIsloadingCamera(false);
+      })
+    }
+  
+    const submitDossier = (albums) => {
+  
+      fetch(API_SERVER + "/api/dossiers/add/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Token " + userData.token
+        },
+        body: JSON.stringify({
+          camera: expoCamera,
+         }),
+      })
+      .then((res) => res.json())
+      .then((result) => {
+          if(result.id != null) {
+            
+            submitAlbum(albums, 0, result.id);
+              
+          }else{
+            //console.log(result);
+            Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
+              {text: 'Ok', onPress: () => {}},
+            ]);
+            setIsloadingCamera(false);
+          }
+      })
+      .catch((error) => {console.log(error); setIsCameraActive(false);})
+    }
 
 
   return (
@@ -82,17 +154,15 @@ const Dossier1 = ({ route, navigation }) => {
             
           </View>
           ) :  (
-            <View style={styles.panel}>
-              <Text style={styles.normalText}>
+              <Text style={{...styles.consigne, marginTop: 10, marginHorizontal: 5, fontWeight: "bold"}}>
                 Aucune demande n'a été enregistrée. {'\n\n'}
                 Pour en faire une, il vous suffit d'envoyer une photo de votre bulletin de notes d'école avec une note supérieure ou égale à {moyenneRequiseToVote}/20 sur la discipline.
               </Text>
-            </View>
             ) 
           }
 
           <View style={{flexDirection: "row", flexWrap: 'wrap', justifyContent: "space-around", marginBottom: 50}}>
-              <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate('camera_dossier', {livre: livre})}>
+              <TouchableOpacity style={styles.btn} onPress={() => setIsCameraActive(true)}>
                   <Text style={styles.btnText}>Demander autorisation</Text>
               </TouchableOpacity>
                 
@@ -104,6 +174,33 @@ const Dossier1 = ({ route, navigation }) => {
         </ScrollView> 
       </View>    
     )} 
+
+    {isCameraActive && (
+          <View style={{position: "absolute", flex:1, width: Dimensions.get("window").width, height: Dimensions.get("window").height, borderWidth: 0, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+            <CameraMultiShots tab={tabShots} setTab={setTabShots} showGallery={showGallery} setShowGallery={setShowGallery} 
+            isLoadingCamera={isLoadingCamera} setIsLoadingCamera={setIsloadingCamera} finalAction={submitDossier} 
+            titreGallery={" Vos notes d'école "}
+            titreLoading={"Vos notes sont entrain d'être uploader! Veuillez patienter!"} titreButton={" Envoyer mes notes "}
+            consigne={""}
+            confirmationQuestion={"Confirmez-vous la soumission de vos notes?"}/>
+            
+            {!showGallery && 
+            <TouchableOpacity
+              style={{
+                position: "absolute",
+                right: 5,
+                top: 5,
+                elevation: 50,
+                zIndex: 50,
+              }}
+              onPress={() => setIsCameraActive(false)}
+            >
+              <AntDesign name="close" size={40} color="red" />
+            </TouchableOpacity>
+            }
+
+          </View>
+      )}
     </View> 
   );
 };
@@ -165,5 +262,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: 'black'
   },
+  consigne: {
+    fontSize: 16,
+    fontStyle: "italic",
+    textAlign: "center",
+    color: 'blue',
+  }
   
 });

@@ -11,11 +11,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { React, useEffect, useState, createContext, useRef } from "react";
 import { Image, SafeAreaView, View, Text, Modal, TouchableOpacity, StyleSheet, Alert, AppState, Platform } from "react-native";
 import { blue, gray, rankStudent, rankGradedStudent, rankProf, statusRank, scrCamera, API_SERVER, propositionMaxBail, storageExpirationBail, APP_VERSION_IN_STORE, delayForChecking, paymentType } from "../../assets/constants";
-import CameraCompDossier from "../screens/recherches/home/dossier/CameraCompDossier";
 import PartiesLivreScreen from "../screens/recherches/home/PartiesLivreScreen";
 import Corrections from "../screens/recherches/home/Corrections";
 import Dossier1 from '../screens/recherches/home/dossier/Dossier1';
-import Gallery from "../components/camera/multiShots/Gallery";
 import Login from "../screens/user/Login";
 import Logout from "../screens/user/Logout";
 import AccountScreen from "../screens/user/Account";
@@ -26,7 +24,6 @@ import ProposLivre2 from "../screens/recherches/home/proposition/ProposLivre2";
 import ProposLivre3 from "../screens/recherches/home/proposition/ProposLivre3";
 import ProposLivre4 from "../screens/recherches/home/proposition/ProposLivre4";
 import ProposLivre5 from "../screens/recherches/home/proposition/ProposLivre5";
-import RetourCorrect from "../screens/recherches/home/RetourCorrect";
 import SearchScreen from "../screens/recherches/home/SearchSreen";
 import SupportScreen from "../screens/support/index";
 import SignUp1Screen from "../screens/user/signUp/Signup1";
@@ -135,18 +132,15 @@ const LivreStack = ({navigation}) => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="rechercher" component={SearchScreen} initialParams={{searchText: ""}}/>
-      <Stack.Screen name="livre-scene" component={PartiesLivreScreen}/>
+      <Stack.Screen name="livre_scene" component={PartiesLivreScreen}/>
       <Stack.Screen name="solutions" component={ListeSolutions} />
       <Stack.Screen name="correction" component={Corrections} />
       <Stack.Screen name="var_solutions" component={VARScreen} />
-      <Stack.Screen name="retour" component={RetourCorrect} />
-      <Stack.Screen name="gallery" component={Gallery} />
       <Stack.Screen name="prop_livre1" component={ProposLivre1} />
       <Stack.Screen name="prop_livre2" component={ProposLivre2} />
       <Stack.Screen name="prop_livre3" component={ProposLivre3} />
       <Stack.Screen name="prop_livre4" component={ProposLivre4} />
       <Stack.Screen name="prop_livre5" component={ProposLivre5} />
-      <Stack.Screen name="camera_dossier" component={CameraCompDossier} />
       <Stack.Screen name="dossier1" component={Dossier1} />
       <Stack.Screen name="logout" component={Logout} />
     </Stack.Navigator>
@@ -162,6 +156,7 @@ const ChallengeStack = ({navigation}) => {
       <Stack.Screen name="challenge_welcome" component={ChallengesScreen} />
       <Stack.Screen name="challenge_scene" component={PartiesEpreuveScreen}/>
       <Stack.Screen name="solutions" component={ListeSolutions} />
+      <Stack.Screen name="correction" component={Corrections} />
       <Stack.Screen name="nouveau_challenge" component={NouveauChallenge} />
       <Stack.Screen name="var_solutions" component={VARScreen} />
       <Stack.Screen name="prop_epreuve1" component={ProposEpreuve1} />
@@ -169,6 +164,7 @@ const ChallengeStack = ({navigation}) => {
       <Stack.Screen name="prop_epreuve3" component={ProposEpreuve3} />
       <Stack.Screen name="prop_epreuve4" component={ProposEpreuve4} />
       <Stack.Screen name="prop_epreuve5" component={ProposEpreuve5} />
+      <Stack.Screen name="dossier1" component={Dossier1} />
       <Stack.Screen name="logout" component={Logout} />
     </Stack.Navigator>
   );
@@ -277,7 +273,7 @@ const Navigation = () => {
 
   const [preferredBooks, setPreferredBooks] = useState([]);
 
-  const [challenges, setChallenges] = useState([]);
+  const [challenges, setChallenges] = useState({});
   const updateChallenges = (newState) => {
     setChallenges(newState);
   };

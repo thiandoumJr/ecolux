@@ -102,7 +102,7 @@ const ProposLivre5 = ({ route, navigation }) => {
 
   return (
     <View>
-        <HeaderPropos1 navigation={navigation} />
+        <HeaderPropos1 isLivre={true} navigation={navigation} />
         <ScrollView>
           <View style={styles.container}>
             <Composition composition={composition} setComposition={setComposition} sujet={"livre"} contact={contact} setContact={setContact} isLoading={isLoading} setIsLoading={setIsLoading} toLoad={toLoad} setToLoad={setToLoad} setReadyToSubmit={setReadyToSubmit}/>

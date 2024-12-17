@@ -5,7 +5,7 @@ import {
   Modal,
   Text,
   TouchableOpacity,
-  View
+  View, Dimensions
 } from "react-native";
 import { blue } from "../../../../assets/constants";
 
@@ -25,6 +25,9 @@ const CameraPreview = ({
     style={{
       position: 'absolute',
       flex: 1,
+      width: Dimensions.get("window").width, 
+      height: Dimensions.get("window").height, 
+      borderWidth: 0,
       elevation: 2000,
       zIndex: 2000,
     }}>

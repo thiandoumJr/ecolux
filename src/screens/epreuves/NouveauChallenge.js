@@ -14,6 +14,8 @@ const NouveauChallenge = ({navigation}) => {
     const [activePays, setactivePays] = useState((userData && userData.user && userData.user.pays && userData.user.pays.id) ? userData.user.pays : null);
     const [searchPath, setSearchPath] = useState([]);
 
+    const [addEpreuvePreparation, setAddEpreuvePreparation] = useState({});
+    const [historyAddEpreuvePreparation, setHistoryAddEpreuvePreparation] = useState([]);
 
     useEffect(() => {
         if (activePays && activePays.id) {
@@ -27,10 +29,10 @@ const NouveauChallenge = ({navigation}) => {
 
 
       
-      const requestNextData = async ({link = '', idPays = 0, idTypeEpreuve = 0, nomTypeEpreuve='', idEcole = 0, nomEcole =''
+      const requestNextData = async ({link = '', idPays = 0, idTypeEpreuve = 0, idEcole = 0
         , textTypeEpreuve = '', textEcole = '', idNiveau=0, idMatiere=0, annee=''}) => {
-          fetch((link && link.trim()) ? link : (API_SERVER + '/api/epreuves/nouveau/?idPays=' + idPays + '&idTypeEpreuve=' + idTypeEpreuve + '&nomTypeEpreuve=' + nomTypeEpreuve
-             + '&idEcole=' + idEcole + '&nomEcole=' + nomEcole + '&textTypeEpreuve=' + textTypeEpreuve + '&textEcole=' + textEcole
+          fetch((link && link.trim()) ? link : (API_SERVER + '/api/epreuves/nouveau/?idPays=' + idPays + '&idTypeEpreuve=' + idTypeEpreuve
+             + '&idEcole=' + idEcole + '&textTypeEpreuve=' + textTypeEpreuve + '&textEcole=' + textEcole
              + '&idNiveau=' + idNiveau + '&idMatiere=' + idMatiere + '&annee=' + annee)
             ,
             {
@@ -54,10 +56,6 @@ const NouveauChallenge = ({navigation}) => {
                   data = { ...objectResponse };
               }
 
-              if(data.ecoles || data.idEcole)
-              {
-                data = {...data, est_pour_eleves_dune_seule_ecole: true};
-              }
               
               setActiveSet({ ...data });
 
@@ -125,7 +123,7 @@ const NouveauChallenge = ({navigation}) => {
                                   <Image source={require('../../../assets/file.png')} style={styles.image} resizeMode="contain" />
                               )
                       }
-                      <Text style={{...styles.normalText, fontWeight: "700"}}>
+                      <Text style={{...styles.normalText, fontWeight: "700", marginTop: 10}}>
                           {item.type_epreuve ? item.type_epreuve.nom + ' ' + item.numero + ' ' + printMatieresSelected(item.matieres) : ""}
                       </Text>
                       <Text style={styles.normalText}>
@@ -135,7 +133,13 @@ const NouveauChallenge = ({navigation}) => {
                         onPress={() => 
                                 {
                                     if (saveChallenges({onGoing: item})) {
+                                        console.log("wwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeeee");
                                         updateChallenges({onGoing: item});
+                                        navigation.navigate('challenge_welcome');
+                                    }else{
+                                        console.log("qqqqqqqqqqqqqqqqqqqqqrrrrrrrrrrrrrrrrrrrrrrrrr");
+                                        updateChallenges({onGoing: item});
+                                        navigation.navigate('challenge_welcome');
                                     }
                                 }
                             }
@@ -155,11 +159,21 @@ const NouveauChallenge = ({navigation}) => {
                     setIsLoading(true);
               
                     if (activeSet.types_epreuves) {
-                      requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:item.id, nomTypeEpreuve:printNomTypeEpreuve(item)
+                      requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:item.id
                         , idNiveau:(activeSet.idNiveau || 0), idEcole:(activeSet.idEcole || 0)
                       });
+                      setAddEpreuvePreparation((a) => {
+                            let obj = {...a, typeEpreuve: item};
+                            if(!item.est_pour_eleves_dune_seule_ecole){
+                                obj = {...obj, ecole: null };
+                            }
+                            return obj;
+                      });
+
                     } else if (activeSet.ecoles) {
-                      requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:(activeSet.idTypeEpreuve || 0), nomTypeEpreuve:(activeSet.nomTypeEpreuve || ''), idEcole:item.id, nomEcole:(item.nom + ' (' + printLocaliteEcole(item) + ')')});
+                      requestNextData({link : '', idPays:activePays.id
+                        , idTypeEpreuve:(activeSet.idTypeEpreuve || 0), idEcole:item.id });
+                      setAddEpreuvePreparation((a) => ({...a, ecole: item}));
                     } else {
                       setIsLoading(false);
                       Alert.alert("Impossible", "Impossible de traiter la requête !");
@@ -170,6 +184,12 @@ const NouveauChallenge = ({navigation}) => {
                             let next = [...h, activeSet];
                             console.log(next);
                             return next;
+                    });
+
+                    setHistoryAddEpreuvePreparation((h) => {
+                        let next = [...h, addEpreuvePreparation];
+                        //console.log(next);
+                        return next;
                     });
 
                     setSearchPath((sp) => [...sp, item.nom]);
@@ -200,20 +220,20 @@ const NouveauChallenge = ({navigation}) => {
                 setIsLoading(true);
 
                 if (activeSet.niveaux) {
-                    requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:(activeSet.idTypeEpreuve || 0), nomTypeEpreuve:(activeSet.nomTypeEpreuve || '')
-                        , idEcole:(activeSet.idEcole || 0), nomEcole:(activeSet.nomEcole || '')
+                    requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:(activeSet.idTypeEpreuve || 0)
+                        , idEcole:(activeSet.idEcole || 0)
                         , textTypeEpreuve:(activeSet.textTypeEpreuve || ''), textEcole:(activeSet.textEcole || '')
                         , idNiveau:(item.id ? item.id : item)});
                 } else if (activeSet.matieres) {
-                    requestNextData({link: '', idPays:activePays.id, idTypeEpreuve:(activeSet.idTypeEpreuve || 0), nomTypeEpreuve:(activeSet.nomTypeEpreuve || '')
-                        , idEcole:(activeSet.idEcole || 0), nomEcole:(activeSet.nomEcole || '')
+                    requestNextData({link: '', idPays:activePays.id, idTypeEpreuve:(activeSet.idTypeEpreuve || 0)
+                        , idEcole:(activeSet.idEcole || 0)
                         , textTypeEpreuve:(activeSet.textTypeEpreuve || ''), textEcole:(activeSet.textEcole || '')
                         , idNiveau:activeSet.idNiveau
                         , idMatiere:(item.id ? item.id : item)});
                 }
                 else if (activeSet.annees) {
-                    requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:(activeSet.idTypeEpreuve || 0), nomTypeEpreuve:(activeSet.nomTypeEpreuve || '')
-                        , idEcole:(activeSet.idEcole || 0), nomEcole:(activeSet.nomEcole || '')
+                    requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:(activeSet.idTypeEpreuve || 0)
+                        , idEcole:(activeSet.idEcole || 0)
                         , textTypeEpreuve:(activeSet.textTypeEpreuve || ''), textEcole:(activeSet.textEcole || '')
                         , idNiveau:activeSet.idNiveau
                         , idMatiere:activeSet.idMatiere, annee:item});
@@ -229,6 +249,13 @@ const NouveauChallenge = ({navigation}) => {
                     console.log(next);
                     return next;
                 });
+
+
+                setHistoryAddEpreuvePreparation((h) => {
+                        let next = [...h, addEpreuvePreparation];
+                        //console.log(next);
+                        return next;
+                    });
 
                 setSearchPath((sp) => [...sp, item.id ? item.value : item]);
                                       
@@ -273,6 +300,12 @@ const NouveauChallenge = ({navigation}) => {
                                     return prev;
                                 });
 
+                                setHistoryAddEpreuvePreparation((h) => {
+                                    let prev = h.slice(0,-1); 
+                                    setAddEpreuvePreparation((a) => h[h.length - 1]);
+                                    return prev;
+                                });
+
                                 setSearchPath((sp) => sp.slice(0, -1));
                             }}
                                 style={styles.btn}
@@ -302,8 +335,8 @@ const NouveauChallenge = ({navigation}) => {
                                         }
                                         value = {(activeSet.types_epreuves ? activeSet.textTypeEpreuve: activeSet.textEcole)}
                                     />
-                                    <TouchableOpacity onPress = {() => requestNextData({link : '', idPays : activePays.id, idTypeEpreuve : (activeSet.idTypeEpreuve || 0), nomTypeEpreuve:(activeSet.nomTypeEpreuve || '')
-                                    , idEcole : (activeSet.idEcole || 0), nomEcole:(activeSet.nomEcole || ''), textTypeEpreuve : activeSet.textTypeEpreuve, textEcole : activeSet.textEcole})}
+                                    <TouchableOpacity onPress = {() => requestNextData({link : '', idPays : activePays.id, idTypeEpreuve : (activeSet.idTypeEpreuve || 0)
+                                    , idEcole : (activeSet.idEcole || 0), textTypeEpreuve : activeSet.textTypeEpreuve, textEcole : activeSet.textEcole})}
                                         style = {{...styles.btnSearch, backgroundColor:"white",  borderColor : "gray"}}>
                                         <Text style={styles.normalText}>
                                             Rechercher
@@ -314,18 +347,26 @@ const NouveauChallenge = ({navigation}) => {
                                 
                                 {((activeSet.types_epreuves && activeSet.types_epreuves.length > 0) || (activeSet.ecoles && activeSet.ecoles.length > 0)
                                 ? 
-                                    <FlatList style={{width: "100%"}}
-                                        data={activeSet.types_epreuves ? activeSet.types_epreuves : activeSet.ecoles}
-                                        renderItem={renderItem} 
-                                        keyExtractor={(item) => item.id} 
-                                    />
+                                    <View style={{flexDirection: "column", width: "100%"}}>
+                                        <FlatList style={{width: "100%"}}
+                                            data={activeSet.types_epreuves ? activeSet.types_epreuves : activeSet.ecoles}
+                                            renderItem={renderItem} 
+                                            keyExtractor={(item) => item.id} 
+                                        />
+
+                                        <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
+                                            <Text style={styles.btnText}>
+                                                Ajouter une épreuve
+                                            </Text>
+                                        </TouchableOpacity>
+                                    </View> 
                                 :
                                     <View style={{flexDirection: "column", marginVertical: 10, marginHorizontal: 5}}>
                                         <View style={{...styles.pack}}>
                                             <Text style = {{...styles.normalText, textAlign: "center"}}> 
                                                 Aucune épreuve disponible {searchPath && (searchPath.length>0) && ("pour " + searchPath[searchPath.length - 1])}
                                             </Text>
-                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {activeSet: activeSet})}>
+                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
                                                 <Text style={styles.btnText}>
                                                     Ajouter une épreuve
                                                 </Text>
@@ -372,25 +413,42 @@ const NouveauChallenge = ({navigation}) => {
                                     value = {activeSet.textSearch}
                                     placeholder= {"Rechercher ..."} 
                                 />
+                                
                                 <FlatList data = {activeSet.filteredData} style={{width: "100%"}}
                                     renderItem = {renderData}
                                     keyExtractor = {(item)=> (item.id ? item.id : item)} 
                                 />
+
+                                <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
+                                    <Text style={styles.btnText}>
+                                        Ajouter une épreuve
+                                    </Text>
+                                </TouchableOpacity>
                             </View>
                         : 
                             ((activeSet && activeSet.epreuves && activeSet.epreuves.length > 0) 
                                 ? 
-                                <FlatList data = {activeSet.epreuves}
-                                    renderItem = {renderEpreuves}
-                                    keyExtractor = {(item)=> item.id} 
-                                />
+                                <View style={{flexDirection: "column", width: "100%"}}>
+                                        <FlatList style={{width: "100%"}} 
+                                            data = {activeSet.epreuves}
+                                            renderItem = {renderEpreuves}
+                                            keyExtractor = {(item)=> item.id} 
+                                        />
+
+                                        <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
+                                            <Text style={styles.btnText}>
+                                                Ajouter une épreuve
+                                            </Text>
+                                        </TouchableOpacity>
+                                </View>
+                                
                                 :
                                 <View style={{flexDirection: "column", marginVertical: 10, marginHorizontal: 5}}>
                                     <View style={{...styles.pack}}>
                                         <Text style = {{...styles.normalText, textAlign: "center"}}> 
                                             Aucune épreuve disponible {searchPath && (searchPath.length>0) && ("pour " + searchPath[searchPath.length - 1])}
                                         </Text>
-                                        <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {activeSet: activeSet})}>
+                                        <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
                                             <Text style={styles.btnText}>
                                                 Ajouter une épreuve
                                             </Text>
@@ -466,8 +524,7 @@ const styles = StyleSheet.create({
     },
     image: {
         width: 150,
-        height: undefined,
-        aspectRatio: 1
+        height: 170
     },
     pagination: {
       flexDirection: 'row',
