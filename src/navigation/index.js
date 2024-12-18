@@ -211,6 +211,37 @@ const CandidatureStack = ({navigation}) => {
 };
 
 
+const StudentsUniverseStack = ({ navigation }) => {
+  return (
+    <Drawer.Navigator screenOptions={() => ({
+      headerShown: true,
+      headerTitle: "Arène des élèves",
+      headerTitleStyle: {
+        fontSize: 26,
+      }, 
+      headerStyle: {
+        backgroundColor: blue,
+      }
+    })}
+    drawerContent={(props) => {
+      return (
+        <SafeAreaView style={{flex:1, paddingTop: 20, backgroundColor: gray}}>
+          <View style={{justifyContent: 'center', alignItems: 'center', height: 140}}>
+            <Image style={{width: 120, resizeMode: 'contain'}} 
+                  source={require("../../assets/stadium.png")}/>
+          </View>
+          <DrawerItemList {...props}/>
+        </SafeAreaView>
+      );
+     }}
+    >
+      <Drawer.Screen name="livres_universe" component={LivreStack} options={{title: 'Livres', drawerIcon: () => <Ionicons name='book' color='black' size={20}/>}}/>
+      <Drawer.Screen name="challenges_universe" component={ChallengeStack} options={{title: 'Epreuves', drawerIcon: () => <Ionicons name='document-text' color='black' size={20}/>}}/>
+    </Drawer.Navigator>
+  );
+};
+
+
 const CourseStack = ({navigation}) => {
   return (
     <Stack.Navigator
@@ -1191,9 +1222,13 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                   tabBarShowLabel: false,
                   tabBarIcon: ({ focused, color, size }) => {
                     let iconName;
-                    if (route.name == "course") {
+                    /*if (route.name == "course") {
                       iconName = focused ? "briefcase" : "briefcase-outline";
                     } else if (route.name == "visibility") {
+                      iconName = focused ? "eye" : "eye-outline";
+                    } 
+                    */
+                    if (route.name == "students_universe") {
                       iconName = focused ? "globe" : "globe-outline";
                     } else if (route.name == "user") {
                       iconName = focused ? "person" : "person-outline";
@@ -1220,8 +1255,9 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
               }>
                 <Tab.Screen name="user" component={UserStack} />
                 <Tab.Screen name="candidature" component={CandidatureStack} />
-                <Tab.Screen name="course" component={CourseStack} />
-                <Tab.Screen name="visibility" component={VisibilityStack} />
+                <Tab.Screen name="students_universe" component={StudentsUniverseStack} />
+                {/*<Tab.Screen name="course" component={CourseStack} />*/}
+                {/*<Tab.Screen name="visibility" component={VisibilityStack} />*/}
                 <Tab.Screen name="support" component={SupportStack} />
               </Tab.Navigator>
               )

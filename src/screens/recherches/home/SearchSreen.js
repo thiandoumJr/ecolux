@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
 import {Ionicons} from '@expo/vector-icons';
-import { API_SERVER, blue, gray, successStatus } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, successStatus, statusRank } from "../../../../assets/constants";
 import List from "../../../components/list/List";
 import Search from "../../../components/search/Search";
 import { AuthContext } from "../../../navigation/index";
@@ -341,16 +341,16 @@ const SearchScreen = ({ route, navigation }) => {
               )
             )
             } 
-          <TouchableOpacity
-              onPress={() => navigation.navigate("prop_livre1", {
-                navigation: navigation
-              })}
-              style={{marginBottom: 150}}>
-              <Text
-                style={styles.link}>
-                Ajouter un livre
-              </Text>
-          </TouchableOpacity>
+            {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) &&
+              <TouchableOpacity
+                  onPress={() => navigation.navigate("prop_livre1", {navigation: navigation})}
+                  style={{marginBottom: 150}}>
+                  <Text
+                    style={styles.link}>
+                    Ajouter un livre
+                  </Text>
+              </TouchableOpacity>
+            }
           
         </ScrollView>     
       )}

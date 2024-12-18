@@ -22,7 +22,7 @@ import Loading from "../../../components/loading/loading";
 import * as FileSystem from "expo-file-system";
 import * as MediaLibrary from 'expo-media-library';
 import { shareAsync } from "expo-sharing";
-import { API_SERVER, blue, gray, green, cartonVert, cartonRouge, cartonBlancheL, cartonBlancheR, storageExpirationBail, moyenneRequiseToVote, solutionVerte } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, green, statusRank, cartonVert, cartonRouge, cartonBlancheL, cartonBlancheR, storageExpirationBail, moyenneRequiseToVote, solutionVerte } from "../../../../assets/constants";
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { AuthContext } from "../../../navigation/index";
@@ -668,7 +668,7 @@ const checkVoteFlag = () => {
           )}
         </View>
       </TouchableOpacity>
-      {(!solution.champion) && renderSignalButton(item.numero)}
+      {(!solution.champion) && (userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))) && renderSignalButton(item.numero)}
     </View>
   );
   const render = ({ item }) => {
@@ -703,7 +703,9 @@ const checkVoteFlag = () => {
                   </Text>}
            
 
-              {!solution.champion ?
+              {(!solution.champion) ?
+                ((userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))) 
+                  ?
                 <View style={styles.boussole}>
                   <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonVert) && {...styles.active, backgroundColor: 'green'}]} 
                       onPress={() => {
@@ -811,6 +813,14 @@ const checkVoteFlag = () => {
                     <Ionicons name='caret-down-outline' color="black" size={30}/>  
                   </TouchableOpacity>
                 </View>
+                  :
+                  <View style={{...styles.boussole, width: 100, height:100, justifyContent: "center", alignItems: "center"}}>
+                      <Text style={styles.score}>{score}</Text>
+                      <Text style={{fontSize: 13}}>
+                          {"votes"}
+                      </Text>
+                  </View>
+                )
                   :
                 <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", marginTop: 5}}>
                     <Image source={require("../../../../assets/solution-etoile.png")} style={{width:70, height:70}}/>

@@ -1,6 +1,6 @@
 import { React, useState, useEffect, useContext } from "react";
 import { ActivityIndicator, ScrollView, View, Text, Image, TouchableOpacity, StyleSheet, TextInput, FlatList } from "react-native";
-import { API_SERVER, blue, lightBlue } from "../../../assets/constants";
+import { API_SERVER, blue, lightBlue, statusRank } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { saveChallenges, getChallenges } from "../../navigation/UserData";
@@ -354,11 +354,13 @@ const NouveauChallenge = ({navigation}) => {
                                             keyExtractor={(item) => item.id} 
                                         />
 
-                                        <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                            <Text style={styles.btnText}>
-                                                Ajouter une épreuve
-                                            </Text>
-                                        </TouchableOpacity>
+                                        {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
+                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
+                                                <Text style={styles.btnText}>
+                                                    Ajouter une épreuve
+                                                </Text>
+                                            </TouchableOpacity>
+                                        } 
                                     </View> 
                                 :
                                     <View style={{flexDirection: "column", marginVertical: 10, marginHorizontal: 5}}>
@@ -366,11 +368,14 @@ const NouveauChallenge = ({navigation}) => {
                                             <Text style = {{...styles.normalText, textAlign: "center"}}> 
                                                 Aucune épreuve disponible {searchPath && (searchPath.length>0) && ("pour " + searchPath[searchPath.length - 1])}
                                             </Text>
-                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                                <Text style={styles.btnText}>
-                                                    Ajouter une épreuve
-                                                </Text>
-                                            </TouchableOpacity>
+
+                                            {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
+                                                <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
+                                                    <Text style={styles.btnText}>
+                                                        Ajouter une épreuve
+                                                    </Text>
+                                                </TouchableOpacity>
+                                            }   
                                         </View>      
                                     </View>
                                 )}
@@ -419,11 +424,14 @@ const NouveauChallenge = ({navigation}) => {
                                     keyExtractor = {(item)=> (item.id ? item.id : item)} 
                                 />
 
-                                <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                    <Text style={styles.btnText}>
-                                        Ajouter une épreuve
-                                    </Text>
-                                </TouchableOpacity>
+                                {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
+                                    <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
+                                        <Text style={styles.btnText}>
+                                            Ajouter une épreuve
+                                        </Text>
+                                    </TouchableOpacity>
+                                } 
+
                             </View>
                         : 
                             ((activeSet && activeSet.epreuves && activeSet.epreuves.length > 0) 
@@ -435,11 +443,13 @@ const NouveauChallenge = ({navigation}) => {
                                             keyExtractor = {(item)=> item.id} 
                                         />
 
-                                        <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                            <Text style={styles.btnText}>
-                                                Ajouter une épreuve
-                                            </Text>
-                                        </TouchableOpacity>
+                                        {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
+                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
+                                                <Text style={styles.btnText}>
+                                                    Ajouter une épreuve
+                                                </Text>
+                                            </TouchableOpacity>
+                                        } 
                                 </View>
                                 
                                 :
@@ -448,11 +458,14 @@ const NouveauChallenge = ({navigation}) => {
                                         <Text style = {{...styles.normalText, textAlign: "center"}}> 
                                             Aucune épreuve disponible {searchPath && (searchPath.length>0) && ("pour " + searchPath[searchPath.length - 1])}
                                         </Text>
-                                        <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                            <Text style={styles.btnText}>
-                                                Ajouter une épreuve
-                                            </Text>
-                                        </TouchableOpacity>
+
+                                        {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
+                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
+                                                <Text style={styles.btnText}>
+                                                    Ajouter une épreuve
+                                                </Text>
+                                            </TouchableOpacity>
+                                        } 
                                     </View>      
                                 </View>
                             )

@@ -15,7 +15,7 @@ import {
   Platform, Dimensions
 } from "react-native"; 
 import { Picker } from "@react-native-picker/picker";
-import { API_SERVER, blue, gray, green, seuilGiveHimAChance, maxPropositionParDay, lightBlue, pays, expoCamera, visitedExosExpirationBail } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, green, seuilGiveHimAChance, statusRank, maxPropositionParDay, lightBlue, pays, expoCamera, visitedExosExpirationBail } from "../../../../assets/constants";
 import StarRating from "../../../components/star/StarRating";
 import { AuthContext } from "../../../navigation/index";
 import { getCustomJMYDateFormat, printNiveau, renderHeaderExo, renderMiniHeaderExo, isHisClassDocumentation } from "../../../navigation/algos";
@@ -450,7 +450,7 @@ const ListeSolutions = ({ route, navigation }) => {
     >
       <View style={{ flexDirection: "row" }}>
           <View style={styles.imagediv}>
-            {item && item.utilisateur ? 
+            {item && item.utilisateur && item.utilisateur.eleve? 
              ((item.utilisateur.photo == null || item.utilisateur.eleve.mode_discret) ? (
               <Image
                 style={styles.image}
@@ -542,7 +542,7 @@ const ListeSolutions = ({ route, navigation }) => {
     >
       <View style={{ flexDirection: "row" }}>
           <View style={styles.imagediv}>
-            {item && item.utilisateur ? 
+            {item && item.utilisateur && item.utilisateur.eleve ? 
              ((item.utilisateur.photo == null || item.utilisateur.eleve.mode_discret)? (
               <Image
                 style={styles.image}
@@ -575,14 +575,14 @@ const ListeSolutions = ({ route, navigation }) => {
           </View>
           <View style={styles.milieudiv}>
             <Text numberOfLines={2} style={styles.itemTitle}>
-              {(item && item.utilisateur && item.utilisateur.first_name && item.utilisateur.last_name && (!item.utilisateur.eleve.mode_discret))? (
+              {(item && item.utilisateur && item.utilisateur.first_name && item.utilisateur.last_name && item.utilisateur.eleve && (!item.utilisateur.eleve.mode_discret))? (
                 item.utilisateur.first_name + " " + item.utilisateur.last_name
               ) : 'un élève anonyme'
               }
             </Text>
-            {(item && item.utilisateur && item.utilisateur.username && (!item.utilisateur.eleve.mode_discret))? (
+            {(item && item.utilisateur && item.utilisateur.username && item.utilisateur.eleve && (!item.utilisateur.eleve.mode_discret))? (
                 <Text style={styles.itemUsername}>@{item.utilisateur.username}</Text>
-              ) : (item && item.utilisateur && item.utilisateur.eleve.mode_discret?
+              ) : (item && item.utilisateur && item.utilisateur.eleve && item.utilisateur.eleve.mode_discret?
                     <Text style={styles.itemUsername}>@anonymous{item.utilisateur.id}</Text>
                     : ''
                   )
@@ -676,7 +676,7 @@ const ListeSolutions = ({ route, navigation }) => {
             </View> )}  
 
 
-            {(((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
+            {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && (((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
               data && ((data.nbSolutions < data.maxSolutions) || userData.user.eleve.green_card) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) &&
                 <TouchableOpacity
                   style={styles.btn}
@@ -701,7 +701,7 @@ const ListeSolutions = ({ route, navigation }) => {
             }
 
           </View>  
-          ) : ((((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
+          ) : ((userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && ((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
           data && ((data.nbSolutions < data.maxSolutions) || userData.user.eleve.green_card) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) ?
             <View style={{ flex: 1, backgroundColor: 'white', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingTop: 10, marginTop: 0 }}>
               {/*<Diapo
@@ -765,7 +765,51 @@ const ListeSolutions = ({ route, navigation }) => {
                   <Text style={{...styles.btnText, color: (isLightOn ? styles.lightOn.color : styles.lightOff.color)}}>Poster ma solution</Text>
               </TouchableOpacity>
             </View>
-          :   (livre ?
+          : ((userData && userData.user && userData.user.statut && (userData.user.statut.rang == statusRank.PROFESSEUR) && ((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
+          data && (data.nbSolutions < data.maxSolutions)) ?
+            <View style={{ flex: 1, backgroundColor: 'white', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingTop: 10, marginTop: 0 }}>
+              {/*<Diapo
+                celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
+                beforeCelebrityShow={[[...getSteps(livre.composition, chemin)], "Proposes une solution à l'exo", 
+                
+                ]}
+                afterCelebrityShow={[{imageSource: require("../../../../assets/solution-etoile.png"), imageStyle:{width: 70, height: 70}
+                  , imageResizeMode: "cover", text: "Youp"}]}
+              />*/}
+              
+              {livre &&
+              <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                {renderHeaderExo(livre.composition, chemin)}
+              </Text>}
+
+              {epreuve &&
+              <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                {renderHeaderExo(epreuve.composition, chemin)}
+              </Text>}
+
+
+              {livre &&
+                <Diapo
+                  celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
+                  beforeCelebrityShow={[audienceChercheurs , "Invitez vos élèves à proposer la solution", "Ils doivent se procurer le livre pour lire l'énoncé"]}
+                  afterCelebrityShow={"Challenger vos élèves, est la clé pour les rendre plus forts"}
+                />
+              }
+
+              {epreuve &&
+                <Diapo
+                  celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
+                  beforeCelebrityShow={[audienceChercheurs , "Invitez vos élèves à proposer la solution", 
+                  
+                  ]}
+                  afterCelebrityShow={"Challenger vos élèves, est la clé pour les rendre plus forts"}
+                />
+              }
+              
+            </View>
+
+            : 
+            (livre ?
                 <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
                   {renderHeaderExo(livre.composition, chemin)}
                 </Text>
@@ -775,6 +819,7 @@ const ListeSolutions = ({ route, navigation }) => {
                     </Text> : ''
                   )
               )
+            )
         )}
 
         
