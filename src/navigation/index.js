@@ -306,8 +306,11 @@ const Navigation = () => {
 
   const [challenges, setChallenges] = useState({});
   const updateChallenges = (newState) => {
+    console.log("xxxxxxxxxxxxxooooooooooooooooooo");
     setChallenges(newState);
   };
+
+  console.log("wwwwwwwwwwwwiiiiiiiiiiiiiiiiiiiiiiii");
 
   const [screen, setScreen] = useState("");
   const [votes, setVotes] = useState(null);
@@ -867,14 +870,6 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
     })
     .catch((error) => console.log(error));
 
-
-    getChallenges()
-    .then((response) => {
-      if (response.challenges && response.challenges.onGoing && response.challenges.onGoing.id) {
-          setChallenges(response.challenges);
-      }
-    })
-    .catch((error)=> console.log(error));
 
 
     //console.log("first check max proposition");

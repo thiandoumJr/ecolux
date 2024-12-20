@@ -814,7 +814,7 @@ const checkVoteFlag = () => {
                   </TouchableOpacity>
                 </View>
                   :
-                  <View style={{...styles.boussole, width: 100, height:100, justifyContent: "center", alignItems: "center"}}>
+                  <View style={{...styles.boussole, justifyContent: "center", alignItems: "center"}}>
                       <Text style={styles.score}>{score}</Text>
                       <Text style={{fontSize: 13}}>
                           {"votes"}
@@ -1211,6 +1211,8 @@ const styles = StyleSheet.create({
     borderRadius: 50, 
     backgroundColor: blue,
     marginTop: 5,
+    minWidth: 100,
+    minHeight: 100,
   },
   txtBoussole: {
     fontSize: 12, 

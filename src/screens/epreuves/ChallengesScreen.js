@@ -3,23 +3,46 @@ import { AuthContext } from "../../navigation";
 import { ActivityIndicator, ScrollView, View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { API_SERVER, blue } from "../../../assets/constants";
 import { printMatieresSelected, printNiveaux } from "../../navigation/algos";
+import { getChallenges, getIdChallenge } from "../../navigation/UserData";
 
 
 const ChallengesScreen = ({navigation}) => {
     const {userData, setUserData, updateUserData, challenges, setChallenges, updateChallenges} = useContext(AuthContext);
     const [isLoading, setIsLoading] = useState(true);
-    const [onGoingChallenge, setOnGoingChallenge] = useState(null);
 
     
     useEffect(()=>{
-        if (challenges && challenges.onGoing && challenges.onGoing.id) {
-            console.log("okkaaayyyy");
-            console.log(challenges)
-            console.log(challenges.onGoing.id);
-            requestChallenge(challenges.onGoing.id);
-        } else {
+        getChallenges()
+        .then((response) => {
+            if (response && response.challenges && response.challenges.onGoing && response.challenges.onGoing.id) {
+                setChallenges(response.challenges);
+                setIsLoading(false);
+
+            }else{
+                console.log('IdChallenge !!!!!!!!!!!!');
+                getIdChallenge()
+                .then((response) => {
+                    if (response && response.challenges_onGoing_id) {
+                        requestChallenge(response.challenges_onGoing_id);
+                        console.log(response.challenges_onGoing_id);
+
+                    }else{
+                        setChallenges(null);
+                        setIsLoading(false);
+                    }
+                })
+                .catch((error)=> {
+                    setChallenges(null);
+                    setIsLoading(false);
+                    console.log(error);
+                });
+            }
+        })
+        .catch((error)=> {
+            setChallenges(null);
             setIsLoading(false);
-        }
+            console.log(error);
+        });
     }, []);
     
     const requestChallenge = async(idChallenge) => {
@@ -33,7 +56,7 @@ const ChallengesScreen = ({navigation}) => {
             }
         ).then((response) => response.json())
         .then((objectResponse) => {
-            setOnGoingChallenge(objectResponse);
+            setChallenges({onGoing: objectResponse});
             setIsLoading(false);
         })
         .catch((error)=>{
@@ -64,21 +87,21 @@ const ChallengesScreen = ({navigation}) => {
         <ScrollView>
             <View style={{flexDirection:"column", alignItems:"center"}}>
             
-            {onGoingChallenge && onGoingChallenge.documents && (onGoingChallenge.documents.length>0) ?
+            {challenges && challenges.onGoing && challenges.onGoing.documents && (challenges.onGoing.documents.length>0) ?
                 <View style= {{flexDirection:"column"}}>
                     <Text style= {{...styles.consigne, fontSize: 20, fontWeight : "bold", alignSelf: "flex-start", marginVertical: 10}}>
                         {"Challenge en cours :"}
                     </Text>
                     <TouchableOpacity style={{flexDirection:"column", alignItems: "center", marginVertical: 10, marginHorizontal:5}} 
-                    onPress = {() => navigation.navigate('challenge_scene', {challenge: onGoingChallenge})}>
+                    onPress = {() => navigation.navigate('challenge_scene', {challenge: challenges.onGoing})}>
                         
-                        {onGoingChallenge.documents[0].pdf
+                        {challenges.onGoing.documents[0].pdf
                         ? 
                             <Image source={require("../../../assets/pdf.png")} 
                             style= {{height:128, width: 128}} resizeMode = "cover" /> 
-                        : (onGoingChallenge.documents[0].image
+                        : (challenges.onGoing.documents[0].image
                             ?
-                                <Image source = {{uri: onGoingChallenge.documents[0].image}} 
+                                <Image source = {{uri: challenges.onGoing.documents[0].image}} 
                                 style= {styles.image}
                                 resizeMode = "cover" /> 
                             :   <Image source={require("../../../assets/file.png")} 
@@ -88,16 +111,16 @@ const ChallengesScreen = ({navigation}) => {
                         )}
 
                         <Text style={{...styles.normalText, fontWeight : "700", marginTop: 10 }}>
-                            {onGoingChallenge.type_epreuve? onGoingChallenge.type_epreuve.nom + " " + onGoingChallenge.numero + " " + printMatieresSelected(onGoingChallenge.matieres): "Document"}   
+                            {challenges.onGoing.type_epreuve? challenges.onGoing.type_epreuve.nom + " " + challenges.onGoing.numero + " " + printMatieresSelected(challenges.onGoing.matieres): "Document"}   
                         </Text>
 
                         <Text style={styles.normalText}>
-                            {printNiveaux(onGoingChallenge.niveaux) + " " + onGoingChallenge.annee_scolaire}     
+                            {printNiveaux(challenges.onGoing.niveaux) + " " + challenges.onGoing.annee_scolaire}     
                         </Text>
 
-                        {onGoingChallenge.ecole && 
+                        {challenges.onGoing.ecole && 
                             <Text style={styles.normalText}>
-                                {onGoingChallenge.ecole.nom}
+                                {challenges.onGoing.ecole.nom}
                             </Text>
                         }
 

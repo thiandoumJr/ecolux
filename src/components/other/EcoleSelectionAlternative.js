@@ -15,7 +15,7 @@ import { API_SERVER, blue, green, lightBlue } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { printLocaliteEcole } from "../../navigation/algos";
 import LocaliteSelection from "../form/LocaliteSelection";
-
+import { saveChallenges } from "../../navigation/UserData";
 
 const EcoleSelectionAlternative = () => {
 

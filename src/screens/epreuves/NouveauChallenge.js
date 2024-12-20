@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, View, Text, Image, TouchableOpacity, Sty
 import { API_SERVER, blue, lightBlue, statusRank } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
-import { saveChallenges, getChallenges } from "../../navigation/UserData";
+import { saveChallenges, getChallenges, saveIdChallenge } from "../../navigation/UserData";
 import { printSearchPath, printNomTypeEpreuve, printLocaliteEcole, printMatieresSelected, printNiveaux } from "../../navigation/algos";
 
 const NouveauChallenge = ({navigation}) => {
@@ -137,6 +137,7 @@ const NouveauChallenge = ({navigation}) => {
                                         updateChallenges({onGoing: item});
                                         navigation.navigate('challenge_welcome');
                                     }else{
+                                        saveIdChallenge((item && item.id) || 0);
                                         console.log("qqqqqqqqqqqqqqqqqqqqqrrrrrrrrrrrrrrrrrrrrrrrrr");
                                         updateChallenges({onGoing: item});
                                         navigation.navigate('challenge_welcome');
