@@ -365,15 +365,16 @@ const Navigation = () => {
       if (data.user && data.user.statut && 
         ((data.user.statut.rang == statusRank.ELEVE) || (data.user.statut.rang == statusRank.ETUDIANT))) {
 
-        if (objectResponse) {
+        if (objectResponse && objectResponse.celebrity) {
           if (celebrities) {
             if (celebrities.pass && celebrities.pass.id) {
               console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
               
-              ; //no action
             } else {
               console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-              setCelebrities({...celebrities, pass: objectResponse.celebrity});
+              console.log(objectResponse);
+              console.log(objectResponse.celebrity);
+              setCelebrities((c) => ({...c, pass: objectResponse.celebrity}));
             }
           } else {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
@@ -416,15 +417,13 @@ const Navigation = () => {
           });
         }
       } else if (data.user && data.user.statut && (data.user.statut.rang == statusRank.PROFESSEUR)) {
-        if (objectResponse) {
+        if (objectResponse && objectResponse.celebrity) {
           if (celebrities) {
             if (celebrities.passProf && celebrities.passProf.id) {
               console.log("Nooooo Celebrity update !!!!!!!!!!!!!!!!!!!!");
-              
-              ; //no action
             } else {
               console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-              setCelebrities({...celebrities, passProf: objectResponse.celebrity});
+              setCelebrities((c) => ({...c, passProf: objectResponse.celebrity}));
             }
           } else {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
@@ -596,18 +595,28 @@ const Navigation = () => {
                 console.log('ooooooooooooooooooooooppppppppppppppppp');
                 console.log(resp.type);
                 if(resp.type != 'opened'){
+                  
                   console.log('not opened!');
+                  Alert.alert('Echec', "Votre navigateur ne s'est pas ouvert pour le paiement.", [{text: 'Ok', onPress: () => {}}]);
+                
+                  setIsLoading2(false);
+                  setToLoad('');
+                  savePaydunyaToken("");
                 }else{
                   console.log('opened!');
                 }
               }).catch((error) => {
                 Alert.alert('Echec', "Votre navigateur ne s'est pas ouvert pour le paiement.", [{text: 'Ok', onPress: () => {}}]);
                 
+                setIsLoading2(false);
+                setToLoad('');
                 savePaydunyaToken("");
                 // Handle the error appropriately
               })
 
               .catch((error)=>{
+                setIsLoading2(false);
+                setToLoad('');
                 savePaydunyaToken("");
                 //console.log(error);
                 Alert.alert('Echec', 'Le renouvellement de votre pass annuel a échoué!', [{text: 'Ok', onPress: () => {}}]);
@@ -616,6 +625,9 @@ const Navigation = () => {
             })
             .catch((error)=>{
               //console.log(error);
+              setIsLoading2(false);
+              setToLoad('');
+              savePaydunyaToken("");
               Alert.alert('Echec', 'Le renouvellement de votre pass annuel a échoué!', [{text: 'Ok', onPress: () => {}}]);
             })           
             
@@ -920,6 +932,8 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
     , 10000);
 
     const beingOpened = AppState.addEventListener('change', (nextAppState) => {
+      console.log("eeeeeeeeeeeeeeeeeeggggggggggggggggggggg");
+      console.log(celebrities && celebrities.pass);
       if (/active|foreground/.test(nextAppState)) {
         if ((browserLaunched.current == true) && (paydunyaToken.current) && (userId.current) && (userStatus.current)) {
           console.log('Coming from browser!')
@@ -1024,7 +1038,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
               })
               .then((resp) => {
                 if(resp){
-                        checkPassStrategyAndUpdates(resp);
+                    checkPassStrategyAndUpdates(resp);
                 }
               })
               .catch((error) => console.log(error))
@@ -1148,6 +1162,10 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
 
      
     }, [AppState]);
+
+
+    console.log("aaaaaaaarrrrrrrrrrrrrr");
+    console.log(celebrities && celebrities.pass);
 
 
 
@@ -1286,14 +1304,14 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                     <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5}}>
                       <Text style={{fontSize:20, fontWeight: "bold",}}>
                         <Ionicons name='flag' color='red' size={30} />
-                        {" Votre Pass Annuel"}
+                        {" Votre inscription annuelle"}
                       </Text>
                     </View>
               
                   
                     <Text style={{marginTop:10, fontSize:18}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
-                      Merci de renouveler votre pass annuel. Moins chère qu'une pizza et tout aussi utile.
+                      Merci de renouveler votre inscription annuelle. Ecolux, Moins chère qu'une pizza et tout aussi utile.
                     </Text>
                     <View style={{flexDirection: "row", justifyContent: "center"}}>
                       <TouchableOpacity
@@ -1301,9 +1319,9 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                             console.log('Good boy!');
                             setIsPassModalVisible(false);
                             setTimeout(() => {
-                                setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Supporters de Ecolux"
-                                  , "Renouvellement pass annuel à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
-                                  infos={"En attente de votre achat de passe !"}/>); 
+                                setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Inscription annuelle"
+                                  , "Renouvellement inscription annuelle à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
+                                  infos={"En attente de votre inscription annuelle !"}/>); 
                                 setIsLoading2(true);
                             }, 100);
 
@@ -1343,7 +1361,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                   
                     <Text style={{marginTop:10, fontSize:18}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
-                      Votre Pass Prof a expiré, Merci de le renouveler. Moins chère qu'une pizza et tout aussi utile.
+                      Votre Pass Prof a expiré, Merci de le renouveler. Ecolux, Moins chère qu'une pizza et tout aussi utile.
                     </Text>
                     <View style={{flexDirection: "row", justifyContent: "center"}}>
                       <TouchableOpacity

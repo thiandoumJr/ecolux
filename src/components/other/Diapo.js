@@ -31,7 +31,7 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
             console.log(numberOfDiapos.current);
             console.log('index:');
             console.log(index);
-            translateX.value = withTiming(parseInt(((numberOfDiapos.current * widthScreen.current) / 2) - (widthScreen.current / 2) - (index * widthScreen.current)) 
+            translateX.value = withTiming(Number(+((numberOfDiapos.current * widthScreen.current) / 2) - (widthScreen.current / 2) - (index * widthScreen.current)) 
             , {
                 duration: 500,
                 easing: Easing.inOut(Easing.ease),
@@ -42,6 +42,7 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
               index = 0;
             }
             }, 7000);
+
 
             return () => clearInterval(interval);
         }
@@ -64,7 +65,7 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
       setToRenderCelebrity([...celeb]);
       setRendered(true);
       numberOfDiapos.current = before.length + after.length + celeb.length ;
-      translateX.value = parseInt(((numberOfDiapos.current * widthScreen.current) / 2) - (widthScreen.current / 2));
+      translateX.value = Number(+((numberOfDiapos.current * widthScreen.current) / 2) - (widthScreen.current / 2) - (0 * widthScreen.current));
     };
 
 
@@ -72,14 +73,17 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
         let toRender = [];
         let onePage = [];
 
-        if (celebrity && celebrity.id && celebrity.photo && celebrity.data && celebrity.data.speeches && (celebrity.data.speeches.length > 0)) {
-          let pickedNumber = randomIntFromInterval(0, celebrity.data.speeches.length - 1);
-      
-          onePage.push(
-            <Text style={styles.quote}>
-                {celebrity.true_speech && '"'} {celebrity.data.speeches[pickedNumber]} {celebrity.true_speech && '"'}
-            </Text>
-          );
+        if (celebrity && celebrity.id && celebrity.photo) {
+          if (celebrity.data && celebrity.data.speeches && (celebrity.data.speeches.length > 0)) {
+              let pickedNumber = randomIntFromInterval(0, celebrity.data.speeches.length - 1);
+                  
+              onePage.push(
+                <Text style={styles.quote}>
+                  {celebrity.true_speech && '"'} {celebrity.data.speeches[pickedNumber]} {celebrity.true_speech && '"'}
+                </Text>
+              );
+          }
+          
           onePage.push(
             <Image source={{ uri: celebrity.photo }} style={styles.photo} resizeMode="contain" />
           );
@@ -112,15 +116,13 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
       const constructAsideRendering = (entryData) => {
         let toRender = [];
       
-        if (entryData) {
-          if (Array.isArray(entryData)) {
+        if (entryData && Array.isArray(entryData)) {
             for (let i = 0; i < entryData.length; i++) {
               let subData = entryData[i];
+
+              let subRender = [];
       
-              if (subData) {
-                let subRender = [];
-      
-                if (Array.isArray(subData) && (subData.length>0)) {
+              if (subData && Array.isArray(subData) && (subData.length>0)) {
                   subRender.push(
                     <Text style={styles.h3}>
                       {subData[0]}
@@ -136,31 +138,30 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
                         <Text style={styles.h3}>{subData[i]}</Text>
                     );
                   }
-                }
-                else if (subData && subData.text && subData.imageSource && subData.imageStyle && subData.imageResizeMode) {
+              }
+              else if (subData && subData.text && subData.imageSource && subData.imageStyle && subData.imageResizeMode) {
                   subRender.push(
                       <View style={styles.pageContent}>
                           <Image source={subData.imageSource} style={subData.imageStyle} resizeMode={subData.imageResizeMode}/>
                           <Text style={styles.h3}>{subData.text}</Text>
                       </View>
                   );
-                } 
-                else {
+              } 
+              else {
                     subRender.push(
                     <Text style={styles.h3}>
                         {subData}
                     </Text>
                     );
-                }
+              }
                       
-                toRender.push(
+              toRender.push(
                 <View style={styles.pageContent}>
                     {subRender}
                 </View>
-                );
-              }
+              );
             }
-        } 
+        }
         else if (entryData && entryData.text && entryData.imageSource && entryData.imageStyle && entryData.imageResizeMode) {
             toRender.push(
                 <View style={styles.pageContent}>
@@ -178,9 +179,8 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
                 </View>
             );
         }
-      }
        
-      return toRender;
+        return toRender;
     }
 
 
@@ -195,14 +195,18 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
               <View key={"before-"+index} style={{
                 width: widthScreen.current,
                 }}>
-                {page}
+                <View style={{width: "100%", padding: 10, alignSelf: "center"}}>
+                  {page}
+                </View>
               </View>
             )),
             ...toRenderCelebrity.map((page, index) => (
               <View key={"celeb-"+index} style={{
                 width: widthScreen.current,
                 }}>
-                {page}
+                <View style={{width: "100%", padding: 10, alignSelf: "center"}}>
+                  {page}
+                </View>
               </View>
               
             )),
@@ -210,7 +214,9 @@ const Diapo = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
               <View key={"after-"+index} style={{
                 width: widthScreen.current,
                 }}>
-                {page}
+                <View style={{width: "100%", padding: 10, alignSelf: "center"}}>
+                  {page}
+                </View>
               </View>
             ))
             ]}

@@ -9,7 +9,7 @@ import { savePaydunyaToken, saveUser } from "../../navigation/UserData";
 import {passValid, getSupportSince, getCustomJMYDateFormat} from "../../navigation/algos";
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
-import Diapo from "../../components/other/Diapo";
+import Diapo1 from "../../components/other/Diapo1";
 
 /* <> </> */
 const SupportScreen = ({navigation}) => {
@@ -21,6 +21,7 @@ const SupportScreen = ({navigation}) => {
     const userId = useRef(0);
     const userStatus = useRef(0);
     const browserLaunched = useRef(false);
+
 
     useEffect(() => {
         const beingOpened = AppState.addEventListener('change', (nextAppState) => {
@@ -152,7 +153,7 @@ const SupportScreen = ({navigation}) => {
                   console.log(error);
                 })
                 .finally(() => {
-                  Alert.alert('Success', 'Votre pass annuel a été renouvellé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+                  Alert.alert('Success', 'Votre inscription annuelle a été renouvellé avec succés!', [{text: 'Ok', onPress: () => {}}]);
                   setIsPassModalVisible(false);
                   setIsLoading2(false);
                   setToLoad('');
@@ -160,11 +161,11 @@ const SupportScreen = ({navigation}) => {
                 });
                 
             }else{
-              Alert.alert('Attention', "La page de paiement ouverte a expiré, veuillez bien fermer cette page. L'activation de votre pass supporter a échoué!", [{text: 'Ok', onPress: () => {}}]);
+              Alert.alert('Attention', "La page de paiement ouverte a expiré, veuillez bien fermer cette page. L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
             }
           })
           .catch((error) => {
-            Alert.alert('Attention', "La page de paiement ouverte a expiré, veuillez bien fermer cette page. L'activation de votre pass supporter a échoué!", [{text: 'Ok', onPress: () => {}}]);
+            Alert.alert('Attention', "La page de paiement ouverte a expiré, veuillez bien fermer cette page. L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
           })
         }
       }
@@ -192,6 +193,7 @@ const SupportScreen = ({navigation}) => {
                 //On garde le token au cas où il ne revient pas dans l'app afin dé checker à son retour
                 savePaydunyaToken(result.token)
                 .then(()=>{ 
+                  console.log(result.response_text);
                   WebBrowser.openBrowserAsync(result.response_text, { showInRecents: true })
                   .then((resp)=>{
                     browserLaunched.current = true;
@@ -200,27 +202,38 @@ const SupportScreen = ({navigation}) => {
                     paydunyaToken.current = result.token;
                     if(resp.type != 'opened'){
                       console.log('not opened!');
+                      console.log(resp && resp.type);
+                      Alert.alert('Echec', "Votre navigateur ne s'est pas ouvert pour le paiement.", [{text: 'Ok', onPress: () => {}}]);
+                                      
+                      setIsLoading2(false);
+                      setToLoad('');
+                      savePaydunyaToken("");
                     }else{
                       console.log('opened!');
                     }
                   })
                   .catch((error)=>{
+                    setIsLoading2(false);
+                    setToLoad('');
                     savePaydunyaToken("");
                     console.log(error);
-                    Alert.alert('Echec', "L'activation de votre pass supporter a échoué!", [{text: 'Ok', onPress: () => {}}]);
+                    Alert.alert('Echec', "L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
                   })
     
                 })
                 .catch((error)=>{
                   console.log(error);
-                  Alert.alert('Echec', "L'activation de votre pass supporter a échoué!", [{text: 'Ok', onPress: () => {}}]);
+                  setIsLoading2(false);
+                  setToLoad('');
+                  savePaydunyaToken("");
+                  Alert.alert('Echec', "L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
                 })
     
                 
                 
             }else{
                 console.log("unexpected result!");
-                Alert.alert('Echec', "L'activation de votre pass supporter a échoué!", [{text: 'Ok', onPress: () => {}}]);
+                Alert.alert('Echec', "L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
             }
         })
         .catch((error)=>{
@@ -243,7 +256,7 @@ const SupportScreen = ({navigation}) => {
                     && pass && pass.user && (pass.user.id == userData.user.id)) ?
                     (<TouchableOpacity style={styles.item} onPress={() => checkPass()}>
                         <Ionicons name="heart" color="black" size={35} style={styles.contentItemLeft}/>
-                        <Text style={styles.text}> Acheter pass supporter </Text>
+                        <Text style={styles.text}> Payer votre inscription annuelle </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>) : ''
                     } 
@@ -281,6 +294,7 @@ const SupportScreen = ({navigation}) => {
 
                     }
 
+
                 </ScrollView>
 
                 {isPassModalVisible && userData && userData.token && pass && pass.amount_fcfa &&
@@ -292,12 +306,12 @@ const SupportScreen = ({navigation}) => {
                         transparent={true}
                     >
                     <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
-                    <View style={styles.container}>
+                    <View style={{...styles.container}}>
                         <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                             <View style={{flexDirection: "row", alignItems: "center"}}>
                               <Ionicons name='heart' color={blue} size={30} />
                               <Text style={{fontSize:19, fontWeight: "bold",}}>
-                                  {" Acheter Pass Supporter"}
+                                  {" Payer inscription"}
                               </Text>
                             </View>
                             <TouchableOpacity onPress={() => setIsPassModalVisible(false)} 
@@ -308,14 +322,23 @@ const SupportScreen = ({navigation}) => {
                               <Ionicons name='close-outline' color='red' size={40} />
                             </TouchableOpacity>
                         </View>
+                        
+                        <View style={{justifyContent: "center", alignItems: "center"}}>
+                          <Diapo1 
+
+                            celebrity={(celebrities && celebrities.pass && celebrities.pass.id) ? celebrities.pass : null}
+
+                            beforeCelebrityShow={[]}
+
+                            afterCelebrityShow={(celebrities && celebrities.pass && celebrities.pass.id) ? 
+                              ["Valable toute l'année à 1000 FCFA seulement", "Ecolux, Moins chère qu'une pizza et tout aussi utile."]
+                            : ["Payer votre inscription annuelle", "Valable toute l'année à 1000 FCFA seulement", "Ecolux, Moins chère qu'une pizza et tout aussi utile."]}
+                          />
+                        </View>
                 
-                        <Diapo
-                          celebrity={(celebrities.pass && celebrities.pass.id) ? celebrities.pass : null}
-                          beforeCelebrityShow={[{imageSource: require("../../../assets/supporters.png"), imageStyle:{width: 100, height: 100}
-                            , imageResizeMode: "cover", text: ((userData.user && userData.user.first_name)? ('Hey ' + userData.user.first_name + ', \n'): '') 
-                            + "Deviens supporter de Ecolux avec le pass supporter."}, "1 pass de 1000 FCFA valable toute l'année",
-                            "Moins chère qu'une pizza et tout aussi utile."]}
-                        />
+                        
+
+              
 
                         <View style={{flexDirection: "row", justifyContent: "center"}}>
                           <TouchableOpacity
@@ -323,9 +346,9 @@ const SupportScreen = ({navigation}) => {
                                 console.log("Good boy!");
                                 setIsPassModalVisible(false);
                                 setTimeout(() => {
-                                  setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Supporters de Ecolux"
-                                    , "Renouvellement pass annuel à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
-                                    infos={"En attente de votre achat de passe !"}/>); 
+                                  setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Paiement inscription annuelle"
+                                    , "Renouvellement inscription annuelle à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
+                                    infos={"En attente de votre inscription !"}/>); 
                                   setIsLoading2(true);
                                 }, 100);
                                  
@@ -333,7 +356,7 @@ const SupportScreen = ({navigation}) => {
                               style={{...styles.btn, backgroundColor: 'black'}}
                           >
                             <Text style={styles.btnText}>
-                              Acheter pass
+                              Payer
                             </Text>
                           </TouchableOpacity>
                         </View>
