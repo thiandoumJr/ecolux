@@ -8,7 +8,7 @@ import {
   View, Modal, ScrollView
 } from "react-native";
 import Checkbox from "expo-checkbox";
-import { blue, gray, lightBlue, maxNumberOfExercise, LABELS_PARTIES } from "../../../assets/constants";
+import { blue, gray, lightBlue, maxNumberOfExerciseInHierarchieComposition, LABELS_PARTIES } from "../../../assets/constants";
 import { getLabelName } from "../../navigation/algos";
 import { Ionicons } from "@expo/vector-icons";
 import Contact from "./Contact";
@@ -200,7 +200,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
             
             toRender = (<View style={{ flexDirection: "column", alignItems: 'center', marginTop: 10, marginBottom: 30 }}>
                             <View style={{ flexDirection: "column", alignItems: "flex-start", width: "100%" }}>
-                                <Text style={styles.normalText}>{"Quelle est l'étape qui suit dans la hierarchie pour " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
+                                <Text style={styles.normalText}>{"Quelle est l'étape qui suit dans la hierarchie " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
                                 <Picker style={styles.sectionFieldChoice}
                                         selectedValue={valPicker || LABELS_PARTIES.UNKNOWN.key}
                                         onValueChange={(itemValue) => renderTitres(newPickerValue=itemValue, newValue=undefined, indexInput=undefined, add=false, remove=false)}
@@ -269,7 +269,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
             };
             
             console.log("#################");
-            if (form && (form.label != undefined) && (form.label != LABELS_PARTIES.UNKNOWN.key) && (form.nombre != undefined) && (form.debut != undefined) && (form.debut < form.nombre) && (form.nombre < maxNumberOfExercise)) {
+            if (form && (form.label != undefined) && (form.label != LABELS_PARTIES.UNKNOWN.key) && (form.nombre != undefined) && (form.debut != undefined) && (form.debut < form.nombre) && (form.nombre < maxNumberOfExerciseInHierarchieComposition)) {
                 console.log("&&&&&&&&&&&&&&&&&&");
                 for (let i = 0; i < form.nombre; i++) {
                   toRender.push(
@@ -292,7 +292,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", width: "100%", marginVertical: 10 }}>
                         <View style={{ flexDirection: "column", alignItems: "flex-start", flex: 1, marginRight: 5 }}>
                             <TouchableOpacity onPress={() => Alert.alert('Renseigner un label', 'Le label représente le nom de ce que vous voulez renseigner par leurs numéros. Par exemple Exo ou Chapitre.')}>
-                                <Text style={styles.normalText} numberOfLines={2}>{"Quelle est l'étape qui suit dans la hierarchie pour " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
+                                <Text style={styles.normalText} numberOfLines={2}>{"Quelle est l'étape qui suit dans la hierarchie " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
                             </TouchableOpacity>
                             <Picker style={styles.sectionFieldChoice}
                                     selectedValue={(form && form.label) || LABELS_PARTIES.UNKNOWN.key}
@@ -331,7 +331,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                     {toRender && (toRender.length>0) &&
                     <View style={{ flexDirection: "column", alignItems: 'flex-start', marginVertical: 10, width: "100%" }}>
                         <Text style={{...styles.normalText, fontWeight: "bold", width: "100%"}}>
-                            {"Liste générée des éléments de " + ((a && ((a.titre && a.titre.trim()) || (a.nom && a.nom.trim()))) || sujet)}
+                            {"Liste générée des éléments " + ((a && ((a.titre && a.titre.trim()) || (a.nom && a.nom.trim()))) || sujet)}
                         </Text>
 
                         {toRender}
@@ -378,7 +378,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
     const askConfirmation = () => {
         if(!(composition && composition.sousParties && composition.sousParties.length > 0)){
             setReadyToSubmit(false);
-            Alert.alert('Composition', "Veuillez définir la composition de l'épreuve.");
+            Alert.alert('Composition', "Veuillez définir la composition " + sujet + ".");
         }else{
             Alert.alert('Confirmation', 'Confirmez-vous la soumission de la proposition?', [
             /*{
@@ -475,10 +475,10 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                         <View style={styles.containerModal}>
                         <ScrollView>
                         <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                            <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-around"}}>
-                            <Ionicons name='key' color='black' size={30} />
-                            <Text style={{fontWeight: "bold", fontSize:20,}}>
-                                {" Éléments dans "}{(chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : 'épreuve'}
+                            <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 7}}>
+                            <Ionicons name='snow' color='black' size={30} />
+                            <Text style={{fontWeight: "bold", fontSize:20, marginLeft: 5}}>
+                                {" Éléments "}{(chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : sujet}
                             </Text>
                             </View>
                             <TouchableOpacity onPress={() => {
@@ -500,7 +500,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                                     {printHistory()}
                                 </Text>}
                                 <Text style={styles.normalText}>
-                                    {"Décrivons ce qui suit dans la"} <Text style={{...styles.normalText, fontWeight: "bold"}}>{" hierarchisation de " + ((chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : 'épreuve')}</Text> 
+                                    {"Décrivons ce qui suit dans la"} <Text style={{...styles.normalText, fontWeight: "bold"}}>{" hierarchisation " + ((chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : sujet)}</Text> 
                                     {". Il peut s'agir de sous-parties, de chapitres ou d'exos. Cochez une case en bas pour décrire.\n"}
                                 </Text>
                                 <View style={styles.box}>

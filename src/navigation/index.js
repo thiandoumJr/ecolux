@@ -378,7 +378,7 @@ const Navigation = () => {
             }
           } else {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-            setCelebrities({pass: objectResponse.celebrity});
+            setCelebrities((c) => ({...c, pass: objectResponse.celebrity}));
           }
         }
         
@@ -427,7 +427,7 @@ const Navigation = () => {
             }
           } else {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-            setCelebrities({passProf: objectResponse.celebrity});
+            setCelebrities((c) => ({...c, passProf: objectResponse.celebrity}));
           }
         }
 
@@ -627,16 +627,19 @@ const Navigation = () => {
               //console.log(error);
               setIsLoading2(false);
               setToLoad('');
-              savePaydunyaToken("");
               Alert.alert('Echec', 'Le renouvellement de votre pass annuel a échoué!', [{text: 'Ok', onPress: () => {}}]);
             })           
             
         }else{
+            setIsLoading2(false);
+            setToLoad('');
             console.log("unexpected result!");
             Alert.alert('Echec', 'Le renouvellement de votre pass annuel a échoué!', [{text: 'Ok', onPress: () => {}}]);
         }
     })
     .catch((error)=>{
+        setIsLoading2(false);
+        setToLoad('');
         console.log(error);
     })
 }

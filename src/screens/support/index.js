@@ -10,6 +10,7 @@ import {passValid, getSupportSince, getCustomJMYDateFormat} from "../../navigati
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import Diapo1 from "../../components/other/Diapo1";
+import CallAndBuySomething from "../../components/shop/CallAndBuySomething";
 
 /* <> </> */
 const SupportScreen = ({navigation}) => {
@@ -225,25 +226,28 @@ const SupportScreen = ({navigation}) => {
                   console.log(error);
                   setIsLoading2(false);
                   setToLoad('');
-                  savePaydunyaToken("");
                   Alert.alert('Echec', "L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
                 })
     
                 
                 
             }else{
+                setIsLoading2(false);
+                setToLoad('');
                 console.log("unexpected result!");
                 Alert.alert('Echec', "L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
             }
         })
         .catch((error)=>{
+            setIsLoading2(false);
+            setToLoad('');
             console.log(error);
         })
     }
 
 
     return (    
-            <View>
+            <View style={{flex: 1, backgroundColor: "white"}}>
                 <ScrollView>
                     <TouchableOpacity style={styles.item} onPress={()=>{setToLoad(<Loading callback={() => getStoresLink()}/>); setIsLoading2(true);}}>
                         <Ionicons name="share-social" color="black" size={35} style={styles.contentItemLeft}/>
@@ -259,7 +263,15 @@ const SupportScreen = ({navigation}) => {
                         <Text style={styles.text}> Payer votre inscription annuelle </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>) : ''
-                    } 
+                    
+                    }
+
+                  {
+                  (userData && userData.user && userData.user.statut 
+                      && (userData.user.statut.rang == statusRank.ELEVE || userData.user.statut.rang == statusRank.ETUDIANT) 
+                  ) &&
+                      <CallAndBuySomething message={"Appelles pour Cours Particuliers"} isProduct={false} style={styles.item}/> 
+                  }
                     
                     
                     {
@@ -296,6 +308,8 @@ const SupportScreen = ({navigation}) => {
 
 
                 </ScrollView>
+
+                
 
                 {isPassModalVisible && userData && userData.token && pass && pass.amount_fcfa &&
                     <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>

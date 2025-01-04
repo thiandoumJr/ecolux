@@ -872,6 +872,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
         </View>
         {form1Error.phoneNumberError?(<Text style={styles.error}>{form1ErrorMessage.phoneNumberErrorMessage}</Text>):''}
       </View>
+
       {form1.isStaticStatus ? 
         (form1.selectedStatus && 
           (((form1.selectedStatus.rang == statusRank.ELEVE) || (form1.selectedStatus.rang == statusRank.ETUDIANT)) ?

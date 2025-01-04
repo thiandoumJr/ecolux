@@ -1,10 +1,10 @@
 import { Platform } from 'react-native' 
 
-export const API_SERVER = "http://192.168.1.11:8000"//"https://ecolux.app"
+export const API_SERVER = "https://ecolux.app" //"http://192.168.1.13:8000"
 //WARNING DO NOT TOUCH! CRITICAL DATA!
 export const APP_VERSION_IN_STORE = {
-  'APPLE_STORE': '08-12-2024', 
-  'GOOGLE_PLAY_STORE': '08-12-2024'
+  'APPLE_STORE': '24-12-2024', 
+  'GOOGLE_PLAY_STORE': '24-12-2024'
 }
 
 export const blue = (Platform.OS == "ios") ? 'rgba(60, 200, 255, 1)' : 'rgba(77, 212, 255, 1)' //"#4DD4FF"
@@ -27,14 +27,15 @@ export const cartonRouge = -1
 export const cartonBlancheL = 0.1
 export const cartonBlancheR = 0.2
 export const storageExpirationBail = 7 //jours
-export const visitedExosExpirationBail = 0 //jours
+export const visitedExosExpirationBail = 1 //jours
 export const propositionMaxBail = 1 //jours
 export const maxPropositionParDay = 10 //propositions
 export const seuilGiveHimAChance = -1000 //points
-export const delayBetweenTwoPrincipalesInfosUpdates = 0 //mois
+export const delayBetweenTwoPrincipalesInfosUpdates = 15 //jours
+export const bonusTimeInHoursForChancetoUpdatePrincipalesInfos = 8 //heures
 export const moyenneRequiseToVote = 13 
 export const solutionVerte = 1
-export const maxNumberOfExercise = 300
+export const maxNumberOfExerciseInHierarchieComposition = 300
 export const delayForChecking = 2 //heures
 export const compressImageQuality = 0.7 //[0-1]
 export const pays = [{indicatif: '+221', nom: 'Sénégal', sigle: 'sn', tel: 9, image: require('./flags/221.png')}, 

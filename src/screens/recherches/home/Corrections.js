@@ -16,6 +16,7 @@ import {
   View, Dimensions, ActivityIndicator, ScrollView
 } from "react-native";
 import ImageViewer from "react-native-image-zoom-viewer";
+import WebView  from "react-native-webview";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import HeaderEpreuve from "../../../components/header/HeaderEpreuve";
 import Loading from "../../../components/loading/loading";
@@ -693,12 +694,12 @@ const checkVoteFlag = () => {
             <View style={{flexDirection: "column", alignItems: "center"}}>
 
               {livre &&
-                  <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                  <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
                       {renderHeaderExo(livre.composition, chemin)}
                   </Text>}
 
               {epreuve &&
-                  <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                  <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
                       {renderHeaderExo(epreuve.composition, chemin)}
                   </Text>}
            
@@ -868,7 +869,7 @@ const checkVoteFlag = () => {
                     paddingTop: 5,
                     marginLeft: 5
                   }}>
-                  <Ionicons name="eye-sharp" color="black" size={25} /> {solution.nb_vues + (solution.nb_vues == 1 ? " vue" : " vues")} 
+                  <Ionicons name="glasses" color="black" size={25} /> {solution.nb_vues + (solution.nb_vues == 1 ? " vue" : " vues")} 
                 </Text>
                 : <Text></Text>
               }
@@ -896,7 +897,7 @@ const checkVoteFlag = () => {
             style={{marginBottom: 10}}
           />
 
-          <Text style={{...styles.normalText, alignSelf: "flex-end", textAlign: "right", marginTop: 10, marginBottom: 150, marginRight: 10, fontWeight: "bold", color: "blue"}}>
+          <Text style={{...styles.normalText, alignSelf: "flex-end", textAlign: "right", marginVertical: 10, marginRight: 10, fontWeight: "bold", color: "blue"}}>
               {solution.utilisateur && ((solution.utilisateur.eleve && (!solution.utilisateur.eleve.mode_discret)) ? 
                   ("By " + (solution.utilisateur.first_name + " " + solution.utilisateur.last_name + "\n" + printNiveau(solution.utilisateur.eleve.niveau)))
                     : 
@@ -904,18 +905,20 @@ const checkVoteFlag = () => {
               )}
           </Text>
 
+          <Text style={{fontSize: 15, fontStyle: "italic", color: "gray", textAlign: "center", marginBottom: 150}}>Solution à utiliser avec précautions</Text>
+
 
           {isLoading2 && toLoad}
 
           {livre &&
-          <CallAndBuySomething message={"Appelles pour acheter un livre"} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>}
+          <CallAndBuySomething message={"Appelles pour acheter un livre"} isProduct={true} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>}
 
           {epreuve &&
-            <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>}
+            <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>}
 
           {epreuve &&
               <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 2, elevation: 1000, zIndex: 1000, bottom: 5, right: 5}}>
-                  <Ionicons name="eye-outline" color='black' size={40} />
+                  <Ionicons name="glasses-outline" color='black' size={40} />
               </TouchableOpacity>}
           
 

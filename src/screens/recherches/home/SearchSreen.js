@@ -94,11 +94,11 @@ const SearchScreen = ({ route, navigation }) => {
               ; //no action
             } else {
               console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-              setCelebrities({...celebrities, buy: resJson.results.celebrity});
+              setCelebrities((c) => ({...c, buy: resJson.results.celebrity}));
             }
           } else {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-            setCelebrities({buy: resJson.results.celebrity});
+            setCelebrities((c) => ({...c, buy: resJson.results.celebrity}));
           }
           setEcoluxCompany(resJson.results.ecoluxCompany);
         }
@@ -163,11 +163,11 @@ const SearchScreen = ({ route, navigation }) => {
               ; //no action
             } else {
               console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-              setCelebrities({...celebrities, buy: resJson.results.celebrity});
+              setCelebrities((c) => ({...c, buy: resJson.results.celebrity}));
             }
           } else {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-            setCelebrities({buy: resJson.results.celebrity});
+            setCelebrities((c) => ({...c, buy: resJson.results.celebrity}));
           }
           setEcoluxCompany(resJson.results.ecoluxCompany);
         }
@@ -263,7 +263,7 @@ const SearchScreen = ({ route, navigation }) => {
           <Text style={styles.title}>Mes Livres</Text>
           <TouchableOpacity 
               onPress={() => {
-                navigation.navigate("var_solutions");
+                navigation.navigate("var_solutions", {isLivre: true});
               }} style={{borderBottomWidth: 1, marginTop: 5, marginLeft: 5}}>
                 <Text style={styles.VAR}>voir à la une</Text>
           </TouchableOpacity>

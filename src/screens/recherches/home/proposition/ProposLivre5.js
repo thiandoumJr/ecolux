@@ -17,8 +17,9 @@ const ProposLivre5 = ({ route, navigation }) => {
   const { form1, couverture } = route.params;
   const [composition, setComposition] = useState({});
   const [contact, setContact] = useState(
-    (userData && userData.user && userData.user.indicatif && userData.user.tel && userData.user.indicatif.trim() && userData.user.tel.trim())
-     ? (userData.user.indicatif.trim() + userData.user.tel.trim()) 
+    (userData && userData.user && userData.user.indicatif && userData.user.tel && userData.user.indicatif.trim() && userData.user.tel.trim()
+     && (userData.user.tel.trim().length > 5))
+     ? (userData.user.tel.trim()) 
     : null
   );
 
@@ -105,7 +106,7 @@ const ProposLivre5 = ({ route, navigation }) => {
         <HeaderPropos1 isLivre={true} navigation={navigation} />
         <ScrollView>
           <View style={styles.container}>
-            <Composition composition={composition} setComposition={setComposition} sujet={"livre"} contact={contact} setContact={setContact} isLoading={isLoading} setIsLoading={setIsLoading} toLoad={toLoad} setToLoad={setToLoad} setReadyToSubmit={setReadyToSubmit}/>
+            <Composition composition={composition} setComposition={setComposition} sujet={"du livre"} contact={contact} setContact={setContact} isLoading={isLoading} setIsLoading={setIsLoading} toLoad={toLoad} setToLoad={setToLoad} setReadyToSubmit={setReadyToSubmit}/>
           </View>
         </ScrollView>
     </View>

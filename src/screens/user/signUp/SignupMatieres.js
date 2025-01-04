@@ -46,7 +46,7 @@ const SignupMatieresScreen = ({navigation, route}) => {
             <View style={{width: '100%'}}>
               <Text style={styles.header}>Inscription</Text>
 
-              <Text style={styles.consigne}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+              <Text style={styles.consigne}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
              
               <Text style={{...styles.texte, marginTop: 10, fontWeight: "bold"}}>
                   Quelles matières ou disciplines enseignez-vous ?

@@ -198,6 +198,7 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
               <View
                 style={{
                   flex: 1,
+                  backgroundColor: "white"
                 }}
               >
           

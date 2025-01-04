@@ -1,30 +1,81 @@
-import {React, useState} from "react";
+import {React, useState, useEffect} from "react";
 import { TouchableOpacity, Text, Pressable, Image, View, StyleSheet, Dimensions, Modal } from "react-native";
-import { printNiveau, fullNameUser } from "../../navigation/algos";
+import { printNiveau, fullNameUser, renderHeaderExo, printNomTypeEpreuve, getPhotos } from "../../navigation/algos";
 import { Entypo, Ionicons } from "@expo/vector-icons";
 import { blue, gray } from "../../../assets/constants";
 import { estimatedDuration } from "../../navigation/algos";
 import ImageViewer from "react-native-image-zoom-viewer";
+import WebView  from "react-native-webview";
+import * as FileSystem from "expo-file-system";
+import * as MediaLibrary from 'expo-media-library';
 
 
 
 const VARSolutionItem = ({navigation, solution}) => {
-    const livre = solution.exo.chapitre.livre;
     const [isPhotoCouvertureModalVisible, setIsPhotoCouvertureModalVisible] = useState(false);
+    
     const [isPhotoModalVisible, setIsPhotoModalVisible] = useState(false);
+    
+    const [isDocumentModalVisible, setIsDocumentModalVisible] = useState(false);
+    const [photosEpreuve, setPhotosEpreuve] = useState([]);
+
+    let livre = null, epreuve = null;
+    let partie = solution && solution.partie;
+    if (partie && partie.livre) {
+        livre = partie.livre;
+    } else if (partie && partie.epreuve) {
+       epreuve = partie.epreuve;
+    }
+       
+
+
+    useEffect(() => {
+        setPhotosEpreuve(getPhotos(epreuve && epreuve.documents));
+    }, []);
 
 
     return (
         <View style={styles.container}>
             <View style={styles.headerContainer}>
-                <TouchableOpacity style={styles.livre} onPress={() => setIsPhotoCouvertureModalVisible(true)}>
-                    <Image
-                        style={styles.imageLivre}
-                        source={{ uri: livre.couverture }}
-                        resizeMode="cover"
-                    />
-                    <Text style={styles.prettySmallText} numberOfLines={2}>{livre.nom}</Text>
-                </TouchableOpacity>
+                {livre &&
+                    <TouchableOpacity style={styles.livre} onPress={() => setIsPhotoCouvertureModalVisible(true)}>
+                        <Image
+                            style={styles.imageLivre}
+                            source={{ uri: livre.couverture }}
+                            resizeMode="cover"
+                        />
+                        <Text style={styles.prettySmallText} numberOfLines={2}>{livre.nom}</Text>
+                    </TouchableOpacity>
+                }
+                
+                {epreuve && epreuve.documents && (epreuve.documents.length > 0) && epreuve.documents[0] && 
+                        <View style={styles.livre}>
+                            {((!epreuve.documents[0].pdf) && (!epreuve.documents[0].image)) ? 
+                              <Image
+                                style={styles.imageLivre}
+                                source={require("../../../assets/file.png")}
+                                resizeMode="contain"
+                              />
+                             : ((epreuve.documents[0].pdf) ?
+                                <TouchableOpacity
+                                  onPress={() => setIsDocumentModalVisible(true)}
+                                >
+                                  <Image
+                                    style={styles.imageLivre}
+                                    source={require("../../../assets/pdf.png")}
+                                    resizeMode="contain"
+                                  />
+                                </TouchableOpacity>
+                                  : 
+                                <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)}>
+                                    <Image style={styles.imageLivre} source={{uri: epreuve.documents[0].image}} resizeMode="cover" />
+                                </TouchableOpacity>
+                             )
+                            }
+                           <Text style={styles.prettySmallText} numberOfLines={2}>{printNomTypeEpreuve(epreuve.type_epreuve)}</Text>
+                        </View>
+                }
+
                 <View style={styles.utilisateur} onPress={() => {}}>
                     {(solution.utilisateur.photo == null || solution.utilisateur.eleve.mode_discret)? (
                     <Image
@@ -43,11 +94,18 @@ const VARSolutionItem = ({navigation, solution}) => {
                     <Text style={styles.prettySmallText} numberOfLines={2}>{printNiveau(solution.utilisateur && solution.utilisateur.eleve && solution.utilisateur.eleve.niveau)}</Text>
                 </View>  
             </View>    
-            <View style={{flexDirection: "row"}}>
-                <Text style={{ fontSize: 15 }}>Chapitre {solution.exo.chapitre.numero}</Text>
-                <Entypo name="dot-single" size={25} color="black" />
-                <Text style={{ fontSize: 15 }}>Exo {solution.exo.numero}</Text>
-            </View>
+            
+            {livre ?
+                <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                    {solution.partie && (solution.partie.titre || solution.partie.nom)}
+                </Text>
+                : (epreuve ?
+                    <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                        {solution.partie && (solution.partie.titre || solution.partie.nom)}
+                    </Text> : ''
+                  )
+             }
+
             <View style={{flex:1}}>
                 <ImageViewer imageUrls={solution.photos} style={{width: Dimensions.get("window").width -5, height: Dimensions.get("window").width -5}} onClick={() => setIsPhotoModalVisible(true)}
                 enableImageZoom={false} saveToLocalByLongPress={false} backgroundColor="white"/>
@@ -64,7 +122,7 @@ const VARSolutionItem = ({navigation, solution}) => {
                 >
                     <View style={{flex:1, backgroundColor: "black"}}>
 
-                        {livre.couverture &&
+                        {livre && livre.couverture &&
                         <Image source={{uri: livre.couverture}} style={{flex:1}} resizeMode="contain"/>
                         }
 
@@ -80,6 +138,62 @@ const VARSolutionItem = ({navigation, solution}) => {
                 </Modal>
             </View>
         }
+
+        {isDocumentModalVisible && epreuve && epreuve.documents && (epreuve.documents.length > 0) && epreuve.documents[0] && 
+                      (epreuve.documents[0].pdf ? (
+            
+                        <WebView
+                          style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
+                          source={{
+                            uri: epreuve.documents[0].pdf,
+                          }}
+                        />
+                              
+                      ) : (epreuve.documents[0].image ?
+                          <View style={{
+                              position: 'absolute', flex: 1, elevation: 1000, zIndex: 1000, backgroundColor: 'black'
+                          }}>
+                              <Modal
+                                  visible={isDocumentModalVisible}
+                                  onRequestClose={() => { 
+                                      setIsDocumentModalVisible(false); 
+                                  }}
+                                  animationType="slide"
+                                  transparent={false}
+                              >
+                                <ImageViewer 
+                                    imageUrls={photosEpreuve} index={0} 
+                                    onSave={(url) => {
+                                        FileSystem.downloadAsync(
+                                            url, 
+                                            FileSystem.documentDirectory + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photosEpreuve.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
+                                        ).then(({uri}) => {
+                                            MediaLibrary.requestPermissionsAsync(false)
+                                            .then(
+                                                MediaLibrary.createAssetAsync(uri)
+                                                .then((album) => {
+                                                    Alert.alert('Téléchargé', "L'image a été téléchargé avec succés !"
+                                                                      , [{text: 'Ok', onPress: () => {}}]);
+                                                    })
+                                                .catch((error) => console.log(error))
+                                            ).catch((error) => console.log(error))
+                                                    
+                                        })
+                                        .catch((error) => console.log(error))
+                                    }}
+                                />
+                                <View style={{ bottom: 50, flexDirection: "row", justifyContent: "center" }}>
+                                    <TouchableOpacity onPress={() => setIsDocumentModalVisible(false)} style={{ paddingVertical: 10 }}>
+                                        <Text style={{ ...styles.normalText, color: "white" }}>
+                                        <Ionicons name="arrow-undo-outline" color="white" size={24} /> retour
+                                        </Text>
+                                    </TouchableOpacity>
+                                </View>
+            
+                              </Modal>
+                          </View> : '')
+            
+        )}
 
         {isPhotoModalVisible &&           
           <View style={{position: "absolute", flex:1, elevation: 2000, zIndex: 2000, backgroundColor: "black"}}> 

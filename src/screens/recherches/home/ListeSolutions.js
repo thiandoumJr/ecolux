@@ -229,11 +229,11 @@ const ListeSolutions = ({ route, navigation }) => {
               ; //no action
             } else {
               console.log("1 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-              setCelebrities({...celebrities, solution: objectResponse.results.celebrity});
+              setCelebrities((c) => ({...c, solution: objectResponse.results.celebrity}));
             }
           } else {
             console.log("2 Celebrity update !!!!!!!!!!!!!!!!!!!!");
-            setCelebrities({solution: objectResponse.results.celebrity});
+            setCelebrities((c) => ({...c, solution: objectResponse.results.celebrity}));
           }
           
           
@@ -478,7 +478,7 @@ const ListeSolutions = ({ route, navigation }) => {
                   marginTop: 3,
                   alignSelf: "center"
                 }}>
-                  <Ionicons name="eye-sharp" color="black" size={15} /> {item.nb_vues} 
+                  <Ionicons name="glasses" color="black" size={15} /> {item.nb_vues} 
                 </Text>
             }
           </View>
@@ -569,7 +569,7 @@ const ListeSolutions = ({ route, navigation }) => {
                     marginTop: 3,
                     alignSelf: "center"
                   }}>
-                  <Ionicons name="eye-sharp" color="black" size={15} /> {item.nb_vues} 
+                  <Ionicons name="glasses" color="black" size={15} /> {item.nb_vues} 
                 </Text>
             }
           </View>
@@ -638,12 +638,12 @@ const ListeSolutions = ({ route, navigation }) => {
       
           <View>
             {livre &&
-            <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+            <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
               {renderHeaderExo(livre.composition, chemin)}
             </Text>}
 
             {epreuve &&
-            <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+            <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
               {renderHeaderExo(epreuve.composition, chemin)}
             </Text>}
 
@@ -690,7 +690,7 @@ const ListeSolutions = ({ route, navigation }) => {
                               ]);
                             }
                         }else{
-                          Alert.alert('Infos', "Des livres de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
+                          Alert.alert('Infos', "Des " + (livre ? "livres" : "épreuves") +" de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
                             {text: 'Ok', onPress: () => {}},
                           ]);
                         }
@@ -714,12 +714,12 @@ const ListeSolutions = ({ route, navigation }) => {
               />*/}
               
               {livre &&
-              <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+              <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
                 {renderHeaderExo(livre.composition, chemin)}
               </Text>}
 
               {epreuve &&
-              <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+              <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
                 {renderHeaderExo(epreuve.composition, chemin)}
               </Text>}
 
@@ -756,7 +756,7 @@ const ListeSolutions = ({ route, navigation }) => {
                               ]);
                             }
                         }else{
-                          Alert.alert('Infos', "Des livres de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
+                          Alert.alert('Infos', "Des " + (livre ? "livres" : "épreuves") +" de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
                             {text: 'Ok', onPress: () => {}},
                           ]);
                         }
@@ -778,12 +778,12 @@ const ListeSolutions = ({ route, navigation }) => {
               />*/}
               
               {livre &&
-              <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+              <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
                 {renderHeaderExo(livre.composition, chemin)}
               </Text>}
 
               {epreuve &&
-              <Text style={{...styles.normalText, fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+              <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
                 {renderHeaderExo(epreuve.composition, chemin)}
               </Text>}
 
@@ -810,11 +810,11 @@ const ListeSolutions = ({ route, navigation }) => {
 
             : 
             (livre ?
-                <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
+                <Text style={{...styles.normalText, textAlign: "center", alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
                   {renderHeaderExo(livre.composition, chemin)}
                 </Text>
                 : (epreuve ?
-                    <Text style={{...styles.normalText, alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
+                    <Text style={{...styles.normalText, textAlign: "center", alignSelf: "center", marginTop: 10, fontWeight: "bold", color: "blue"}}>
                       {renderHeaderExo(epreuve.composition, chemin)}
                     </Text> : ''
                   )
@@ -841,14 +841,14 @@ const ListeSolutions = ({ route, navigation }) => {
         )}
 
         {livre &&
-          <CallAndBuySomething message={"Appelles pour acheter un livre"} style={{position: "absolute", bottom: 5, left: 5}}/>}
+          <CallAndBuySomething message={"Appelles pour acheter un livre"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>}
 
         {epreuve &&
-          <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} style={{position: "absolute", bottom: 5, left: 5}}/>}
+          <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>}
 
         {epreuve &&
             <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 2, bottom: 5, right: 5}}>
-                <Ionicons name="eye-outline" color='black' size={40} />
+                <Ionicons name="glasses-outline" color='black' size={40} />
             </TouchableOpacity>}
 
         {isConfirmationModalVisible && 

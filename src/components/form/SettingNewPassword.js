@@ -13,6 +13,7 @@ const SettingNewPassword = ({navigation, form, setForm, actionInSuccess, actionI
           if(form.motDePasse == form.motDePasse2){
             actionInSuccess();
           }else{
+            setIsLoading(false);
             setForm((f) => {return {...f, errorMatching: true, errorMatchingMessage: 'Les mots de passes écrits ne correspondent pas.'}});
           }
         }

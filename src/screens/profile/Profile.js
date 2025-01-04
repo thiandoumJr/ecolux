@@ -10,7 +10,7 @@ import {
   Switch, Modal, Alert
 } from "react-native";
 import {Ionicons} from '@expo/vector-icons';
-import { API_SERVER, statusRank, gray, green, idProf, idStudent, delayBetweenTwoPrincipalesInfosUpdates, blue, lightBlue, pays } from "../../../assets/constants";
+import { API_SERVER, statusRank, gray, green, idProf, idStudent, delayBetweenTwoPrincipalesInfosUpdates, bonusTimeInHoursForChancetoUpdatePrincipalesInfos, blue, lightBlue, pays } from "../../../assets/constants";
 import { AuthContext } from "../../navigation/index";
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system';
@@ -620,7 +620,7 @@ const ProfileScreen = ({ navigation }) => {
 
   const handleStep1InfosUpdate = () => {
     if(!checkRightToUpdate(userData.user.infos_basic_updated_at)){
-      Alert.alert("Délai d'attente", "Le délai de " + delayBetweenTwoPrincipalesInfosUpdates + " mois entre deux modifications n'est pas encore écoulé!", [{text: 'Ok', onPress: () => {}}]);
+      Alert.alert("Délai d'attente", "Le délai de " + delayBetweenTwoPrincipalesInfosUpdates + " jours entre deux modifications n'est pas encore écoulé!", [{text: 'Ok', onPress: () => {}}]);
     }else{
       if(validateFormBeforeSendingIt()){
         console.log('Correct Form!');
@@ -815,13 +815,18 @@ const ProfileScreen = ({ navigation }) => {
 
 
   const checkRightToUpdate = (lastUpdate) => {
+    if (!lastUpdate) {
+      return true; 
+    }
+    
     let now = new Date().getTime();
     lastUpdate = new Date(lastUpdate).getTime();
     let diff = now - lastUpdate;
     let jours = diff/(24*60*60*1000);
-    if (jours > (delayBetweenTwoPrincipalesInfosUpdates * 30)){
+    let heures = diff / (1000*60*60);
+    if ((jours >  delayBetweenTwoPrincipalesInfosUpdates) || (heures < bonusTimeInHoursForChancetoUpdatePrincipalesInfos)) {
         return true;
-    }else{
+    } else {
         return false;
     }
   } 
@@ -2139,7 +2144,7 @@ const  requestDisponibiliteChange = (value) => {
                         </TouchableOpacity>
                     </View>
 
-                    <Text style={styles.consigne}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+                    <Text style={styles.consigne}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
                     
                     <FormInscription navigation={navigation} form1={form1} setForm1={setForm1} 
                                   form1Error={form1Error} setForm1Error={setForm1Error}
@@ -2177,7 +2182,7 @@ const  requestDisponibiliteChange = (value) => {
                               <Ionicons name='close-outline' color='red' size={40} />
                             </TouchableOpacity>
                         </View>
-                        <Text style={styles.consigne}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+                        <Text style={styles.consigne}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
 
                         <Text style={{...styles.normalText, marginTop: 10, fontWeight: "bold"}}>
                             Quelles matières ou disciplines enseignez-vous ?
@@ -2212,7 +2217,7 @@ const  requestDisponibiliteChange = (value) => {
                         </TouchableOpacity>
                     </View>
 
-                    <Text style={styles.consigne}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>.</Text>                    
+                    <Text style={styles.consigne}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>.</Text>                    
                     
                     <ConfirmFormInscription form1={form1}/>
                     

@@ -74,7 +74,7 @@ const ChallengesScreen = ({navigation}) => {
             <Text style={styles.title}>Plus Ultra</Text>
             <TouchableOpacity 
                 onPress={() => {
-                    navigation.navigate("var_solutions");
+                    navigation.navigate("var_solutions", {isLivre: false});
                 }} style={{borderBottomWidth: 1, marginTop: 5, marginLeft: 5}}>
                     <Text style={styles.VAR}>voir à la une</Text>
             </TouchableOpacity>

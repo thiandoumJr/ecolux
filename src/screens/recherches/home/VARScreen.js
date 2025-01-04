@@ -7,6 +7,8 @@ import { AuthContext } from "../../../navigation";
 import HeaderTitle from "../../../components/header/HeaderTitle";
 
 const VARScreen = ({navigation, route}) => {
+    const {isLivre} = route.params;
+    
     const [isLoading, setIsLoading] = useState(true);
     const [previousPage, setPreviousPage] = useState(null);
     const [nextPage, setNextPage] = useState(null);
@@ -19,7 +21,8 @@ const VARScreen = ({navigation, route}) => {
 
 
     const requestSolutionsToVAR = () => {
-        fetch(API_SERVER + '/api/solutions/VAR/', {
+        fetch(API_SERVER + '/api/solutions/VAR/?isLivre=' + (isLivre ? 'True' : 'False')
+        , {
                 method: 'GET',
                 headers: {
                     "Content-Type": "application/json",
@@ -109,7 +112,7 @@ const VARScreen = ({navigation, route}) => {
                         <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", alignSelf: "center", marginVertical: 30, marginHorizontal: 5}}>
                             <Image source={require("../../../../assets/noVAR.png")} style={{width:200, height:200}} resizeMode="contain"/>
                             <Text style={{...styles.normalText, marginTop: 10, fontSize: 18}}>
-                                Il n'y a pas encore de à la une pour l'instant.
+                                Il n'y a pas encore de "à la une" pour l'instant.
                             </Text>
                         </View>    
                     }

@@ -89,7 +89,7 @@ const ProposEpreuve5 = ({ route, navigation }) => {
         <HeaderPropos1 isLivre={false} navigation={navigation} />
         <ScrollView>
           <View style={styles.container}>
-            <Composition composition={composition} setComposition={setComposition} sujet={"épreuve"} contact={contact} setContact={setContact} isLoading={isLoading} setIsLoading={setIsLoading} toLoad={toLoad} setToLoad={setToLoad} setReadyToSubmit={setReadyToSubmit}/>
+            <Composition composition={composition} setComposition={setComposition} sujet={"de l'épreuve"} contact={contact} setContact={setContact} isLoading={isLoading} setIsLoading={setIsLoading} toLoad={toLoad} setToLoad={setToLoad} setReadyToSubmit={setReadyToSubmit}/>
           </View>
         </ScrollView>
     </View>

@@ -138,6 +138,7 @@ const NouveauChallenge = ({navigation}) => {
                                         navigation.navigate('challenge_welcome');
                                     }else{
                                         saveIdChallenge((item && item.id) || 0);
+                                        saveChallenges(null);
                                         console.log("qqqqqqqqqqqqqqqqqqqqqrrrrrrrrrrrrrrrrrrrrrrrrr");
                                         updateChallenges({onGoing: item});
                                         navigation.navigate('challenge_welcome');

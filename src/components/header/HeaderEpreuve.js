@@ -7,11 +7,6 @@ import { printMatieresSelected, printNiveaux, printNomTypeEpreuve } from "../../
 
 const HeaderEpreuve = ({ epreuve, navigation, setIsDocumentModalVisible}) => {
 
-
-  console.log("bbbbbbbbbbbbbbbbffffffffffffffffffff");
-  console.log(epreuve);
-  console.log(epreuve.composition.sousParties);
-
   if(!(epreuve && epreuve.id)){
     return (
       <View style={styles.bande}>
@@ -35,11 +30,6 @@ const HeaderEpreuve = ({ epreuve, navigation, setIsDocumentModalVisible}) => {
       </View>
     );
   }
-
-
-  console.log("aaaaaaaaaaaaadddddddddddddddddddd");
-
-  console.log(epreuve.documents[0].image);
 
 
   return (

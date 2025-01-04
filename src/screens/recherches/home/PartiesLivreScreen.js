@@ -120,7 +120,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
     )}
 
 
-    <CallAndBuySomething message={"Appelles pour acheter un livre"} style={{position: "absolute", bottom: 5, left: 5}}/>
+    <CallAndBuySomething message={"Appelles pour acheter un livre"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>
 
     {isPreferredBook?
       <TouchableOpacity style={{position: "absolute", bottom: 10, right: 10}} 

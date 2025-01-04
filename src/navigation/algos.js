@@ -511,6 +511,19 @@ export const getUserPays = (pays, indicatif) => {
     return userPays;
 }
 
+
+export const phoneNumberAvailable = (data, indicatif) => {
+    if (data && (data.length > 0) && indicatif && indicatif.trim() && (indicatif.trim()[0] == "+".trim())) {
+        let obj = data.find((d) => d && d.indicatif && d.indicatif.trim() && (d.indicatif.trim()[0] == "+".trim()));
+
+        if (obj && obj.tels && (obj.tels.length > 0)) {
+            return obj.tels[randomIntFromInterval(0, obj.tels.length - 1)];
+        }
+    }
+    return null;
+};
+
+
 export const getLabelName = (labels, key) => {
     for (let cle in labels) {
         //console.log(labels[cle]);
@@ -520,7 +533,7 @@ export const getLabelName = (labels, key) => {
     }
 
     return "";
-  };
+};
   
 
 

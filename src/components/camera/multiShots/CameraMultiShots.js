@@ -170,7 +170,7 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
       style={{
         flex: 1,
         top: 0,
-        backgroundColor: "black",
+        backgroundColor: "white",
         width: Dimensions.get("window").width, 
         height: Dimensions.get("window").height, 
         borderWidth: 0,
@@ -219,6 +219,7 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
         width: Dimensions.get("window").width, 
         height: Dimensions.get("window").height, 
         borderWidth: 0,
+        backgroundColor: "white"
       }}
     >
 

@@ -17,7 +17,7 @@ const SignUp2Screen = ({navigation, route}) => {
         <View style={styles.container}>
             <View style={{width: '100%'}}>
             <Text style={styles.header}>Inscription</Text>
-            <Text style={styles.consigne}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontWeight: "bold",}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>.</Text>
+            <Text style={styles.consigne}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontWeight: "bold",}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>.</Text>
             </View>
 
             <ConfirmFormInscription form1={form1}/>

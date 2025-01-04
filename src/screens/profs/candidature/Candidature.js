@@ -8,6 +8,7 @@ import { blue, API_SERVER } from "../../../../assets/constants";
 import Loading from "../../../components/loading/loading";
 import * as WebBrowser from 'expo-web-browser';
 import { getCustomJMYDateFormat } from "../../../navigation/algos";
+import DiapoProf from "../../../components/other/DiapoProf";
 
 /* <> </> */
 const CandidatureScreen = ({navigation}) => {
@@ -212,11 +213,19 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                   paydunyaToken2.current = result.token;
                   if(resp.type != 'opened'){
                     console.log('not opened!');
+                    console.log(resp && resp.type);
+                    Alert.alert('Echec', "Votre navigateur ne s'est pas ouvert pour le paiement.", [{text: 'Ok', onPress: () => {}}]);
+                                                          
+                    setIsLoading2(false);
+                    setToLoad('');
+                    savePaydunyaToken2("");
                   }else{
                     console.log('opened!');
                   }
                 })
                 .catch((error)=>{
+                  setIsLoading2(false);
+                  setToLoad('');
                   savePaydunyaToken2("");
                   console.log(error);
                   Alert.alert('Echec', "Le paiement de vos frais d'étude de dossier a échoué!", [{text: 'Ok', onPress: () => {}}]);
@@ -224,6 +233,8 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
   
               })
               .catch((error)=>{
+                setIsLoading2(false);
+                setToLoad('');
                 console.log(error);
                 Alert.alert('Echec', "Le paiement de vos frais d'étude de dossier a échoué!", [{text: 'Ok', onPress: () => {}}]);
               })
@@ -231,11 +242,15 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
               
               
           }else{
+              setIsLoading2(false);
+              setToLoad('');      
               console.log("unexpected result!");
               Alert.alert('Echec', "Le paiement de vos frais d'étude de dossier a échoué!", [{text: 'Ok', onPress: () => {}}]);
           }
       })
       .catch((error)=>{
+          setIsLoading2(false);
+          setToLoad('');
           console.log(error);
       })
   }
@@ -244,6 +259,21 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
         <ScrollView style={{flex: 1, backgroundColor: "white"}}>
           {userData && userData.user && userData.user.professeur ?
             <View style={{}}>
+              <View style={{justifyContent: "center", alignItems: "center"}}>
+                  <DiapoProf 
+                      celebrity={null}
+
+                      beforeCelebrityShow={[]}
+
+                      afterCelebrityShow={["Vous êtes bon professeur ?"
+                        , "Vous désirez donner des cours particuliers en tant qu'indépendant ?"
+                        , "Déposez votre candidature"
+                        , "Aucune commission mensuelle ne sera prélevée de vos gains mensuels"
+                        , "Le fruit de votre travail est à vous."]
+                      }
+                  />
+              </View>
+
               {userData.user.professeur.feu_vert_ecolux ?
                 <View style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: 20, marginBottom: 10, marginHorizontal: 10 }}>
                   <Image source={require('../../../../assets/check.png')} style={{ width: 80, height: 80 }} resizeMode='contain'/>
@@ -363,6 +393,7 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                   </TouchableOpacity>
                 </View>
               )}
+
 
           </View>
             : ""

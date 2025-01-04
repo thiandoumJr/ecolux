@@ -473,7 +473,7 @@ const SignUp1Screen = ({navigation}) => {
     <View style={styles.container}>
       <View style={{width: '100%'}}>
         <Text style={styles.header}>Inscription</Text>
-        <Text style={styles.consigne}>Les infos que vous soumettez à l'inscription ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} mois</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+        <Text style={styles.consigne}>Les infos que vous soumettez à l'inscription ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
       </View>
       
       <FormInscription navigation={navigation} 
