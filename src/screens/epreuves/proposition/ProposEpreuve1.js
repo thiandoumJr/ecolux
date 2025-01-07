@@ -1143,7 +1143,8 @@ const styles = StyleSheet.create({
   box:{
     flexDirection:"row",
     alignItems: "center", 
-    marginHorizontal: 10
+    marginHorizontal: 10,
+    marginVertical: 2
   },
   listBox:{
     marginTop: 30,

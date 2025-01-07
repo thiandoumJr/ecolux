@@ -155,7 +155,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
  
 
   const updateStatus = (idStatusToSet) => {
-    let statusToSet = allData.statuses.find((item) => item.id == idStatusToSet); 
+    let statusToSet = allData.statuses.find((item) => item.id === Number(idStatusToSet)); 
     setForm1((f) => ({...f, 
         selectedStatus: statusToSet,
         selectedTypeEnseignement: 0,
@@ -189,9 +189,9 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
     toRender.push(
     <View style={styles.section}> 
         <Text style={styles.sectionHeader}>
-            Q'enseignez-vous? 
+            Q'enseignez-vous?
         </Text> 
-        <Picker style={styles.sectionField} selectedValue={0} 
+        <Picker style={styles.sectionFieldChoice} selectedValue={0} 
           onValueChange={(itemValue, itemIndex) => updateTypeEnseignement(itemValue, status)} itemStyle={{color: "black"}}
         > 
           <Picker.Item label="---" value={0} key="enseign-0"/> 
@@ -218,7 +218,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
           <Text style={styles.sectionHeader}>
               Q'enseignez-vous? 
           </Text> 
-          <Picker style={styles.sectionField} selectedValue={itemValue} 
+          <Picker style={styles.sectionFieldChoice} selectedValue={itemValue} 
             onValueChange={(itemValue, itemIndex) => updateTypeEnseignement(itemValue, status)} itemStyle={{color: "black"}}
           > 
             <Picker.Item label="---" value={0} key="enseign-0"/> 
@@ -299,8 +299,12 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
 
 
   const updateFirstNiveau = (idNiveauToSet, status) => {
-    let niveauToSet = allData.niveaux.find((item) => item.id === idNiveauToSet);
-
+    //console.log("updateeee " + idNiveauToSet + " & " + (status && status.id));
+    let niveauToSet = allData.niveaux.find((item) => item.id === Number(idNiveauToSet));
+    
+    //console.log(typeof idNiveauToSet);
+    //console.log(allData.niveaux);
+    
     if (status) {
       let pickerItemsToUpdate = [<Picker.Item label="---" value={0} key="0" />];
 
@@ -315,6 +319,9 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
         let toRender = [];
         let nextPickerItemsToRender = [];
 
+        //console.log(niveauToSet);
+        //console.log(niveauToSet && niveauToSet.sous_niveaux);
+
         if (niveauToSet && niveauToSet.sous_niveaux && (niveauToSet.sous_niveaux.length > 0)) {
           nextPickerItemsToRender = [<Picker.Item label="---" value={0} key="0" />];
       
@@ -328,10 +335,12 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
           </Picker>);
 
         if (nextPickerItemsToRender && nextPickerItemsToRender.length > 0) {
-            toRender.push(<Picker style={styles.sectionFieldChoiceTree} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, 1, toRender, [niveauToSet])} itemStyle={{ color: "black" }}>
+            toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, 1, toRender, [niveauToSet])} itemStyle={{ color: "black" }}>
               {nextPickerItemsToRender}
             </Picker>);
         }
+
+        //console.log(nextPickerItemsToRender && nextPickerItemsToRender.length);
 
         setForm1((f) => ({...f, selectedNiveaux: [niveauToSet], niveauxToRender: toRender}));
       
@@ -357,7 +366,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
         console.log("@@@@@@@@@@@@@@@@@@");*/
         
         if(niveauParent && niveauParent.sous_niveaux && (niveauParent.sous_niveaux.length>0)) {
-          let niveauToSet = niveauParent.sous_niveaux.find((niveau) => niveau.id === idNiveauToSet);
+          let niveauToSet = niveauParent.sous_niveaux.find((niveau) => niveau.id === Number(idNiveauToSet));
         
           let pickerItemsToUpdate = [<Picker.Item label="---" value={0} key="0" />];
           for (let i = 0; i < niveauParent.sous_niveaux.length; i++) {
@@ -379,7 +388,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
               toRender.push(renderedNiveaux[i]);
           }
           if (pickerItemsToUpdate && pickerItemsToUpdate.length > 0) {
-            toRender.push(<Picker style={styles.sectionFieldChoiceTree} selectedValue={idNiveauToSet} 
+            toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={idNiveauToSet} 
               onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, indexPickerNiveau, toRender, [...selectedNiveaux.slice(0, indexPickerNiveau), niveauToSet])} 
               itemStyle={{ color: "black" }}>
                 {pickerItemsToUpdate}
@@ -387,7 +396,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
             );
           }
           if (nextPickerItemsToRender && nextPickerItemsToRender.length > 0) {
-            toRender.push(<Picker style={styles.sectionFieldChoiceTree} selectedValue={0} 
+            toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={0} 
               onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, indexPickerNiveau + 1, toRender, [...selectedNiveaux.slice(0, indexPickerNiveau), niveauToSet])} 
               itemStyle={{ color: "black" }}>
                 {nextPickerItemsToRender}
@@ -1106,7 +1115,8 @@ const styles = StyleSheet.create({
   box:{
     flexDirection:"row",
     alignItems: "center", 
-    marginHorizontal: 10
+    marginHorizontal: 10,
+    marginVertical: 2
   },
   listBox:{
     marginTop: 30,

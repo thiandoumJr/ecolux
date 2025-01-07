@@ -7,7 +7,7 @@ import {
   Text,
   TextInput,
   View, ActivityIndicator,
-  Alert
+  Alert, Platform
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import CheckBox from "expo-checkbox";
@@ -595,9 +595,17 @@ const ProposLivre1 = ({ navigation }) => {
 
 
   const updateCorrected = (value) => {
-    setForm1((f) => {
-      return {...f, est_corrige: value};
-    });
+    console.log(value);
+    console.log(typeof value);
+    if ((Platform.OS == "ios") || (Platform.OS == "macos")){ 
+      setForm1((f) => {
+        return {...f, est_corrige: (value && (value.toLowerCase() == "true")) ? true : ((value && (value.toLowerCase() == "false")) ? false : value)};
+      });
+    }else{
+      setForm1((f) => {
+        return {...f, est_corrige: value};
+      });
+    }
 
     if(form1Error.correctedError) {
       setForm1Error((f) => {let obj = {...f, correctedError: false}; return obj;});
@@ -904,7 +912,7 @@ const ProposLivre1 = ({ navigation }) => {
                 <Text style={styles.sectionHeader}>Le livre est-il corrigé?</Text>
                 <Picker style={styles.sectionFieldChoice}
                   selectedValue={form1.est_corrige}
-                  onValueChange={(itemValue) => updateCorrected(itemValue)}
+                  onValueChange={(itemValue, itemIndex) => updateCorrected(itemValue)}
                 >
                   <Picker.Item label="---" value={null} />
                   <Picker.Item label="Oui" value={true} />
@@ -1012,7 +1020,8 @@ const styles = StyleSheet.create({
   box:{
     flexDirection:"row",
     alignItems: "center", 
-    marginHorizontal: 10
+    marginHorizontal: 10,
+    marginVertical: 2
   },
   listBox:{
     marginTop: 30,

@@ -1,95 +1,96 @@
 {
   "expo": {
-      "name": "Ecolux",
-      "slug": "Ecolux",
-      "version": "2.0.1",
-      "orientation": "portrait",
-      "icon": "./assets/icon-gray.png",
-      "scheme": "ecolux",
-      "userInterfaceStyle": "automatic",
-      "splash": {
-        "image": "./assets/splash.png",
-        "resizeMode": "contain",
-        "backgroundColor": "#F1F1FB"
+    "name": "Ecolux",
+    "slug": "Ecolux",
+    "version": "2.0.2",
+    "orientation": "portrait",
+    "icon": "./assets/icon-gray.png",
+    "scheme": "ecolux",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F1F1FB"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/18e8884c-dd70-4ea0-8650-c20ddb916ebf"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "$(PRODUCT_NAME) requiert l'accés au stockage photo.",
+        "NSPhotoLibraryAddUsageDescription": "$(PRODUCT_NAME) requiert la permission de sauvegarde de photo."
       },
-      "updates": {
-        "fallbackToCacheTimeout": 0,
-        "url": "https://u.expo.dev/18e8884c-dd70-4ea0-8650-c20ddb916ebf"
+      "bundleIdentifier": "ecolux.app",
+      "buildNumber": "7",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "ecolux.app",
+      "versionCode": 24,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon-gray.png",
+        "backgroundColor": "#E8E8E8"
       },
-      "assetBundlePatterns": [
-        "**/*"
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.RECORD_AUDIO"
       ],
-      "ios": {
-        "supportsTablet": true,
-        "infoPlist": {
-          "NSPhotoLibraryUsageDescription": "$(PRODUCT_NAME) requiert l'accés au stockage photo.",
-          "NSPhotoLibraryAddUsageDescription": "$(PRODUCT_NAME) requiert la permission de sauvegarde de photo."
-        },
-        "bundleIdentifier": "ecolux.app",
-        "buildNumber": "6",
-        "config": {
-          "usesNonExemptEncryption": false
-        }
-      },
-      "android": {
-        "package": "ecolux.app",
-        "versionCode": 23,
-        "adaptiveIcon": {
-          "foregroundImage": "./assets/adaptive-icon-gray.png",
-          "backgroundColor": "#E8E8E8"
-        },
-        "permissions": [
-          "android.permission.READ_EXTERNAL_STORAGE",
-          "android.permission.WRITE_EXTERNAL_STORAGE",
-          "android.permission.ACCESS_MEDIA_LOCATION",
-          "android.permission.RECORD_AUDIO"
-        ],
-        "googleServicesFile": "./google-services.json"
-      },
-      "web": {
-        "bundler": "metro",
-        "output": "static",
-        "favicon": "./assets/favicon.png"
-      },
-      "plugins": [
-        ["expo-camera",
+      "googleServicesFile": "./google-services.json"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
         {
           "cameraPermission": "$(PRODUCT_NAME) requiert l'accés à votre camera.",
           "microphonePermission": "$(PRODUCT_NAME) requiert l'accés à votre microphone.",
           "recordAudioAndroid": true
         }
-        ],
-        [
-          "expo-media-library",
-          {
-            "photosPermission": "$(PRODUCT_NAME) requiert l'accés au stockage photo.",
-            "savePhotosPermission": "$(PRODUCT_NAME) requiert la permission de sauvegarde de photo.",
-            "isAccessMediaLocationEnabled": true
-          }
-        ],
-        [
-          "expo-image-picker",
-          {
-            "photosPermission": "$(PRODUCT_NAME) requiert l'accés au stockage photo."
-          }
-        ],
-        [
-          "expo-updates",
-          {
-            "username": "mohadoum"
-          }
-        ]
       ],
-      "extra": {
-        "eas": {
-          "projectId": "18e8884c-dd70-4ea0-8650-c20ddb916ebf"
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "$(PRODUCT_NAME) requiert l'accés au stockage photo.",
+          "savePhotosPermission": "$(PRODUCT_NAME) requiert la permission de sauvegarde de photo.",
+          "isAccessMediaLocationEnabled": true
         }
-      },
-      "runtimeVersion": {
-        "policy": "appVersion"
-      },
-      "experiments": {
-        "typedRoutes": true
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "$(PRODUCT_NAME) requiert l'accés au stockage photo."
+        }
+      ],
+      [
+        "expo-updates",
+        {
+          "username": "mohadoum"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "18e8884c-dd70-4ea0-8650-c20ddb916ebf"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

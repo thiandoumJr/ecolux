@@ -632,7 +632,8 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
       flexDirection:"row",
       alignItems: "center", 
       marginHorizontal: 10,
-      marginBottom: 10
+      marginBottom: 10,
+      marginVertical: 2
     },
     listBox:{
       marginTop: 30,
