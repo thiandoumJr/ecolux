@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "ecolux-67ed7",
+  "private_key_id": "d56489b47fd31b292b3df3efc4de1b4faa9066fa",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQC7ZmnSKJJHGUGI\n/My2iceSN1IxS/OGtHVbA3yZvxIwcguEYaUOa++UmXjpOFyHNoUwgaGFE0qhCLNt\nblIrW+tapM2v1TmTQ5KTvHOSeh0wp7EqgO+EXGgSYBIdejP5uXbLEynYp2y7VP5B\npZFbsfWzWk9VL0MPkIRtqDNemP0CzIz4A9KBAS1IMBeMjAdcxkYhJ67wZFpPeisj\n56Ahh5gy32FQMx3ID6YRSecTg+t+AEUg8/8/bQFeROW1BDSLhyy2ND+xCwXR19D7\nzyKp3ebyDGNaZBCgH893SO3gTNRVjQdj3tyedoZIpeyQlYWYIYRWPKaT68JltCzT\neUry40hZAgMBAAECggEAAZ5yC0DoI+7EbFYJa17yV0GHbL9EDyWvnoXVBZEAgQ74\nftVxyGzx82iGAmHHGYXvjZ/ju34TVs53768/IiUXpJSoOud5KVwGlU8l98h6nb59\nHym2Uqrnspebix9Qo/d7CWhqI/cs+ctTV6bXWXbxRpzg8ufxyN3N6b1FFav1rO3/\n9501VKjMtX8cgdYZRpQd2ub28UXOke6yyPpKf3BO7pNP9CBTRkrIxjuI/Vs/Stx8\nlBFms86HFTKgDQctzzPKeqEV/Zslh7DAWZeLR8S6No6wr0uV1CG4KlBBjuj8kVml\nfafDuCh/71T7K49ieKnHypHcShGdRVQxW78FiFc41wKBgQD6XXloMmFandI6Rh+X\n1EMez8NM4zrUMlLpqKKOMDx0aZ+Xp1DdL6EL0l5cDhtEYEpRkCC9B6memmtriAIr\n6v5fDn7l0FlngDVcrlexeWpFGYZCIsuy8wEvJHwhVeIt5PzYfmS6LGHcqY1Ridjl\ndpqO/Tos+8ZxHQoJFsyIr0jKFwKBgQC/nidql9Dd6TkpfQMbMy1sVvmXhoffAa0S\nwPGoLuAcYMOn2b35LQQ9F6sCXbMd/G0HlkKrjaVKn4HLuNlDAoh+yeSMSFP1gmqY\nBN3qOlIHmsWf56qME1y9ZdOQZzPyx0gijTCQWzkFCN1yUBz/XXnKdbqRvd6gXOCw\n/YoK0r+3DwKBgFw5RHiCXmQv0HnQzOBzuwnFhG51IX160BnsGX0A/bPwGG6Xnmzr\nl4owQrvsIlUslxO2YKjhArU+sqUYo5wj4vGG+G2VMumyS3XJbtocHG45ub/w61IO\nu3fvG5538WnweMcSv+3oXWAYQMsxWOklqEdVtjFNyUpvZPv2Hv+WedyfAoGAAMrX\noOI10+UV/mzs6Vzh0DPf3leJEkwAejZgCXEALj3cMUJ+PZyJCvOhGmZmyjX0AXcG\nmY0BZPiZ4czG4TcOd2/ASTA3YKmEZVKH1GMfWbazIIElvGSMGqBkKpGyrktSqgnp\nbH9kEfhCaimYpRmu2j54Ygfl9sXLjA/QVVEfx9MCgYAjdw8g4K3fne65363JEJLT\nl1o+jFJys2tNW6Vsm7XFU8BrHn9RsmgVuIGI+7qGCtvZm+ApifEx2wEjD778S9p4\nv5xlzkhBBaYyFGXTzvWxz3Dd2bLbVLXCc2V8KmM9dDfNW94XMbqt2FDttnSRjwdH\n3CmoUMbZjo01a4tXBQvmrg==\n-----END PRIVATE KEY-----\n",
+  "client_email": "play-console-account@ecolux-67ed7.iam.gserviceaccount.com",
+  "client_id": "105299726630071043045",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/play-console-account%40ecolux-67ed7.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
