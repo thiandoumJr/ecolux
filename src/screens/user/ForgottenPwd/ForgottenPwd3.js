@@ -7,6 +7,8 @@ import SettingNewPassword from "../../../components/form/SettingNewPassword";
 const ForgottenPwd3 = ({navigation, route}) => {
     const {formForgottenPwd} = route.params;
 
+    const [isLoadingPwd, setIsLoadingPwd] = useState(false);
+    
     const [formSetPwd, setFormSetPwd] = useState({
       motDePasse: '',
       motDePasse2: '',
@@ -59,7 +61,9 @@ const ForgottenPwd3 = ({navigation, route}) => {
                   <Text style={styles.header}>Mot de passe</Text> 
                   <Text style={styles.texte}>Veuillez définir votre mot de passe.</Text>  
               </View>  
-            <SettingNewPassword navigation={navigation} form={formSetPwd} setForm={setFormSetPwd} actionInSuccess={actionInSuccess}/>
+            <SettingNewPassword navigation={navigation} form={formSetPwd} setForm={setFormSetPwd} 
+            isLoadingPwd={isLoadingPwd} setIsLoadingPwd={setIsLoadingPwd}
+            actionInSuccess={actionInSuccess}/>
           </View> 
         </ScrollView>
     );

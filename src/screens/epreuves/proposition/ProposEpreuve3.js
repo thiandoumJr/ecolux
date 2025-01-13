@@ -306,7 +306,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
 
 
         {isCameraActive && (
-          <View style={{position: "absolute", width: Dimensions.get("window").width, height: Dimensions.get("window").height, borderWidth: 0, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+          <View style={{position: "absolute", width: Dimensions.get("window").width, height: Dimensions.get("window").height, borderWidth: 0, elevation: 500, zIndex: 500, backgroundColor: "rgba(0,0,0,0.3)"}}>
             <CameraMultiShots tab={tabShots} setTab={setTabShots} showGallery={showGallery} setShowGallery={setShowGallery} 
             isLoadingCamera={isLoadingCamera} setIsLoadingCamera={setIsloadingCamera} finalAction={submitEpreuveWithPhotos} 
             titreGallery={"Photos de l'épreuve "}
@@ -320,8 +320,8 @@ const ProposEpreuve3 = ({ route, navigation }) => {
                 position: "absolute",
                 right: 5,
                 top: 5,
-                elevation: 50,
-                zIndex: 50,
+                elevation: 500,
+                zIndex: 500,
               }}
               onPress={() => {setIsCameraActive(false); setTabShots([]); setIsloadingCamera(false); setShowGallery(false);}}
             >

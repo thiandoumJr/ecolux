@@ -45,7 +45,7 @@ const ProposLivre3 = ({ route, navigation }) => {
         </ScrollView>
 
         {isCameraActive ? (
-          <View style={{position: "absolute", flex:1, width: "100%", height: "100%", elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+          <View style={{position: "absolute", flex:1, width: "100%", height: "100%", elevation: 500, zIndex: 500, backgroundColor: "rgba(0,0,0,0.3)"}}>
             <CameraOneShot photoShot={photoShot} setPhotoShot={setPhotoShot} setIsCameraActive={setIsCameraActive}/>
             
             <TouchableOpacity
@@ -53,8 +53,8 @@ const ProposLivre3 = ({ route, navigation }) => {
                 position: "absolute",
                 right: 5,
                 top: 5,
-                elevation: 50,
-                zIndex: 50,
+                elevation: 500,
+                zIndex: 500,
               }}
               onPress={() => setIsCameraActive(false)}
             >

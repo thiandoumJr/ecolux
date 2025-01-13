@@ -18,7 +18,8 @@ const CameraPreview = ({
   setPreviewVisible,
   setShowGallery,
   images,
-  setImages
+  setImages,
+  dimCamera
 }) => {
   return (
     <View 
@@ -41,13 +42,17 @@ const CameraPreview = ({
           <View
               style={{
                   flex: 1,
-                  backgroundColor: "black"
+                  backgroundColor: "black",
+                  flexDirection: "column",
+                  justifyContent: "space-around"
               }}
           >
+            <View style={{maxHeight: 75}}></View>
+
             <Image
               source={{ uri: photo && photo.uri }}
               style={{
-                flex: 1,
+                ...dimCamera
               }}
               resizeMode = "contain"
             />

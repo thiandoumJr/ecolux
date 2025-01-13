@@ -19,7 +19,7 @@ const Login = ({navigation}) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [logErr, setLogErr] = useState(null);
-  const {userData, setUserData} = useContext(AuthContext);
+  const {userData, setUserData, updateUserData} = useContext(AuthContext);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(()=> {
@@ -49,7 +49,7 @@ const Login = ({navigation}) => {
           console.log("Connexion réussie!");
           // Store token and user in SecureStore
           if(saveUserData(responseJson.user, responseJson.token)){
-            setUserData({...userData, user: responseJson.user, token: responseJson.token});
+            updateUserData({...userData, user: responseJson.user, token: responseJson.token});
           }
         
         } else if (response.status === 404 || response.status === 400) {

@@ -343,14 +343,15 @@ const SearchScreen = ({ route, navigation }) => {
             } 
             {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) &&
               <TouchableOpacity
-                  onPress={() => navigation.navigate("prop_livre1", {navigation: navigation})}
-                  style={{marginBottom: 150}}>
+                  onPress={() => navigation.navigate("prop_livre1", {navigation: navigation})}>
                   <Text
                     style={styles.link}>
                     Ajouter un livre
                   </Text>
               </TouchableOpacity>
             }
+
+            <View style={{marginBottom: 150}}></View>
           
         </ScrollView>     
       )}

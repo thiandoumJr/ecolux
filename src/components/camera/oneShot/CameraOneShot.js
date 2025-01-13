@@ -179,7 +179,16 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
     }
   };
   return (
-    <View style={{flex: 1, top: 0, backgroundColor: "black",}}>
+    <View style={{
+      position: "absolute",
+      flex: 1,
+      backgroundColor: "black",
+      width: Dimensions.get("window").width, 
+      height: Dimensions.get("window").height, 
+      borderWidth: 0,
+      elevation: 500,
+      zIndex: 500,
+    }}>
 
     {screen != scrCamera && config()}
     
@@ -192,19 +201,21 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
                 retakePicture={__retakePicture}
                 validPicture={__validPicture}
                 isModalVisible={isModalVisible}
+                dimCamera={dimCamera}
               />
             ) : (
 
               <View
                 style={{
                   flex: 1,
-                  backgroundColor: "white"
+                  backgroundColor: "black",
+                  flexDirection: "column"
                 }}
               >
           
                 <View style={(dimCamera.height && dimCamera.width ? 
-                        {backgroundColor: "white", height: parseInt((Dimensions.get("window").height - dimCamera.height)/2)} 
-                      : {backgroundColor: "white", height: 75}  
+                        {backgroundColor: "black", height: parseInt((Dimensions.get("window").height - dimCamera.height)/2)} 
+                      : {backgroundColor: "black", height: 75}  
                   )}>
                 </View>
           
@@ -220,10 +231,9 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
         
         
                 <View style={{
-                          bottom: 0,
                           width: "100%",
                           height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height)/2) : 75),
-                          backgroundColor: "white",
+                          backgroundColor: "black",
                           flexDirection: "row",
                           justifyContent: "space-around",
                           alignItems: "center"
@@ -231,20 +241,20 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
                 >
                   <TouchableOpacity onPress={__switchTorch} style={styles.action}>
                     {torchState == false ? (
-                    <Ionicons name="flash-off-outline" size={30} color="black" />
+                    <Ionicons name="flash-off-outline" size={30} color="white" />
                     ) : (
-                    <Ionicons name="flash-outline" size={30} color="black" />
+                    <Ionicons name="flash-outline" size={30} color="white" />
                     )}
                   </TouchableOpacity>
         
                   <TouchableOpacity onPress={() => {setIsLoading(true); setToLoad(<Loading callback={__takePicture}/>);}} style={styles.action}>
-                    <Ionicons name="camera-outline" size={35} color="black" />
+                    <Ionicons name="camera-outline" size={35} color="white" />
                   </TouchableOpacity>
         
                   {/*<TouchableOpacity onPress={__switchCamera} style={styles.action}>
                     {cameraType === "front" ? (
-                    <Ionicons name="camera-reverse-outline" size={35} color="black"/>
-                    ) : (<Ionicons name="camera-reverse-outline" size={35} color="black"/>
+                    <Ionicons name="camera-reverse-outline" size={35} color="white"/>
+                    ) : (<Ionicons name="camera-reverse-outline" size={35} color="white"/>
                     )}
                     </TouchableOpacity>*/}
                 </View>

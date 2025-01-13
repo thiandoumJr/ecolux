@@ -843,12 +843,15 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
     getUserData()
     .then((response) => { 
       setIsWhereToGoDetermined(true);
-      if(response && response.user && response.token){
+      if(userData && userData.user && userData.token){
+        console.log("UserData Available!");
+        return {user: userData.user, token: userData.token};
+      }else if(response && response.user && response.token){
         console.log("User Data Successfully retrieved from SecureStore!");
         console.log(response.user);
         console.log(response.token);
         setUserData((u) => {return {...u, user: response.user, token: response.token};});
-        return {user: response.user, token: response.token}
+        return {user: response.user, token: response.token};
       }else{
         console.log("Echec de récupèration des données de l'utilisateur dans SecureStore!");
         return null;
@@ -1164,7 +1167,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
     }
 
      
-    }, [AppState]);
+    }, [AppState, userData]);
 
 
     console.log("aaaaaaaarrrrrrrrrrrrrr");

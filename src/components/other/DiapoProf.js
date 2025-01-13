@@ -235,7 +235,7 @@ export default DiapoProf;
 
 const styles = StyleSheet.create({
     quote: {
-      fontSize: 30,
+      fontSize: 23,
       fontWeight: "bold",
       fontStyle: "italic",
       color: "black",

@@ -4,16 +4,13 @@ import { gray, green } from "../../../assets/constants";
 
 
 /* <> </> */
-const SettingNewPassword = ({navigation, form, setForm, actionInSuccess, actionInFailure}) => {
-
-    const [isLoading, setIsLoading] = useState(false);
+const SettingNewPassword = ({navigation, form, setForm, isLoadingPwd, setIsLoadingPwd, actionInSuccess, actionInFailure}) => {
 
     const handlePart4Signup = () => {
         if((form.motDePasse.trim().length>0) || (form.motDePasse2.trim().length>0)){
-          if(form.motDePasse == form.motDePasse2){
+          if(form.motDePasse == form.motDePasse2){ 
             actionInSuccess();
           }else{
-            setIsLoading(false);
             setForm((f) => {return {...f, errorMatching: true, errorMatchingMessage: 'Les mots de passes écrits ne correspondent pas.'}});
           }
         }
@@ -47,10 +44,10 @@ const SettingNewPassword = ({navigation, form, setForm, actionInSuccess, actionI
                     <TextInput style={styles.sectionField} onChangeText={updatePwd2} value={form.motDePasse2} secureTextEntry={true}/>
                     {form.errorMatching?(<Text style={styles.error}>{form.errorMatchingMessage}</Text>):''}
                 </View>
-                {isLoading ? 
+                {isLoadingPwd ? 
                     <ActivityIndicator style={{ alignSelf: 'center', marginTop: styles.btn.marginTop, marginBottom: styles.btn.marginBottom }} />
                   :
-                  <TouchableOpacity style={styles.btn} onPress={() => {setIsLoading(true); handlePart4Signup()}}>
+                  <TouchableOpacity style={styles.btn} onPress={() => {handlePart4Signup();}}>
                       <Text style={styles.btnText}>terminer</Text>
                   </TouchableOpacity>
                 }

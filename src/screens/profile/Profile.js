@@ -43,6 +43,7 @@ const ProfileScreen = ({ navigation }) => {
   const [userPays, setUserPays] = useState(null);
   const form1SavedState = useRef({});
 
+  const [isLoadingPwd, setIsLoadingPwd] = useState(false);
 
   const [formPwd, setFormPwd] = useState({
     lastPwd: "",
@@ -1930,7 +1931,9 @@ const  requestDisponibiliteChange = (value) => {
                     <View style={{width: '100%'}}> 
                       <Text style={styles.normalText}>Veuillez définir votre mot de passe.</Text>  
                       
-                      <SettingNewPassword  form={formForgottenPwd} setForm={setFormForgottenPwd} actionInSuccess={() => {
+                      <SettingNewPassword  form={formForgottenPwd} setForm={setFormForgottenPwd} 
+                      isLoadingPwd={isLoadingPwd} setIsLoadingPwd={setIsLoadingPwd}
+                      actionInSuccess={() => {
                         setToLoad(<Loading callback={() => requestResetPwdForgotten(formForgottenPwd.motDePasse)}/>); 
                         setIsLoading2(true);
                         setFormForgottenPwd({

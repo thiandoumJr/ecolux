@@ -694,12 +694,12 @@ const checkVoteFlag = () => {
             <View style={{flexDirection: "column", alignItems: "center"}}>
 
               {livre &&
-                  <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                  <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, fontWeight: "bold", color: "blue"}}>
                       {renderHeaderExo(livre.composition, chemin)}
                   </Text>}
 
               {epreuve &&
-                  <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
+                  <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, fontWeight: "bold", color: "blue"}}>
                       {renderHeaderExo(epreuve.composition, chemin)}
                   </Text>}
            
@@ -949,7 +949,7 @@ const checkVoteFlag = () => {
               
                 <Text style={{marginTop:10, fontWeight: "bold", fontSize:18}}>
                   Pour voter, il vous faut une autorisation de vote sur la discipline. Vous pouvez 
-                  l'obtenir en postant des solutions bien appréciées sur la plateforme. Oubien en envoyant à Ecolux votre bulletin de notes 
+                  l'obtenir en postant des solutions bien appréciées sur la plateforme. Oubien en envoyant à Ecolux vos notes 
                   d'école avec une note supérieure ou égale à {moyenneRequiseToVote}/20 sur la discipline.
                 </Text>
                 <View style={{flexDirection: "row", justifyContent: "space-around"}}>

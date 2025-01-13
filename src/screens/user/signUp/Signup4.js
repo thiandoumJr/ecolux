@@ -8,6 +8,8 @@ import { getIdsFromObjs } from "../../../navigation/algos";
 const SignUp4Screen = ({navigation, route}) => {
     const {form1} = route.params;
 
+    const [isLoadingPwd, setIsLoadingPwd] = useState(false);
+
     const [formSetPwd, setFormSetPwd] = useState({
       motDePasse: '',
       motDePasse2: '',
@@ -16,6 +18,7 @@ const SignUp4Screen = ({navigation, route}) => {
     });
 
     const actionInSuccess = () => {
+      setIsLoadingPwd(true);
       register();
     }
 
@@ -46,12 +49,17 @@ const SignUp4Screen = ({navigation, route}) => {
             if(response.status == 201) {
               Alert.alert('Inscription réussie', 'Votre inscription a réussi. Allons nous connecter.', [{text: 'Ok', onPress: () => {navigation.navigate("login");}}]);
             }else{
+              setIsLoadingPwd(false);
               Alert.alert('Oups', 'Votre inscription a échoué. Merci de réessayer.', [{text: 'Ok', onPress: () => {}}]);
             }
             
           })
-          .catch((error) => console.log(error));
+          .catch((error) => {
+            setIsLoadingPwd(false);
+            console.log(error);
+          });
       } catch (error) {
+        setIsLoadingPwd(false);
         console.log("Votre inscription a échoué:", error);
       }
     };
@@ -64,7 +72,8 @@ const SignUp4Screen = ({navigation, route}) => {
                   <Text style={styles.header}>Mot de passe</Text> 
                   <Text style={styles.texte}>Veuillez définir votre mot de passe.</Text>  
               </View>  
-            <SettingNewPassword navigation={navigation} form={formSetPwd} setForm={setFormSetPwd} actionInSuccess={actionInSuccess}/>
+            <SettingNewPassword navigation={navigation} form={formSetPwd} setForm={setFormSetPwd} actionInSuccess={actionInSuccess} 
+            isLoadingPwd={isLoadingPwd} setIsLoadingPwd={setIsLoadingPwd} />
           </View> 
         </ScrollView>
     );

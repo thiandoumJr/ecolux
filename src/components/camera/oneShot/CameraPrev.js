@@ -14,6 +14,7 @@ const CameraPrev = ({
   retakePicture,
   validPicture,
   isModalVisible,
+  dimCamera
 }) => {
 
   return (
@@ -35,13 +36,17 @@ const CameraPrev = ({
           <View
               style={{
                   flex: 1,
-                  backgroundColor: "black"
+                  backgroundColor: "black",
+                  flexDirection: "column",
+                  justifyContent: "space-around"
               }}
           >
+            <View style={{maxHeight: 75}}></View>
+
             <Image
               source={{ uri: photo.uri }}
               style={{
-                flex: 1
+                ...dimCamera
               }}
               resizeMode = "contain"
             />
