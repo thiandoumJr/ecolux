@@ -269,7 +269,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
             };
             
             console.log("#################");
-            if (form && (form.label != undefined) && (form.label != LABELS_PARTIES.UNKNOWN.key) && (form.nombre != undefined) && (form.debut != undefined) && (form.debut < form.nombre) && (form.nombre < maxNumberOfExerciseInHierarchieComposition)) {
+            if (form && (form.label != undefined) && (form.label != LABELS_PARTIES.UNKNOWN.key) && (form.nombre != undefined) && (form.debut != undefined) && (form.debut >=0) && (form.nombre > 0) && (form.nombre < maxNumberOfExerciseInHierarchieComposition)) {
                 console.log("&&&&&&&&&&&&&&&&&&");
                 for (let i = 0; i < form.nombre; i++) {
                   toRender.push(

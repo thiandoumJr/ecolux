@@ -134,7 +134,11 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
 
   const __takePicture = async () => {
     if (startCamera) {
-      cameraRef.current.takePictureAsync({'quality': compressImageQuality})
+      cameraRef.current.takePictureAsync({
+        'quality': compressImageQuality, 
+        // Force orientation to match device
+        'skipProcessing': false,
+      })
       .then((photo) => {
         //console.log(photo);
         //photo.id = tab.length + 1;

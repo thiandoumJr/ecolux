@@ -8,7 +8,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import {
   Alert, Text,
   TouchableOpacity,
-  View, StyleSheet, Dimensions,
+  View, StyleSheet, Dimensions, Platform
 } from "react-native";
 import CameraPreview from "./CameraPreview";
 import Gallery from "./Gallery";
@@ -121,7 +121,11 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
 
   const __takePicture = async () => {    
     if (startCamera) {
-      cameraRef.current.takePictureAsync({'quality': compressImageQuality})
+      cameraRef.current.takePictureAsync({
+        'quality': compressImageQuality,
+          // Force orientation to match device
+         'skipProcessing': false,
+      })
       .then((photo) => {
         //console.log(photo);
         photo.id = tab.length + 1;
