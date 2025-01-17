@@ -474,6 +474,8 @@ const NouveauChallenge = ({navigation}) => {
                         )
                     }
 
+                    <View style={{marginBottom: 150}}></View>
+
                 </View>
             }
             </ScrollView>

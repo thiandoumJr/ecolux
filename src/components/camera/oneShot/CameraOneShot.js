@@ -214,9 +214,15 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
               >
           
                 <View style={(dimCamera.height && dimCamera.width ? 
-                        {backgroundColor: "black", height: parseInt((Dimensions.get("window").height - dimCamera.height)/2)} 
-                      : {backgroundColor: "black", height: 75}  
-                  )}>
+                              (
+                                (Platform.OS == "ios" ?
+                                  {backgroundColor: "black", height: parseInt(((Dimensions.get("window").height - dimCamera.height) * 1)/4)} 
+                                  :
+                                  {backgroundColor: "black", height: parseInt((Dimensions.get("window").height - dimCamera.height)/2)} 
+                                )
+                              )
+                            : {backgroundColor: "black", height: 75} 
+                        )}>
                 </View>
           
                 <CameraView
@@ -231,13 +237,31 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
         
         
                 <View style={{
-                          width: "100%",
-                          height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height)/2) : 75),
-                          backgroundColor: "black",
-                          flexDirection: "row",
-                          justifyContent: "space-around",
-                          alignItems: "center"
-                        }}
+                      borderWidth: 0,
+                      width: Dimensions.get("window").width, 
+                      height: (dimCamera.height && dimCamera.width ? 
+                        (
+                          (Platform.OS == "ios" ?
+                            parseInt(((Dimensions.get("window").height - dimCamera.height) * 3)/4)
+                            :
+                            parseInt((Dimensions.get("window").height - dimCamera.height)/2) 
+                          )
+                        ) 
+                        : 75),
+                      backgroundColor: "black",
+                      flexDirection: "row",
+                      justifyContent: "space-around",
+                      alignItems: (Platform.OS == "ios" ?
+                          "flex-start"
+                        :
+                          "center" 
+                      ),
+                      paddingTop: (Platform.OS == "ios" ?
+                        30
+                        :
+                        undefined
+                      ), 
+                    }}                      
                 >
                   <TouchableOpacity onPress={__switchTorch} style={styles.action}>
                     {torchState == false ? (
