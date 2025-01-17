@@ -76,8 +76,8 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
   const definingDimCamera = async () => {
     
     //console.log(sizes);
-    let width = Dimensions.get("screen").width;
-    let height = Dimensions.get("screen").height;
+    let width = Dimensions.get("window").width;
+    let height = Dimensions.get("window").height;
 
     //console.log(width);
     let A4_PAPER_HEIGHT_mm = 297;
@@ -183,8 +183,8 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
       position: "absolute",
       flex: 1,
       backgroundColor: "black",
-      width: Dimensions.get("screen").width, 
-      height: Dimensions.get("screen").height, 
+      width: Dimensions.get("window").width, 
+      height: Dimensions.get("window").height, 
       borderWidth: 0,
       elevation: 500,
       zIndex: 500,

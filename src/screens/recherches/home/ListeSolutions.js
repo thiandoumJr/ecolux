@@ -954,7 +954,7 @@ const ListeSolutions = ({ route, navigation }) => {
               (epreuve.documents[0].pdf ? (
     
                 <WebView
-                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("screen").width, height: Dimensions.get("screen").height }}
+                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
                   source={{
                     uri: epreuve.documents[0].pdf,
                   }}
@@ -1007,7 +1007,7 @@ const ListeSolutions = ({ route, navigation }) => {
     )}
 
     {isCameraActive && (
-          <View style={{position: "absolute", flex:1, width: Dimensions.get("screen").width, height: Dimensions.get("screen").height, borderWidth: 0, elevation: 500, zIndex: 500, backgroundColor: "rgba(0,0,0,0.3)"}}>
+          <View style={{position: "absolute", flex:1, width: Dimensions.get("window").width, height: Dimensions.get("window").height, borderWidth: 0, elevation: 500, zIndex: 500, backgroundColor: "rgba(0,0,0,0.3)"}}>
             <CameraMultiShots tab={tabShots} setTab={setTabShots} showGallery={showGallery} setShowGallery={setShowGallery} 
             isLoadingCamera={isLoadingCamera} setIsLoadingCamera={setIsloadingCamera} finalAction={submitSolution} 
             titreGallery={"Votre solution pour " + (livre ? renderMiniHeaderExo(livre.composition, chemin) : (epreuve ? renderMiniHeaderExo(epreuve.composition, chemin) : ''))}

@@ -68,7 +68,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
               (challenge.documents[0].pdf ? (
     
                 <WebView
-                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("screen").width, height: Dimensions.get("screen").height }}
+                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
                   source={{
                     uri: challenge.documents[0].pdf,
                   }}
@@ -133,7 +133,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
                       "Erreur de chargement", 
                       "Le fichier ne s'est pas ouvert avec succès!"
           )}
-          style={{ position: 'absolute', flex: 1, width: Dimensions.get("screen").width, height: Dimensions.get("screen").height }}
+          style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
       />*/}
 
     </SafeAreaView>
