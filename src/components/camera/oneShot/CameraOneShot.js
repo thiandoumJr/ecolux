@@ -135,9 +135,11 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
   const __takePicture = async () => {
     if (startCamera) {
       cameraRef.current.takePictureAsync({
-        'quality': compressImageQuality, 
-        // Force orientation to match device
-        'skipProcessing': false,
+        quality: compressImageQuality, 
+        // These are the only options needed for portrait orientation
+        skipProcessing: Platform.OS == 'ios', // True for iOS, false for Android
+        forceUpOrientation: true,
+        fixOrientation: true
       })
       .then((photo) => {
         //console.log(photo);
