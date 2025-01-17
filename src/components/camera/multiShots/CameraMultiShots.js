@@ -8,7 +8,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import {
   Alert, Text,
   TouchableOpacity,
-  View, StyleSheet, Dimensions, StatusBar, Platform
+  View, StyleSheet, Dimensions,
 } from "react-native";
 import CameraPreview from "./CameraPreview";
 import Gallery from "./Gallery";
@@ -228,14 +228,8 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
     >
 
       <View style={(dimCamera.height && dimCamera.width ? 
-              (
-                (Platform.OS == "ios" ?
-                  {backgroundColor: "black", height: parseInt(((Dimensions.get("screen").height - dimCamera.height) * 1)/4)} 
-                  :
-                  {backgroundColor: "black", height: parseInt((Dimensions.get("screen").height - dimCamera.height)/2)} 
-                )
-              )
-            : {backgroundColor: "black", height: 75} 
+              {backgroundColor: "black", height: parseInt((Dimensions.get("window").height - dimCamera.height)/2)} 
+            : {backgroundColor: "black", height: 75}  
         )}>
       </View>
 
@@ -290,29 +284,12 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
 
         <View style={{
                   borderWidth: 0,
-                  width: Dimensions.get("screen").width, 
-                  height: (dimCamera.height && dimCamera.width ? 
-                    (
-                      (Platform.OS == "ios" ?
-                        parseInt(((Dimensions.get("screen").height - dimCamera.height) * 3)/4)
-                        :
-                        parseInt((Dimensions.get("screen").height - dimCamera.height)/2) 
-                      )
-                    ) 
-                    : 75),
+                  width: Dimensions.get("window").width, 
+                  height: (dimCamera.height && dimCamera.width ? parseInt((Dimensions.get("window").height - dimCamera.height)/2) : 75),
                   backgroundColor: "black",
                   flexDirection: "row",
                   justifyContent: "space-around",
-                  alignItems: (Platform.OS == "ios" ?
-                      "flex-start"
-                    :
-                      "center" 
-                  ),
-                  paddingTop: (Platform.OS == "ios" ?
-                    30
-                    :
-                    undefined
-                  ), 
+                  alignItems: "center"
                 }}
         >
           <TouchableOpacity onPress={__switchTorch} style={styles.action}>
