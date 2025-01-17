@@ -140,7 +140,7 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                                                     {"2"}
                                                 </Text>
                                             </View>
-                                            <Text style={styles.normalText}>les spams</Text>
+                                            <Text style={styles.normalText}>les spams (indésirables ou junks)</Text>
                                         </View>   
                                         <Image source={require("../../../assets/gmail-2.jpg")} style={styles.imageGoogle} resizeMode="contain"/> 
                                     </View>

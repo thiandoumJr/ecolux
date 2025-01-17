@@ -89,7 +89,7 @@ const ChallengesScreen = ({navigation}) => {
             
             {challenges && challenges.onGoing && challenges.onGoing.documents && (challenges.onGoing.documents.length>0) ?
                 <View style= {{flexDirection:"column"}}>
-                    <Text style= {{...styles.consigne, fontSize: 20, fontWeight : "bold", alignSelf: "flex-start", marginVertical: 10}}>
+                    <Text style= {{...styles.consigne, fontSize: 20, fontWeight : "bold", textAlign: "left", alignSelf: "flex-start", marginVertical: 10}}>
                         {"Challenge en cours :"}
                     </Text>
                     <TouchableOpacity style={{flexDirection:"column", alignItems: "center", marginVertical: 10, marginHorizontal:5}} 
