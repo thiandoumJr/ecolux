@@ -26,8 +26,8 @@ const CameraPreview = ({
     style={{
       position: 'absolute',
       flex: 1,
-      width: Dimensions.get("window").width, 
-      height: Dimensions.get("window").height, 
+      width: Dimensions.get("screen").width, 
+      height: Dimensions.get("screen").height, 
       borderWidth: 0,
       elevation: 2000,
       zIndex: 2000,

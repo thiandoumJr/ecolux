@@ -59,8 +59,8 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
   const definingDimCamera = async () => {
     
     //console.log(sizes);
-    let width = Dimensions.get("window").width;
-    let height = Dimensions.get("window").height;
+    let width = Dimensions.get("screen").width;
+    let height = Dimensions.get("screen").height;
 
     //console.log(width);
     let A4_PAPER_HEIGHT_mm = 297;
@@ -171,8 +171,8 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
         position: "absolute",
         flex: 1,
         backgroundColor: "black",
-        width: Dimensions.get("window").width, 
-        height: Dimensions.get("window").height, 
+        width: Dimensions.get("screen").width, 
+        height: Dimensions.get("screen").height, 
         borderWidth: 0,
         elevation: 500,
         zIndex: 500,
@@ -219,8 +219,8 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
     <View
       style={{
         flex: 1,
-        width: Dimensions.get("window").width, 
-        height: Dimensions.get("window").height, 
+        width: Dimensions.get("screen").width, 
+        height: Dimensions.get("screen").height, 
         borderWidth: 0,
         backgroundColor: "black",
         flexDirection: "column"
@@ -230,9 +230,9 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
       <View style={(dimCamera.height && dimCamera.width ? 
               (
                 (Platform.OS == "ios" ?
-                  {backgroundColor: "black", height: parseInt(((Dimensions.get("window").height - dimCamera.height) * 1)/4)} 
+                  {backgroundColor: "black", height: parseInt(((Dimensions.get("screen").height - dimCamera.height) * 1)/4)} 
                   :
-                  {backgroundColor: "black", height: parseInt((Dimensions.get("window").height - dimCamera.height)/2)} 
+                  {backgroundColor: "black", height: parseInt((Dimensions.get("screen").height - dimCamera.height)/2)} 
                 )
               )
             : {backgroundColor: "black", height: 75} 
@@ -250,7 +250,7 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
       </CameraView>
 
       <View style={(dimCamera.height && dimCamera.width ? 
-                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 15, left: 5}
+                        {position: "absolute", bottom: parseInt((Dimensions.get("screen").height - dimCamera.height)/2) + 15, left: 5}
                       : {position: "absolute", bottom: 95, left: 5}
                     )}>
                 {tab.length != 0 ? (
@@ -269,7 +269,7 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
         </View>
 
         <View style={(dimCamera.height && dimCamera.width ? 
-                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 15, right: 5}
+                        {position: "absolute", bottom: parseInt((Dimensions.get("screen").height - dimCamera.height)/2) + 15, right: 5}
                       : {position: "absolute", bottom: 95, right: 5}
                     )}>
         {tab.length != 0 ? (
@@ -290,13 +290,13 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
 
         <View style={{
                   borderWidth: 0,
-                  width: Dimensions.get("window").width, 
+                  width: Dimensions.get("screen").width, 
                   height: (dimCamera.height && dimCamera.width ? 
                     (
                       (Platform.OS == "ios" ?
-                        parseInt(((Dimensions.get("window").height - dimCamera.height) * 3)/4)
+                        parseInt(((Dimensions.get("screen").height - dimCamera.height) * 3)/4)
                         :
-                        parseInt((Dimensions.get("window").height - dimCamera.height)/2) 
+                        parseInt((Dimensions.get("screen").height - dimCamera.height)/2) 
                       )
                     ) 
                     : 75),

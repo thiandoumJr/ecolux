@@ -88,7 +88,7 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
         style={{
           marginHorizontal: 20,
           marginBottom: 20,
-          width: (parseInt(Dimensions.get("window").width / 3) >= 150) ? parseInt(Dimensions.get("window").width / 3) : 150,
+          width: (parseInt(Dimensions.get("screen").width / 3) >= 150) ? parseInt(Dimensions.get("screen").width / 3) : 150,
         }}
       >
         <View>
@@ -146,8 +146,8 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
         position: "absolute",
         flex: 1,
         backgroundColor: "white",
-        width: Dimensions.get("window").width, 
-        height: Dimensions.get("window").height, 
+        width: Dimensions.get("screen").width, 
+        height: Dimensions.get("screen").height, 
         borderWidth: 0,
         elevation: 2000,
         zIndex: 2000,

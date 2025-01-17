@@ -107,7 +107,7 @@ const VARSolutionItem = ({navigation, solution}) => {
              }
 
             <View style={{flex:1}}>
-                <ImageViewer imageUrls={solution.photos} style={{width: Dimensions.get("window").width -5, height: Dimensions.get("window").width -5}} onClick={() => setIsPhotoModalVisible(true)}
+                <ImageViewer imageUrls={solution.photos} style={{width: Dimensions.get("screen").width -5, height: Dimensions.get("screen").width -5}} onClick={() => setIsPhotoModalVisible(true)}
                 enableImageZoom={false} saveToLocalByLongPress={false} backgroundColor="white"/>
             </View>
             <Text style={{...styles.prettySmallText, marginBottom: 10, marginTop: 5}}>{estimatedDuration(solution.created_at)}</Text>
@@ -143,7 +143,7 @@ const VARSolutionItem = ({navigation, solution}) => {
                       (epreuve.documents[0].pdf ? (
             
                         <WebView
-                          style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
+                          style={{ position: 'absolute', flex: 1, width: Dimensions.get("screen").width, height: Dimensions.get("screen").height }}
                           source={{
                             uri: epreuve.documents[0].pdf,
                           }}

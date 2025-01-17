@@ -1145,7 +1145,7 @@ const checkVoteFlag = () => {
               (epreuve.documents[0].pdf ? (
     
                 <WebView
-                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
+                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("screen").width, height: Dimensions.get("screen").height }}
                   source={{
                     uri: epreuve.documents[0].pdf,
                   }}
