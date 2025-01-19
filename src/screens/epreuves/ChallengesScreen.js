@@ -10,6 +10,20 @@ const ChallengesScreen = ({navigation}) => {
     const {userData, setUserData, updateUserData, challenges, setChallenges, updateChallenges} = useContext(AuthContext);
     const [isLoading, setIsLoading] = useState(true);
 
+    const [isLightOn, setIsLightOn] = useState(false);
+
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+          setIsLightOn(prevState => !prevState);
+        }, 2000); // 2000ms = 2 seconds
+    
+        // Clean up the interval on component unmount
+        return () => clearInterval(intervalId);
+      
+       }, []
+    );
+    
+
     
     useEffect(()=>{
         getChallenges()
@@ -71,7 +85,7 @@ const ChallengesScreen = ({navigation}) => {
 
         <View style={{backgroundColor: blue, width: "100%"}}>
             <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: 10}}>
-            <Text style={styles.title}>Plus Ultra</Text>
+            <Text style={styles.title}>Mes documents</Text>
             <TouchableOpacity 
                 onPress={() => {
                     navigation.navigate("var_solutions", {isLivre: false});
@@ -137,11 +151,13 @@ const ChallengesScreen = ({navigation}) => {
                 </View>
             }
 
-            <TouchableOpacity style={styles.btn} onPress = {() => navigation.navigate('nouveau_challenge')} >
-                <Text style={styles.btnText}>
+            <TouchableOpacity style={{...styles.btn, backgroundColor: (isLightOn ? styles.lightOn.backgroundColor : styles.lightOff.backgroundColor)}}
+                 onPress = {() => navigation.navigate('nouveau_challenge')} >
+                <Text style={{...styles.btnText, color: (isLightOn ? styles.lightOn.color : styles.lightOff.color)}}>
                     Nouveau Challenge
                 </Text>
             </TouchableOpacity>
+
             </View>    
         </ScrollView>
         }
@@ -197,5 +213,13 @@ const styles = StyleSheet.create({
       fontStyle: "italic",
       textAlign: "center",
       color: 'blue',
-    }
+    },
+    lightOn: {
+        backgroundColor: blue,
+        color: 'black'
+    },
+    lightOff: {
+        backgroundColor: 'black',
+        color: blue
+    },
 });

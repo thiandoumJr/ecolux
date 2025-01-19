@@ -19,7 +19,7 @@
   "submit": {
     "production": {
       "android": {
-        "serviceAccountKeyPath": "ecolux-67ed7-d56489b47fd3.json",
+        "serviceAccountKeyPath": "ecolux-419518-1630d2eba06c.json",
         "track": "internal"
       },
       "ios": {

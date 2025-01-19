@@ -15,6 +15,19 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
     const [notReceivedCode, setNotReceivedCode] = useState(false);
     const [isNotReceivedCodeModalVisible, setIsNotReceivedCodeModalVisible] = useState(false);
 
+    const [isLightOn, setIsLightOn] = useState(false);
+
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+          setIsLightOn(prevState => !prevState);
+        }, 2000); // 2000ms = 2 seconds
+    
+        // Clean up the interval on component unmount
+        return () => clearInterval(intervalId);
+      
+       }, []
+    );
+
     useEffect(() => {
         sendCode();
         setTimeout(() => setNotReceivedCode(true), 10000);
@@ -83,7 +96,7 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                     {errorCode?(<Text style={styles.error}>{errorCodeMessage}</Text>):''}
                     {notReceivedCode &&
                         <TouchableOpacity onPress={() => setIsNotReceivedCodeModalVisible(true)} style={{alignSelf: "center", marginTop: 5}}>
-                            <Text style={styles.normalText}> J'ai pas reçu le code !</Text>
+                            <Text style={{...styles.normalText, color: (isLightOn ? styles.lightOn.color : styles.lightOff.color)}}> J'ai pas reçu le code ? {"cliques ici."}</Text>
                         </TouchableOpacity>
                     }
                 </View>
@@ -265,5 +278,13 @@ const styles = StyleSheet.create({
         alignSelf: "center", 
         borderColor: "gray", 
         borderWidth: 2
-    }
+      },
+      lightOn: {
+          backgroundColor: blue,
+          color: 'black'
+      },
+      lightOff: {
+          backgroundColor: 'black',
+          color: 'white'
+      }
 });

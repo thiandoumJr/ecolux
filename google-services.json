@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "63002624394",
-    "project_id": "ecolux-67ed7",
-    "storage_bucket": "ecolux-67ed7.appspot.com"
+    "project_number": "237024217911",
+    "project_id": "ecolux-a051c",
+    "storage_bucket": "ecolux-a051c.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:63002624394:android:de21dcad0d856a6a35c873",
+        "mobilesdk_app_id": "1:237024217911:android:9b1d12d10b44663dd0e8b2",
         "android_client_info": {
           "package_name": "ecolux.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAh-46sbisGm9LiIHg8Vmb9ThNgrziq9gY"
+          "current_key": "AIzaSyCjsRtO8hu9CCTxhJadCEUG43SVOGTtK5o"
         }
       ],
       "services": {

@@ -937,6 +937,32 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
       })
     , 10000);
 
+
+    setTimeout(() => { 
+      getUserData()
+      .then((response) => { 
+        if(response && response.user && response.token){
+          if(response.user.expoNotifToken){
+            //console.log("There is expo notif!");
+            getExpoNotificationToken()
+            .then((resp) => {
+              //console.log(resp);
+              if(resp && resp.expoNotifToken && (resp.expoNotifToken == response.user.expoNotifToken)){
+                console.log("Ready for notifications!");
+              }else{
+                regenerateAndSaveNewExpoToken(response.token); 
+              }
+            })
+          }else{
+            //console.log("There isn't expo notif!");
+            regenerateAndSaveNewExpoToken(response.token);
+          }
+        }else{
+          console.log("No user data!");
+        }
+      });
+    }, 20000);
+
     const beingOpened = AppState.addEventListener('change', (nextAppState) => {
       console.log("eeeeeeeeeeeeeeeeeeggggggggggggggggggggg");
       console.log(celebrities && celebrities.pass);

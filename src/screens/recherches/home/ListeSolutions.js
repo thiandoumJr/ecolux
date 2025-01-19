@@ -727,7 +727,7 @@ const ListeSolutions = ({ route, navigation }) => {
               {livre &&
                 <Diapo
                   celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
-                  beforeCelebrityShow={[audienceChercheurs , "Proposes une solution à l'exo", "Procures toi le livre pour lire l'énoncé", 
+                  beforeCelebrityShow={[audienceChercheurs , "Proposes une solution à l'exo", "Procures toi le livre pour lire l'énoncé (Protection droits d'auteurs)", 
            
                   ]}
                   afterCelebrityShow={"Se challenger est la clé pour devenir plus fort"}
@@ -791,7 +791,7 @@ const ListeSolutions = ({ route, navigation }) => {
               {livre &&
                 <Diapo
                   celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
-                  beforeCelebrityShow={[audienceChercheurs , "Invitez vos élèves à proposer la solution", "Ils doivent se procurer le livre pour lire l'énoncé"]}
+                  beforeCelebrityShow={[audienceChercheurs , "Invitez vos élèves à proposer la solution", "Ils doivent se procurer le livre pour lire l'énoncé (Protection droits d'auteurs)"]}
                   afterCelebrityShow={"Challenger vos élèves, est la clé pour les rendre plus forts"}
                 />
               }

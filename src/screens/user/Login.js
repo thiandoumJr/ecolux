@@ -22,6 +22,20 @@ const Login = ({navigation}) => {
   const {userData, setUserData, updateUserData} = useContext(AuthContext);
   const [isLoading, setIsLoading] = useState(false);
 
+  const [isLightOn, setIsLightOn] = useState(false);
+  
+  useEffect(() => {
+          const intervalId = setInterval(() => {
+            setIsLightOn(prevState => !prevState);
+          }, 2000); // 2000ms = 2 seconds
+      
+          // Clean up the interval on component unmount
+          return () => clearInterval(intervalId);
+        
+    }, []
+  );
+  
+
   useEffect(()=> {
     console.log('Login Component Charged!');
     console.log('Token:'+userData.token);
@@ -140,7 +154,7 @@ const Login = ({navigation}) => {
         }
         <Text style={{marginTop: 30}}>Vous êtes nouveau ?</Text>
         <TouchableOpacity style={{marginTop: 5}} onPress={() => navigation.navigate("sign_up_1")}>
-          <Text style={styles.endTxt}>{"--> Créer un compte"}</Text>
+          <Text style={{...styles.endTxt, color: (isLightOn ? styles.lightOn.color : styles.lightOff.color)}}>{"--> Créer un compte"}</Text>
         </TouchableOpacity>
       </View>
       </ScrollView>
@@ -216,5 +230,13 @@ const styles = StyleSheet.create({
   endTxt: {
     fontSize: 15,
     fontWeight: "bold",
+  },
+  lightOn: {
+      backgroundColor: blue,
+      color: 'black'
+  },
+  lightOff: {
+      backgroundColor: 'black',
+      color: blue
   }
 });
