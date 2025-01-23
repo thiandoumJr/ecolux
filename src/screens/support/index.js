@@ -291,6 +291,12 @@ const SupportScreen = ({navigation}) => {
                     </TouchableOpacity>) : ''
                     }
 
+                    <TouchableOpacity style={styles.item} onPress={() => navigation.navigate("super_box")}>
+                        <Ionicons name="cube" color="black" size={35} style={styles.contentItemLeft}/>
+                        <Text style={styles.text}> Super Box </Text>
+                        <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
+                    </TouchableOpacity>
+
                     {userData.user.passPaid && 
                         <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", marginTop: 100}}>
                           <Image source={require('../../../assets/supporters.png')}

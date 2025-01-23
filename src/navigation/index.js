@@ -57,6 +57,7 @@ import ProposEpreuve3 from '../screens/epreuves/proposition/ProposEpreuve3';
 import ProposEpreuve4 from '../screens/epreuves/proposition/ProposEpreuve4';
 import ProposEpreuve5 from '../screens/epreuves/proposition/ProposEpreuve5';
 import PartiesEpreuveScreen from '../screens/epreuves/PartiesEpreuveScreen';
+import SuperBoxScreen from '../screens/support/SuperBoxScreen';
 
 
 
@@ -185,6 +186,7 @@ const SupportStack = ({navigation}) => {
       })}
     >
       <Stack.Screen name="supportIndex" component={SupportScreen} />
+      <Stack.Screen name="super_box" component={SuperBoxScreen} />
       <Stack.Screen name="logout" component={Logout} />
     </Stack.Navigator>
   );

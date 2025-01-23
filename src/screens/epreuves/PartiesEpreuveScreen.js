@@ -20,7 +20,7 @@ import ImageViewer from "react-native-image-zoom-viewer";
 import * as FileSystem from "expo-file-system";
 import * as MediaLibrary from 'expo-media-library';
 import WebView  from "react-native-webview";
-import { getPhotos } from "../../navigation/algos";
+import { getPhotos, printNomTypeEpreuve } from "../../navigation/algos";
 
 
 // create a component
