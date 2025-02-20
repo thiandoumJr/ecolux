@@ -862,15 +862,12 @@ const checkVoteFlag = () => {
 
           <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between"}}>
               {(solution.utilisateur && (solution.utilisateur.id == userData.user.id) && (solution.nb_vues > 0)) ?
-                <Text 
-                  style={{
-                    fontSize: 20,
-                    paddingHorizontal: 5,
-                    paddingTop: 5,
-                    marginLeft: 5
-                  }}>
-                  <Ionicons name="glasses" color="black" size={25} /> {solution.nb_vues + (solution.nb_vues == 1 ? " vue" : " vues")} 
-                </Text>
+                <View style={{flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 3, paddingHorizontal: 5, paddingTop: 5, marginLeft: 5}}>
+                    <Ionicons name="glasses" color="black" size={30} />
+                    <Text style={{fontSize: 20}}>
+                      {" "}{solution.nb_vues + (solution.nb_vues == 1 ? " vue" : " vues")} 
+                    </Text>
+                </View>
                 : <Text></Text>
               }
 

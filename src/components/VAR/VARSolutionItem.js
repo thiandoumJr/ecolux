@@ -1,9 +1,8 @@
 import {React, useState, useEffect} from "react";
 import { TouchableOpacity, Text, Pressable, Image, View, StyleSheet, Dimensions, Modal } from "react-native";
-import { printNiveau, fullNameUser, renderHeaderExo, printNomTypeEpreuve, getPhotos } from "../../navigation/algos";
+import { printNiveau, fullNameUser, renderHeaderExo, printNomTypeEpreuve, getPhotos, renderCheminPartie, estimatedDuration } from "../../navigation/algos";
 import { Entypo, Ionicons } from "@expo/vector-icons";
 import { blue, gray } from "../../../assets/constants";
-import { estimatedDuration } from "../../navigation/algos";
 import ImageViewer from "react-native-image-zoom-viewer";
 import WebView  from "react-native-webview";
 import * as FileSystem from "expo-file-system";
@@ -96,12 +95,12 @@ const VARSolutionItem = ({navigation, solution}) => {
             </View>    
             
             {livre ?
-                <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
-                    {solution.partie && (solution.partie.titre || solution.partie.nom)}
+                <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue", paddingHorizontal: 10}}>
+                    {solution.partie && renderCheminPartie(solution.partie)}
                 </Text>
                 : (epreuve ?
-                    <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue"}}>
-                        {solution.partie && (solution.partie.titre || solution.partie.nom)}
+                    <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue", paddingHorizontal: 10}}>
+                        {solution.partie && renderCheminPartie(solution.partie)}
                     </Text> : ''
                   )
              }

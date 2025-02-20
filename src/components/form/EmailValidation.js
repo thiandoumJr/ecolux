@@ -35,7 +35,7 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
 
 
     const sendEmail = async (code) => {
-        fetch(API_SERVER + '/api/email/?subject=Code de confirmation&text=Code: ' + code + '&recipient_list=' + email)
+        fetch(API_SERVER + '/api/email/?subject=Ecolux, Code de confirmation&text=Le code à taper est ' + code + '&recipient_list=' + email)
         .then((response) => {
             if(response.status == 200){
                 Alert.alert('Email Envoyé', "Le code a été envoyé à "+ email, [{'text': 'Ok', onPress: ()=>{}}]);
@@ -133,7 +133,8 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                                 
                                 <View style={{ flexDirection: "column", marginBottom: 20}}>
                                     <Text style={styles.normalText}>
-                                        Veuillez chercher votre code dans votre boîte email <Text style={{fontWeight: "bold",}}>{email}</Text> au niveau des endroits suivants: {"\n"}
+                                        Veuillez ouvrir votre app Gmail ou Mail dans votre téléphone pour chercher le code à taper envoyé par Ecolux à <Text style={{fontWeight: "bold",}}>{email}</Text> {"\n\n\n"}
+                                        Si vous avez des difficultés à le trouver, vérifiez dans les messages spams, indésirables, junks.{"\n"}
                                     </Text>
                                     <View style={styles.itemListContainer}>
                                         <View style={styles.itemList}>
@@ -157,14 +158,6 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                                         </View>   
                                         <Image source={require("../../../assets/gmail-2.jpg")} style={styles.imageGoogle} resizeMode="contain"/> 
                                     </View>
-                                    <View style={styles.itemList}>
-                                            <View style={styles.numero}>
-                                                <Text style={styles.textNumero}>
-                                                    {"3"}
-                                                </Text>
-                                            </View>
-                                            <Text style={{...styles.normalText, flex: 1}}>espaces Réseaux sociaux ou Promotions</Text>
-                                    </View>
                                 </View>
                                 <View style={{flexDirection: "column", marginTop: 10, marginBottom: 20}}>
                                     <View style={styles.numero}>
@@ -172,8 +165,7 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                                             {"Dernier recours"}
                                         </Text>
                                     </View>
-                                    <Text style={{...styles.normalText}}>Et après avoir chercher au niveau des endroits ci-dessus si vous ne parvenez pas à trouver l'email contenant le code envoyé par Ecolux et que votre adresse email <Text style={{...styles.normalText, fontWeight: "bold"}}>ne se termine pas par @gmail.com</Text> {"\n"}Nous vous invitons à en créer:</Text>
-                                    <Link url={"https://workspace.google.com/intl/fr/products/gmail/"} label={"en cliquant ici"}/>
+                                    <Text style={{...styles.normalText}}>Contactez-nous au <Text style={{...styles.normalText, fontWeight: "bold"}}>+221 77 496 70 72</Text> {"\n"}</Text>
                                 </View>
                                 </ScrollView>
                                 </View>
@@ -285,6 +277,6 @@ const styles = StyleSheet.create({
       },
       lightOff: {
           backgroundColor: 'black',
-          color: 'white'
+          color: 'green'
       }
 });

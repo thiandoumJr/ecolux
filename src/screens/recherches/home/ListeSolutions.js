@@ -472,14 +472,12 @@ const ListeSolutions = ({ route, navigation }) => {
             }
 
             {(item && item.utilisateur && (item.utilisateur.id == userData.user.id) && (item.nb_vues > 0)) &&
-                <Text 
-                style={{
-                  fontSize: 15, 
-                  marginTop: 3,
-                  alignSelf: "center"
-                }}>
-                  <Ionicons name="glasses" color="black" size={15} /> {item.nb_vues} 
-                </Text>
+                <View style={{flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 3}}>
+                    <Ionicons name="glasses-outline" color="black" size={25} />
+                    <Text style={{fontSize: 15}}>
+                      {" "}{item.nb_vues} 
+                    </Text>
+                </View>
             }
           </View>
           <View style={styles.milieudiv}>
@@ -563,14 +561,12 @@ const ListeSolutions = ({ route, navigation }) => {
           }
 
             {(item && item.utilisateur && (item.utilisateur.id == userData.user.id) && (item.nb_vues > 0)) &&
-                <Text 
-                  style={{
-                    fontSize: 15, 
-                    marginTop: 3,
-                    alignSelf: "center"
-                  }}>
-                  <Ionicons name="glasses" color="black" size={15} /> {item.nb_vues} 
-                </Text>
+                <View style={{flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 3}}>
+                    <Ionicons name="glasses-outline" color="black" size={25} />
+                    <Text style={{fontSize: 15}}>
+                      {" "}{item.nb_vues} 
+                    </Text>
+                </View>
             }
           </View>
           <View style={styles.milieudiv}>

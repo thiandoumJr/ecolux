@@ -5,6 +5,7 @@ import VARSolutionItem from "../../../components/VAR/VARSolutionItem";
 import { API_SERVER } from "../../../../assets/constants";
 import { AuthContext } from "../../../navigation";
 import HeaderTitle from "../../../components/header/HeaderTitle";
+import ShowNewSolutionsShortList from "../../../components/VAR/ShowNewSolutionsShortList";
 
 const VARScreen = ({navigation, route}) => {
     const {isLivre} = route.params;
@@ -87,10 +88,15 @@ const VARScreen = ({navigation, route}) => {
                 <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }}/>
             ) : (
                 <View style={{marginBottom: 120}}>
-                    {(solutions && solutions.length > 0) ? 
+
+                    <ShowNewSolutionsShortList livres={isLivre} epreuves={!isLivre}/>
+
+                    {(solutions && solutions.length > 0) && 
                         <View style={{flexDirection: "column", width: "100%", alignItems: "center"}}>
+                            <Text style={{...styles.consigne, fontSize: 20, fontWeight: "bold", alignSelf: "flex-start", marginTop: 40, marginBottom: 10, paddingHorizontal: 10}}>
+                                Zoom sur quelques solutions d'élèves :
+                            </Text>
                             <Image source={require("../../../../assets/VAR.png")} style={{width:200, height:200}} resizeMode="contain"/>
-                            <Text style={{fontSize: 20, marginBottom: 20}}>Zoom sur quelques solutions d'élèves</Text>
                             <FlatList style={{width: "100%"}}
                                 data={solutions}
                                 renderItem={renderSolutions}
@@ -108,13 +114,6 @@ const VARScreen = ({navigation, route}) => {
                                 </TouchableOpacity> ) : <View></View>}
                                 </View> ) : ''} 
                         </View>
-                    : 
-                        <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", alignSelf: "center", marginVertical: 30, marginHorizontal: 5}}>
-                            <Image source={require("../../../../assets/noVAR.png")} style={{width:200, height:200}} resizeMode="contain"/>
-                            <Text style={{...styles.normalText, marginTop: 10, fontSize: 18}}>
-                                Il n'y a pas encore de "à la une" pour l'instant.
-                            </Text>
-                        </View>    
                     }
                 </View>
             )
@@ -148,4 +147,10 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     marginBottom: 15,
   },
+  consigne: {
+    fontSize: 16,
+    fontStyle: "italic",
+    textAlign: "center",
+    color: 'blue',
+  }
 });

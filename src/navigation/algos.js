@@ -670,4 +670,23 @@ export const renderMiniHeaderExo = (partie, chemin) => {
   
   
 
-
+export const renderCheminPartie = (partie) => {
+    let steps = [];
+    
+    if (partie) {
+        if (partie.titre || partie.nom) {
+            steps.push((partie.titre && partie.titre.trim()) || (partie.nom && partie.nom.trim()));
+        }
+        partie = partie.partie_parente;
+    }
+    
+    while (partie) {
+        if (partie.titre || partie.nom) {
+            steps.push((partie.titre && partie.titre.trim()) || (partie.nom && partie.nom.trim()));
+        }
+        partie = partie.partie_parente;
+    }
+    
+    steps = steps.reverse();
+    return steps.join(" » ");
+}
