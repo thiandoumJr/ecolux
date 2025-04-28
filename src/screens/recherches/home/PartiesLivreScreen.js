@@ -120,7 +120,7 @@ const PartiesLivreScreen = ({ route, navigation }) => {
     )}
 
 
-    <CallAndBuySomething message={"Appelles pour acheter un livre"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>
+    <CallAndBuySomething message={"Appelles pour acheter à partir de 2000 FCFA et vous faire livrer à la maison ces livres riches de connaissances à découvrir"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>
 
     {isPreferredBook?
       <TouchableOpacity style={{position: "absolute", bottom: 10, right: 10}} 

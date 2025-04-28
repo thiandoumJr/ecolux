@@ -12,7 +12,8 @@ import {Ionicons} from '@expo/vector-icons';
 import { blue } from "../../../assets/constants";
 import { Linking, Alert } from 'react-native';
 import { AuthContext } from "../../navigation";
-import { phoneNumberAvailable } from "../../navigation/algos";
+import { fullNameUser, phoneNumberAvailable } from "../../navigation/algos";
+import WhatsAppButton from "../customButton/WhatsappButton";
 
 
 const CallAndBuySomething = ({message, isProduct}) => {
@@ -81,16 +82,23 @@ const CallAndBuySomething = ({message, isProduct}) => {
                                     </Text>
                                     <Image source={{uri: celebrities.buy && celebrities.buy.photo}} style={styles.photo} resizeMode="cover"/>
                                 </View>
-                            
-                                <TouchableOpacity
-                                    onPress={() => makeCall(phoneNumberAvailable(ecoluxCompany.telephone_shop.data, userData.user.pays.indicatif))}
-                                    style={{...styles.btn, backgroundColor: 'black'}}
-                                >
-                                        <Ionicons name="call-outline" color={blue} size={25} />
-                                        <Text style={styles.btnText}>
-                                            Appeler
-                                        </Text>
-                                </TouchableOpacity>
+
+
+                                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-around", marginVertical: 20}}>
+
+                                  <WhatsAppButton phoneNumber={phoneNumberAvailable(ecoluxCompany.telephone_shop.data, userData.user.pays.indicatif)} 
+                                    message={"Salut, c'est " + fullNameUser(userData && userData.user) + " (@" + (userData && userData.user && userData.user.username) + "). Je voudrais ..."}/>
+                              
+                                  <TouchableOpacity
+                                      onPress={() => makeCall(phoneNumberAvailable(ecoluxCompany.telephone_shop.data, userData.user.pays.indicatif))}
+                                      style={{...styles.btn, backgroundColor: 'black'}}
+                                  >
+                                          <Ionicons name="call-outline" color={blue} size={25} />
+                                          <Text style={styles.btnText}>
+                                              Appeler
+                                          </Text>
+                                  </TouchableOpacity>
+                                </View>
                             </View>
                             </ScrollView>
                             </View>
@@ -100,9 +108,11 @@ const CallAndBuySomething = ({message, isProduct}) => {
             :
             <TouchableOpacity
                 onPress={() => setShowModal(true)}
-                style={{position: "absolute", padding: 2, bottom: 10, left: 10}}
+                style={{position: "absolute", padding: 2, bottom: 10, left: 10, flexDirection: "row", alignItems: "center"}}
             >
                 <Ionicons name="call-outline" color='black' size={40} />
+                <Ionicons name="caret-forward-outline" color='black' size={20} />
+                <Ionicons name="bicycle-outline" color='black' size={40} />
             </TouchableOpacity>
           )
         :
@@ -149,16 +159,24 @@ const CallAndBuySomething = ({message, isProduct}) => {
                                 </Text>
                                 <Image source={{uri: celebrities.buy && celebrities.buy.photo}} style={styles.photo} resizeMode="cover"/>
                             </View>
+
+
+                            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-around", marginVertical: 20}}>
+
+                                  <WhatsAppButton phoneNumber={phoneNumberAvailable(ecoluxCompany.telephone_prof.data, userData.user.pays.indicatif)} 
+                                  message={"Salut, c'est " + fullNameUser(userData && userData.user) + " (@" + (userData && userData.user && userData.user.username) + "). Je voudrais ..."}/>
+                              
+                                  <TouchableOpacity
+                                      onPress={() => makeCall(phoneNumberAvailable(ecoluxCompany.telephone_prof.data, userData.user.pays.indicatif))}
+                                      style={{...styles.btn, backgroundColor: 'black'}}
+                                  >
+                                          <Ionicons name="call-outline" color={blue} size={25} />
+                                          <Text style={styles.btnText}>
+                                              Appeler
+                                          </Text>
+                                  </TouchableOpacity>
+                            </View>
                         
-                            <TouchableOpacity
-                                onPress={() => makeCall(phoneNumberAvailable(ecoluxCompany.telephone_prof.data, userData.user.pays.indicatif))}
-                                style={{...styles.btn, backgroundColor: 'black'}}
-                            >
-                                    <Ionicons name="call-outline" color={blue} size={25} />
-                                    <Text style={styles.btnText}>
-                                        Appeler
-                                    </Text>
-                            </TouchableOpacity>
                         </View>
                         </ScrollView>
                         </View>
@@ -238,7 +256,7 @@ const styles = StyleSheet.create({
       alignItems: 'center',
     },
     message: {
-        fontSize: 28,
+        fontSize: 22,
         fontWeight: "bold",
         fontStyle: "italic",
         color: "black",

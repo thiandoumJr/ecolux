@@ -121,7 +121,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
     )}
 
 
-    <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>
+    {/*<CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>*/}
 
     <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 2, bottom: 5, right: 5}}>
         <Ionicons name="glasses-outline" color='black' size={40} />

@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, View, Text, Image, TouchableOpacity, Sty
 import { API_SERVER, blue } from "../../../assets/constants";
 import { printMatieresSelected, printNiveaux } from "../../navigation/algos";
 import { getChallenges, getIdChallenge } from "../../navigation/UserData";
+import { Ionicons } from "@expo/vector-icons";
 
 
 const ChallengesScreen = ({navigation}) => {
@@ -103,9 +104,13 @@ const ChallengesScreen = ({navigation}) => {
             
             {challenges && challenges.onGoing && challenges.onGoing.documents && (challenges.onGoing.documents.length>0) ?
                 <View style= {{flexDirection:"column"}}>
-                    <Text style= {{...styles.consigne, fontSize: 20, fontWeight : "bold", textAlign: "left", alignSelf: "flex-start", marginVertical: 10}}>
-                        {"Challenge en cours :"}
-                    </Text>
+                    <View style={{flexDirection: "row", width: "100%", justifyContent: "flex-start", alignItems: "center", marginVertical: 20, paddingHorizontal: 10}}>
+                        <Ionicons name="rocket" color="blue" size={25} />
+                        <Text style={{...styles.consigne, fontSize: 20, fontWeight: "bold", alignSelf: "flex-start", paddingHorizontal: 10}}>
+                            Challenge en cours :
+                        </Text>
+                    </View>
+            
                     <TouchableOpacity style={{flexDirection:"column", alignItems: "center", marginVertical: 10, marginHorizontal:5}} 
                     onPress = {() => navigation.navigate('challenge_scene', {challenge: challenges.onGoing})}>
                         
@@ -142,11 +147,11 @@ const ChallengesScreen = ({navigation}) => {
                 </View>
             :
                 <View style={{flexDirection:"column", alignItems: "center", marginVertical : 10,marginHorizontal : 5 }} >
-                    <Image source={require("../../../assets/stadium.png")} 
+                    <Image source={require("../../../assets/inspiringCelebrity/nikola-tesla.jpg")} 
                     style={{height:200, width: 200}} 
                     resizeMode = "contain" /> 
-                    <Text style={{...styles.normalText, textAlign: "center", marginVertical: 10}}>
-                        Challengez-vous pour savoir si vous êtes prêt
+                    <Text style={{...styles.consigne, textAlign: "center", fontSize: 20, fontWeight: "bold", marginVertical: 10}}>
+                        Prêt(e) à relever un nouveau défi ? 
                     </Text>
                 </View>
             }

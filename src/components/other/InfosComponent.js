@@ -11,7 +11,7 @@ import {
 
 const InfosComponent = ({content, closingAction}) => {
     return (
-        <View style={{position: "absolute", flex:1, elevation: 3000, zIndex: 3000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+        <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
             <Modal 
                 visible={true} 
                 onRequestClose = {() => closingAction()}

@@ -492,7 +492,7 @@ const Navigation = () => {
           })
           .finally(() => {
             if ((userStatus == statusRank.ELEVE) || (userStatus == statusRank.ETUDIANT)) {
-                Alert.alert('Success', 'Votre Pass Supporter a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+                Alert.alert('Success', 'Votre Carte Supporter Ecolux a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
             } else if (userStatus == statusRank.PROFESSEUR) {
               Alert.alert('Success', 'Votre Pass Prof a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
             } else {
@@ -543,7 +543,7 @@ const Navigation = () => {
           .finally(() => {
             if (data.user && data.user.statut && 
               ((data.user.statut.rang == statusRank.ELEVE) || (data.user.statut.rang == statusRank.ETUDIANT))) {
-                Alert.alert('Success', 'Votre Pass Supporter a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+                Alert.alert('Success', 'Votre Carte Supporter Ecolux a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
             } else if (data.user && data.user.statut && (data.user.statut.rang == statusRank.PROFESSEUR)) {
               Alert.alert('Success', 'Votre Pass Prof a été renouvelé avec succés!', [{text: 'Ok', onPress: () => {}}]);
             } else {
@@ -836,6 +836,44 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
     requestExpoNotificationTokenChange(token, userToken);
   });
 }
+
+
+
+const handleNotificationResponse = (response) => {
+  console.log("Notification response:", response);
+  if (response) {
+    
+    setInfos(true);
+    setInfosComponent(<InfosComponent content={(
+      <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", marginBottom: 20, marginTop: 5}}>
+        {response.notification.request.content.data && response.notification.request.content.data.uri &&
+        <Image source={{uri: response.notification.request.content.data.uri}} 
+        style={{height: 100, width: 100, borderRadius: 50}} resizeMode="cover"/>
+        }
+        {response.notification.request.content.data && response.notification.request.content.data.uri && response.notification.request.content.data.fullname &&
+        <Text style={{fontSize: 17, fontStyle: 'italic'}}>
+          {response.notification.request.content.data.fullname}
+        </Text>
+        }
+        {response.notification.request.content.data && response.notification.request.content.data.uri && response.notification.request.content.data.classe &&
+        <Text style={{fontSize: 17, fontStyle: 'italic', marginBottom: 10}}>
+          {response.notification.request.content.data.classe}
+        </Text>
+        }
+        <Text style={{fontSize: 18}}>
+          {response.notification.request.content.body}
+        </Text>
+      </View>
+      )}
+      closingAction={() => {
+        setInfos(false);
+        setInfosComponent(null);
+      }}
+    />);
+
+  }
+};
+
 
 
   useEffect(() => {
@@ -1148,45 +1186,28 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
     });
 
 
+    // Vérifier si l'application a été ouverte par une notification
+    const checkInitialNotification = async () => {
+      const initialNotification = await Notifications.getLastNotificationResponseAsync();
+      
+      if (initialNotification) {
+        // L'application a été lancée par une clic sur une notification
+        console.log("App lancée par notification:", initialNotification);
+        handleNotificationResponse(initialNotification);
+      }
+    };
+
+    checkInitialNotification();
+
+
     notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
       setNotification(notification);
     });
 
-    responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
-      console.log(response);
-      if (response) {
-        setInfos(true);
-        setInfosComponent(<InfosComponent content={(
-                    <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", marginBottom: 20, marginTop: 5}}>
-                      {response.notification.request.content.data && response.notification.request.content.data.uri &&
-                      <Image source={{uri: response.notification.request.content.data.uri}} 
-                      style={{height: 100, width: 100, borderRadius: 50}} resizeMode="cover"/>
-                      }
-                      {response.notification.request.content.data && response.notification.request.content.data.uri && response.notification.request.content.data.fullname &&
-                      <Text style={{fontSize: 17, fontStyle: 'italic'}}>
-                        {response.notification.request.content.data.fullname}
-                      </Text>
-                      }
-                      {response.notification.request.content.data && response.notification.request.content.data.uri && response.notification.request.content.data.classe &&
-                      <Text style={{fontSize: 17, fontStyle: 'italic', marginBottom: 10}}>
-                        {response.notification.request.content.data.classe}
-                      </Text>
-                      }
-                      <Text style={{fontSize: 18}}>
-                        {response.notification.request.content.body}
-                      </Text>
-                    </View>
-                    )}
-                    closingAction={() => {
-                      setInfos(false);
-                      setInfosComponent(null);
-                    }}
-                  />);
+    responseListener.current = Notifications.addNotificationResponseReceivedListener(handleNotificationResponse);
 
-      }
-      
-    });
 
+    
     return () => {
       beingOpened.remove();
       beingClosed.remove();
@@ -1338,14 +1359,14 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                     <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5}}>
                       <Text style={{fontSize:20, fontWeight: "bold",}}>
                         <Ionicons name='flag' color='red' size={30} />
-                        {" Votre inscription annuelle"}
+                        {" Votre Carte Supporter Ecolux"}
                       </Text>
                     </View>
               
                   
                     <Text style={{marginTop:10, fontSize:18}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
-                      Merci de renouveler votre inscription annuelle. Ecolux, Moins chère qu'une pizza et tout aussi utile.
+                      Merci de renouveler votre Carte Supporter Ecolux. Ecolux, au service de l'éducation.
                     </Text>
                     <View style={{flexDirection: "row", justifyContent: "center"}}>
                       <TouchableOpacity
@@ -1353,9 +1374,9 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                             console.log('Good boy!');
                             setIsPassModalVisible(false);
                             setTimeout(() => {
-                                setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Inscription annuelle"
-                                  , "Renouvellement inscription annuelle à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
-                                  infos={"En attente de votre inscription annuelle !"}/>); 
+                                setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Carte Supporter Ecolux"
+                                  , "Renouvellement Carte Supporter Ecolux à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
+                                  infos={"En attente de votre Carte Supporter Ecolux!"}/>); 
                                 setIsLoading2(true);
                             }, 100);
 
@@ -1363,7 +1384,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                           style={{...styles.btn, backgroundColor: blue}}
                       >
                         <Text style={styles.btnText}>
-                          Renouveler mon pass
+                          Renouveler ma Carte Supporter
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -1395,7 +1416,7 @@ const regenerateAndSaveNewExpoToken = (userToken) => {
                   
                     <Text style={{marginTop:10, fontSize:18}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
-                      Votre Pass Prof a expiré, Merci de le renouveler. Ecolux, Moins chère qu'une pizza et tout aussi utile.
+                      Votre Pass Prof a expiré, Merci de le renouveler. Ecolux, à votre service.
                     </Text>
                     <View style={{flexDirection: "row", justifyContent: "center"}}>
                       <TouchableOpacity

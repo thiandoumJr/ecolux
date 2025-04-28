@@ -220,7 +220,7 @@ const ListeSolutions = ({ route, navigation }) => {
           setNextPage(objectResponse.next);
           setPreviousPage(objectResponse.previous);
 
-          setAudienceChercheurs(getAudienceChercheursSolutions((objectResponse.results.partie && objectResponse.results.partie.extra_data && objectResponse.results.partie.extra_data.visiteurs) || null, activePays));
+          setAudienceChercheurs(getAudienceChercheursSolutions((objectResponse.results.partie && objectResponse.results.partie.extra_data && objectResponse.results.partie.extra_data.visiteurs) || null, activePays) || "La communauté cherche une solution à cet exercice et à d'autres");
           
           if (celebrities) {
             if (celebrities.solution && celebrities.solution.id) {
@@ -723,7 +723,7 @@ const ListeSolutions = ({ route, navigation }) => {
               {livre &&
                 <Diapo
                   celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
-                  beforeCelebrityShow={[audienceChercheurs , "Proposes une solution à l'exo", "Procures toi le livre pour lire l'énoncé (Protection droits d'auteurs)", 
+                  beforeCelebrityShow={[audienceChercheurs , "Résous cet exercice ou un autre exo sur lequel tu travailles actuellement", "Procures-toi le livre pour lire les énoncés d'exos, résoudre et poster des solutions (Protection droits d'auteurs)", 
            
                   ]}
                   afterCelebrityShow={"Se challenger est la clé pour devenir plus fort"}
@@ -733,7 +733,7 @@ const ListeSolutions = ({ route, navigation }) => {
               {epreuve &&
                 <Diapo
                   celebrity={(celebrities && celebrities.solution && celebrities.solution.id) ? celebrities.solution : null}
-                  beforeCelebrityShow={[audienceChercheurs , "Proposes une solution à l'exo", 
+                  beforeCelebrityShow={[audienceChercheurs , "Résous cet exercice ou un autre exo sur lequel tu travailles actuellement", 
                   
                   ]}
                   afterCelebrityShow={"Se challenger est la clé pour devenir plus fort"}
@@ -837,10 +837,10 @@ const ListeSolutions = ({ route, navigation }) => {
         )}
 
         {livre &&
-          <CallAndBuySomething message={"Appelles pour acheter un livre"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>}
+          <CallAndBuySomething message={"Appelles pour acheter à partir de 2000 FCFA et vous faire livrer à la maison ces livres riches de connaissances à découvrir"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>}
 
-        {epreuve &&
-          <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>}
+        {/*epreuve &&
+          <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>*/}
 
         {epreuve &&
             <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 2, bottom: 5, right: 5}}>

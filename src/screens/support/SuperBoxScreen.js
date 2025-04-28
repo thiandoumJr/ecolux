@@ -33,7 +33,7 @@ const SuperBoxScreen = ({ route, navigation }) => {
   const renderMoteursIAItem = ({ item }) => {
     return (
       <Pressable onPress={() => {
-          WebBrowser.openBrowserAsync(item && item.link)
+          WebBrowser.openBrowserAsync(item && item.link, { showInRecents: true })
           .then((resp)=>{
             console.log('opened!');
           })

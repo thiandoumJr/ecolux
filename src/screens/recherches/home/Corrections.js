@@ -908,10 +908,10 @@ const checkVoteFlag = () => {
           {isLoading2 && toLoad}
 
           {livre &&
-          <CallAndBuySomething message={"Appelles pour acheter un livre"} isProduct={true} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>}
+          <CallAndBuySomething message={"Appelles pour acheter à partir de 2000 FCFA et vous faire livrer à la maison ces livres riches de connaissances à découvrir"} isProduct={true} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>}
 
-          {epreuve &&
-            <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>}
+          {/*epreuve &&
+            <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", elevation: 1000, zIndex: 1000, bottom: 5, left: 5}}/>*/}
 
           {epreuve &&
               <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 2, elevation: 1000, zIndex: 1000, bottom: 5, right: 5}}>

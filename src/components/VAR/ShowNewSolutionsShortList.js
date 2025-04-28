@@ -13,6 +13,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
     const {userData, setUserData} = useContext(AuthContext);
 
     const [solutions, setSolutions] = useState(null);
+    const [item, setItem] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
 
     const [isPhotoCouvertureModalVisible, setIsPhotoCouvertureModalVisible] = useState(false);
@@ -49,8 +50,8 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
       .then((response) => response.json())
       .then((objectResponse) => {
           console.log(objectResponse);
-          if (objectResponse && objectResponse.solutions) {
-              setSolutions(objectResponse.solutions);
+          if (objectResponse && objectResponse.solutions && (objectResponse.solutions.length > 0)) {
+              setSolutions(objectResponse.solutions.reverse());
               setIsLoading(false);
           }
           setIsLoading(false);
@@ -85,10 +86,10 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                 </View> 
 
                 {item && item.partie && item.partie.livre &&
-                    <TouchableOpacity style={styles.livre} onPress={() => setIsPhotoCouvertureModalVisible(true)}>
+                    <TouchableOpacity style={styles.livre} onPress={() => {setIsPhotoCouvertureModalVisible(true); setItem(item);}}>
                         <Image
                             style={styles.imageLivre}
-                            source={{ uri: item && item.partie && item.partie.livre.couverture }}
+                            source={{ uri: item && item.partie && item.partie.livre && item.partie.livre.couverture }}
                             resizeMode="cover"
                         />
                         <Text style={styles.prettySmallText} numberOfLines={2}>{item.partie.livre.nom}</Text>
@@ -104,7 +105,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                                 resizeMode="contain"
                             />
                         : ((item.partie.epreuve.documents[0].pdf) ?
-                            <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)}>
+                            <TouchableOpacity onPress={() => {setIsDocumentModalVisible(true); setItem(item);}}>
                                 <Image
                                   style={styles.imageLivre}
                                   source={require("../../../assets/pdf.png")}
@@ -112,7 +113,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                                 />
                             </TouchableOpacity>
                               : 
-                            <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)}>
+                            <TouchableOpacity onPress={() => {setIsDocumentModalVisible(true); setItem(item);}}>
                                 <Image style={styles.imageLivre} source={{uri: item.partie.epreuve.documents[0].image}} resizeMode="cover" />
                             </TouchableOpacity>
                         )}
@@ -124,95 +125,6 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
         <Text style={{...styles.normalText, fontWeight: "bold", color: "blue", paddingHorizontal: 10}}>{renderCheminPartie(item.partie)}</Text>
         <Text style={styles.normalText}> {item && item.created_at && estimatedDuration(item.created_at)}</Text>
 
-
-
-        {isPhotoCouvertureModalVisible &&
-            <View style={{position: "absolute", flex: 1, elevation: 1000, zIndex: 1000}}>
-                <Modal 
-                    visible={isPhotoCouvertureModalVisible}
-                    onRequestClose={() => setIsPhotoCouvertureModalVisible(false)}
-                    transparent={false}
-                    animationType="fade"
-                >
-                    <View style={{flex:1, backgroundColor: "black"}}>
-
-                        {item && item.partie && item.partie.livre && item.partie.livre.couverture &&
-                        <Image source={{uri: item.partie.livre.couverture}} style={{flex:1}} resizeMode="contain"/>
-                        }
-
-                        <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
-                            <TouchableOpacity onPress={() => setIsPhotoCouvertureModalVisible(false)} style={{paddingVertical: 10}}>
-                                <Text style={{...styles.normalText, color: "white"}}>
-                                    <Ionicons name="arrow-undo-outline" color="white" size={20}/>
-                                    {" retour"}
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </Modal>
-            </View>
-        }
-
-        {isDocumentModalVisible && item && item.partie && item.partie.epreuve && item.partie.epreuve.documents && (item.partie.epreuve.documents.length > 0) && item.partie.epreuve.documents[0] && 
-                      (item.partie.epreuve.documents[0].pdf ? (
-            
-                        <WebView
-                          style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
-                          source={{
-                            uri: item.partie.epreuve.documents[0].pdf,
-                          }}
-                        />
-                              
-                      ) : (item.partie.epreuve.documents[0].image ?
-                          <View style={{
-                              position: 'absolute', flex: 1, elevation: 1000, zIndex: 1000, backgroundColor: 'black'
-                          }}>
-                              <Modal
-                                  visible={isDocumentModalVisible}
-                                  onRequestClose={() => { 
-                                      setIsDocumentModalVisible(false); 
-                                  }}
-                                  animationType="slide"
-                                  transparent={false}
-                              >
-                                <ImageViewer 
-                                    imageUrls={getPhotos(item.partie.epreuve && item.partie.epreuve.documents)} index={0} 
-                                    onSave={() => {}}
-                                />
-                                <View style={{ bottom: 50, flexDirection: "row", justifyContent: "center" }}>
-                                    <TouchableOpacity onPress={() => setIsDocumentModalVisible(false)} style={{ paddingVertical: 10 }}>
-                                        <Text style={{ ...styles.normalText, color: "white" }}>
-                                        <Ionicons name="arrow-undo-outline" color="white" size={24} /> retour
-                                        </Text>
-                                    </TouchableOpacity>
-                                </View>
-            
-                              </Modal>
-                          </View> : '')
-            
-        )}
-
-        {isPhotoModalVisible &&           
-          <View style={{position: "absolute", flex:1, elevation: 2000, zIndex: 2000, backgroundColor: "black"}}> 
-            <Modal 
-              visible={isPhotoModalVisible} 
-              onRequestClose = {() => setIsPhotoModalVisible(false)}
-              animationType="slide"
-              transparent={false}
-            >
-              <ImageViewer imageUrls={item.photos} />
-
-                <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
-                        <TouchableOpacity onPress={() => setIsPhotoModalVisible(false)} style={{paddingVertical: 10}}>
-                            <Text style={{...styles.normalText, color: "white"}}>
-                                <Ionicons name="arrow-undo-outline" color="white" size={20}/>
-                                {" retour"}
-                            </Text>
-                        </TouchableOpacity>
-                </View>
-            </Modal>
-          </View>
-        }
       </View>
     );
     }
@@ -233,6 +145,94 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
               </View>
 
               <FlatList data={solutions} renderItem={renderShortList} keyExtractor={(item) => item.id}/>
+
+              {isPhotoCouvertureModalVisible && item && item.partie && item.partie.livre && item.partie.livre.couverture &&
+                <View style={{position: "absolute", flex: 1, elevation: 1000, zIndex: 1000}}>
+                    <Modal 
+                        visible={isPhotoCouvertureModalVisible}
+                        onRequestClose={() => setIsPhotoCouvertureModalVisible(false)}
+                        transparent={false}
+                        animationType="fade"
+                    >
+                        <View style={{flex:1, backgroundColor: "black"}}>
+
+                            {item && item.partie && item.partie.livre && item.partie.livre.couverture &&
+                            <Image source={{uri: item.partie.livre.couverture}} style={{flex:1}} resizeMode="contain"/>
+                            }
+
+                            <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
+                                <TouchableOpacity onPress={() => setIsPhotoCouvertureModalVisible(false)} style={{paddingVertical: 10}}>
+                                    <Text style={{...styles.normalText, color: "white"}}>
+                                        <Ionicons name="arrow-undo-outline" color="white" size={20}/>
+                                        {" retour"}
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+                    </Modal>
+                </View>
+            }
+
+            {isDocumentModalVisible && item && item.partie && item.partie.epreuve && item.partie.epreuve.documents && (item.partie.epreuve.documents.length > 0) && item.partie.epreuve.documents[0] && 
+                          (item.partie.epreuve.documents[0].pdf ? (
+                
+                            <WebView
+                              style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
+                              source={{
+                                uri: item.partie.epreuve.documents[0].pdf,
+                              }}
+                            />
+                                  
+                          ) : (item.partie.epreuve.documents[0].image ?
+                              <View style={{
+                                  position: 'absolute', flex: 1, elevation: 1000, zIndex: 1000, backgroundColor: 'black'
+                              }}>
+                                  <Modal
+                                      visible={isDocumentModalVisible}
+                                      onRequestClose={() => { 
+                                          setIsDocumentModalVisible(false); 
+                                      }}
+                                      animationType="slide"
+                                      transparent={false}
+                                  >
+                                    <ImageViewer 
+                                        imageUrls={getPhotos(item.partie.epreuve && item.partie.epreuve.documents)} index={0} 
+                                        onSave={() => {}}
+                                    />
+                                    <View style={{ bottom: 50, flexDirection: "row", justifyContent: "center" }}>
+                                        <TouchableOpacity onPress={() => setIsDocumentModalVisible(false)} style={{ paddingVertical: 10 }}>
+                                            <Text style={{ ...styles.normalText, color: "white" }}>
+                                            <Ionicons name="arrow-undo-outline" color="white" size={24} /> retour
+                                            </Text>
+                                        </TouchableOpacity>
+                                    </View>
+                
+                                  </Modal>
+                              </View> : '')
+                
+            )}
+
+            {isPhotoModalVisible &&           
+              <View style={{position: "absolute", flex:1, elevation: 2000, zIndex: 2000, backgroundColor: "black"}}> 
+                <Modal 
+                  visible={isPhotoModalVisible} 
+                  onRequestClose = {() => setIsPhotoModalVisible(false)}
+                  animationType="slide"
+                  transparent={false}
+                >
+                  <ImageViewer imageUrls={item.photos} />
+
+                    <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
+                            <TouchableOpacity onPress={() => setIsPhotoModalVisible(false)} style={{paddingVertical: 10}}>
+                                <Text style={{...styles.normalText, color: "white"}}>
+                                    <Ionicons name="arrow-undo-outline" color="white" size={20}/>
+                                    {" retour"}
+                                </Text>
+                            </TouchableOpacity>
+                    </View>
+                </Modal>
+              </View>
+            }
             </View>
           )
         }

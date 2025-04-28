@@ -154,7 +154,7 @@ const SupportScreen = ({navigation}) => {
                   console.log(error);
                 })
                 .finally(() => {
-                  Alert.alert('Success', 'Votre inscription annuelle a été renouvellé avec succés!', [{text: 'Ok', onPress: () => {}}]);
+                  Alert.alert('Success', 'Votre Carte Supporter Ecolux a été renouvellée avec succés!', [{text: 'Ok', onPress: () => {}}]);
                   setIsPassModalVisible(false);
                   setIsLoading2(false);
                   setToLoad('');
@@ -162,11 +162,11 @@ const SupportScreen = ({navigation}) => {
                 });
                 
             }else{
-              Alert.alert('Attention', "La page de paiement ouverte a expiré, veuillez bien fermer cette page. L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
+              Alert.alert('Attention', "La page de paiement ouverte a expiré, veuillez bien fermer cette page. L'activation de votre Carte Supporter Ecolux a échoué!", [{text: 'Ok', onPress: () => {}}]);
             }
           })
           .catch((error) => {
-            Alert.alert('Attention', "La page de paiement ouverte a expiré, veuillez bien fermer cette page. L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
+            Alert.alert('Attention', "La page de paiement ouverte a expiré, veuillez bien fermer cette page. L'activation de votre Carte Supporter Ecolux a échoué!", [{text: 'Ok', onPress: () => {}}]);
           })
         }
       }
@@ -218,7 +218,7 @@ const SupportScreen = ({navigation}) => {
                     setToLoad('');
                     savePaydunyaToken("");
                     console.log(error);
-                    Alert.alert('Echec', "L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
+                    Alert.alert('Echec', "L'activation de votre Carte Supporter Ecolux a échoué!", [{text: 'Ok', onPress: () => {}}]);
                   })
     
                 })
@@ -226,7 +226,7 @@ const SupportScreen = ({navigation}) => {
                   console.log(error);
                   setIsLoading2(false);
                   setToLoad('');
-                  Alert.alert('Echec', "L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
+                  Alert.alert('Echec', "L'activation de votre Carte Supporter Ecolux a échoué!", [{text: 'Ok', onPress: () => {}}]);
                 })
     
                 
@@ -235,7 +235,7 @@ const SupportScreen = ({navigation}) => {
                 setIsLoading2(false);
                 setToLoad('');
                 console.log("unexpected result!");
-                Alert.alert('Echec', "L'activation de votre inscription annuelle a échoué!", [{text: 'Ok', onPress: () => {}}]);
+                Alert.alert('Echec', "L'activation de votre Carte Supporter Ecolux a échoué!", [{text: 'Ok', onPress: () => {}}]);
             }
         })
         .catch((error)=>{
@@ -260,7 +260,7 @@ const SupportScreen = ({navigation}) => {
                     && pass && pass.user && (pass.user.id == userData.user.id)) ?
                     (<TouchableOpacity style={styles.item} onPress={() => checkPass()}>
                         <Ionicons name="heart" color="black" size={35} style={styles.contentItemLeft}/>
-                        <Text style={styles.text}> Payer votre inscription annuelle </Text>
+                        <Text style={styles.text}> Devenir Supporter de Ecolux  </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>) : ''
                     
@@ -331,7 +331,7 @@ const SupportScreen = ({navigation}) => {
                             <View style={{flexDirection: "row", alignItems: "center"}}>
                               <Ionicons name='heart' color={blue} size={30} />
                               <Text style={{fontSize:19, fontWeight: "bold",}}>
-                                  {" Payer inscription"}
+                                  {" Achat de Carte Supporter Ecolux"}
                               </Text>
                             </View>
                             <TouchableOpacity onPress={() => setIsPassModalVisible(false)} 
@@ -351,8 +351,8 @@ const SupportScreen = ({navigation}) => {
                             beforeCelebrityShow={[]}
 
                             afterCelebrityShow={(celebrities && celebrities.pass && celebrities.pass.id) ? 
-                              ["Valable toute l'année à 1000 FCFA seulement", "Ecolux, Moins chère qu'une pizza et tout aussi utile."]
-                            : ["Payer votre inscription annuelle", "Valable toute l'année à 1000 FCFA seulement", "Ecolux, Moins chère qu'une pizza et tout aussi utile."]}
+                              ["Participes à l'impact positif du projet", "Ecolux, au service de l'éducation."]
+                            : ["Deviens Supporter de Ecolux", "Participes à l'impact positif du projet", "Ecolux, au service de l'éducation"]}
                           />
                         </View>
                 
@@ -366,9 +366,9 @@ const SupportScreen = ({navigation}) => {
                                 console.log("Good boy!");
                                 setIsPassModalVisible(false);
                                 setTimeout(() => {
-                                  setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Paiement inscription annuelle"
-                                    , "Renouvellement inscription annuelle à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
-                                    infos={"En attente de votre inscription !"}/>); 
+                                  setToLoad(<Loading callback={() =>  usePaydunya(pass.amount_fcfa, "Paiement Carte Supporter Ecolux"
+                                    , "Renouvellement Carte Supporter Ecolux à " + pass.amount_fcfa + " FCFA pour " + userData.user.first_name + "!")} 
+                                    infos={"En attente de votre Achat de Carte Supporter!"}/>); 
                                   setIsLoading2(true);
                                 }, 100);
                                  

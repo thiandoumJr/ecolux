@@ -4,7 +4,7 @@ import { gray, green, API_SERVER, blue } from "../../../assets/constants";
 import {Ionicons} from '@expo/vector-icons';
 import { generateCode } from "../../navigation/algos";
 import Link from "../other/Link";
-
+import WhatsAppButton from "../customButton/WhatsappButton";
 
 /* <> </> */ 
 const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFailure}) => {
@@ -165,7 +165,9 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                                             {"Dernier recours"}
                                         </Text>
                                     </View>
-                                    <Text style={{...styles.normalText}}>Contactez-nous au <Text style={{...styles.normalText, fontWeight: "bold"}}>+221 77 496 70 72</Text> {"\n"}</Text>
+                                    <Text style={{...styles.normalText}}>Contactez-nous sur WhatsApp en cliquant ci-dessous:{"\n"}</Text>
+                                    <WhatsAppButton phoneNumber={"+221774967072"}
+                                    message={"Salut, j'ai consulté ma boîte email " + email + " pour lire le code de confirmation Mais je n’arrive pas à le trouver."}/>
                                 </View>
                                 </ScrollView>
                                 </View>
