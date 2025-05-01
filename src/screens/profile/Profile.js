@@ -1364,10 +1364,21 @@ const  requestDisponibiliteChange = (value) => {
                 {item.value.substring(item.value.indexOf('points') + 'points'.length)}
               </Text>
             </Text> 
-            : 
-            <Text style={{fontSize: 18, color: "white"}}>
-                {item.value}
-            </Text>
+            : (item.value.indexOf('point')>0?
+                <Text>
+                  <Text style={{fontWeight: "bold", fontSize: 20, color: "white", }}>
+                    {item.value.substring(0, item.value.indexOf('point') + 'point'.length)}
+                  </Text>
+                  <Text style={{fontSize: 18, color: "white"}}>
+                    {item.value.substring(item.value.indexOf('point') + 'point'.length)}
+                  </Text>
+                </Text>
+              :
+            
+                <Text style={{fontSize: 18, color: "white"}}>
+                    {item.value}
+                </Text>
+            )
             }
           </View>
         );

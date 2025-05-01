@@ -1,6 +1,6 @@
 import { Platform } from 'react-native' 
 
-export const API_SERVER = "https://ecolux.app" //"http://192.168.1.20:8000"
+export const API_SERVER = "https://ecolux.app" //"http://192.168.1.13:8000"
 //WARNING DO NOT TOUCH! CRITICAL DATA!
 export const APP_VERSION_IN_STORE = {
   'APPLE_STORE': '19-01-2025', 
@@ -46,6 +46,8 @@ export const pays = [{indicatif: '+221', nom: 'Sénégal', sigle: 'sn', tel: 9, 
                     {indicatif: '+229', nom: 'Bénin', sigle: 'bn', tel: 8, image: require('./flags/229.png')}]
 export const preRegisterTag = "<pre-register/>"
 export const paymentType = {pass: "pass", order: "order"}
+export const reputationSolutionAdd = 1
+export const reputationSolutionDelete = -1
 
 /*export const inspiringCelebrities = [ 
   {id: 1, name: 'Nelson Mandela', lifetime: '1918-2013', achievement:  "Premier président d'Afrique du Sud, Principale figure de la lutte contre l'apartheid.", uri: 'nelson-mandela.jpg'},

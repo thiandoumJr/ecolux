@@ -176,7 +176,7 @@ const AccountScreen = ({navigation}) => {
                                         {"3"}
                                     </Text>
                                   </View>
-                                  <Text style={{...styles.normalText, flex: 1}}>la suppression de tous vos propositions de solutions;</Text>
+                                  <Text style={{...styles.normalText, flex: 1}}>la suppression de toutes vos propositions de solutions;</Text>
                             </View>
                             <View style={styles.itemList}>
                                   <View style={{...styles.numero, backgroundColor: "red"}}>

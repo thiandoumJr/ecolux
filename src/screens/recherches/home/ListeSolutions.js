@@ -15,12 +15,13 @@ import {
   Platform, Dimensions
 } from "react-native"; 
 import { Picker } from "@react-native-picker/picker";
-import { API_SERVER, blue, gray, green, seuilGiveHimAChance, statusRank, maxPropositionParDay, lightBlue, pays, expoCamera, visitedExosExpirationBail } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, green, seuilGiveHimAChance, statusRank, maxPropositionParDay, lightBlue, pays, expoCamera
+  , visitedExosExpirationBail, reputationSolutionAdd, reputationSolutionDelete } from "../../../../assets/constants";
 import StarRating from "../../../components/star/StarRating";
 import { AuthContext } from "../../../navigation/index";
 import { getCustomJMYDateFormat, printNiveau, renderHeaderExo, renderMiniHeaderExo, isHisClassDocumentation } from "../../../navigation/algos";
 import { saveUser, hasExpired, checkExistence, resetVisitedExos, getVisitedExos } from "../../../navigation/UserData";
-import { estimatedDuration, getUserPays, randomIntFromInterval, getSteps, getPhotos, printNomTypeEpreuve } from "../../../navigation/algos";
+import { estimatedDuration, getUserPays, randomIntFromInterval, getSteps, getPhotos, printNomTypeEpreuve, printNiveaux, printMatieresSelected } from "../../../navigation/algos";
 import Diapo from "../../../components/other/Diapo";
 import CameraMultiShots from "../../../components/camera/multiShots/CameraMultiShots";
 import WebView  from "react-native-webview";
@@ -37,7 +38,7 @@ import * as MediaLibrary from 'expo-media-library';
 // create a component
 const ListeSolutions = ({ route, navigation }) => {
   const { livre, epreuve, partie, chemin } = route.params;
-  const { userData, setUserData, solutions, setSolutions, celebrities, setCelebrities, votes, setVotes, propositionCounter, setPropositionCounter, stats, setStats, appVersion, setAppVersion} = useContext(AuthContext);
+  const { userData, setUserData, updateUserData, solutions, setSolutions, celebrities, setCelebrities, votes, setVotes, propositionCounter, setPropositionCounter, stats, setStats, appVersion, setAppVersion} = useContext(AuthContext);
   const [currentUserSolution, setCurrentUserSolution] = useState(null);
   const [data, setData] = useState(null);
   const [isHere, setIsHere] = useState(false);
@@ -48,6 +49,7 @@ const ListeSolutions = ({ route, navigation }) => {
   const [nextPage, setNextPage] = useState("");
   const [isConfirmationModalVisible, setIsConfirmationModalVisible] = useState(false);
   const [isInfosModalVisible, setIsInfosModalVisible] = useState(false);
+  const [isBonusPointVisible, setIsBonusPointVisible] = useState(false);
   const [isPhotoCouvertureModalVisible, setIsPhotoCouvertureModalVisible] = useState(false);
   
   const [isDocumentModalVisible, setIsDocumentModalVisible] = useState(false);
@@ -97,6 +99,44 @@ const ListeSolutions = ({ route, navigation }) => {
 
 
 
+  const  requestReputationAdjustment = (reputationAdjust, motif) => {
+      fetch(API_SERVER + '/api/profil/change/',
+      {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Token ' + userData.token
+          },
+          body: JSON.stringify({
+            reputation_adjust: reputationAdjust,
+            motif: motif
+          })
+      })
+      .then((response) => {
+          if(response.status == 200){
+              console.log('Success Reputation Adjustment');
+              response.json()
+              .then((resp) => {
+                  if(!saveUser(resp.user)){
+                    ;
+                  }else{
+                      updateUserData((u) => {return {...u, user: resp.user}});
+                  }
+              })
+              .catch((err) => console.log(err));
+          }
+          else{
+              console.log('Echec Reputation Adjustment');
+          }
+      })
+      .catch((err) => {
+          console.log(err);
+      });
+  }
+  
+
+
+
   const deleteSolution = (idSolution) =>  {
     fetch(API_SERVER + "/api/solutions/add/"+ idSolution +"/", {
       method: "DELETE",
@@ -124,7 +164,11 @@ const ListeSolutions = ({ route, navigation }) => {
           if(i+1 < albums.length) {
             submitAlbum(albums, i+1, idSolution);
           }else{
-            Alert.alert('Success', "Votre solution a été soumise avec succés!"
+
+            requestReputationAdjustment(reputationSolutionAdd, "+1 point pour la solution " + (livre? (renderHeaderExo(livre.composition, chemin) + " du livre " + livre.nom) : (epreuve ? (renderHeaderExo(epreuve.composition, chemin) + " de l'épreuve " + printNomTypeEpreuve(epreuve.type_epreuve) + " " + printMatieresSelected(epreuve.matieres) + " " + printNiveaux(epreuve.niveaux) + " " + epreuve.annee_scolaire): "")));
+            setIsBonusPointVisible(true);
+
+            Alert.alert('Success', "Bravo, Votre solution a été soumise avec succés!"
               , [{text: 'Ok', 
                 onPress: () => {
                   setPropositionCounter(propositionCounter + 1);
@@ -1027,7 +1071,52 @@ const ListeSolutions = ({ route, navigation }) => {
             }
 
           </View>
-        )}
+    )}
+
+
+    {isBonusPointVisible &&           
+              <View style={{position: "absolute", flex:1, elevation: 2000, zIndex: 2000, backgroundColor: "black"}}> 
+                <Modal 
+                  visible={isBonusPointVisible} 
+                  onRequestClose = {() => setIsBonusPointVisible(false)}
+                  animationType="slide"
+                  transparent={false}
+                >
+                  <View style={{flex: 1, backgroundColor: "black"}}>
+                    <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+                      <View style={{flexDirection: "row", justifyContent: "flex-start", alignItems: "center", marginLeft: 10}}>
+                        <Ionicons name="rocket" color={blue} size={30} />
+                        <Text style={{fontSize:20, fontWeight: 'bold', color: blue}}>
+                          {" Total score: " + (userData && userData.user && userData.user.eleve && userData.user.eleve.reputation)}
+                        </Text>
+                      </View>
+
+                      <TouchableOpacity onPress={() => setIsBonusPointVisible(false)} 
+                        style={{
+                        justifyContent: "center",
+                        alignItems: "center",
+                        padding: 10}}>
+                        <Ionicons name='close-outline' color='red' size={40} />
+                      </TouchableOpacity>
+                    </View>
+               
+                    <Image source={require("../../../../assets/1fondu-min.gif")} style={{width: Dimensions.get("window").width, height: Dimensions.get("window").height - 100}} resizeMode="contain" />
+
+                    <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
+                            <TouchableOpacity onPress={() => setIsBonusPointVisible(false)} style={{paddingVertical: 10}}>
+                                <Text style={{...styles.normalText, color: "white", fontWeight: "bold"}}>
+                                    <Ionicons name="arrow-undo-outline" color="white" size={20}/>
+                                    {" retour"}
+                                </Text>
+                            </TouchableOpacity>
+                    </View>
+                  </View>
+                </Modal>
+              </View>
+    }
+    
+
+
     </SafeAreaView>
   );
 };

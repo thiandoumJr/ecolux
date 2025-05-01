@@ -23,13 +23,13 @@ import Loading from "../../../components/loading/loading";
 import * as FileSystem from "expo-file-system";
 import * as MediaLibrary from 'expo-media-library';
 import { shareAsync } from "expo-sharing";
-import { API_SERVER, blue, gray, green, statusRank, cartonVert, cartonRouge, cartonBlancheL, cartonBlancheR, storageExpirationBail, moyenneRequiseToVote, solutionVerte } from "../../../../assets/constants";
+import { API_SERVER, blue, gray, green, statusRank, cartonVert, cartonRouge, cartonBlancheL, cartonBlancheR, storageExpirationBail, moyenneRequiseToVote, solutionVerte, reputationSolutionDelete } from "../../../../assets/constants";
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { AuthContext } from "../../../navigation/index";
 import { useNavigation } from "@react-navigation/native";
-import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence, getViewedPost, checkViewExistence} from "../../../navigation/UserData";
-import { renderHeaderExo, printNiveau, renderMiniHeaderExo, getPhotos, printNomTypeEpreuve } from "../../../navigation/algos";
+import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence, getViewedPost, checkViewExistence, saveUser} from "../../../navigation/UserData";
+import { renderHeaderExo, printNiveau, renderMiniHeaderExo, getPhotos, printNomTypeEpreuve, printNiveaux } from "../../../navigation/algos";
 import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 
 
@@ -37,7 +37,7 @@ import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 const Corrections = ({ route }) => {
   const navigation = useNavigation();
   const { livre, epreuve, partie, chemin, solution, currentUserSolution } = route.params;
-  const { userData, setUserData, solutions, setSolutions, votes, setVotes, stats, setStats} = useContext(AuthContext);
+  const { userData, setUserData, updateUserData, solutions, setSolutions, votes, setVotes, stats, setStats} = useContext(AuthContext);
   const [photos, setPhotos] = useState([]);
   const [isLoading, setIsloading] = useState(true); 
   const [score, setScore] = useState(solution.score);
@@ -536,6 +536,42 @@ const postView = async () => {
   });
 }
 
+
+const  requestReputationAdjustment = (reputationAdjust, motif) => {
+      fetch(API_SERVER + '/api/profil/change/',
+      {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Token ' + userData.token
+          },
+          body: JSON.stringify({
+            reputation_adjust: reputationAdjust,
+            motif: motif
+          })
+      })
+      .then((response) => {
+          if(response.status == 200){
+              console.log('Success Reputation Adjustment');
+              response.json()
+              .then((resp) => {
+                  if(!saveUser(resp.user)){
+                    ;
+                  }else{
+                      updateUserData((u) => {return {...u, user: resp.user}});
+                  }
+              })
+              .catch((err) => console.log(err));
+          }
+          else{
+              console.log('Echec Reputation Adjustment');
+          }
+      })
+      .catch((err) => {
+          console.log(err);
+      });
+}
+
 const disableSolution = () =>  {
   fetch(API_SERVER + "/api/solutions/add/"+ solution.id +"/", {
     method: "PUT",
@@ -549,6 +585,9 @@ const disableSolution = () =>  {
   })
   .then((response) => {
     if(response.status == 200){
+
+      requestReputationAdjustment(reputationSolutionDelete, "-1 point pour la suppression de la solution " + (livre? (renderHeaderExo(livre.composition, chemin) + " du livre " + livre.nom) : (epreuve ? (renderHeaderExo(epreuve.composition, chemin) + " de l'épreuve " + printNomTypeEpreuve(epreuve.type_epreuve) + " " + printMatieresSelected(epreuve.matieres) + " " + printNiveaux(epreuve.niveaux) + " " + epreuve.annee_scolaire): "")));
+      
       Alert.alert('Success', "Votre solution n'est plus accessible au public!", [{text: 'Ok', onPress: () => {
           if (livre) {
             navigation.navigate('livre_scene', {idLivre: livre.id});
