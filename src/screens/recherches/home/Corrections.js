@@ -31,7 +31,7 @@ import { useNavigation } from "@react-navigation/native";
 import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence, getViewedPost, checkViewExistence, saveUser} from "../../../navigation/UserData";
 import { renderHeaderExo, printNiveau, renderMiniHeaderExo, getPhotos, printNomTypeEpreuve, printNiveaux } from "../../../navigation/algos";
 import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
-
+import RemotePdfShower from "../../../components/pdf/RemotePdfShower";
 
 // create a component
 const Corrections = ({ route }) => {
@@ -55,6 +55,7 @@ const Corrections = ({ route }) => {
 
   const [isDocumentModalVisible, setIsDocumentModalVisible] = useState(false);
   const [photosEpreuve, setPhotosEpreuve] = useState([]);
+
     
   useEffect(() => {
     setPhotosEpreuve(getPhotos(epreuve && epreuve.documents));
@@ -1179,13 +1180,13 @@ const checkVoteFlag = () => {
 
         {isDocumentModalVisible && epreuve && epreuve.documents && (epreuve.documents.length > 0) && epreuve.documents[0] && 
               (epreuve.documents[0].pdf ? (
-    
-                <WebView
-                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
-                  source={{
-                    uri: epreuve.documents[0].pdf,
-                  }}
-                />
+
+                <View style={{position: 'absolute', flex: 1, elevation: 1000, zIndex: 1000 }}>
+
+                  <RemotePdfShower remoteLink={epreuve.documents[0].pdf} isDocumentModalVisible={isDocumentModalVisible} setIsDocumentModalVisible={setIsDocumentModalVisible}/>
+                  
+
+                </View>
                       
               ) : (epreuve.documents[0].image ?
                   <View style={{

@@ -19,9 +19,8 @@ import CallAndBuySomething from "../../components/shop/CallAndBuySomething"
 import ImageViewer from "react-native-image-zoom-viewer";
 import * as FileSystem from "expo-file-system";
 import * as MediaLibrary from 'expo-media-library';
-import WebView  from "react-native-webview";
 import { getPhotos, printNomTypeEpreuve } from "../../navigation/algos";
-
+import RemotePdfShower from "../../components/pdf/RemotePdfShower";
 
 // create a component
 const PartiesEpreuveScreen = ({ route, navigation }) => {
@@ -66,13 +65,9 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
 
     {isDocumentModalVisible && challenge && challenge.documents && (challenge.documents.length > 0) && challenge.documents[0] && 
               (challenge.documents[0].pdf ? (
-    
-                <WebView
-                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
-                  source={{
-                    uri: challenge.documents[0].pdf,
-                  }}
-                />
+
+                <RemotePdfShower remoteLink={challenge.documents[0].pdf} isDocumentModalVisible={isDocumentModalVisible} setIsDocumentModalVisible={setIsDocumentModalVisible}/>
+                
                       
               ) : (challenge.documents[0].image ?
                   <View style={{
@@ -123,8 +118,8 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
 
     {/*<CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>*/}
 
-    <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 2, bottom: 5, right: 5}}>
-        <Ionicons name="glasses-outline" color='black' size={40} />
+    <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 10, backgroundColor: "black", borderRadius: 100, opacity: 0.7, bottom: 10, right: 5}}>
+        <Ionicons name="glasses-outline" color="white" size={40} />
     </TouchableOpacity>
 
     {/*<Pdf 

@@ -42,7 +42,7 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.ACCESS_MEDIA_LOCATION",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
       ],
       "googleServicesFile": "./google-services.json"
     },
@@ -65,7 +65,7 @@
         {
           "photosPermission": "$(PRODUCT_NAME) requiert l'accés au stockage photo.",
           "savePhotosPermission": "$(PRODUCT_NAME) requiert la permission de sauvegarde de photo.",
-          "isAccessMediaLocationEnabled": true
+          "isAccessMediaLocationEnabled": true     
         }
       ],
       [

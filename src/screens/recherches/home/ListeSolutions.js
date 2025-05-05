@@ -25,6 +25,7 @@ import { estimatedDuration, getUserPays, randomIntFromInterval, getSteps, getPho
 import Diapo from "../../../components/other/Diapo";
 import CameraMultiShots from "../../../components/camera/multiShots/CameraMultiShots";
 import WebView  from "react-native-webview";
+import RemotePdfShower from "../../../components/pdf/RemotePdfShower";
 import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import HeaderEpreuve from "../../../components/header/HeaderEpreuve";
@@ -887,9 +888,9 @@ const ListeSolutions = ({ route, navigation }) => {
           <CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>*/}
 
         {epreuve &&
-            <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 2, bottom: 5, right: 5}}>
-                <Ionicons name="glasses-outline" color='black' size={40} />
-            </TouchableOpacity>}
+            <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 10, backgroundColor: "black", borderRadius: 100, opacity: 0.7, bottom: 10, right: 5}}>
+                    <Ionicons name="glasses-outline" color="white" size={40} />
+                </TouchableOpacity> }
 
         {isConfirmationModalVisible && 
           
@@ -992,14 +993,9 @@ const ListeSolutions = ({ route, navigation }) => {
 
     {isDocumentModalVisible && epreuve && epreuve.documents && (epreuve.documents.length > 0) && epreuve.documents[0] && 
               (epreuve.documents[0].pdf ? (
-    
-                <WebView
-                  style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
-                  source={{
-                    uri: epreuve.documents[0].pdf,
-                  }}
-                />
-                      
+
+                  <RemotePdfShower remoteLink={epreuve.documents[0].pdf} isDocumentModalVisible={isDocumentModalVisible} setIsDocumentModalVisible={setIsDocumentModalVisible}/>
+                
               ) : (epreuve.documents[0].image ?
                   <View style={{
                       position: 'absolute', flex: 1, elevation: 1000, zIndex: 1000, backgroundColor: 'black'

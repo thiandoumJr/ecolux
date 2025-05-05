@@ -176,12 +176,13 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
             {isDocumentModalVisible && item && item.partie && item.partie.epreuve && item.partie.epreuve.documents && (item.partie.epreuve.documents.length > 0) && item.partie.epreuve.documents[0] && 
                           (item.partie.epreuve.documents[0].pdf ? (
                 
-                            <WebView
+                            {/*<WebView
                               style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
                               source={{
                                 uri: item.partie.epreuve.documents[0].pdf,
                               }}
-                            />
+                            />*/}
+
                                   
                           ) : (item.partie.epreuve.documents[0].image ?
                               <View style={{
