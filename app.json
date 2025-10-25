@@ -1,23 +1,38 @@
 {
   "expo": {
-    "name": "ecolux",
-    "slug": "ecolux",
-    "version": "1.0.0",
+    "name": "Ecolux",
+    "slug": "Ecolux",
+    "version": "3.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/icon-gray.png",
     "scheme": "ecolux",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "$(PRODUCT_NAME) requiert l'accés au stockage photo.",
+        "NSPhotoLibraryAddUsageDescription": "$(PRODUCT_NAME) requiert la permission de sauvegarde de photo."
+      },
+      "bundleIdentifier": "ecolux.app",
+      "buildNumber": "12",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "ecolux.app",
+      "versionCode": 29,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#E8E8E8",
+        "foregroundImage": "./assets/adaptive-icon-gray.png"
       },
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
@@ -26,11 +41,10 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/icon-gray.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",
@@ -38,8 +52,50 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "$(PRODUCT_NAME) requiert l'accés à votre camera.",
+          "microphonePermission": "$(PRODUCT_NAME) requiert l'accés à votre microphone.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "$(PRODUCT_NAME) requiert l'accés au stockage photo.",
+          "savePhotosPermission": "$(PRODUCT_NAME) requiert la permission de sauvegarde de photo.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "$(PRODUCT_NAME) requiert l'accés au stockage photo."
+        }
+      ],
+      [
+        "expo-updates",
+        {
+          "username": "mohadoum"
+        }
+      ],
+      "expo-font",
+      "expo-secure-store"
     ],
+    "extra": {
+      "eas": {
+        "projectId": "18e8884c-dd70-4ea0-8650-c20ddb916ebf"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/18e8884c-dd70-4ea0-8650-c20ddb916ebf"
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
