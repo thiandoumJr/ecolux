@@ -219,18 +219,18 @@ const ActForAllRankingScreen = () => {
               <View style={{...styles.startdiv, flexDirection: "row", justifyContent: "center", alignItems: "center"}}>
 
                 {(item && item.rank) ?
-                    <Text style={[{fontSize: 20, fontWeight: "bold", fontStyle: 'italic'}
+                    <Text style={[{fontSize: 18, fontFamily: "OpenSansBoldItalic"}
                       , (currentUserRank && (currentUserRank.id == item.id)) ? {color: fontColorOnBackgroundColor2} : {color: fontColorOnBackgroundColor}]}>
                         {item.rank} . 
                     </Text>
-                  : <Text style={[{fontSize: 20, fontWeight: "bold", fontStyle: 'italic'}
+                  : <Text style={[{fontSize: 18, fontFamily: "OpenSansBoldItalic"}
                       , (currentUserRank && (currentUserRank.id == item.id)) ? {color: fontColorOnBackgroundColor2} : {color: fontColorOnBackgroundColor}]}>
                         ?? . 
                     </Text>
                 }
               </View>
               <View style={styles.milieudiv}>
-                <Text style={[{fontSize: 18}
+                <Text style={[{fontSize: 18, fontFamily: "OpenSansRegular"}
                       , (currentUserRank && (currentUserRank.id == item.id)) ? {color: fontColorOnBackgroundColor2} : {color: fontColorOnBackgroundColor}]}>
                   {item ? (
                     item.full_name + " @" + item.username
@@ -242,14 +242,14 @@ const ActForAllRankingScreen = () => {
               <View style={{...styles.endDiv, flexDirection: "row", justifyContent: "center", alignItems: "center"}}>
                 <View style={[{padding: 5, borderRadius: 10, borderWidth: 1}
                       , (currentUserRank && (currentUserRank.id == item.id)) ? {backgroundColor: fontColorOnBackgroundColor2} : {backgroundColor: fontColorOnBackgroundColor}]}>
-                <Text style={[{fontSize: 18, fontStyle: 'italic', textAlign: "center"}
+                <Text style={[{fontSize: 18, fontFamily: "OpenSansRegularItalic", textAlign: "center"}
                       , (currentUserRank && (currentUserRank.id == item.id)) ? {color: backgroundColorOnBackgroundImage2} : {color: backgroundColorOnBackgroundImage}]}>
                     {(item.total_score == 0 || item.total_score == 1) ?
                         item.total_score + " pt" :
                         (item.total_score > 1 ? item.total_score + " pts" : "??")
                     }
 
-                    <Text style={{fontSize: 12}}>
+                    <Text style={{fontSize: 12, fontFamily: "OpenSansRegular"}}>
                       {" "}({(item.last_score >= 0 ? "+" : (item.last_score < 0 ? "-" : ""))}{item.last_score})
                     </Text>
                 </Text>
@@ -268,7 +268,7 @@ const ActForAllRankingScreen = () => {
               setActiveAction(item);
               requestActionRanking(item);
           }} style={{...styles.btn, marginHorizontal: 5, marginTop: 10, marginBottom: 0, backgroundColor: backgroundColorOnBackgroundImage}}>
-              <Text style={{...styles.btnText, color: fontColorOnBackgroundColor}}>
+              <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>
                   {item && (item.action_name_alias || item.action_name)}
               </Text>
           </TouchableOpacity>
@@ -292,7 +292,7 @@ const ActForAllRankingScreen = () => {
               <Image source={require('../../../../assets/actforall.jpg')} resizeMode="contain" style={{height: 150, width: 200}}/>            
               <View style = {{flexDirection: "row", justifyContent: "center", alignItems: "center"}}>
                   <Ionicons name="stats-chart" color={fontColorOnBackgroundColor} size={30}/>
-                  <Text style = {{fontSize: 18, fontWeight: "bold", color: fontColorOnBackgroundColor}}>
+                  <Text style = {{fontSize: 18, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>
                       {" Classement des grands acteurs"} 
                   </Text>
               </View>
@@ -309,7 +309,7 @@ const ActForAllRankingScreen = () => {
             }  
 
             {(isActionTagsLoading == false) && activeAction &&
-              <Text style = {{...styles.link, color: fontColorOnBackgroundImage}}>
+              <Text style = {{...styles.link, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage}}>
                 {activeAction.action_name_alias || activeAction.action_name} {" >>"}     
               </Text>
             }
