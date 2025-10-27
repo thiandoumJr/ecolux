@@ -1,18 +1,16 @@
-import React from "react";
 import {
-  Text,
-  View,
   FlatList,
-  SafeAreaView,
   Image,
-  StyleSheet,
-  TouchableOpacity,
   Pressable,
+  StyleSheet,
+  Text,
+  View
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Item = ({ item, navigation, label, token }) => (
   <View>
-    <Text style={{fontSize: 16, marginLeft: 20 }}>{item.updated_at}</Text>
+    <Text style={{fontSize: 16, marginLeft: 20, fontFamily: "OpenSansRegular"}}>{item.updated_at}</Text>
     <View style={styles.item}>
       {item.couverture == null ? (
         <Image
@@ -28,19 +26,19 @@ const Item = ({ item, navigation, label, token }) => (
         />
       )}
       <View style={styles.content}>
-        <Text numberOfLines={1} style={styles.itemTitle}>{`${item.nom}`}</Text>
+        <Text numberOfLines={1} style={{...styles.itemTitle, fontFamily: "OpenSansBold"}}>{`${item.nom}`}</Text>
         <Text
           numberOfLines={1}
-          style={[styles.normalText, { marginBottom: 4 }]}
+          style={[{...styles.normalText, fontFamily: "OpenSansRegular"}, { marginBottom: 4 }]}
         >
           {item.matieres[0] != undefined ? item.matieres[0].nom : "inconnu"}
         </Text>
-        <Text numberOfLines={1} style={styles.normalText}>
+        <Text numberOfLines={1} style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
           {" "}
           {item.classes[0] != undefined ? item.classes[0].nom : "inconnu"}
         </Text>
         <View style={{ alignItems: "flex-end" }}>
-          <Text style={{fontSize: 15 }}>En cours de traitement</Text>
+          <Text style={{fontSize: 15, fontFamily: "OpenSansRegular"}}>En cours de traitement</Text>
         </View>
       </View>
     </View>
@@ -65,7 +63,7 @@ const Item = ({ item, navigation, label, token }) => (
         }}
       >
         <Pressable>
-          <Text style={{ fontSize: 15, textAlign: "center" }}>Approuver</Text>
+          <Text style={{ fontSize: 15, textAlign: "center", fontFamily: "OpenSansRegular" }}>Approuver</Text>
         </Pressable>
       </View>
     </View>
@@ -101,7 +99,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   itemTitle: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 18,
     marginBottom: 7,
   },

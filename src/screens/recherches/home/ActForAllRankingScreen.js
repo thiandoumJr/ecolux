@@ -1,22 +1,22 @@
-import React, { useEffect, useState, useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList, ImageBackground,
-  Image, TextInput,
-  Pressable,
-  SafeAreaView,
+  FlatList,
+  Image,
+  ImageBackground,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity, Linking,
-  View, Alert, Modal,
-  Platform, Dimensions
-} from "react-native"; 
+  TextInput,
+  TouchableOpacity,
+  View
+} from "react-native";
 
-import { AuthContext } from "../../../navigation";
-import { API_SERVER, blue, gray, lightBlue } from "../../../../assets/constants";
 import { Ionicons } from "@expo/vector-icons";
-import { phoneNumberAvailable, evaluatePage } from "../../../navigation/algos";
+import { API_SERVER, blue, lightBlue } from "../../../../assets/constants";
+import { AuthContext } from "../../../navigation";
+import { evaluatePage, phoneNumberAvailable } from "../../../navigation/algos";
 
 const ActForAllRankingScreen = () => {
 
@@ -325,11 +325,12 @@ const ActForAllRankingScreen = () => {
                             <TextInput style = {{ height: 30, width: 50, paddingHorizontal: 2, borderWidth: 1
                                     , borderColor: backgroundColorOnBackgroundImage2, borderRadius: 10
                                     , textAlign: "center", color: backgroundColorOnBackgroundImage2
+                                    , fontFamily: "OpenSansRegular", fontSize: 18
                                  }} 
                                 placeholderTextColor={backgroundColorOnBackgroundImage2} placeholder = "rang" 
                                 onChangeText = {(newValue) => setSearchPosition((p) => parseInt(newValue) || 1)} value={searchPosition}
                             />
-                            <Text style = {{fontSize: 15, fontStyle: "italic", color: backgroundColorOnBackgroundImage2 }}> ème place </Text>
+                            <Text style = {{fontSize: 15, fontFamily: "OpenSansRegularItalic", color: backgroundColorOnBackgroundImage2 }}> ème place </Text>
                             <TouchableOpacity style = {{ flexDirection: "row", justifyContent: "center", alignItems: "center", marginLeft: 10
                               , backgroundColor: backgroundColorOnBackgroundImage2, borderRadius: 10, paddingHorizontal: 5
                             }}
@@ -338,7 +339,7 @@ const ActForAllRankingScreen = () => {
                                       requestActionRanking(activeAction);
                                     }}>
                                 <Ionicons name="glasses-outline" color={fontColorOnBackgroundColor2} size={25} />
-                                <Text style={{fontSize: 15, color: fontColorOnBackgroundColor2}}>
+                                <Text style={{fontSize: 15, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor2}}>
                                   {" Voir"} 
                                 </Text>
                             </TouchableOpacity>
@@ -356,16 +357,16 @@ const ActForAllRankingScreen = () => {
                             <View style={styles.pagination}>
                               {previousPage ? (
                               <TouchableOpacity onPress={() => {setIsRankingLoading(true); requestPaginatedRanking(previousPage);}} style={styles.btnPagination}>
-                                <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précédent</Text>
+                                <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}> Précédent</Text>
                               </TouchableOpacity> ) : <View></View>}
                               {nextPage ? (
                               <TouchableOpacity onPress={() => {setIsRankingLoading(true); requestPaginatedRanking(nextPage);}} style={styles.btnPagination}>
-                                <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
+                                <Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
                               </TouchableOpacity> ) : <View></View>}
                             </View> 
                           ) : ''} 
                     </View> :
-                    <Text style={{fontSize: 18, textAlign: "center", color: fontColorOnBackgroundImage}}>
+                    <Text style={{fontSize: 18, fontFamily: "OpenSansRegular", textAlign: "center", color: fontColorOnBackgroundImage}}>
                         Classement pas encore disponible ici.
                     </Text>
                   }
@@ -377,14 +378,14 @@ const ActForAllRankingScreen = () => {
                     }}>
                       <View style = {{flexDirection: "row", justifyContent: "flex-start", alignItems: "center"}}>
                         <Ionicons name="person-circle" color={fontColorOnBackgroundColor} size={30}/>
-                        <Text style = {{fontSize: 18, fontStyle: "italic", fontWeight: "bold", color: fontColorOnBackgroundColor}}>
+                        <Text style = {{fontSize: 18, fontFamily: "OpenSansBoldItalic", color: fontColorOnBackgroundColor}}>
                             Ta position:
                         </Text>
                       </View>
                       {currentUserRank && currentUserRank.id?
                           <ItemRank item={currentUserRank} key={"cus_" + currentUserRank.id}/>
                           :
-                            <Text style = {{fontSize: 18, fontStyle: "italic", textAlign: "center"
+                            <Text style = {{fontSize: 18, fontFamily: "OpenSansRegularItalic", textAlign: "center"
                               , color: fontColorOnBackgroundColor
                             }}>
                               Tu n'as pas encore scoré sur ce classement.
@@ -401,11 +402,11 @@ const ActForAllRankingScreen = () => {
                     }}>
                         <View style = {{flexDirection: "row", justifyContent: "flex-start", alignItems: "center"}}>
                           <Ionicons name="pencil" color={fontColorOnBackgroundColor} size={25}/>
-                          <Text style = {{fontSize: 18, fontStyle: "italic", fontWeight: "bold", color: fontColorOnBackgroundColor}}>
+                          <Text style = {{fontSize: 18, fontFamily: "OpenSansBoldItalic", color: fontColorOnBackgroundColor}}>
                               Consigne:
                           </Text>
                         </View>
-                        <Text style = {{...styles.consigne, color: fontColorOnBackgroundColor, marginVertical: 5}}>
+                        <Text style = {{...styles.consigne, fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor, marginVertical: 5}}>
                             {activeAction && activeAction.action_consigne}
                         </Text>
                         {activeAction && activeAction.isContactable 
@@ -417,7 +418,7 @@ const ActForAllRankingScreen = () => {
                                     onPress={() => {
                                       handleRedirectToWhatsapp(phoneNumberAvailable(ecoluxCompany.telephone_contact.data, userData.user.pays.indicatif), "Salut, c'est " + userData?.user?.first_name + "(@" + userData?.user?.username + "), je voudrais ...");
                                     }}>
-                                <Text style={{fontSize: 15, color: backgroundColorOnBackgroundImage}}>
+                                <Text style={{fontSize: 15, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage}}>
                                   {"Envoyer par whatsapp"} 
                                 </Text>
                             </TouchableOpacity>
@@ -501,7 +502,7 @@ const styles = StyleSheet.create({
   },
   consigne: {
     fontSize: 16,
-    fontStyle: "italic",
+    //fontStyle: "italic",
     textAlign: "center",
     color: 'blue',
   },

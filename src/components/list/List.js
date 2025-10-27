@@ -1,16 +1,17 @@
-import React, {useContext} from "react";
-import {
-  Text,
-  View,
-  FlatList,
-  SafeAreaView,
-  Image,
-  StyleSheet,
-  TouchableOpacity, Alert, Pressable
-} from "react-native";
-import { AuthContext } from "../../navigation";
 import { Ionicons } from "@expo/vector-icons";
+import { useContext } from "react";
+import {
+  Alert,
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from "react-native";
 import { blue, bookStates, lightBlue } from "../../../assets/constants";
+import { AuthContext } from "../../navigation";
 
 
 // the filter
@@ -34,11 +35,11 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
       for (i=0; i<matieres.length -1; i++) {
         id = matieres[i];
         matiere = getMatiereById(id);
-        toRender[i] = (<Text key={matiere.id} style={{color: fontColorOnBackgroundColor}}>{matiere.nom}, </Text>);
+        toRender[i] = (<Text key={matiere.id} style={{color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular", fontSize: 18}}>{matiere.nom}, </Text>);
       }
       id = matieres[i];
       matiere = getMatiereById(id);
-      toRender[i] = (<Text key={matiere.id} style={{color: fontColorOnBackgroundColor}}>{matiere.nom}</Text>);
+      toRender[i] = (<Text key={matiere.id} style={{color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular", fontSize: 18}}>{matiere.nom}</Text>);
     }
     return toRender;
   }
@@ -63,14 +64,14 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
         niveau = getNiveauById(id);
         delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
         if(!isParentSomewhereElse(niveau, delta)){
-          toRender.push(<Text key={niveau.id} style={{color: fontColorOnBackgroundColor}}>{niveau.nom}, </Text>);
+          toRender.push(<Text key={niveau.id} style={{color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular", fontSize: 18}}>{niveau.nom}, </Text>);
         }
       }
       id = niveauxIds[i];
       niveau = getNiveauById(id);
       delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
       if(!isParentSomewhereElse(niveau, delta)){
-        toRender.push(<Text key={niveau.id} style={{color: fontColorOnBackgroundColor}}>{niveau.nom}</Text>);
+        toRender.push(<Text key={niveau.id} style={{color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular", fontSize: 18}}>{niveau.nom}</Text>);
       }
     }
     return toRender;
@@ -147,51 +148,51 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
           />
         )}
         <View style={styles.content}>
-          <Text style={{...styles.nomLivre, color: fontColorOnBackgroundColor}}>{item.nom}</Text>
+          <Text style={{...styles.nomLivre, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>{item.nom}</Text>
           {item.matieres && (item.matieres.length > 0)? ( 
-          <Text style={{...styles.matieresLivre, color: fontColorOnBackgroundColor}}>
+          <Text style={{...styles.matieresLivre, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
             {renderMatieres(item.matieres)}
           </Text>) : ''}
           {item.niveaux && (item.niveaux.length > 0) ? ( 
-          <Text style={{...styles.classesLivre, color: fontColorOnBackgroundColor}}>
+          <Text style={{...styles.classesLivre, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
             {renderNiveaux(item.niveaux)}
           </Text>) : ''}
           {item.nbre_chapitres && (item.nbre_chapitres > 0) ? ( 
-          <Text style={{...styles.smallText, color: fontColorOnBackgroundColor}}>
+          <Text style={{...styles.smallText, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
             {item.nbre_chapitres} Chapitres
           </Text>) : ''}
           {item.nbre_pages && (item.nbre_pages > 0) ? ( 
-          <Text style={{...styles.smallText, color: fontColorOnBackgroundColor}}>
+          <Text style={{...styles.smallText, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
             {item.nbre_pages} Pages
           </Text>) : ''}
           {((item.etat == bookStates.ACCEPTE) || (item.etat == bookStates.SUCCESS_EXECUTION) || (item.etat == bookStates.A_TRAITER)
           || (item.etat == bookStates.REJETE)) && 
-          <Text style={{...styles.smallText, color: fontColorOnBackgroundColor}}>
-            <Text style={{...styles.smallText, color: fontColorOnBackgroundColor}}>
-                <Text style={{...styles.header, color: fontColorOnBackgroundColor}}>Etat: </Text>
+          <Text style={{...styles.smallText, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
+            <Text style={{...styles.smallText, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
+                <Text style={{...styles.header, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>Etat: </Text>
                 {(item.etat == bookStates.REJETE) &&
-                <Text style={{...styles.smallText, color: "red"}}>
+                <Text style={{...styles.smallText, color: "red", fontFamily: "OpenSansRegular"}}>
                     Non Acceptée
                 </Text>
                 }
                 {(item.etat == bookStates.A_TRAITER) &&
-                <Text style={{...styles.smallText, color: fontColorOnBackgroundColor}}>
+                <Text style={{...styles.smallText, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
                     A Traiter
                 </Text>
                 }
                 {(item.etat == bookStates.ACCEPTE) &&
-                <Text style={{...styles.smallText, color: "green"}}>
+                <Text style={{...styles.smallText, color: "green", fontFamily: "OpenSansRegular"}}>
                     Acceptée
                 </Text>
                 }
                 {(item.etat == bookStates.SUCCESS_EXECUTION) &&
-                <Text style={{...styles.smallText, color: blue}}>
+                <Text style={{...styles.smallText, color: blue, fontFamily: "OpenSansRegular"}}>
                     Disponible
                 </Text>
                 }              
             </Text>
             {item.utilisateur &&
-              <Text style={{...styles.smallText, fontStyle: "italic", color: fontColorOnBackgroundColor}}>
+              <Text style={{...styles.smallText, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegularItalic"}}>
                   Proposé par {item.utilisateur.first_name + " " + item.utilisateur.last_name}
               </Text>
             }
@@ -215,11 +216,11 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
       <View style={styles.pagination}>
         {previousPage ? (
         <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(previousPage);}} style={styles.btnPagination}>
-          <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précédent</Text>
+          <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}> Précédent</Text>
         </TouchableOpacity> ) : <View></View>}
         {nextPage ? (
         <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(nextPage);}} style={styles.btnPagination}>
-          <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
+          <Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
         </TouchableOpacity> ) : <View></View>}
       </View> ) : ''} 
     </View>

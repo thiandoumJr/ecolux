@@ -1,7 +1,6 @@
 import { AntDesign } from "@expo/vector-icons";
-import React from "react";
 import {
-  Pressable, StyleSheet, Text, TouchableOpacity, View
+  StyleSheet, Text, TouchableOpacity, View
 } from "react-native";
 import { blue } from "../../../assets/constants";
 
@@ -17,7 +16,7 @@ const HeaderPropos1 = ({ isLivre, navigation }) => {
         </TouchableOpacity>
       </View>
       <View>
-        <Text style={{ fontSize: 30, fontWeight: "500" }}>Ecolux</Text>
+        <Text style={{ fontSize: 30, fontFamily: "OpenSansMedium" }}>Ecolux</Text>
       </View>
       <View style={{ flex: 1 }}>
         <TouchableOpacity
@@ -30,7 +29,7 @@ const HeaderPropos1 = ({ isLivre, navigation }) => {
             }
           }}
         >
-          <Text style={styles.btnText}>
+          <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
             Quitter
           </Text>
         </TouchableOpacity>

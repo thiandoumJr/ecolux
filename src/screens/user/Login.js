@@ -134,14 +134,14 @@ const Login = ({navigation}) => {
                               style={{flex: 1, backgroundColor: similarColorToBackgroundImage}} 
                               resizeMode={globalData?.globalDataObject?.app_background_image_resize_mode}>
         <ScrollView>
-        <Text style={{...styles.headerTxt, color: fontColorOnBackgroundImage}}>Ecolux</Text>
+        <Text style={{...styles.headerTxt, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>Ecolux</Text>
         <View style={{...styles.subView, backgroundColor: backgroundColorOnBackgroundImage}}>
-          <Text style={{...styles.subTxt, color: fontColorOnBackgroundColor}}>Se connecter</Text>
+          <Text style={{...styles.subTxt, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Se connecter</Text>
           {logErr && 
           <View style={{flexDirection: "row", justifyContent: "flex-start", alignItems: "baseline"}}>
-            <Text style={styles.error}>{logErr}</Text>
+            <Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{logErr}</Text>
             <TouchableOpacity onPress={() => actionPwdForgotten()}>
-              <Text style={{color: fontColorOnBackgroundColor}}> Oublié?</Text>
+              <Text style={{fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Oublié?</Text>
             </TouchableOpacity>
           </View> 
           }
@@ -149,11 +149,11 @@ const Login = ({navigation}) => {
           { (Platform.OS == "ios" || Platform.OS == "macos") ?
               <View style={{flexDirection: "column", width: "90%"}}>
                 <View style={{ flexDirection: "column", alignItems: "flex-start", width: "100%", marginTop: 30}}>
-                  <Text style={{fontSize: 20, color: fontColorOnBackgroundColor}}>
+                  <Text style={{fontSize: 20, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>
                     Email
                   </Text>
                   <TextInput
-                    style={{...styles.nameInput, borderBottomColor: fontColorOnBackgroundColor, color: fontColorOnBackgroundColor}}
+                    style={{...styles.nameInput, fontFamily: "OpenSansRegular", borderBottomColor: fontColorOnBackgroundColor, color: fontColorOnBackgroundColor}}
                     defaultValue={email}
                     placeholder="Email"
                     onChangeText={updateEmail}
@@ -161,13 +161,13 @@ const Login = ({navigation}) => {
                   />
                 </View>
                 <View style={{ flexDirection: "column", alignItems: "flex-start", width: "100%", marginTop: 30}}>
-                  <Text style={{fontSize: 20, color: fontColorOnBackgroundColor}}>
+                  <Text style={{fontSize: 20, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>
                     Mot de passe
                   </Text>
                   <TextInput
                     defaultValue={password}
                     secureTextEntry={true}
-                    style={{...styles.nameInput, borderBottomColor: fontColorOnBackgroundColor, color: fontColorOnBackgroundColor}}
+                    style={{...styles.nameInput, fontFamily: "OpenSansRegular", borderBottomColor: fontColorOnBackgroundColor, color: fontColorOnBackgroundColor}}
                     placeholder="Mot de passe"
                     onChangeText={updatePwd}
                     placeholderTextColor={fontColorOnBackgroundColor}
@@ -176,7 +176,7 @@ const Login = ({navigation}) => {
               </View> :
               <View style={{flexDirection: "column", width: "90%"}}>
                 <TextInput
-                    style={{...styles.nameInput, marginTop: 30, borderBottomColor: fontColorOnBackgroundColor, color: fontColorOnBackgroundColor}}
+                    style={{...styles.nameInput, fontFamily: "OpenSansRegular", marginTop: 30, borderBottomColor: fontColorOnBackgroundColor, color: fontColorOnBackgroundColor}}
                     defaultValue={email}
                     placeholder="Email"
                     onChangeText={updateEmail}
@@ -186,7 +186,7 @@ const Login = ({navigation}) => {
                 <TextInput
                     defaultValue={password}
                     secureTextEntry={true}
-                    style={{...styles.nameInput, marginTop: 30, borderBottomColor: fontColorOnBackgroundColor, color: fontColorOnBackgroundColor}}
+                    style={{...styles.nameInput, fontFamily: "OpenSansRegular", marginTop: 30, borderBottomColor: fontColorOnBackgroundColor, color: fontColorOnBackgroundColor}}
                     placeholder="Mot de passe"
                     onChangeText={updatePwd}
                     placeholderTextColor={fontColorOnBackgroundColor}
@@ -200,12 +200,12 @@ const Login = ({navigation}) => {
               <ActivityIndicator style={{ alignSelf: 'center', marginTop: styles.btn.marginTop }} color={fontColorOnBackgroundColor}/>
           :
             <TouchableOpacity style={{...styles.btn, backgroundColor: fontColorOnBackgroundColor}} onPress={() => {setIsLoading(true); handleLogin();}}>
-              <Text style={{...styles.btnTxt, color: backgroundColorOnBackgroundImage}}>Se connecter</Text>
+              <Text style={{...styles.btnTxt, fontFamily: "OpenSansBold", color: backgroundColorOnBackgroundImage}}>Se connecter</Text>
             </TouchableOpacity>
           }
-          <Text style={{marginTop: 30, color: fontColorOnBackgroundColor}}>Vous êtes nouveau ?</Text>
+          <Text style={{marginTop: 30, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Vous êtes nouveau ?</Text>
           <TouchableOpacity style={{marginTop: 5}} onPress={() => navigation.navigate("sign_up_1")}>
-            <Text style={{...styles.endTxt, color: (isLightOn ? fontColorOnBackgroundColor : 
+            <Text style={{...styles.endTxt, fontFamily: "OpenSansBold", color: (isLightOn ? fontColorOnBackgroundColor : 
               ((backgroundColorOnBackgroundImage2 != backgroundColorOnBackgroundImage) ? backgroundColorOnBackgroundImage2 : similarColorToBackgroundImage) )}}>{"--> Créer un compte"}</Text>
           </TouchableOpacity>
         </View>
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTxt: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     alignSelf: 'center',
     fontSize: 40,
     marginTop: 50,
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     
   },
   subTxt: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     color: "black",
     marginTop: 20,
     fontSize: 30,
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   },
   btnTxt: {
     color: "white",
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 20,
   },
   endBtn: {
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   },
   endTxt: {
     fontSize: 15,
-    fontWeight: "bold",
+    //fontWeight: "bold",
   },
   lightOn: {
       backgroundColor: blue,

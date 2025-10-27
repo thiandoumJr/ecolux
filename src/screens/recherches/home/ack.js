@@ -1,16 +1,15 @@
 //import liraries
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { AntDesign } from "@expo/vector-icons";
 import {
   FlatList,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { blue } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 
@@ -68,7 +67,7 @@ const Notation2 = ({ route, navigation }) => {
               }
           }
         >
-          <Text style={[styles.text]}>{text}</Text>
+          <Text style={[{...styles.text, fontFamily: "OpenSansRegular", fontSize: 18}]}>{text}</Text>
         </Pressable>
       </View>
     );
@@ -86,7 +85,7 @@ const Notation2 = ({ route, navigation }) => {
           selected={selected}
         />
         <View>
-          <Text style={[styles.text]}>Question {item.numero}</Text>
+          <Text style={[{...styles.text, fontFamily: "OpenSansRegular", fontSize: 18}]}>Question {item.numero}</Text>
         </View>
         <ItemButton
           text="Incorrect"
@@ -109,10 +108,10 @@ const Notation2 = ({ route, navigation }) => {
         }}
       >
         <View>
-          <Text style={{ fontSize: 22, fontWeight: "bold" }}>Notation</Text>
+          <Text style={{ fontSize: 22, fontFamily: "OpenSansBold" }}>Notation</Text>
         </View>
         <View>
-          <Text style={{ fontSize: 15, textDecorationLine: "underline" }}>
+          <Text style={{ fontSize: 15, textDecorationLine: "underline", fontFamily: "OpenSansRegular" }}>
             {item1.eleve.prenom != null ? item1.eleve.prenom : "inconnu"}
             {item1.eleve.nom != null ? item1.eleve.nom : "inconnu"}
           </Text>
@@ -126,7 +125,7 @@ const Notation2 = ({ route, navigation }) => {
               })
             }
           >
-            <Text style={styles.text}>Revoir</Text>
+            <Text style={{...styles.text, fontFamily: "OpenSansRegular"}}>Revoir</Text>
           </Pressable>
         </View>
       </View>
@@ -147,10 +146,10 @@ const Notation2 = ({ route, navigation }) => {
         }}
       >
         <View>
-          <Text style={{ fontSize: 22, fontWeight: "bold", }}>{countC}</Text>
+          <Text style={{ fontSize: 22, fontFamily: "OpenSansBold" }}>{countC}</Text>
         </View>
         <View>
-          <Text style={{ fontSize: 22, fontWeight: "bold", }}>
+          <Text style={{ fontSize: 22, fontFamily: "OpenSansBold" }}>
             {countC + countI == 0
               ? 0
               : Math.round((countC / (countC + countI)) * 10)}{" "}
@@ -158,16 +157,16 @@ const Notation2 = ({ route, navigation }) => {
           </Text>
         </View>
         <View>
-          <Text style={{ fontSize: 22, fontWeight: "bold", }}>{countI}</Text>
+          <Text style={{ fontSize: 22, fontFamily: "OpenSansBold" }}>{countI}</Text>
         </View>
       </View>
       <View style={styles.button1}>
         <Pressable>
-          <Text style={[styles.text]}>Envoyer</Text>
+          <Text style={[{...styles.text, fontFamily: "OpenSansRegular"}]}>Envoyer</Text>
         </Pressable>
       </View>
       <View style={{ alignSelf: "flex-start", marginLeft: 20 }}>
-        <Text style={{ fontSize: 15, textDecorationLine: "underline" }}>
+        <Text style={{ fontSize: 15, textDecorationLine: "underline", fontFamily: "OpenSansRegular" }}>
           Un commentaire ?
         </Text>
       </View>
@@ -177,7 +176,7 @@ const Notation2 = ({ route, navigation }) => {
           { width: "90%", height: "25%", marginLeft: 20, marginRight: 20 },
         ]}
       >
-        <TextInput placeholder="Nombre de question" />
+        <TextInput placeholder="Nombre de question" style={{fontFamily: "OpenSansRegular", fontSize: 18}} />
       </View>
     </SafeAreaView>
   );

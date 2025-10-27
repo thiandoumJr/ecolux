@@ -1,11 +1,11 @@
-import {React, useState, useContext} from "react";
-import {Text, TouchableOpacity, StyleSheet, View, ScrollView, Alert, Modal} from "react-native";
-import {Ionicons} from '@expo/vector-icons'; 
-import {API_SERVER, blue, green} from '../../../assets/constants';
+import { Ionicons } from '@expo/vector-icons';
+import * as SecureStore from 'expo-secure-store';
+import { useContext, useState } from "react";
+import { Alert, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { API_SERVER, blue, green } from '../../../assets/constants';
+import PasswordCheck from "../../components/form/PasswordCheck";
 import Loading from "../../components/loading/loading";
 import { AuthContext } from "../../navigation/index";
-import PasswordCheck from "../../components/form/PasswordCheck";
-import * as SecureStore from 'expo-secure-store';
 
 /* <> </> */
 const AccountScreen = ({navigation}) => {
@@ -66,7 +66,7 @@ const AccountScreen = ({navigation}) => {
                 <ScrollView>
                     <TouchableOpacity style={styles.item} onPress={() => setIsDeleteAccountModalVisible(true)}>
                         <Ionicons name="skull-outline" color="black" size={35} style={styles.contentItemLeft}/>
-                        <Text style={styles.text}> Fermer définitivement mon compte </Text>
+                        <Text style={{...styles.text, fontFamily: "OpenSansRegular"}}> Fermer définitivement mon compte </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>
 
@@ -90,7 +90,7 @@ const AccountScreen = ({navigation}) => {
                               <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                                 <View style={{flexDirection: "row", alignItems: "center"}}>
                                   <Ionicons name='key' color='black' size={30} />
-                                  <Text style={{fontSize:20, fontWeight: "bold",}}>
+                                  <Text style={{fontSize: 18, fontFamily: "OpenSansBold",}}>
                                     {" Mon mot de passe"}
                                   </Text>
                                 </View>
@@ -135,7 +135,7 @@ const AccountScreen = ({navigation}) => {
                         <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                             <View style={{flexDirection: "row", alignItems: "center"}}>
                               <Ionicons name='skull-outline' color="red" size={30} />
-                              <Text style={{fontSize:20, fontWeight: "bold",}}>
+                              <Text style={{fontSize: 18, fontFamily: "OpenSansBold",}}>
                                   {" Fermer définitivement mon compte"}
                               </Text>
                             </View>
@@ -149,42 +149,42 @@ const AccountScreen = ({navigation}) => {
                         </View>
                 
                         <View style={{ flexDirection: "column"}}>
-                            <Text style={styles.normalText}>
+                            <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
                                 {userData.user && userData.user.first_name? "A l'intention de " + userData.user.first_name + ', \n': ''}
                                 Vous vous apprétez à fermer définitivement votre compte et cela entraîne: {'\n'}
                             </Text>
             
                             <View style={styles.itemList}>
-                                  <View style={{...styles.numero, backgroundColor: "red"}}>
-                                    <Text style={styles.textNumero}>
+                                  <View style={{...styles.numero, fontFamily: "OpenSansRegular", backgroundColor: "red"}}>
+                                    <Text style={{...styles.textNumero, fontFamily: "OpenSansMedium"}}>
                                         {"1"}
                                     </Text>
                                   </View>
-                                  <Text style={{...styles.normalText, flex: 1}}>la désactivation de votre compte pour toujours;</Text>
+                                  <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", flex: 1}}>la désactivation de votre compte pour toujours;</Text>
                             </View>
                             <View style={styles.itemList}>
-                                  <View style={{...styles.numero, backgroundColor: "red"}}>
-                                    <Text style={styles.textNumero}>
+                                  <View style={{...styles.numero, fontFamily: "OpenSansRegular", backgroundColor: "red"}}>
+                                    <Text style={{...styles.textNumero, fontFamily: "OpenSansMedium"}}>
                                         {"2"}
                                     </Text>
                                   </View>
-                                  <Text style={{...styles.normalText, flex: 1}}>l'impossibilité de re-créer un compte avec ce mail;</Text>
+                                  <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", flex: 1}}>l'impossibilité de re-créer un compte avec ce mail;</Text>
                             </View>
                             <View style={styles.itemList}>
-                                  <View style={{...styles.numero, backgroundColor: "red"}}>
-                                    <Text style={styles.textNumero}>
+                                  <View style={{...styles.numero, fontFamily: "OpenSansRegular", backgroundColor: "red"}}>
+                                    <Text style={{...styles.textNumero, fontFamily: "OpenSansMedium"}}>
                                         {"3"}
                                     </Text>
                                   </View>
-                                  <Text style={{...styles.normalText, flex: 1}}>la suppression de toutes vos propositions de solutions;</Text>
+                                  <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", flex: 1}}>la suppression de toutes vos propositions de solutions;</Text>
                             </View>
                             <View style={styles.itemList}>
-                                  <View style={{...styles.numero, backgroundColor: "red"}}>
-                                    <Text style={styles.textNumero}>
+                                  <View style={{...styles.numero, fontFamily: "OpenSansRegular", backgroundColor: "red"}}>
+                                    <Text style={{...styles.textNumero, fontFamily: "OpenSansMedium"}}>
                                         {"4"}
                                     </Text>
                                   </View>
-                                  <Text style={{...styles.normalText, flex: 1}}>la suppression de tous vos dépôts de notes;</Text>
+                                  <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", flex: 1}}>la suppression de tous vos dépôts de notes;</Text>
                             </View>
                         </View>
                         <View style={{flexDirection: "row", justifyContent: "space-around"}}>
@@ -195,12 +195,12 @@ const AccountScreen = ({navigation}) => {
                               }}
                               style={{...styles.btn, backgroundColor: 'red'}}
                           >
-                            <Text style={styles.btnText}>
+                            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                               Détruire mon compte
                             </Text>
                           </TouchableOpacity>
                           <TouchableOpacity onPress={() => setIsDeleteAccountModalVisible(false)} style={{...styles.btn, backgroundColor: green}}>
-                            <Text style={styles.btnText}>
+                            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                               Annuler
                             </Text>
                           </TouchableOpacity>
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
       },
       textNumero:{
        alignSelf: "center",
-       fontWeight: "700"
+       //fontWeight: "700"
       },
       normalText: {
         

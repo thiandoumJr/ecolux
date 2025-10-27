@@ -1,17 +1,15 @@
 //import liraries
-import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import * as WebBrowser from 'expo-web-browser';
+import { useState } from "react";
 import {
-  ActivityIndicator,
-  SafeAreaView,
+  FlatList,
+  Image,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
-  Pressable,
-  View, Image,
-  ScrollView, FlatList
+  View
 } from "react-native";
-import * as WebBrowser from 'expo-web-browser';
 //import { API_SERVER, blue, gray } from "../../../assets/constants.js";
 
 
@@ -42,7 +40,7 @@ const SuperBoxScreen = ({ route, navigation }) => {
           })
       }} style={{ flexDirection: "column", alignItems: "center", marginVertical: 15 }}>
         <Image source={item.logo} style={{ width: 70, height: 70, borderRadius: 50 }} />
-        <Text style={{ ...styles.normalText, fontWeight: "bold", textAlign: "center", paddingVertical: 10, paddingHorizontal: 5 }}>{item.nom}</Text>
+        <Text style={{ ...styles.normalText, fontFamily: "OpenSansBold", textAlign: "center", paddingVertical: 10, paddingHorizontal: 5 }}>{item.nom}</Text>
       </Pressable>
     );
   };
@@ -52,7 +50,7 @@ const SuperBoxScreen = ({ route, navigation }) => {
   return (
     <ScrollView style={{ flex: 1, flexDirection: "column", paddingTop: 10, paddingHorizontal: 10, paddingBottom: 100 }}>
       {/*</TouchableOpacity> </TouchableOpacity>*/}
-      <Text style={{...styles.consigne, fontSize: 18}}>L'Intelligence des robots se développe car leurs créateurs les entraînent en permanence. Toi aussi, tu dois lire, réfléchir, t'exercer, faire des erreurs pour comprendre et développer ta propre intelligence. Fais celà et tu seras parmi les meilleurs à l'avenir. Deviens dépendant des robots et tu seras facilement remplaçable.</Text>
+      <Text style={{...styles.consigne, fontFamily: "OpenSansRegularItalic", fontSize: 18}}>L'Intelligence des robots se développe car leurs créateurs les entraînent en permanence. Toi aussi, tu dois lire, réfléchir, t'exercer, faire des erreurs pour comprendre et développer ta propre intelligence. Fais celà et tu seras parmi les meilleurs à l'avenir. Deviens dépendant des robots et tu seras facilement remplaçable.</Text>
 
       <View style={{ width: "100%", minHeight: 10, flexDirection: "row", marginVertical: 20 }}>
         <FlatList style={{ width: "50%" }} data={moteursIA && moteursIA.filter((m) => (m.rang % 2) != 0)} renderItem={renderMoteursIAItem} keyExtractor={(item) => item.rang} />
@@ -72,7 +70,7 @@ const styles = StyleSheet.create({
   },
   consigne: {
     fontSize: 16,
-    fontStyle: "italic",
+    //fontStyle: "italic",
     textAlign: "center",
     color: 'blue',
   }

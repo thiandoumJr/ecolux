@@ -1,7 +1,6 @@
-import React from 'react';
-import { Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { blue } from '../../../assets/constants';
 import * as Linking from 'expo-linking';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { blue } from '../../../assets/constants';
 
 
 const Link = ({url, label, styleBtn, customStyle={}}) => {
@@ -17,7 +16,7 @@ const Link = ({url, label, styleBtn, customStyle={}}) => {
   return (
     <TouchableOpacity style={customStyle?.color ? {...styles.btn, backgroundColor: customStyle?.color} : (styleBtn ? styles.btn : {})} 
         onPress={handlePress}>
-      <Text style={customStyle?.color2 ? {...styles.btnText, color: customStyle?.color2} : (styleBtn ? styles.btnText : styles.link)}>{label}</Text>
+      <Text style={customStyle?.color2 ? {...styles.btnText, fontFamily:"OpenSansRegular", color: customStyle?.color2} : (styleBtn ? {...styles.btnText, fontFamily:"OpenSansRegular"} : {...styles.link, fontFamily:"OpenSansRegular"})}>{label}</Text>
     </TouchableOpacity>
   );
 

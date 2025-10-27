@@ -1,10 +1,10 @@
-import React, { useContext, useState, useEffect } from "react";
-import { AuthContext } from "../../navigation";
-import { ActivityIndicator, ScrollView, View, Text, Image, TouchableOpacity, StyleSheet, ImageBackground } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useContext, useEffect, useState } from "react";
+import { ActivityIndicator, Image, ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { API_SERVER, blue, lightBlue } from "../../../assets/constants";
+import { AuthContext } from "../../navigation";
 import { printMatieresSelected, printNiveaux } from "../../navigation/algos";
 import { getChallenges, getIdChallenge } from "../../navigation/UserData";
-import { Ionicons } from "@expo/vector-icons";
 
 
 const ChallengesScreen = ({navigation}) => {
@@ -98,12 +98,12 @@ const ChallengesScreen = ({navigation}) => {
 
         <View style={{backgroundColor: blue, width: "100%"}}>
             <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: 10}}>
-            <Text style={styles.title}>Mes documents</Text>
+            <Text style={{...styles.title, fontFamily: "OpenSansMedium"}}>Mes documents</Text>
             <TouchableOpacity 
                 onPress={() => {
                     navigation.navigate("var_solutions", {isLivre: false});
                 }} style={{borderBottomWidth: 1, marginTop: 5, marginLeft: 5}}>
-                    <Text style={styles.VAR}>voir à la une</Text>
+                    <Text style={{...styles.VAR, fontFamily: "OpenSansRegularItalic"}}>voir à la une</Text>
             </TouchableOpacity>
             </View>
         </View> 
@@ -122,7 +122,7 @@ const ChallengesScreen = ({navigation}) => {
                     <View style= {{flexDirection:"column"}}>
                         <View style={{flexDirection: "row", width: "100%", justifyContent: "flex-start", alignItems: "center", marginVertical: 20, paddingHorizontal: 10}}>
                             <Ionicons name={"rocket"} color={fontColorOnBackgroundColor} size={30} />
-                            <Text style={{...styles.consigne, color: fontColorOnBackgroundColor, fontSize: 20, fontWeight: "bold", alignSelf: "flex-start", paddingHorizontal: 10}}>
+                            <Text style={{...styles.consigne, color: fontColorOnBackgroundColor, fontSize: 20, fontFamily: "OpenSansBoldItalic", alignSelf: "flex-start", paddingHorizontal: 10}}>
                                 Challenge en cours :
                             </Text>
                         </View>
@@ -145,16 +145,16 @@ const ChallengesScreen = ({navigation}) => {
 
                             )}
 
-                            <Text style={{...styles.normalText, color: fontColorOnBackgroundColor, textAlign: "center", fontWeight : "700", marginTop: 10 }}>
+                            <Text style={{...styles.normalText, color: fontColorOnBackgroundColor, textAlign: "center", fontFamily: "OpenSansMedium", marginTop: 10 }}>
                                 {challenges.onGoing.type_epreuve? challenges.onGoing.type_epreuve.nom + " " + challenges.onGoing.numero + " " + printMatieresSelected(challenges.onGoing.matieres): "Document"}   
                             </Text>
 
-                            <Text style={{...styles.normalText, color: fontColorOnBackgroundColor, textAlign: "center"}}>
+                            <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor, textAlign: "center"}}>
                                 {printNiveaux(challenges.onGoing.niveaux) + " " + challenges.onGoing.annee_scolaire}     
                             </Text>
 
                             {challenges.onGoing.ecole && 
-                                <Text style={{...styles.normalText, color: fontColorOnBackgroundColor, textAlign: "center"}}>
+                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor, textAlign: "center"}}>
                                     {challenges.onGoing.ecole.nom}
                                 </Text>
                             }
@@ -166,7 +166,7 @@ const ChallengesScreen = ({navigation}) => {
                         <Image source={require("../../../assets/inspiringCelebrity/nikola-tesla.jpg")} 
                         style={{height:200, width: 200}} 
                         resizeMode = "contain" /> 
-                        <Text style={{...styles.consigne, color: fontColorOnBackgroundColor, textAlign: "center", fontSize: 20, fontWeight: "bold", marginVertical: 10}}>
+                        <Text style={{...styles.consigne, color: fontColorOnBackgroundColor, textAlign: "center", fontSize: 20, fontFamily: "OpenSansBoldItalic", marginVertical: 10}}>
                             Prêt(e) à relever un nouveau défi ? 
                         </Text>
                     </View>
@@ -174,7 +174,7 @@ const ChallengesScreen = ({navigation}) => {
 
                 <TouchableOpacity style={{...styles.btn, backgroundColor: (isLightOn ? fontColorOnBackgroundColor : backgroundColorOnBackgroundImage2)}}
                     onPress = {() => navigation.navigate('nouveau_challenge')} >
-                    <Text style={{...styles.btnText, color: (isLightOn ? backgroundColorOnBackgroundImage : fontColorOnBackgroundColor2)}}>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: (isLightOn ? backgroundColorOnBackgroundImage : fontColorOnBackgroundColor2)}}>
                         Démarrer un nouveau défi
                     </Text>
                 </TouchableOpacity>
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
         height: 170
     },
     title: {
-      fontWeight: "500",
+      //fontWeight: "500",
       fontSize: 26,
       color: "black",
       margin: 10,
@@ -228,11 +228,11 @@ const styles = StyleSheet.create({
     VAR: {
       fontSize: 15,
       color: 'black',
-      fontStyle: 'italic',
+      //fontStyle: 'italic',
     },
     consigne: {
       fontSize: 16,
-      fontStyle: "italic",
+      //fontStyle: "italic",
       textAlign: "center",
       color: 'blue',
     },

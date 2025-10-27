@@ -252,7 +252,7 @@ const SearchScreen = ({ route, navigation }) => {
                                 }}/>);
                               }}
             >
-              <Text style={{...styles.textTagFilter, color: fontColorOnBackgroundColor}}>{item.nom}</Text>
+              <Text style={{...styles.textTagFilter, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{item.nom}</Text>
           </TouchableOpacity>
         );
         });
@@ -286,12 +286,12 @@ const SearchScreen = ({ route, navigation }) => {
     <View style={{flex: 1}}>
       <View style={{backgroundColor: blue, width: "100%"}}>
         <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: 10}}>
-          <Text style={styles.title}>Mes Livres</Text>
+          <Text style={{...styles.title, fontFamily: "OpenSansMedium"}}>Mes Livres</Text>
           <TouchableOpacity 
               onPress={() => {
                 navigation.navigate("var_solutions", {isLivre: true});
               }} style={{borderBottomWidth: 1, marginTop: 5, marginLeft: 5}}>
-                <Text style={styles.VAR}>voir à la une</Text>
+                <Text style={{...styles.VAR, fontFamily: "OpenSansRegularItalic"}}>voir à la une</Text>
           </TouchableOpacity>
         </View>
 
@@ -317,7 +317,7 @@ const SearchScreen = ({ route, navigation }) => {
           {isLoading ? (
             <View style={{flex: 1, justifyContent: "center", alignItems: "center"}}>
               <ActivityIndicator style={{ marginTop: 10 }} color={fontColorOnBackgroundImage}/>
-              <Text style={{fontSize: 18, color: fontColorOnBackgroundImage}}>Chargement des livres ...</Text>
+              <Text style={{fontSize: 18, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage}}>Chargement des livres ...</Text>
             </View>
           ) : (
             <View style={{flex: 1}}>
@@ -328,7 +328,7 @@ const SearchScreen = ({ route, navigation }) => {
                                   style={{...styles.buttonTagFilter, backgroundColor: backgroundColorOnBackgroundImage}}
                                   onPress={() => {}}
                   >
-                      <Text style={{...styles.textTagFilter, color: fontColorOnBackgroundColor}}>{tag}</Text>
+                      <Text style={{...styles.textTagFilter, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{tag}</Text>
                   </TouchableOpacity>
                 </View>
                 )
@@ -360,7 +360,7 @@ const SearchScreen = ({ route, navigation }) => {
                   </View>) : ((!isInternetReachable) ? 
                     <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", alignSelf: "center", marginVertical: 30, marginHorizontal: 5, backgroundColor: backgroundColorOnBackgroundImage, paddingHorizontal: 20, paddingVertical: 20, borderRadius: 10}}>
                         <Image source={require("../../../../assets/wifi-off.png")} style={{width:200, height:200}} resizeMode="contain"/>
-                        <Text style={{...styles.normalText, marginTop: 10, fontSize: 18, color: fontColorOnBackgroundColor, textAlign: "center"}}>
+                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", marginTop: 10, fontSize: 18, color: fontColorOnBackgroundColor, textAlign: "center"}}>
                           Veuillez vérifier votre connexion internet
                         </Text>
                     </View>
@@ -368,13 +368,13 @@ const SearchScreen = ({ route, navigation }) => {
                   : (unavailableService ?
                     <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", alignSelf: "center", marginVertical: 30, marginHorizontal: 5, backgroundColor: backgroundColorOnBackgroundImage, paddingHorizontal: 20, paddingVertical: 20, borderRadius: 10}}>
                         <Image source={require("../../../../assets/unavailable-service.png")} style={{width:100, height:150}} resizeMode="contain"/>
-                        <Text style={{...styles.normalText, marginTop: 10, fontSize: 18, color: fontColorOnBackgroundColor, textAlign: "center"}}>
+                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", marginTop: 10, fontSize: 18, color: fontColorOnBackgroundColor, textAlign: "center"}}>
                           Le service sera disponible dans quelque temps.
                         </Text>
                     </View>
                   :
                     <View style={{...styles.panel, backgroundColor: backgroundColorOnBackgroundImage, paddingHorizontal: 20, paddingVertical: 20, borderRadius: 10}}>
-                        <Text style={{...styles.normalText, color: fontColorOnBackgroundColor, textAlign: "center"}}>
+                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor, textAlign: "center"}}>
                           Aucun livre n'a été trouvé pour cette recherche.
                         </Text>
                     </View>
@@ -385,7 +385,7 @@ const SearchScreen = ({ route, navigation }) => {
                     <TouchableOpacity
                         onPress={() => navigation.navigate("prop_livre1", {navigation: navigation})}>
                         <Text
-                          style={{...styles.link, color: fontColorOnBackgroundImage2 || 'blue'}}>
+                          style={{...styles.link, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage2 || 'blue'}}>
                           Ajouter un livre
                         </Text>
                     </TouchableOpacity>
@@ -447,11 +447,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   text: {
-    fontWeight: "700",
+    //fontWeight: "700",
     color: "gray",
   },
   title: {
-    fontWeight: "500",
+    //fontWeight: "500",
     fontSize: 26,
     color: "black",
     margin: 10,
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   VAR: {
     fontSize: 15,
     color: 'black',
-    fontStyle: 'italic',
+    //fontStyle: 'italic',
   },
 });
 

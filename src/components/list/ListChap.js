@@ -1,13 +1,11 @@
-import React from "react";
 import {
-  Text,
-  View,
   FlatList,
-  SafeAreaView,
-  Image,
   StyleSheet,
+  Text,
   TouchableOpacity,
+  View
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Item = ({ item, navigation, label }) => (
   <TouchableOpacity
@@ -20,13 +18,13 @@ const Item = ({ item, navigation, label }) => (
     <View style={styles.item}>
         <View style={styles.content}>
           {item != undefined ? (
-            <Text numberOfLines={2} style={styles.itemTitle}>
+            <Text numberOfLines={2} style={{...styles.itemTitle, fontFamily: "OpenSansBold"}}>
               {item.titre}
             </Text>
           ) : (
-            <Text style={styles.itemTitle}>Vide</Text>
+            <Text style={{...styles.itemTitle, fontFamily: "OpenSansBold"}}>Vide</Text>
           )}
-          <Text numberOfLines={3} style={styles.normalText}>
+          <Text numberOfLines={3} style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
             {item.description}
           </Text>
         </View>
@@ -76,7 +74,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   itemTitle: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 18,
     marginBottom: 7,
   },

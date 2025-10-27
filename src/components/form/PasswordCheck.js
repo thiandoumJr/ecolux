@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
+  ActivityIndicator,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View, ActivityIndicator
+  View
 } from "react-native";
 import { API_SERVER, green } from "../../../assets/constants";
 
@@ -59,19 +60,19 @@ const PasswordCheck = ({identifier, actionInSuccess, actionInFailure, actionPwdF
 
   return (
     <View style={{width: '100%'}}>
-        <Text style={styles.texte}>Merci de renseigner votre mot de passe pour certifier que c'est vous.</Text>
+        <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>Merci de renseigner votre mot de passe pour certifier que c'est vous.</Text>
         <TextInput
           defaultValue={password}
           secureTextEntry={true}
-          style={styles.nameInput}
+          style={{...styles.nameInput, fontFamily: "OpenSansRegular"}}
           placeholder="Mot de passe"
           onChangeText={updatePwd}
         />
         {logErr ? 
         <View style={{flexDirection: "row", justifyContent: "flex-start", alignItems: "baseline"}}>
-          <Text style={styles.error}>{logErr}</Text>
+          <Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{logErr}</Text>
           <TouchableOpacity onPress={() => actionPwdForgotten()}>
-            <Text> Oublié?</Text>
+            <Text style={{fontFamily: "OpenSansMedium", fontSize: 18}}> Oublié?</Text>
           </TouchableOpacity>
         </View>
            : null}
@@ -80,7 +81,7 @@ const PasswordCheck = ({identifier, actionInSuccess, actionInFailure, actionPwdF
             <ActivityIndicator style={{ alignSelf: 'center', marginTop: styles.btn.marginTop, marginBottom: styles.btn.marginBottom }} />
         :
           <TouchableOpacity style={styles.btn} onPress={() => {setIsLoading(true); handleLogin();}}>
-            <Text style={styles.btnTxt}>Envoyer</Text>
+            <Text style={{...styles.btnTxt, fontFamily: "OpenSansRegular"}}>Envoyer</Text>
           </TouchableOpacity>
         }
 

@@ -1,18 +1,21 @@
 import { AntDesign, Ionicons } from "@expo/vector-icons";
-import React, { useState, useRef } from "react";
+import * as MediaLibrary from 'expo-media-library';
+import { useState } from "react";
 import {
+  Alert,
   Dimensions,
   FlatList,
   Image,
-  ImageBackground,
   Modal,
+  Platform,
+  ScrollView,
   StyleSheet,
-  TouchableOpacity, Alert,
-  View, Text, ScrollView, Platform
+  Text,
+  TouchableOpacity,
+  View
 } from "react-native";
-import { API_SERVER, blue, expoCamera } from "../../../../assets/constants";
+import { blue } from "../../../../assets/constants";
 import Loading from "../../loading/loading";
-import * as MediaLibrary from 'expo-media-library';
 
 const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton, titreLoading, consigne, confirmationQuestion, userData, finalAction, isLoadingCamera, setIsLoadingCamera}) => {
 
@@ -114,7 +117,7 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
             opacity: 0.5
           }}
         >
-          <Text style={{ fontSize: 20}}>{item.id}</Text>
+          <Text style={{ fontSize: 20, fontFamily: "OpenSansRegular"}}>{item.id}</Text>
         </View>
         
         <TouchableOpacity onPress={() => handleDelete(item.id)} 
@@ -170,8 +173,8 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
       >
       <Text
         style={{
-          fontSize: 18,
-          fontWeight: "bold",
+          fontSize: 18, 
+          fontFamily: "OpenSansBold",
           paddingHorizontal: 10,
           width: "90%"
         }}
@@ -190,7 +193,7 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
       <ScrollView>
         <View style={{ marginTop: 20, marginBottom: 20, justifyContent: "space-between" }}>
           {images && images.length> 1 &&
-          <Text style={{ fontSize: 18, paddingHorizontal: 10, marginBottom: 10}}>
+          <Text style={{ fontSize: 18, paddingHorizontal: 10, marginBottom: 10, fontFamily: "OpenSansRegular"}}>
             {consigne}
           </Text>
           }
@@ -218,7 +221,7 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
             onPress={askConfirmation}
           >
             <Ionicons name="share-social" size={35} color="black" />          
-            <Text style={{ fontSize: 18}}>{titreButton}</Text>
+            <Text style={{ fontSize: 18, fontFamily: "OpenSansRegular"}}>{titreButton}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -244,7 +247,7 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
 
           <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
                 <TouchableOpacity onPress={() => setIsModalVisible(false)} style={{paddingVertical: 10}}>
-                    <Text style={{...styles.normalText, color: "white"}}>
+                    <Text style={{...styles.normalText, color: "white", fontFamily: "OpenSansRegular"}}>
                         <Ionicons name="arrow-undo-outline" color="white" size={20}/>
                         {" retour"}
                     </Text>

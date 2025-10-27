@@ -1,10 +1,13 @@
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
+  Image,
+  Modal,
+  ScrollView,
   StyleSheet,
   Text,
-  View, Image,
-  ScrollView, TextInput,
-  TouchableOpacity, Modal
+  TextInput,
+  TouchableOpacity,
+  View
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -53,10 +56,10 @@ const Contact = ({setContact, setIsLoading, setReadyToSubmit}) => {
           setIsContactModalVisible(true);
           }} style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", alignSelf: "center", borderBottomWidth: 1, borderColor: "gray", width: "70%", paddingVertical: 5}}>
             <View style={{flexDirection: "row"}}>
-              <Text style={{marginRight: 5, color: "gray", fontSize: 18}}>{pays[i].indicatif}</Text>     
+              <Text style={{marginRight: 5, color: "gray", fontSize: 18, fontFamily: "OpenSansRegular"}}>{pays[i].indicatif}</Text>     
               <Image style={{width: 28, height: 20}} source={pays[i].image}/> 
             </View>
-            <Text style={{color: "gray", fontSize: 18}}>{pays[i].nom}</Text> 
+            <Text style={{color: "gray", fontSize: 18, fontFamily: "OpenSansRegular"}}>{pays[i].nom}</Text> 
             
         </TouchableOpacity>
       );
@@ -138,7 +141,7 @@ const Contact = ({setContact, setIsLoading, setReadyToSubmit}) => {
                     <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                         <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-around"}}>
                         <Ionicons name='key' color='black' size={30} />
-                        <Text style={{fontWeight: "bold", fontSize:20,}}>
+                        <Text style={{fontFamily: "OpenSansBold", fontSize: 18}}>
                             {" Vos contacts "}
                         </Text>
                         </View>
@@ -152,26 +155,26 @@ const Contact = ({setContact, setIsLoading, setReadyToSubmit}) => {
                     </View>
                     
                     <View style={{width: '100%', flexDirection: "column", alignItems: "center"}}> 
-                      <Text style={styles.texte}>Veuillez renseigner votre numéro de téléphone pour qu'on puisse vous joindre.</Text>  
+                      <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>Veuillez renseigner votre numéro de téléphone pour qu'on puisse vous joindre.</Text>  
                       
                       <View style={{...styles.section}}>
-                        <Text style={styles.sectionHeader}>Téléphone</Text>
+                        <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Téléphone</Text>
                         <View style={{flexDirection: "row", justifyContent: 'space-between'}}>
                         <TouchableOpacity onPress={() => {setIsContactModalVisible(false); setIsPaysModalVisible(true);}} 
                         style={{flexDirection: "row", backgroundColor: "white", borderColor: 'black', borderWidth: 1, alignItems: 'center', paddingHorizontal: 5, paddingVertical: 2, marginRight: 10}}>
                             {(formContact.pays && formContact.pays.indicatif) ?
                                 <View style={{flexDirection: "row"}}>
                                 <Image style={{width: 28, height: 20}} source={formContact.pays.image}/>
-                                <Text style={{fontSize: 18}}> {formContact.pays.indicatif}</Text>
+                                <Text style={{fontSize: 18, fontFamily: "OpenSansRegular"}}> {formContact.pays.indicatif}</Text>
                                 </View>
-                                : <Text style={{fontSize: 18}}>  + ---  </Text>
+                                : <Text style={{fontSize: 18, fontFamily: "OpenSansRegular"}}>  + ---  </Text>
                             }
                         </TouchableOpacity>
                         <View style={{flex: 1}}>
-                            <TextInput style={styles.sectionField} onChangeText={updatePhoneNumber} value={formContact.phoneNumber}/>
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updatePhoneNumber} value={formContact.phoneNumber}/>
                         </View>
                         </View>
-                        {formContactError.phoneNumberError?(<Text style={styles.error}>{formContactErrorMessage.phoneNumberErrorMessage}</Text>):''}
+                        {formContactError.phoneNumberError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{formContactErrorMessage.phoneNumberErrorMessage}</Text>):''}
                     </View>
 
                     <TouchableOpacity style={{...styles.btn}} 
@@ -181,7 +184,7 @@ const Contact = ({setContact, setIsLoading, setReadyToSubmit}) => {
                           setReadyToSubmit(true);
                         }
                       }}>
-                        <Text style={styles.btnText}>Envoyer</Text>
+                        <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Envoyer</Text>
                     </TouchableOpacity>
                     </View>
 
@@ -207,7 +210,7 @@ const Contact = ({setContact, setIsLoading, setReadyToSubmit}) => {
                             <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                                 <View style={{flexDirection: "row", alignItems: "center"}}>
                                 <Ionicons name='flag' color={blue} size={30} />
-                                <Text style={{fontSize: 19, fontWeight: "bold"}}>
+                                <Text style={{fontSize: 18, fontFamily: "OpenSansBold"}}>
                                     {" Choisissez votre indicatif:"}
                                 </Text>
                                 </View>

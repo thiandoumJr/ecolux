@@ -1,19 +1,20 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
-import React, { useState, useEffect, useContext } from "react";
+import CheckBox from "expo-checkbox";
+import { useContext, useEffect, useState } from "react";
 import {
-  TouchableOpacity,
+  ActivityIndicator,
+  Alert, Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  View, ActivityIndicator,
-  Alert, Platform
+  TouchableOpacity,
+  View
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import CheckBox from "expo-checkbox";
+import { API_SERVER, blue, lightBlue } from "../../../../../assets/constants";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import Step from "../../../../components/other/Step";
-import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
 import { AuthContext } from "../../../../navigation";
 
 const ProposLivre1 = ({ navigation }) => {
@@ -99,7 +100,7 @@ const ProposLivre1 = ({ navigation }) => {
       matieresToRender: [
         ...(f.matieresToRender), 
         <Picker
-        style={styles.sectionFieldChoice}
+        style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
         selectedValue={0}
         onValueChange={(itemValue, itemIndex) => updateMatiere(itemValue, f.matieresToRender.length)}>
           {defineMatierePickerItemsToAdd(f.matieresToRender)}
@@ -131,7 +132,7 @@ const ProposLivre1 = ({ navigation }) => {
 
       toRender[indexInPickerTab] = (
         <Picker
-          style={styles.sectionFieldChoice}
+          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
           selectedValue={idMatiereToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateMatiere(itemValue, indexInPickerTab)
@@ -215,7 +216,7 @@ const ProposLivre1 = ({ navigation }) => {
     
       group.push(
         <Picker
-          style={styles.sectionFieldChoice}
+          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
           selectedValue={0}
           onValueChange={(itemValue, itemIndex) =>{
             console.log(f.niveauxToRender);
@@ -266,7 +267,7 @@ const ProposLivre1 = ({ navigation }) => {
       let group = [];
       group.push(
         <Picker
-          style={styles.sectionFieldChoice}
+          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
           selectedValue={idNiveauToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateNiveauPicker(itemValue, indexInPickerTab)
@@ -293,8 +294,9 @@ const ProposLivre1 = ({ navigation }) => {
                 value={false}
                 onValueChange={(newValue) => updateBox(newValue, i, indexInPickerTab, 1)}
                 color={blue}
+                style={{fontFamily: "OpenSansRegular", fontSize: 18}}
               />
-              <Text style={styles.textBox}>
+              <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>
                 {niveauOnPicker.sous_niveaux[i].nom}
               </Text>
             </View>
@@ -400,8 +402,9 @@ const ProposLivre1 = ({ navigation }) => {
               value={value}
               onValueChange={(newValue) => updateBox(newValue, indexInListBox, indexInPickerTab, levelBox)}
               color={blue}
+              style={{fontFamily: "OpenSansRegular", fontSize: 18}}
             />
-            <Text style={styles.textBox}>{touchedNiveau.nom}</Text>
+            <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>{touchedNiveau.nom}</Text>
           </View>
         );
         boxSelection[indexInListBox] = value;
@@ -461,8 +464,9 @@ const ProposLivre1 = ({ navigation }) => {
                     updateBox(newValue, currentCounter, indexInPickerTab, levelBox + 1);
                   }}
                   color={blue}
+                  style={{fontFamily: "OpenSansRegular", fontSize: 18}}
                 />
-                <Text style={styles.textBox}>{checkedNiveaux[l].sous_niveaux[m].nom}</Text>
+                <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>{checkedNiveaux[l].sous_niveaux[m].nom}</Text>
               </View>
             );
           }
@@ -842,28 +846,28 @@ const ProposLivre1 = ({ navigation }) => {
         : 
         <View>
           <View>
-            <Text style={styles.header}>
+            <Text style={{...styles.header, fontFamily: "OpenSansBold"}}>
               Souhaitez-vous proposer un livre?
             </Text>
           </View>
           <Step title={"Etape 1"} backward={()=>navigation.goBack()} forward={() => handlePart1Propos()}/>
           <View style={styles.container}>
-              <Text style={styles.header2}>
+              <Text style={{...styles.header2, fontFamily: "OpenSansBold"}}>
                 Caractéristiques du livre
               </Text>
-              <Text style={styles.texte}>
+              <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>
                 Merci de répertorier les infos sur le livre que vous tenez en main. 
               </Text>
 
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Nom du livre</Text>
-                <TextInput style={styles.sectionField} onChangeText={updateNom} value={form1.nom}/>
-                {form1Error.nomError?(<Text style={styles.error}>{form1ErrorMessage.nomErrorMessage}</Text>):''}
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Nom du livre</Text>
+                <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateNom} value={form1.nom}/>
+                {form1Error.nomError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.nomErrorMessage}</Text>):''}
               </View>
 
               {data.matieres && data.matieres.length > 0 &&
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Matière</Text>
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Matière</Text>
                 {form1.matieresToRender}
                 <View style={{flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center'}}>
                   <TouchableOpacity onPress={() => removeMatiere()} style={{padding: 10}}>
@@ -873,14 +877,14 @@ const ProposLivre1 = ({ navigation }) => {
                     <Ionicons name="add-circle-outline" size={35} color="gray" />
                   </TouchableOpacity>
                 </View>
-                {form1Error.matiereError?(<Text style={styles.error}>{form1ErrorMessage.matiereErrorMessage}</Text>):''}
+                {form1Error.matiereError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.matiereErrorMessage}</Text>):''}
                
               </View>
               }
 
               {data.niveau &&
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Niveaux</Text>
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Niveaux</Text>
                 {form1.niveauxToRender}
                 <View style={{flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center'}}>
                   <TouchableOpacity onPress={() => removeNiveauPicker()} style={{padding: 10}}>
@@ -890,27 +894,27 @@ const ProposLivre1 = ({ navigation }) => {
                     <Ionicons name="add-circle-outline" size={35} color="gray" />
                   </TouchableOpacity>
                 </View>
-                {form1Error.niveauError?(<Text style={styles.error}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
+                {form1Error.niveauError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
               </View>            
               }
         
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Nombre de pages du Livre</Text>
-                <TextInput style={styles.sectionField} onChangeText={updateNbPage} value={form1.nbPage}/>
-                {form1Error.nbPageError?(<Text style={styles.error}>{form1ErrorMessage.nbPageErrorMessage}</Text>):''}
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Nombre de pages du Livre</Text>
+                <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateNbPage} value={form1.nbPage}/>
+                {form1Error.nbPageError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.nbPageErrorMessage}</Text>):''}
               </View>
 
 
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Nombre de chapitres du Livre</Text>
-                <TextInput style={styles.sectionField} onChangeText={updateNbChapitre} value={form1.nbChapitre}/>
-                {form1Error.nbChapitreError?(<Text style={styles.error}>{form1ErrorMessage.nbChapitreErrorMessage}</Text>):''}
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Nombre de chapitres du Livre</Text>
+                <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateNbChapitre} value={form1.nbChapitre}/>
+                {form1Error.nbChapitreError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.nbChapitreErrorMessage}</Text>):''}
               </View>
 
         
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Le livre est-il corrigé?</Text>
-                <Picker style={styles.sectionFieldChoice}
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Le livre est-il corrigé?</Text>
+                <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
                   selectedValue={form1.est_corrige}
                   onValueChange={(itemValue, itemIndex) => updateCorrected(itemValue)}
                 >
@@ -918,11 +922,11 @@ const ProposLivre1 = ({ navigation }) => {
                   <Picker.Item label="Oui" value={true} />
                   <Picker.Item label="Non" value={false} />
                 </Picker>
-                {form1Error.correctedError?(<Text style={styles.error}>{form1ErrorMessage.correctedErrorMessage}</Text>):''}
+                {form1Error.correctedError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.correctedErrorMessage}</Text>):''}
               </View>
 
               <TouchableOpacity style={styles.btn} onPress={() => handlePart1Propos()}>
-                  <Text style={styles.btnText}>Suivant</Text>
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Suivant</Text>
               </TouchableOpacity>
 
             </View>
@@ -947,14 +951,14 @@ const styles = StyleSheet.create({
     borderWidth: 1
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 22,
     alignSelf: 'flex-start',
     marginLeft: 10,
     marginVertical: 10,
   },
   header2: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 21,
   },
   texte: {

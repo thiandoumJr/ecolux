@@ -1,22 +1,22 @@
 //import liraries
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState, useEffect, useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  SafeAreaView,
+  Alert,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
-  ScrollView,
-  Alert
+  View
 } from "react-native";
-import { API_SERVER, blue, gray } from "../../../../assets/constants";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { API_SERVER, blue } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import Parties from "../../../components/other/Parties";
+import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 import { AuthContext } from "../../../navigation";
 import { savePreferredBooks } from "../../../navigation/UserData";
-import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 
 
 // create a component
@@ -85,11 +85,11 @@ const PartiesLivreScreen = ({ route, navigation }) => {
       ((livre && livre.composition) ? (
           <ScrollView>
             {livre.description && livre.description.trim() &&
-            <Text style={{...styles.normalText, padding: 5, marginTop: 10, marginBottom: 20, marginHorizontal: 10, backgroundColor: blue, borderRadius: 10}}>
-              <Text style={{fontWeight: "bold",}}>
+            <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", padding: 5, marginTop: 10, marginBottom: 20, marginHorizontal: 10, backgroundColor: blue, borderRadius: 10}}>
+              <Text style={{fontFamily: "OpenSansBold", fontSize: 18}}>
                 <Ionicons name='notifications-circle' color='black' size={20}/> NB: {"\n"}
               </Text>
-              <Text>{livre.description}</Text>
+              <Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{livre.description}</Text>
             </Text>
             }
 
@@ -107,13 +107,13 @@ const PartiesLivreScreen = ({ route, navigation }) => {
           (
             <View style={{marginTop: 10, flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
             <View style={styles.panel}>
-              <Text style={{fontSize: 18}}>
+              <Text style={{fontSize: 18, fontFamily: "OpenSansRegular"}}>
                 Recherche sans résultat.
               </Text>
             </View>
             <TouchableOpacity style={styles.btn} onPress={() => navigation.goBack()}>
                   <Ionicons name='arrow-undo-circle-outline' color={blue} size={20}/> 
-                  <Text style={styles.btnText}> Retour</Text>
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Retour</Text>
             </TouchableOpacity>
             </View>
         ) 

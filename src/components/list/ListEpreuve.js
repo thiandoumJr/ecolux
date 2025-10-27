@@ -1,14 +1,15 @@
-import React from "react";
-import {
-  Text,
-  View,
-  FlatList,
-  SafeAreaView,
-  Image,
-  StyleSheet,
-  TouchableOpacity, Alert, Pressable
-} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import {
+  Alert,
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { blue, bookStates } from "../../../assets/constants";
 
 
@@ -21,11 +22,11 @@ const ListEpreuve = ({epreuves, matieres, niveaux, navigation, previousPage, nex
       for (i=0; i<matieres.length -1; i++) {
         id = matieres[i];
         matiere = getMatiereById(id);
-        toRender[i] = (<Text key={matiere.id}>{matiere.nom}, </Text>);
+        toRender[i] = (<Text key={matiere.id} style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{matiere.nom}, </Text>);
       }
       id = matieres[i];
       matiere = getMatiereById(id);
-      toRender[i] = (<Text key={matiere.id}>{matiere.nom}</Text>);
+      toRender[i] = (<Text key={matiere.id} style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{matiere.nom}</Text>);
     }
     return toRender;
   }
@@ -50,14 +51,14 @@ const ListEpreuve = ({epreuves, matieres, niveaux, navigation, previousPage, nex
         niveau = getNiveauById(id);
         delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
         if(!isParentSomewhereElse(niveau, delta)){
-          toRender.push(<Text key={niveau.id}>{niveau.nom}, </Text>);
+          toRender.push(<Text key={niveau.id} style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{niveau.nom}, </Text>);
         }
       }
       id = niveauxIds[i];
       niveau = getNiveauById(id);
       delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
       if(!isParentSomewhereElse(niveau, delta)){
-        toRender.push(<Text key={niveau.id}>{niveau.nom}</Text>);
+        toRender.push(<Text key={niveau.id} style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{niveau.nom}</Text>);
       }
     }
     return toRender;
@@ -140,56 +141,56 @@ const ListEpreuve = ({epreuves, matieres, niveaux, navigation, previousPage, nex
 
         <View style={styles.content}>
           {item.ecole && 
-                <Text style={styles.normalText}>
+                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
                   {item.ecole.nom}
                 </Text>
           }
-          <Text style={styles.normalText}>
+          <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
             {"Année scolaire " + item.annee_scolaire}     
           </Text>
-          <Text style={{...styles.normalText, fontWeight : "700" }}>
+          <Text style={{...styles.normalText, fontFamily: "OpenSansMedium" }}>
             {item.type_epreuve? item.type_epreuve.nom + " " + item.numero : "Document"}   
           </Text>
           {item.matieres && (item.matieres.length > 0)? ( 
-          <Text style={styles.matieres}>
+          <Text style={{...styles.matieres, fontFamily: "OpenSansRegularItalic"}}>
             {renderMatieres(item.matieres)}
           </Text>) : ''}
           {item.niveaux && (item.niveaux.length > 0) ? ( 
-          <Text style={styles.classes}>
+          <Text style={{...styles.classes, fontFamily: "OpenSansRegular"}}>
             {renderNiveaux(item.niveaux)}
           </Text>) : ''}
           {item.nbre_pages && (item.nbre_pages > 0) ? ( 
-          <Text style={styles.smallText}>
+          <Text style={{...styles.smallText, fontFamily: "OpenSansRegular"}}>
             {item.nbre_pages} Pages
           </Text>) : ''}
           {((item.etat == bookStates.ACCEPTE) || (item.etat == bookStates.SUCCESS_EXECUTION) || (item.etat == bookStates.A_TRAITER)
           || (item.etat == bookStates.REJETE)) && 
-          <Text style={styles.smallText}>
-            <Text style={styles.smallText}>
-                <Text style={styles.header}>Etat: </Text>
+          <Text style={{...styles.smallText, fontFamily: "OpenSansRegular"}}>
+            <Text style={{...styles.smallText, fontFamily: "OpenSansRegular"}}>
+                <Text style={{...styles.header, }}>Etat: </Text>
                 {(item.etat == bookStates.REJETE) &&
-                <Text style={{...styles.smallText, color: "red"}}>
+                <Text style={{...styles.smallText, color: "red", fontFamily: "OpenSansRegular"}}>
                     Non Acceptée
                 </Text>
                 }
                 {(item.etat == bookStates.A_TRAITER) &&
-                <Text style={{...styles.smallText}}>
+                <Text style={{...styles.smallText, fontFamily: "OpenSansRegular"}}>
                     A Traiter
                 </Text>
                 }
                 {(item.etat == bookStates.ACCEPTE) &&
-                <Text style={{...styles.smallText, color: "green"}}>
+                <Text style={{...styles.smallText, color: "green", fontFamily: "OpenSansRegular"}}>
                     Acceptée
                 </Text>
                 }
                 {(item.etat == bookStates.SUCCESS_EXECUTION) &&
-                <Text style={{...styles.smallText, color: blue}}>
+                <Text style={{...styles.smallText, color: blue, fontFamily: "OpenSansRegular"}}>
                     Disponible
                 </Text>
                 }              
             </Text>
             {item.utilisateur &&
-              <Text style={{...styles.smallText, fontStyle: "italic"}}>
+              <Text style={{...styles.smallText, fontFamily: "OpenSansRegularItalic"}}>
                   Proposé par {item.utilisateur.first_name + " " + item.utilisateur.last_name}
               </Text>
             }
@@ -212,11 +213,11 @@ const ListEpreuve = ({epreuves, matieres, niveaux, navigation, previousPage, nex
       <View style={styles.pagination}>
         {previousPage ? (
         <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(previousPage);}} style={styles.btnPagination}>
-          <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précedent</Text>
+          <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}> Précedent</Text>
         </TouchableOpacity> ) : <View></View>}
         {nextPage ? (
         <TouchableOpacity onPress={() => {setIsloading(true); requestPaginatedBooks(nextPage);}} style={styles.btnPagination}>
-          <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
+          <Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
         </TouchableOpacity> ) : <View></View>}
       </View> ) : ''} 
     </SafeAreaView>
@@ -235,7 +236,8 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
+    fontSize: 18
   },
   smallText: {
     fontSize: 14,
@@ -248,7 +250,7 @@ const styles = StyleSheet.create({
   },
   matieres: {
     fontSize: 18,
-    fontStyle: "italic",
+    //fontStyle: "italic",
     marginBottom: 7,
   },
   classes: {

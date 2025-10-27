@@ -1,13 +1,12 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  SafeAreaView,
-} from "react-native";
-import React from "react";
 import { AntDesign } from "@expo/vector-icons";
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { blue } from "../../../assets/constants";
 
 const Header = ({ item, navigation }) => {
@@ -35,27 +34,27 @@ const Header = ({ item, navigation }) => {
         )}
       </View>
       <View style={styles.content}>
-        <Text numberOfLines={1} style={styles.titleLivre}>
+        <Text numberOfLines={1} style={{...styles.titleLivre, fontFamily: "OpenSansRegular"}}>
           {item.nom != null ? item.nom : "inconnu"}
         </Text>
-        <Text numberOfLines={1} style={[styles.normalText]}>
+        <Text numberOfLines={1} style={[{...styles.normalText, fontFamily: "OpenSansRegular"}]}>
           {item.matieres != null ? item.matieres : "inconnu"}
         </Text>
       </View>
       <View>
         <Text
           numberOfLines={1}
-          style={[styles.right, { marginTop: 20, marginRight: 30 }]}
+          style={[{...styles.right, fontFamily: "OpenSansRegular"}, { marginTop: 20, marginRight: 30 }]}
         >
           {item.maison_edition != null ? item.maison_edition.nom : "inconnu"}
         </Text>
         <Text
           numberOfLines={1}
-          style={[styles.right, { marginBottom: 10, marginRight: 30 }]}
+          style={[{...styles.right, fontFamily: "OpenSansRegular"}, { marginBottom: 10, marginRight: 30 }]}
         >
           2000
         </Text>
-        <Text numberOfLines={1} style={styles.normalText}>
+        <Text numberOfLines={1} style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
           {item.classes != null ? item.classes : "inconnu"}
         </Text>
       </View>

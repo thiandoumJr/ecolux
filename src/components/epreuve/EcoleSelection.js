@@ -1,16 +1,17 @@
-import React, { useState, useContext } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { useContext, useState } from "react";
 import {
-  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  View, FlatList,
-  ActivityIndicator, Modal,
-  Alert
+  TouchableOpacity,
+  View
 } from "react-native";
-import { Picker } from "@react-native-picker/picker";
-import { Ionicons } from "@expo/vector-icons";
 import { API_SERVER, blue, green, lightBlue } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { printLocaliteEcole } from "../../navigation/algos";
@@ -65,7 +66,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
         }));
         
       }} style={styles.line}>
-        <Text style={{...styles.normalText, textAlign: "center"}}>
+        <Text style={{...styles.normalText, textAlign: "center", fontFamily: "OpenSansRegular"}}>
           {item.nom} {(item.localite && item.localite.id) && "(" + printLocaliteEcole(item) + ")"}
         </Text>
       </TouchableOpacity>
@@ -75,7 +76,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
   return (
     <View style={{width: "100%"}}>
       <View style={styles.section}>
-        <Text style={styles.sectionHeader}>
+        <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>
           Quelle est l'école d'origine?
         </Text>
         {!((ecoleSearch.ecole && ecoleSearch.ecole.id) || 
@@ -94,15 +95,15 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                 }
               }
             >
-                <Text style={{...styles.btnText, color: "black"}}>Choisir</Text>
+                <Text style={{...styles.btnText, color: "black", fontFamily: "OpenSansRegular"}}>Choisir</Text>
             </TouchableOpacity>
         : ((ecoleSearch.ecole && ecoleSearch.ecole.id) ?
               <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginHorizontal: 10}}>
                   {ecoleSearch.ecole.nom ?
-                      <Text style={{...styles.normalText, fontWeight: "bold", flex: 1}}>
+                      <Text style={{...styles.normalText, fontFamily: "OpenSansBold", flex: 1}}>
                         {ecoleSearch.ecole.nom} {(ecoleSearch.ecole.localite && ecoleSearch.ecole.localite.id) && "(" + printLocaliteEcole(ecoleSearch.ecole) + ")"}
                       </Text>
-                      : <Text style={{...styles.normalText, fontWeight: "bold", flex: 1}}>inconnue</Text>
+                      : <Text style={{...styles.normalText, fontFamily: "OpenSansBold", flex: 1}}>inconnue</Text>
                   }
                   <TouchableOpacity onPress={() => {
                     setEcoleSearch((e) => ({...e, ecole: null, newEcoleProposition: null,
@@ -115,10 +116,10 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
             :
             <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginHorizontal: 10}}>
                 {ecoleSearch.newEcoleProposition ?
-                    <Text style={{...styles.normalText, fontWeight: "bold", flex: 1}}>
+                    <Text style={{...styles.normalText, fontFamily: "OpenSansBold", flex: 1}}>
                       {ecoleSearch.newEcoleProposition.nom} {(ecoleSearch.newEcoleProposition.localite && ecoleSearch.newEcoleProposition.localite.id) && "(" + printLocaliteEcole(ecoleSearch.newEcoleProposition) + ")"}
                     </Text>
-                    : <Text style={{...styles.normalText, fontWeight: "bold", flex: 1}}>inconnue</Text>
+                    : <Text style={{...styles.normalText, fontFamily: "OpenSansBold", flex: 1}}>inconnue</Text>
                 }
                 <TouchableOpacity onPress={() => {
                   setEcoleSearch((e) => ({...e, ecole: null, newEcoleProposition: null,
@@ -129,7 +130,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                 </TouchableOpacity>
             </View>
         )}
-        {(ecoleSearch && ecoleSearch.error)?(<Text style={styles.error}>{ecoleSearch.errorMessage}</Text>):''}
+        {(ecoleSearch && ecoleSearch.error)?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{ecoleSearch.errorMessage}</Text>):''}
       </View>
 
       {isEcoleModalVisible && 
@@ -145,7 +146,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
               <View style={styles.containerModalView}>
                 <ScrollView>
                 <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                  <Text style={{fontSize:20, fontWeight: 'bold'}}>
+                  <Text style={{fontSize: 18, fontFamily: "OpenSansBold"}}>
                     {" Indiquez l'école"}
                   </Text>
                   <TouchableOpacity onPress={() => setIsEcoleModalVisible(false)} 
@@ -162,7 +163,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
 
                             <View style= {{flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginVertical: 10, marginHorizontal: 5}}>
                               <TextInput
-                                  style={styles.searchInput}
+                                  style={{...styles.searchInput, fontFamily: "OpenSansRegular"}}
                                   onChangeText={(newText) => setEcoleSearch((e) => ({...e, textEcole: newText}))}
                                   value={ecoleSearch.textEcole}
                               />
@@ -170,7 +171,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                                   setIsLoading(true);
                                   requestEcole({link:null, text:ecoleSearch.textEcole});
                               }} style={{...styles.btnSearch, backgroundColor:"white",  borderColor : "gray"}}>
-                                  <Text style={{...styles.btnText, color: "black"}}>Rechercher</Text>
+                                  <Text style={{...styles.btnText, color: "black", fontFamily: "OpenSansRegular"}}>Rechercher</Text>
                               </TouchableOpacity>
                             </View>
                             {(ecoleSearch && ecoleSearch.ecoles && (ecoleSearch.ecoles.length > 0)) ?
@@ -190,7 +191,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                                                 }}
                                                 style={styles.btnPagination}>
                                                     <Ionicons name='chevron-back-outline' color='gray' size={20} />
-                                                    <Text style={styles.normalText}>Précédent</Text>
+                                                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Précédent</Text>
                                             </TouchableOpacity>: <View></View>
                                         }
                                         {ecoleSearch.next ? 
@@ -199,7 +200,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                                                 requestEcole({link:ecoleSearch.next});
                                                 }}
                                                 style={styles.btnPagination}>
-                                                    <Text style={styles.normalText}>Suivant</Text>
+                                                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Suivant</Text>
                                                     <Ionicons name="chevron-forward-outline" color="gray" size={20} />
                                             </TouchableOpacity>: <View></View>
                                         }
@@ -208,7 +209,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                               </View>
                             )
                             : <View style={{justifyContent: "center", alignItems: "center", marginVertical: 10}}>
-                                  <Text style = {styles.normalText}> 
+                                  <Text style = {{...styles.normalText, fontFamily: "OpenSansRegular"}}> 
                                       Aucune résultat disponible
                                   </Text>    
                               </View>
@@ -221,7 +222,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                                 }}
                                 style={{padding: 5, alignSelf: "center", flexDirection: "column", alignItems:"center"}}>
                                     <Ionicons name="add-circle" color={blue} size={40} />
-                                    <Text style={styles.smallText}>Nouvelle école</Text>
+                                    <Text style={{...styles.smallText, fontFamily: "OpenSansRegular"}}>Nouvelle école</Text>
                               </TouchableOpacity>
                             )}
                       </View>
@@ -255,7 +256,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
               <View style={styles.containerModalView}>
                 <ScrollView>
                 <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                  <Text style={{fontSize: 20, fontWeight: 'bold', flex: 1}}>
+                  <Text style={{fontSize: 18, fontFamily: "OpenSansBold", flex: 1}}>
                     {" Nouvelle école"}
                   </Text>
                   <TouchableOpacity onPress={() => {
@@ -274,11 +275,11 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                 
                     {ecoleSearch.ecoles && (
                     <View style={{ flexDirection: "column", alignItems: "center", justifyContent: "center", marginVertical: 10, marginHorizontal: 5 }}>
-                        <Text style={{...styles.consigne, fontWeight: "bold"}}>Si l'école recherchée n'existe pas encore vous pouvez proposer sa création à Ecolux</Text>
+                        <Text style={{...styles.consigne, fontFamily: "OpenSansBoldItalic"}}>Si l'école recherchée n'existe pas encore vous pouvez proposer sa création à Ecolux</Text>
                         
                         <View style={styles.section}>
-                            <Text style={styles.sectionHeader}>Nom Ecole</Text>
-                            <TextInput style={styles.sectionField} onChangeText={(newText) => setEcoleSearch((e) => ({
+                            <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Nom Ecole</Text>
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newText) => setEcoleSearch((e) => ({
                                 ...e,
                                 newEcoleProposition: {
                                     ...(e.newEcoleProposition),
@@ -288,8 +289,8 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                         </View>
 
                         <View style={styles.section}>
-                            <Text style={styles.sectionHeader}>Autres appellations</Text>
-                            <TextInput style={styles.sectionField} onChangeText={(newText) => setEcoleSearch((e) => ({
+                            <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Autres appellations</Text>
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newText) => setEcoleSearch((e) => ({
                                 ...e,
                                 newEcoleProposition: {
                                     ...(e.newEcoleProposition),
@@ -299,8 +300,8 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                         </View>
 
                         <View style={styles.section}>
-                            <Text style={styles.sectionHeader}>Plus d'infos</Text>
-                            <TextInput style={{...styles.sectionField, height: 300}} multiline={true} 
+                            <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Plus d'infos</Text>
+                            <TextInput style={{...styles.sectionField, height: 300, fontFamily: "OpenSansRegular"}} multiline={true} 
                             onChangeText={(newText) => setEcoleSearch((e) => ({
                                 ...e,
                                 newEcoleProposition: {
@@ -333,7 +334,7 @@ const EcoleSelection = ({ecoleSearch, setEcoleSearch}) => {
                                   }}
                                 style={styles.btn}
                             >
-                                <Text style={styles.btnText}>
+                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                     Ajouter une école
                                 </Text>
                             </TouchableOpacity>
@@ -444,7 +445,7 @@ const styles = StyleSheet.create({
     },
     consigne: {
       fontSize: 16,
-      fontStyle: "italic",
+      //fontStyle: "italic",
       textAlign: "center",
       color: 'blue',
     },

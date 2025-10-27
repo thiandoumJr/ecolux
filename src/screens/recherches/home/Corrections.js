@@ -1,37 +1,38 @@
 //import liraries
 import {
-  Entypo,
   Ionicons
 } from "@expo/vector-icons";
-import {React, useEffect, useState, useContext, useRef} from "react";
+import { useNavigation } from "@react-navigation/native";
+import * as FileSystem from "expo-file-system";
+import * as MediaLibrary from 'expo-media-library';
+import * as Notifications from 'expo-notifications';
+import * as SecureStore from 'expo-secure-store';
+import { shareAsync } from "expo-sharing";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
+  AppState,
+  Dimensions,
   FlatList,
   Image,
-  Pressable,
-  SafeAreaView,
-  StyleSheet, Share,
-  Text, Modal,
-  TouchableOpacity, AppState, 
-  View, Dimensions, ActivityIndicator, ScrollView
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from "react-native";
 import ImageViewer from "react-native-image-zoom-viewer";
-import WebView  from "react-native-webview";
-import RemotePdfShower from "../../../components/pdf/RemotePdfShower";
+import { API_SERVER, blue, cartonBlancheL, cartonBlancheR, cartonRouge, cartonVert, green, moyenneRequiseToVote, reputationSolutionDelete, solutionVerte, statusRank, storageExpirationBail } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import HeaderEpreuve from "../../../components/header/HeaderEpreuve";
 import Loading from "../../../components/loading/loading";
-import * as FileSystem from "expo-file-system";
-import * as MediaLibrary from 'expo-media-library';
-import { shareAsync } from "expo-sharing";
-import { API_SERVER, blue, gray, green, statusRank, cartonVert, cartonRouge, cartonBlancheL, cartonBlancheR, storageExpirationBail, moyenneRequiseToVote, solutionVerte, reputationSolutionDelete } from "../../../../assets/constants";
-import * as Notifications from 'expo-notifications';
-import * as SecureStore from 'expo-secure-store';
-import { AuthContext } from "../../../navigation/index";
-import { useNavigation } from "@react-navigation/native";
-import { getAlertedPost, hasExpired, resetStorage, checkAlertExistence, getViewedPost, checkViewExistence, saveUser} from "../../../navigation/UserData";
-import { renderHeaderExo, printNiveau, renderMiniHeaderExo, getPhotos, printNomTypeEpreuve, printNiveaux } from "../../../navigation/algos";
+import RemotePdfShower from "../../../components/pdf/RemotePdfShower";
 import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
+import { checkAlertExistence, checkViewExistence, getAlertedPost, getViewedPost, hasExpired, resetStorage, saveUser } from "../../../navigation/UserData";
+import { getPhotos, printNiveau, printNiveaux, printNomTypeEpreuve, renderHeaderExo } from "../../../navigation/algos";
+import { AuthContext } from "../../../navigation/index";
 
 
 // create a component
@@ -369,7 +370,7 @@ const Corrections = ({ route }) => {
     if ((numero==1) || multipleDe3(numero)){
         return (
            <TouchableOpacity onPress={() => {setIsSignalModalVisible(true)}} style={{flexDirection: "row", alignItems: "center", alignSelf:"flex-end"}}>
-            <Text style={styles.signalButton}>
+            <Text style={{...styles.signalButton, fontFamily: "OpenSansRegular"}}>
               Signaler
             </Text>
            </TouchableOpacity>
@@ -721,7 +722,7 @@ const checkVoteFlag = () => {
 
   const Item = ({ item, navigation }) => (
     <View style={{ flexDirection: "column" }}>
-      <Text style={{marginLeft: 10, fontSize: 25, fontWeight: "bold"}}>{item.numero}.</Text>
+      <Text style={{marginLeft: 10, fontSize: 25, fontFamily: "OpenSansBold"}}>{item.numero}.</Text>
       <TouchableOpacity
         onPress={() =>
           {
@@ -766,12 +767,12 @@ const checkVoteFlag = () => {
             <View style={{flexDirection: "column", alignItems: "center"}}>
 
               {livre &&
-                  <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, fontWeight: "bold", color: "blue"}}>
+                  <Text style={{...styles.normalText, textAlign: "center", fontFamily: "OpenSansRegular", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, fontWeight: "bold", color: "blue"}}>
                       {renderHeaderExo(livre.composition, chemin)}
                   </Text>}
 
               {epreuve &&
-                  <Text style={{...styles.normalText, textAlign: "center", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, fontWeight: "bold", color: "blue"}}>
+                  <Text style={{...styles.normalText, textAlign: "center", fontFamily: "OpenSansRegular", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, fontWeight: "bold", color: "blue"}}>
                       {renderHeaderExo(epreuve.composition, chemin)}
                   </Text>}
            
@@ -833,7 +834,7 @@ const checkVoteFlag = () => {
                     }}>
                       <Ionicons name='remove-outline' color="black" size={30}/>
                     </TouchableOpacity>
-                    <Text style={styles.score}>{score}</Text>
+                    <Text style={{...styles.score, fontFamily: "OpenSansMedium"}}>{score}</Text>
                     <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonBlancheR) && styles.active]} 
                         onPress={() => {
                           if (checkVoteFlag()){
@@ -888,8 +889,8 @@ const checkVoteFlag = () => {
                 </View>
                   :
                   <View style={{...styles.boussole, justifyContent: "center", alignItems: "center"}}>
-                      <Text style={styles.score}>{score}</Text>
-                      <Text style={{fontSize: 13}}>
+                      <Text style={{...styles.score, fontFamily: "OpenSansMedium"}}>{score}</Text>
+                      <Text style={{fontSize: 13, fontFamily: "OpenSansRegular"}}>
                           {"votes"}
                       </Text>
                   </View>
@@ -898,7 +899,7 @@ const checkVoteFlag = () => {
                 <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", marginTop: 5}}>
                     <Image source={require("../../../../assets/solution-etoile.png")} style={{width:70, height:70}}/>
 
-                    <Text style={{fontSize: 13}}>
+                    <Text style={{fontSize: 13, fontFamily: "OpenSansRegular"}}>
                           {"+1000 votes"}
                     </Text>
                 </View>
@@ -906,11 +907,11 @@ const checkVoteFlag = () => {
 
 
                 {currentUserVote.carton == cartonVert ?
-                    <Text style={{...styles.txtBoussole , color: 'green'}}>Solution correcte!</Text>
+                    <Text style={{...styles.txtBoussole , color: 'green', fontFamily: "OpenSansRegular"}}>Solution correcte!</Text>
                 : ((currentUserVote.carton == cartonRouge) ? 
-                    <Text style={{...styles.txtBoussole , color: 'red'}}>Solution incorrecte!</Text>
+                    <Text style={{...styles.txtBoussole , color: 'red', fontFamily: "OpenSansRegular"}}>Solution incorrecte!</Text>
                   :(((currentUserVote.carton == cartonBlancheL) || (currentUserVote.carton == cartonBlancheR)) ?
-                    <Text style={styles.txtBoussole}>Incertain!</Text>
+                    <Text style={{...styles.txtBoussole, fontFamily: "OpenSansRegular"}}>Incertain!</Text>
                     : ''
                   )
                 )}
@@ -936,7 +937,7 @@ const checkVoteFlag = () => {
               {(solution.utilisateur && (solution.utilisateur.id == userData.user.id) && (solution.nb_vues > 0)) ?
                 <View style={{flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 3, paddingHorizontal: 5, paddingTop: 5, marginLeft: 5}}>
                     <Ionicons name="glasses" color="black" size={30} />
-                    <Text style={{fontSize: 20}}>
+                    <Text style={{fontSize: 20, fontFamily: "OpenSansRegular"}}>
                       {" "}{solution.nb_vues + (solution.nb_vues == 1 ? " vue" : " vues")} 
                     </Text>
                 </View>
@@ -964,7 +965,7 @@ const checkVoteFlag = () => {
           {isDocLoadingVisible &&
             <View style={{ position: 'absolute', elevation: 2000, zIndex: 2000, alignSelf: "center", flexDirection: "column", alignItems: "center", justifyContent: "center", top: Number(Dimensions.get("window").height / 2) - 50}}>
                <ActivityIndicator color={blue} size={50} style={{alignSelf: "center"}}/>
-               <Text style={{fontSize: 20, fontStyle: 'italic', textAlign: "center", alignSelf: "center",
+               <Text style={{fontSize: 20, fontFamily: "OpenSansRegularItalic", textAlign: "center", alignSelf: "center",
                  paddingHorizontal: 10, paddingVertical: 10, color: blue}}>
                 Chargement en cours selon la qualité de votre connexion internet!
                </Text> 
@@ -978,7 +979,7 @@ const checkVoteFlag = () => {
             style={{marginBottom: 10}}
           />
 
-          <Text style={{...styles.normalText, alignSelf: "flex-end", textAlign: "right", marginVertical: 10, marginRight: 10, fontWeight: "bold", color: "blue"}}>
+          <Text style={{...styles.normalText, alignSelf: "flex-end", textAlign: "right", marginVertical: 10, marginRight: 10, fontFamily: "OpenSansBold", color: "blue"}}>
               {solution.utilisateur && ((solution.utilisateur.eleve && (!solution.utilisateur.eleve.mode_discret)) ? 
                   ("By " + (solution.utilisateur.first_name + " " + solution.utilisateur.last_name + "\n" + printNiveau(solution.utilisateur.eleve.niveau)))
                     : 
@@ -986,7 +987,7 @@ const checkVoteFlag = () => {
               )}
           </Text>
 
-          <Text style={{fontSize: 15, fontStyle: "italic", color: "gray", textAlign: "center", marginBottom: 150}}>Solution à utiliser avec précautions</Text>
+          <Text style={{fontSize: 15, fontFamily: "OpenSansRegularItalic", color: "gray", textAlign: "center", marginBottom: 150}}>Solution à utiliser avec précautions</Text>
 
 
           {isLoading2 && toLoad}
@@ -1015,7 +1016,7 @@ const checkVoteFlag = () => {
             <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
               <View style={styles.container}>
                 <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                  <Text style={{fontSize:19, fontWeight: "bold",}}>
+                  <Text style={{fontSize:18, fontFamily: "OpenSansBold",}}>
                     <Ionicons name='flag' color='green' size={30} />
                     {" Autorisation de vote"}
                   </Text>
@@ -1028,7 +1029,7 @@ const checkVoteFlag = () => {
                   </TouchableOpacity>
                 </View>
               
-                <Text style={{marginTop:10, fontWeight: "bold", fontSize:18}}>
+                <Text style={{marginTop:10, fontFamily: "OpenSansBold", fontSize:18}}>
                   Pour voter, il vous faut une autorisation de vote sur la discipline. Vous pouvez 
                   l'obtenir en postant des solutions bien appréciées sur la plateforme. Oubien en envoyant à Ecolux vos notes 
                   d'école avec une note supérieure ou égale à {moyenneRequiseToVote}/20 sur la discipline.
@@ -1046,12 +1047,12 @@ const checkVoteFlag = () => {
                       }}
                       style={{...styles.btn, backgroundColor: blue}}
                   >
-                    <Text style={styles.btnText}>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                       Mon Bulletin
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => setIsVoteAuthorizationModalVisible(false)} style={{...styles.btn, backgroundColor: 'red'}}>
-                    <Text style={styles.btnText}>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                       Annuler
                     </Text>
                   </TouchableOpacity>
@@ -1075,7 +1076,7 @@ const checkVoteFlag = () => {
               <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
                 <View style={styles.container}>
                   <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                    <Text style={{fontSize:20, fontWeight: "bold",}}>
+                    <Text style={{fontSize: 18, fontFamily: "OpenSansBold",}}>
                       <Ionicons name='megaphone-outline' color='red' size={30} />
                       {" Signalement"}
                     </Text>
@@ -1089,13 +1090,13 @@ const checkVoteFlag = () => {
                   </View>
                 
                   {livre &&
-                    <Text style={{marginTop:10, fontSize:18}}>
+                    <Text style={{marginTop:10, fontSize:18, fontFamily: "OpenSansRegular"}}>
                       En signalant ce post, vous affirmez qu'il n'a rien à voir avec l'exercice du livre. {"\n"}
                       Des sanctions peuvent en découler.
                     </Text>}
 
                   {epreuve &&
-                    <Text style={{marginTop:10, fontSize:18}}>
+                    <Text style={{marginTop:10, fontSize:18, fontFamily: "OpenSansRegular"}}>
                       En signalant ce post, vous affirmez qu'il n'a rien à voir avec l'exercice de l'épreuve. {"\n"}
                       Des sanctions peuvent en découler.
                     </Text>}
@@ -1106,12 +1107,12 @@ const checkVoteFlag = () => {
                         onPress={() => {setIsSignalModalVisible(false); setToLoad(<Loading callback={alertThisPost}/>); setIsLoading2(true); }}
                         style={{...styles.btn, backgroundColor: blue}}
                     >
-                      <Text style={styles.btnText}>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                         Confirmer
                       </Text>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => setIsSignalModalVisible(false)} style={{...styles.btn, backgroundColor: 'red'}}>
-                      <Text style={styles.btnText}>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                         Annuler
                       </Text>
                     </TouchableOpacity>
@@ -1133,7 +1134,7 @@ const checkVoteFlag = () => {
               {isDocLoadingVisible &&
                   <View style={{ position: 'absolute', elevation: 2000, zIndex: 2000, alignSelf: "center", flexDirection: "column", alignItems: "center", justifyContent: "center", top: Number(Dimensions.get("window").height / 2) - 50}}>
                     <ActivityIndicator color={"white"} size={50} style={{alignSelf: "center"}}/>
-                    <Text style={{fontSize: 20, fontStyle: 'italic', textAlign: "center", alignSelf: "center",
+                    <Text style={{fontSize: 20, fontFamily: "OpenSansRegularItalic", textAlign: "center", alignSelf: "center",
                                  paddingHorizontal: 10, paddingVertical: 10, color: "white"}}>
                       Chargement en cours selon la qualité de votre connexion internet!
                     </Text> 
@@ -1171,7 +1172,7 @@ const checkVoteFlag = () => {
 
                 <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
                         <TouchableOpacity onPress={() => setIsPhotoModalVisible(false)} style={{paddingVertical: 10}}>
-                            <Text style={{...styles.normalText, color: "white"}}>
+                            <Text style={{...styles.normalText, color: "white", fontFamily: "OpenSansRegular"}}>
                                 <Ionicons name="arrow-undo-outline" color="white" size={20}/>
                                 {" retour"}
                             </Text>
@@ -1193,7 +1194,7 @@ const checkVoteFlag = () => {
             <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
               <View style={styles.container}>
                 <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                  <Text style={{fontSize:20, fontWeight: "bold",}}>
+                  <Text style={{fontSize: 18, fontFamily: "OpenSansBold",}}>
                     <Ionicons name='trash-outline' color='red' size={30} />
                     {" Supprimer ma solution"}
                   </Text>
@@ -1206,7 +1207,7 @@ const checkVoteFlag = () => {
                   </TouchableOpacity>
                 </View>
               
-                <Text style={{marginTop:10, fontSize:18}}>
+                <Text style={{marginTop:10, fontSize:18, fontFamily: "OpenSansRegular"}}>
                   Voulez-vous supprimer votre solution?
                 </Text>
                 <View style={{flexDirection: "row", justifyContent: "space-around"}}>
@@ -1214,12 +1215,12 @@ const checkVoteFlag = () => {
                       onPress={() => {setIsDeleteSolutionModalVisible(false); setToLoad(<Loading callback={disableSolution}/>); setIsLoading2(true); }}
                       style={{...styles.btn, backgroundColor: green}}
                   >
-                    <Text style={styles.btnText}>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                       Confirmer
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => setIsDeleteSolutionModalVisible(false)} style={{...styles.btn, backgroundColor: 'red'}}>
-                    <Text style={styles.btnText}>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                       Annuler
                     </Text>
                   </TouchableOpacity>
@@ -1254,7 +1255,7 @@ const checkVoteFlag = () => {
                         {isDocLoadingVisible &&
                             <View style={{ position: 'absolute', elevation: 2000, zIndex: 2000, alignSelf: "center", flexDirection: "column", alignItems: "center", justifyContent: "center", top: Number(Dimensions.get("window").height / 2) - 50}}>
                                <ActivityIndicator color={"white"} size={50} style={{alignSelf: "center"}}/>
-                               <Text style={{fontSize: 20, fontStyle: 'italic', textAlign: "center", alignSelf: "center",
+                               <Text style={{fontSize: 20, fontFamily: "OpenSansRegularItalic", textAlign: "center", alignSelf: "center",
                                  paddingHorizontal: 10, paddingVertical: 10, color: "white"}}>
                                 Chargement en cours selon la qualité de votre connexion internet!
                                </Text> 
@@ -1284,7 +1285,7 @@ const checkVoteFlag = () => {
                         />
                         <View style={{ bottom: 50, flexDirection: "row", justifyContent: "center" }}>
                             <TouchableOpacity onPress={() => setIsDocumentModalVisible(false)} style={{ paddingVertical: 10 }}>
-                                <Text style={{ ...styles.normalText, color: "white" }}>
+                                <Text style={{ ...styles.normalText, color: "white", fontFamily: "OpenSansRegular" }}>
                                 <Ionicons name="arrow-undo-outline" color="white" size={24} /> retour
                                 </Text>
                             </TouchableOpacity>

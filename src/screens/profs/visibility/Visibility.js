@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, ImageBackground } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { API_SERVER, gray, lightBlue, blue } from "../../../../assets/constants";
+import { useContext, useEffect, useState } from 'react';
+import { ActivityIndicator, ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { API_SERVER, blue, lightBlue } from "../../../../assets/constants";
 import { getLocalTendances } from '../../../navigation/algos';
 import { AuthContext } from "../../../navigation/index";
 
@@ -114,7 +114,7 @@ const VisibilityScreen = ({navigation}) => {
     return (
       <View style={{...styles.centered, backgroundColor: similarColorToBackgroundImage}}>
         <ActivityIndicator size="large" color={fontColorOnBackgroundImage} />
-        <Text style={{...styles.loadingText, color: fontColorOnBackgroundImage}}>Chargement des tendances ...</Text>
+        <Text style={{...styles.loadingText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage}}>Chargement des tendances ...</Text>
       </View>
     );
   }
@@ -129,7 +129,7 @@ const VisibilityScreen = ({navigation}) => {
     return (
     <View style={{...styles.centered, backgroundColor: similarColorToBackgroundImage}}>
         <MaterialCommunityIcons name="chart-bell-curve-cumulative" size={50} color={fontColorOnBackgroundImage} />
-        <Text style={{...styles.loadingText, color: fontColorOnBackgroundImage}}>Les tendances seront bientôt disponibles</Text>
+        <Text style={{...styles.loadingText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage}}>Les tendances seront bientôt disponibles</Text>
     </View>
     );
   }
@@ -149,21 +149,21 @@ const VisibilityScreen = ({navigation}) => {
         {/* Totale Section */}
         {totale && 
           <View style={{...styles.section, backgroundColor: backgroundColorOnBackgroundImage}}>
-            <Text style={{...styles.sectionTitle, color: fontColorOnBackgroundColor}}>Totale</Text>
+            <Text style={{...styles.sectionTitle, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Totale</Text>
             <View style={styles.statRow}>
               <MaterialCommunityIcons name="account-group" size={24} color="#3498db" />
-              <Text style={{...styles.statText, color: fontColorOnBackgroundColor}}>Nombre d'élèves inscrits: </Text>
-              <Text style={styles.statValue}>{totale.nb_eleves_inscrits}</Text>
+              <Text style={{...styles.statText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Nombre d'élèves inscrits: </Text>
+              <Text style={{...styles.statValue, fontFamily: "OpenSansBold"}}>{totale.nb_eleves_inscrits}</Text>
             </View>
             <View style={styles.statRow}>
               <MaterialCommunityIcons name="human-male-board" size={24} color="#27ae60" />
-              <Text style={{...styles.statText, color: fontColorOnBackgroundColor}}>Nombre de profs inscrits: </Text>
-              <Text style={styles.statValue}>{totale.nb_profs_inscrits}</Text>
+              <Text style={{...styles.statText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Nombre de profs inscrits: </Text>
+              <Text style={{...styles.statValue, fontFamily: "OpenSansBold"}}>{totale.nb_profs_inscrits}</Text>
             </View>
             <View style={styles.statRow}>
               <MaterialCommunityIcons name="clipboard-text-clock" size={24} color="#e74c3c" />
-              <Text style={{...styles.statText, color: fontColorOnBackgroundColor}}>Nombre de demandes: </Text>
-              <Text style={styles.statValue}>{totale.nb_demandes}</Text>
+              <Text style={{...styles.statText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Nombre de demandes: </Text>
+              <Text style={{...styles.statValue, fontFamily: "OpenSansBold"}}>{totale.nb_demandes}</Text>
             </View>
           </View>
         }
@@ -171,21 +171,21 @@ const VisibilityScreen = ({navigation}) => {
         {/* Tendance [nom du mois] Section */}
         {highestMonth &&
           <View style={{...styles.section, backgroundColor: backgroundColorOnBackgroundImage}}>
-            <Text style={{...styles.sectionTitle, color: fontColorOnBackgroundColor}}>Tendances {highestMonth.nom}</Text>
+            <Text style={{...styles.sectionTitle, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Tendances {highestMonth.nom}</Text>
             <View style={styles.statRow}>
               <MaterialCommunityIcons name="account-group" size={24} color="#3498db" />
-              <Text style={{...styles.statText, color: fontColorOnBackgroundColor}}>Nombre d'élèves inscrits: </Text>
-              <Text style={styles.statValue}>{highestMonth.nb_eleves_inscrits}</Text>
+              <Text style={{...styles.statText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Nombre d'élèves inscrits: </Text>
+              <Text style={{...styles.statValue, fontFamily: "OpenSansBold"}}>{highestMonth.nb_eleves_inscrits}</Text>
             </View>
             <View style={styles.statRow}>
               <MaterialCommunityIcons name="human-male-board" size={24} color="#27ae60" />
-              <Text style={{...styles.statText, color: fontColorOnBackgroundColor}}>Nombre de profs inscrits: </Text>
-              <Text style={styles.statValue}>{highestMonth.nb_profs_inscrits}</Text>
+              <Text style={{...styles.statText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Nombre de profs inscrits: </Text>
+              <Text style={{...styles.statValue, fontFamily: "OpenSansBold"}}>{highestMonth.nb_profs_inscrits}</Text>
             </View>
             <View style={styles.statRow}>
               <MaterialCommunityIcons name="clipboard-text-clock" size={24} color="#e74c3c" />
-              <Text style={{...styles.statText, color: fontColorOnBackgroundColor}}>Nombre de demandes: </Text>
-              <Text style={styles.statValue}>{highestMonth.nb_demandes}</Text>
+              <Text style={{...styles.statText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Nombre de demandes: </Text>
+              <Text style={{...styles.statValue, fontFamily: "OpenSansBold"}}>{highestMonth.nb_demandes}</Text>
             </View>
           </View>
         }
@@ -193,15 +193,15 @@ const VisibilityScreen = ({navigation}) => {
         {/* Top 10 Section - Conditionally rendered only if disciplines exist */}
         {disciplines && disciplines.length > 0 && (
           <View style={{...styles.section, backgroundColor: backgroundColorOnBackgroundImage}}>
-            <Text style={{...styles.sectionTitle, color: fontColorOnBackgroundColor}}>Top 10 Disciplines</Text>
+            <Text style={{...styles.sectionTitle, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Top 10 Disciplines</Text>
             {disciplines
               .sort((a, b) => b.nb_demandes - a.nb_demandes)
               .slice(0, 10)
               .map((discipline) => (
                 <View key={discipline.id} style={styles.statRow}>
                   <MaterialCommunityIcons name="book-open-outline" size={24} color="#8e44ad" />
-                  <Text style={{...styles.statText, color: fontColorOnBackgroundColor}}>{discipline.nom}: </Text>
-                  <Text style={styles.statValue}>{discipline.nb_demandes} demandes</Text>
+                  <Text style={{...styles.statText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{discipline.nom}: </Text>
+                  <Text style={{...styles.statValue, fontFamily: "OpenSansBold"}}>{discipline.nb_demandes} demandes</Text>
                 </View>
               ))}
           </View>
@@ -210,7 +210,7 @@ const VisibilityScreen = ({navigation}) => {
 
         <TouchableOpacity style={{...styles.btn, backgroundColor: (isLightOn ? fontColorOnBackgroundColor : backgroundColorOnBackgroundImage2)}}
                         onPress = {() => navigation.navigate('support')} >
-            <Text style={{...styles.btnText, color: (isLightOn ? backgroundColorOnBackgroundImage : fontColorOnBackgroundColor2)}}>
+            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: (isLightOn ? backgroundColorOnBackgroundImage : fontColorOnBackgroundColor2)}}>
                 Booster les tendances en partageant l'app avec de nouvelles personnes
             </Text>
         </TouchableOpacity>
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 22, // Slightly larger title
-    fontWeight: 'bold',
+    //fontWeight: 'bold',
     marginBottom: 15,
     color: '#333333',
     borderBottomWidth: 1,
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 16,
-    fontWeight: 'bold',
+    //fontWeight: 'bold',
     color: '#007bff', // Highlighted value color
     flex: 1, // Allows value to take remaining space
     textAlign: 'right', // Align value to the right

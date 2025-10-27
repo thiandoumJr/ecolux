@@ -1,7 +1,13 @@
-import { React, useState, useContext } from "react"
-import { StyleSheet, Text, View,
-        ScrollView, TouchableOpacity, TextInput, ImageBackground } from "react-native"
-import { gray, green, API_SERVER, lightBlue} from "../../../../assets/constants";
+import { useContext, useState } from "react";
+import {
+  ImageBackground,
+  ScrollView,
+  StyleSheet, Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from "react-native";
+import { API_SERVER, green, lightBlue } from "../../../../assets/constants";
 import { AuthContext } from "../../../navigation";
 
 
@@ -112,19 +118,19 @@ const ForgottenPwd1 = ({navigation, route}) => {
         <ScrollView>
           <View style={{...styles.container, backgroundColor: backgroundColorOnBackgroundImage}}>
             <View style={{width: '100%'}}>
-                <Text style={{...styles.header, color: fontColorOnBackgroundColor}}>Mot de passe oublié ?</Text>
-                <Text style={{...styles.texte, color: fontColorOnBackgroundColor}}>Veuillez entrer votre email</Text>
+                <Text style={{...styles.header, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Mot de passe oublié ?</Text>
+                <Text style={{...styles.texte, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Veuillez entrer votre email</Text>
             </View>
 
             <View style={styles.section}>
-                <Text style={{...styles.sectionHeader, color: fontColorOnBackgroundColor}}>Email</Text>
-                <TextInput style={styles.sectionField} onChangeText={updateEmail} value={formForgottenPwd.email}/>
-                {formForgottenPwdError.emailError?(<Text style={styles.error}>{formForgottenPwdErrorMessage.emailErrorMessage}</Text>):''}
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Email</Text>
+                <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateEmail} value={formForgottenPwd.email}/>
+                {formForgottenPwdError.emailError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{formForgottenPwdErrorMessage.emailErrorMessage}</Text>):''}
             </View>
 
           
             <TouchableOpacity style={{...styles.btn, backgroundColor: fontColorOnBackgroundColor}} onPress={() => handlePart1Signup()}>
-                <Text style={{...styles.btnText, color: backgroundColorOnBackgroundImage}}>envoyer</Text>
+                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage}}>envoyer</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -198,7 +204,7 @@ const styles = StyleSheet.create({
       color: 'black'
     },
     header: {
-      fontWeight: "bold",
+      //fontWeight: "bold",
       fontSize: 25,
     },
     texte: {

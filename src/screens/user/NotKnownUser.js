@@ -1,5 +1,5 @@
-import React from "react";
-import { SafeAreaView, Text, Button } from "react-native";
+import { Button, Text } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { blue } from "../../../assets/constants";
 
 const NotKnownUser = ({navigation}) => {

@@ -1,14 +1,13 @@
-import React from "react";
 import {
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  ScrollView,
   View,
 } from "react-native";
+import { green, lightBlue } from "../../../../../assets/constants";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import Step from "../../../../components/other/Step";
-import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
 
 const ProposLivre4 = ({ route, navigation }) => {
   const { form1, couverture } = route.params;
@@ -18,21 +17,21 @@ const ProposLivre4 = ({ route, navigation }) => {
         <HeaderPropos1 isLivre={true} navigation={navigation} />
         <ScrollView>
         <View>
-          <Text style={styles.header}>
+          <Text style={{...styles.header, fontFamily: "OpenSansBold"}}>
             Nouvelle proposition de livre:
           </Text>
         </View>
         <Step title={"Etape 3"} backward={()=>navigation.goBack()} forward={() => navigation.navigate("prop_livre5", {form1: form1, couverture: couverture, navigation: navigation})}/> 
         <View style={styles.container}>
         <View>
-          <Text style={styles.header2}>
+          <Text style={{...styles.header2, fontFamily: "OpenSansBold"}}>
             Hierarchisation du livre
           </Text>
-          <Text style={styles.texte}>
+          <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>
           Nous allons maintenant décrire la hierarchisation du livre : Des Sous-Parties Aux Chapitres Aux autres Sous-parties Aux Numéros d'exos. 
           </Text>
           <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre5", {form1: form1, couverture: couverture})}>
-              <Text style={styles.btnText}>
+              <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                 Commencer
               </Text>
           </TouchableOpacity>
@@ -58,14 +57,14 @@ const styles = StyleSheet.create({
     borderWidth: 1
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 22,
     alignSelf: 'flex-start',
     marginLeft: 10,
     marginVertical: 10,
   },
   header2: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 21,
   },
   texte: {

@@ -1,8 +1,8 @@
-import { React, useContext } from "react"
-import { ScrollView, View, StyleSheet, TouchableOpacity, Text, ImageBackground } from "react-native"
-import { gray, lightBlue} from "../../../../assets/constants";
-import EmailValidation from "../../../components/form/EmailValidation";
 import { Ionicons } from "@expo/vector-icons";
+import { useContext } from "react";
+import { ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { lightBlue } from "../../../../assets/constants";
+import EmailValidation from "../../../components/form/EmailValidation";
 import { AuthContext } from "../../../navigation";
 
 
@@ -40,7 +40,7 @@ const SignUp3Screen = ({navigation, route}) => {
             <View style={{...styles.container, backgroundColor: backgroundColorOnBackgroundImage}}>
                 <EmailValidation email={form1.email} codeForEmailCheck={form1.codeForEmailCheck} actionInSuccess={actionInSuccess} actionInFailure={actionInFailure} customStyle={{color: fontColorOnBackgroundColor, color2: backgroundColorOnBackgroundImage2}}/>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={{paddingVertical: 10, alignSelf: "flex-end"}}>
-                    <Text style={{fontSize: 18, color: fontColorOnBackgroundColor}}>
+                    <Text style={{fontSize: 18, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>
                         <Ionicons name="arrow-undo-sharp" color="black" size={20}/>
                     </Text>
                 </TouchableOpacity>

@@ -118,7 +118,7 @@ const UserStack = ({navigation}) => {
           <View style={{flex: 1, flexDirection: "column", justifyContent: "flex-end", paddingBottom: 20}}>
             <View style={{flexDirection: "row", justifyContent: "center", alignItems: "center"}}>
               <Ionicons name='heart' color={blue} size={20}/>
-              <Text style={{ fontSize: 12, fontStyle: "italic", color: "black"}}> Alhamdoulillah </Text> 
+              <Text style={{ fontSize: 12, color: "black", fontFamily: "OpenSansRegularItalic"}}> Alhamdoulillah </Text> 
               <Ionicons name='heart' color={blue} size={20}/> 
             </View>
           </View>
@@ -879,16 +879,16 @@ const handleNotificationResponse = (response) => {
         style={{height: 100, width: 100, borderRadius: 50}} resizeMode="cover"/>
         }
         {response.notification.request.content.data && response.notification.request.content.data.uri && response.notification.request.content.data.fullname &&
-        <Text style={{fontSize: 17, fontStyle: 'italic'}}>
+        <Text style={{fontSize: 17, fontFamily: "OpenSansRegularItalic"}}>
           {response.notification.request.content.data.fullname}
         </Text>
         }
         {response.notification.request.content.data && response.notification.request.content.data.uri && response.notification.request.content.data.classe &&
-        <Text style={{fontSize: 17, fontStyle: 'italic', marginBottom: 10}}>
+        <Text style={{fontSize: 17,  fontFamily: "OpenSansRegularItalic", marginBottom: 10}}>
           {response.notification.request.content.data.classe}
         </Text>
         }
-        <Text style={{fontSize: 18}}>
+        <Text style={{fontSize: 18, fontFamily: "OpenSansRegular"}}>
           {response.notification.request.content.body}
         </Text>
       </View>
@@ -981,11 +981,11 @@ const handleNotificationResponse = (response) => {
                   setInfos(true);
                   setInfosComponent(<InfosComponent content={(
                     <View style={{flexDirection: "column", marginBottom: 20}}>
-                      <Text style={{fontWeight: "bold", fontSize:18,}}>
+                      <Text style={{fontSize:18, fontFamily: "OpenSansBold"}}>
                         <Ionicons name='flame' color={blue} size={30} />
                         {" Nouveautés dans Ecolux:"}
                       </Text>
-                      <Text style={{fontSize: 18}}>
+                      <Text style={{fontSize: 18, fontFamily: "OpenSansRegular"}}>
                         {p.APP_VERSION_IN_STORE.UPDATE_NEWS}
                       </Text>
                     </View>
@@ -1378,8 +1378,8 @@ const handleNotificationResponse = (response) => {
             ):
             (isWhereToGoDetermined ? <AuthStack/> : 
               <View style={{flex: 1, backgroundColor: blue, justifyContent: "center", alignItems: "center"}}>
-                <Text style={{fontSize: 32, fontWeight: "bold", color: 'white'}}>Ecolux</Text>
-                <Text style={{fontSize: 28, color: 'white'}}>Welcome!</Text>
+                <Text style={{fontSize: 32, fontFamily: "OpenSansBold", color: 'white'}}>Ecolux</Text>
+                <Text style={{fontSize: 28, fontFamily: "OpenSansBold", color: 'white'}}>Welcome!</Text>
               </View>
             )
           }
@@ -1396,14 +1396,14 @@ const handleNotificationResponse = (response) => {
                 <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
                   <View style={styles.container}>
                     <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5}}>
-                      <Text style={{fontSize:20, fontWeight: "bold",}}>
+                      <Text style={{fontSize: 18, fontFamily: "OpenSansBold",}}>
                         <Ionicons name='flag' color='red' size={30} />
                         {" Votre Carte Supporter Ecolux"}
                       </Text>
                     </View>
               
                   
-                    <Text style={{marginTop:10, fontSize:18}}>
+                    <Text style={{marginTop:10, fontSize:18, fontFamily: "OpenSansRegular"}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
                       Merci de renouveler votre Carte Supporter Ecolux. Ecolux, au service de l'éducation.
                     </Text>
@@ -1422,7 +1422,7 @@ const handleNotificationResponse = (response) => {
                           }}
                           style={{...styles.btn, backgroundColor: blue}}
                       >
-                        <Text style={styles.btnText}>
+                        <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                           Renouveler ma Carte Supporter
                         </Text>
                       </TouchableOpacity>
@@ -1446,14 +1446,14 @@ const handleNotificationResponse = (response) => {
                 <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
                   <View style={styles.container}>
                     <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5}}>
-                      <Text style={{fontSize:20, fontWeight: "bold",}}>
+                      <Text style={{fontSize: 18, fontFamily: "OpenSansBold"}}>
                         <Ionicons name='flag' color='red' size={30} />
                         {" Votre Pass Prof"}
                       </Text>
                     </View>
               
                   
-                    <Text style={{marginTop:10, fontSize:18}}>
+                    <Text style={{marginTop:10, fontSize:18, fontFamily: "OpenSansRegular"}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
                       Votre Pass Prof a expiré, Merci de le renouveler. Ecolux, à votre service.
                     </Text>
@@ -1471,7 +1471,7 @@ const handleNotificationResponse = (response) => {
                           }}
                           style={{...styles.btn, backgroundColor: blue}}
                       >
-                        <Text style={styles.btnText}>
+                        <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                           Renouveler mon pass
                         </Text>
                       </TouchableOpacity>
@@ -1499,7 +1499,7 @@ const handleNotificationResponse = (response) => {
                       <View style={{flexDirection: "row", alignItems: "center"}}>
                         {(Platform.OS == 'android') && <Ionicons name='logo-google-playstore' color='green' size={30} />}
                         {(Platform.OS == 'ios') && <Ionicons name='logo-apple-appstore' color='green' size={30} />}
-                        <Text style={{fontSize:20, fontWeight: "bold",}}>
+                        <Text style={{fontSize: 18, fontFamily: "OpenSansBold",}}>
                           {" Une nouvelle mise à jour"}
                         </Text>
                       </View>
@@ -1513,7 +1513,7 @@ const handleNotificationResponse = (response) => {
                       </TouchableOpacity>
                     </View>
                   
-                    <Text style={{marginTop:10, fontSize:18}}>
+                    <Text style={{marginTop:10, fontSize:18, fontFamily: "OpenSansRegular"}}>
                       {userData.user && userData.user.first_name? 'Hello ' + userData.user.first_name + ', \n': ''}
                       Merci de télécharger la nouvelle version de Ecolux.
                     </Text>
@@ -1530,7 +1530,7 @@ const handleNotificationResponse = (response) => {
                           }}
                           style={{...styles.btn, backgroundColor: blue}}
                       >
-                        <Text style={styles.btnText}>
+                        <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                           Télécharger
                         </Text>
                       </TouchableOpacity>

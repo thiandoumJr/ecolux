@@ -1,6 +1,6 @@
-import {React, useContext} from "react";
-import {View, Text, TouchableOpacity, ScrollView, StyleSheet, ImageBackground} from "react-native";
-import { gray, green, delayBetweenTwoPrincipalesInfosUpdates, lightBlue, blue } from "../../../../assets/constants";
+import { useContext } from "react";
+import { ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { delayBetweenTwoPrincipalesInfosUpdates, green, lightBlue } from "../../../../assets/constants";
 import ConfirmFormInscription from "../../../components/form/ConfirmFormInscription";
 import { AuthContext } from "../../../navigation";
 
@@ -33,19 +33,19 @@ const SignUp2Screen = ({navigation, route}) => {
           <ScrollView>
           <View style={{...styles.container, backgroundColor: backgroundColorOnBackgroundImage}}>
               <View style={{width: '100%'}}>
-              <Text style={{...styles.header, color: fontColorOnBackgroundColor}}>Inscription</Text>
-              <Text style={{...styles.consigne, color: fontColorOnBackgroundColor}}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontWeight: "bold",}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>.</Text>
+              <Text style={{...styles.header, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Inscription</Text>
+              <Text style={{...styles.consigne, fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor}}>Veuillez confirmer les infos que vous avez soumises. Elles ne seront pas modifiables pendant <Text style={{fontFamily: "OpenSansBold", fontSize: 18}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>.</Text>
               </View>
 
               <ConfirmFormInscription form1={form1} customStyle={{color: fontColorOnBackgroundColor}}/>
 
               <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center"}}>
                   <TouchableOpacity style={{...styles.btn, backgroundColor: fontColorOnBackgroundColor}} onPress={() => handlePart2Signup()}>
-                      <Text style={{...styles.btnText, color: backgroundColorOnBackgroundImage}}>confirmer</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage}}>confirmer</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={{...styles.btn, backgroundColor: backgroundColorOnBackgroundImage2}} onPress={() => navigation.goBack()}>
-                      <Text style={{...styles.btnText, color: fontColorOnBackgroundColor2}}>corriger</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor2}}>corriger</Text>
                   </TouchableOpacity>
               </View>
           </View>
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
         borderWidth: 1
       },
       header: {
-        fontWeight: "bold",
+        //fontWeight: "bold",
         fontSize: 25,
         alignSelf: 'center'
       },
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
       },
       consigne: {
         fontSize: 16,
-        fontStyle: "italic",
+        //fontStyle: "italic",
         textAlign: "center",
         color: 'blue',
       }

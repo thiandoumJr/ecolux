@@ -1,12 +1,12 @@
-import {React, useState, useEffect} from "react";
-import { TouchableOpacity, Text, Pressable, Image, View, StyleSheet, Dimensions, Modal } from "react-native";
-import { printNiveau, fullNameUser, renderHeaderExo, printNomTypeEpreuve, getPhotos, renderCheminPartie, estimatedDuration } from "../../navigation/algos";
-import { Entypo, Ionicons } from "@expo/vector-icons";
-import { blue, gray } from "../../../assets/constants";
-import ImageViewer from "react-native-image-zoom-viewer";
-import WebView  from "react-native-webview";
+import { Ionicons } from "@expo/vector-icons";
 import * as FileSystem from "expo-file-system";
 import * as MediaLibrary from 'expo-media-library';
+import { useEffect, useState } from "react";
+import { Dimensions, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import ImageViewer from "react-native-image-zoom-viewer";
+import WebView from "react-native-webview";
+import { blue } from "../../../assets/constants";
+import { estimatedDuration, fullNameUser, getPhotos, printNiveau, printNomTypeEpreuve, renderCheminPartie } from "../../navigation/algos";
 
 
 
@@ -43,7 +43,7 @@ const VARSolutionItem = ({navigation, solution}) => {
                             source={{ uri: livre.couverture }}
                             resizeMode="cover"
                         />
-                        <Text style={styles.prettySmallText} numberOfLines={2}>{livre.nom}</Text>
+                        <Text style={{...styles.prettySmallText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{livre.nom}</Text>
                     </TouchableOpacity>
                 }
                 
@@ -71,7 +71,7 @@ const VARSolutionItem = ({navigation, solution}) => {
                                 </TouchableOpacity>
                              )
                             }
-                           <Text style={styles.prettySmallText} numberOfLines={2}>{printNomTypeEpreuve(epreuve.type_epreuve)}</Text>
+                           <Text style={{...styles.prettySmallText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{printNomTypeEpreuve(epreuve.type_epreuve)}</Text>
                         </View>
                 }
 
@@ -89,17 +89,17 @@ const VARSolutionItem = ({navigation, solution}) => {
                         resizeMode="cover"
                     />
                     )}
-                    <Text style={styles.prettySmallText} numberOfLines={2}>{fullNameUser(solution.utilisateur)}</Text>
-                    <Text style={styles.prettySmallText} numberOfLines={2}>{printNiveau(solution.utilisateur && solution.utilisateur.eleve && solution.utilisateur.eleve.niveau)}</Text>
+                    <Text style={{...styles.prettySmallText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{fullNameUser(solution.utilisateur)}</Text>
+                    <Text style={{...styles.prettySmallText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{printNiveau(solution.utilisateur && solution.utilisateur.eleve && solution.utilisateur.eleve.niveau)}</Text>
                 </View>  
             </View>    
             
             {livre ?
-                <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue", paddingHorizontal: 10}}>
+                <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontFamily: "OpenSansBold", color: "blue", paddingHorizontal: 10}}>
                     {solution.partie && renderCheminPartie(solution.partie)}
                 </Text>
                 : (epreuve ?
-                    <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontWeight: "bold", color: "blue", paddingHorizontal: 10}}>
+                    <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontFamily: "OpenSansBold", color: "blue", paddingHorizontal: 10}}>
                         {solution.partie && renderCheminPartie(solution.partie)}
                     </Text> : ''
                   )
@@ -109,7 +109,7 @@ const VARSolutionItem = ({navigation, solution}) => {
                 <ImageViewer imageUrls={solution.photos} style={{width: Dimensions.get("window").width -5, height: Dimensions.get("window").width -5}} onClick={() => setIsPhotoModalVisible(true)}
                 enableImageZoom={false} saveToLocalByLongPress={false} backgroundColor="white"/>
             </View>
-            <Text style={{...styles.prettySmallText, marginBottom: 10, marginTop: 5}}>{estimatedDuration(solution.created_at)}</Text>
+            <Text style={{...styles.prettySmallText, fontFamily: "OpenSansRegular", marginBottom: 10, marginTop: 5}}>{estimatedDuration(solution.created_at)}</Text>
 
             {isPhotoCouvertureModalVisible &&
             <View style={{position: "absolute", flex: 1, elevation: 1000, zIndex: 1000}}>
@@ -127,7 +127,7 @@ const VARSolutionItem = ({navigation, solution}) => {
 
                         <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
                             <TouchableOpacity onPress={() => setIsPhotoCouvertureModalVisible(false)} style={{paddingVertical: 10}}>
-                                <Text style={{...styles.normalText, color: "white"}}>
+                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", color: "white"}}>
                                     <Ionicons name="arrow-undo-outline" color="white" size={20}/>
                                     {" retour"}
                                 </Text>
@@ -183,7 +183,7 @@ const VARSolutionItem = ({navigation, solution}) => {
                                 />
                                 <View style={{ bottom: 50, flexDirection: "row", justifyContent: "center" }}>
                                     <TouchableOpacity onPress={() => setIsDocumentModalVisible(false)} style={{ paddingVertical: 10 }}>
-                                        <Text style={{ ...styles.normalText, color: "white" }}>
+                                        <Text style={{ ...styles.normalText, fontFamily: "OpenSansRegular", color: "white" }}>
                                         <Ionicons name="arrow-undo-outline" color="white" size={24} /> retour
                                         </Text>
                                     </TouchableOpacity>
@@ -206,7 +206,7 @@ const VARSolutionItem = ({navigation, solution}) => {
 
                 <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
                         <TouchableOpacity onPress={() => setIsPhotoModalVisible(false)} style={{paddingVertical: 10}}>
-                            <Text style={{...styles.normalText, color: "white"}}>
+                            <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", color: "white"}}>
                                 <Ionicons name="arrow-undo-outline" color="white" size={20}/>
                                 {" retour"}
                             </Text>

@@ -1,11 +1,11 @@
 import { EvilIcons, Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
 import {
+  Dimensions,
   Image,
   Modal,
   Text,
   TouchableOpacity,
-  View, Dimensions
+  View
 } from "react-native";
 import { blue } from "../../../../assets/constants";
 
@@ -79,7 +79,7 @@ const CameraPreview = ({
                     alignItems: "center",
                     justifyContent: "center",
                   }}>
-                  <Text style={{  fontSize: 20, color: "black"}}>{cpt}</Text>
+                  <Text style={{  fontSize: 20, color: "black", fontFamily: "OpenSansRegular"}}>{cpt}</Text>
                 </TouchableOpacity>
       
                 <TouchableOpacity
@@ -94,7 +94,7 @@ const CameraPreview = ({
                     }}
                 >
                     <Ionicons name='add-circle-outline' color="black" size={35}/>
-                    <Text style={{  fontSize: 18, color: "black"}}>Compléter</Text>
+                    <Text style={{  fontSize: 18, color: "black", fontFamily: "OpenSansRegular"}}>Compléter</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={retakePicture} 

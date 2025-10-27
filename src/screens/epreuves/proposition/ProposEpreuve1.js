@@ -1,23 +1,23 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
-import React, { useState, useEffect, useContext } from "react";
+import CheckBox from "expo-checkbox";
+import { useContext, useEffect, useState } from "react";
 import {
-  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  View, ActivityIndicator,
-  Alert
+  TouchableOpacity,
+  View
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import CheckBox from "expo-checkbox";
+import { API_SERVER, blue, lightBlue } from "../../../../assets/constants";
+import EcoleSelection from "../../../components/epreuve/EcoleSelection";
+import TypeEpreuveSelection from "../../../components/epreuve/TypeEpreuveSelection";
 import HeaderPropos1 from "../../../components/header/HeaderPropos1";
 import Step from "../../../components/other/Step";
-import { API_SERVER, blue, gray, green, lightBlue } from "../../../../assets/constants";
 import { AuthContext } from "../../../navigation";
-import TypeEpreuveSelection from "../../../components/epreuve/TypeEpreuveSelection";
-import EcoleSelection from "../../../components/epreuve/EcoleSelection";
-import LocaliteSelection from "../../../components/form/LocaliteSelection";
 import { getIdsFromObjs } from "../../../navigation/algos";
 
 const ProposEpreuve1 = ({ route, navigation }) => {
@@ -126,7 +126,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
       matieresToRender: [
         ...(f.matieresToRender), 
         <Picker
-        style={styles.sectionFieldChoice}
+        style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
         selectedValue={0}
         onValueChange={(itemValue, itemIndex) => updateMatiere(itemValue, f.matieresToRender.length)}>
           {defineMatierePickerItemsToAdd(f.matieresToRender)}
@@ -158,7 +158,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
       toRender[indexInPickerTab] = (
         <Picker
-          style={styles.sectionFieldChoice}
+          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
           selectedValue={idMatiereToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateMatiere(itemValue, indexInPickerTab)
@@ -242,7 +242,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
     
       group.push(
         <Picker
-          style={styles.sectionFieldChoice}
+          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
           selectedValue={0}
           onValueChange={(itemValue, itemIndex) =>{
             console.log(f.niveauxToRender);
@@ -294,7 +294,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
       let group = [];
       group.push(
         <Picker
-          style={styles.sectionFieldChoice}
+          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
           selectedValue={idNiveauToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateNiveauPicker(itemValue, indexInPickerTab)
@@ -321,8 +321,9 @@ const ProposEpreuve1 = ({ route, navigation }) => {
                 value={false}
                 onValueChange={(newValue) => updateBox(newValue, i, indexInPickerTab, 1)}
                 color={blue}
+                style={{fontFamily: "OpenSansRegular", fontSize: 18}}
               />
-              <Text style={styles.textBox}>
+              <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>
                 {niveauOnPicker.sous_niveaux[i].nom}
               </Text>
             </View>
@@ -429,8 +430,9 @@ const ProposEpreuve1 = ({ route, navigation }) => {
               value={value}
               onValueChange={(newValue) => updateBox(newValue, indexInListBox, indexInPickerTab, levelBox)}
               color={blue}
+              style={{fontFamily: "OpenSansRegular", fontSize: 18}}
             />
-            <Text style={styles.textBox}>{touchedNiveau.nom}</Text>
+            <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>{touchedNiveau.nom}</Text>
           </View>
         );
         boxSelection[indexInListBox] = value;
@@ -490,8 +492,9 @@ const ProposEpreuve1 = ({ route, navigation }) => {
                     updateBox(newValue, currentCounter, indexInPickerTab, levelBox + 1);
                   }}
                   color={blue}
+                  style={{fontFamily: "OpenSansRegular", fontSize: 18}}
                 />
-                <Text style={styles.textBox}>{checkedNiveaux[l].sous_niveaux[m].nom}</Text>
+                <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>{checkedNiveaux[l].sous_niveaux[m].nom}</Text>
               </View>
             );
           }
@@ -961,37 +964,37 @@ const ProposEpreuve1 = ({ route, navigation }) => {
         : 
         <View>
           <View>
-            <Text style={{...styles.header, textAlign: "center"}}>
+            <Text style={{...styles.header, fontFamily: "OpenSansBold", textAlign: "center"}}>
               Souhaitez-vous proposer une épreuve?
             </Text>
           </View>
           <Step title={"Etape 1"} backward={()=>navigation.goBack()} forward={() => handlePart1Propos()}/>
           <View style={styles.container}>
-              <Text style={styles.header2}>
+              <Text style={{...styles.header2, fontFamily: "OpenSansBold"}}>
                 Caractéristiques de l'épreuve
               </Text>
-              <Text style={styles.texte}>
+              <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>
                 Merci de répertorier les infos sur l'épreuve que vous avez. 
               </Text>
 
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Titre de l'épreuve</Text>
-                <TextInput style={styles.sectionField} onChangeText={updateTitre} value={form1.titre}/>
-                {form1Error.titreError?(<Text style={styles.error}>{form1ErrorMessage.titreErrorMessage}</Text>):''}
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Titre de l'épreuve</Text>
+                <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateTitre} value={form1.titre}/>
+                {form1Error.titreError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.titreErrorMessage}</Text>):''}
               </View>
 
               <TypeEpreuveSelection typeEpreuveSearch={typeEpreuveSearch} setTypeEpreuveSearch={setTypeEpreuveSearch}/>
 
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Numéro de l'épreuve</Text>
-                <TextInput style={styles.sectionField} onChangeText={updateNumero} value={form1.numero}/>
-                {form1Error.numeroError?(<Text style={styles.error}>{form1ErrorMessage.numeroErrorMessage}</Text>):''}
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Numéro de l'épreuve</Text>
+                <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateNumero} value={form1.numero}/>
+                {form1Error.numeroError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.numeroErrorMessage}</Text>):''}
               </View>
 
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Année scolaire de l'épreuve</Text>
-                <TextInput style={styles.sectionField} onChangeText={updateAnneeScolaire} value={form1.anneeScolaire}/>
-                {form1Error.anneeScolaireError?(<Text style={styles.error}>{form1ErrorMessage.anneeScolaireErrorMessage}</Text>):''}
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Année scolaire de l'épreuve</Text>
+                <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateAnneeScolaire} value={form1.anneeScolaire}/>
+                {form1Error.anneeScolaireError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.anneeScolaireErrorMessage}</Text>):''}
               </View>
 
               {typeEpreuveSearch && (
@@ -1005,7 +1008,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
               {data.matieres && data.matieres.length > 0 &&
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Matière</Text>
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Matière</Text>
                 {form1.matieresToRender}
                 <View style={{flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center'}}>
                   <TouchableOpacity onPress={() => removeMatiere()} style={{padding: 10}}>
@@ -1015,14 +1018,14 @@ const ProposEpreuve1 = ({ route, navigation }) => {
                     <Ionicons name="add-circle-outline" size={35} color={blue} />
                   </TouchableOpacity>
                 </View>
-                {form1Error.matiereError?(<Text style={styles.error}>{form1ErrorMessage.matiereErrorMessage}</Text>):''}
+                {form1Error.matiereError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.matiereErrorMessage}</Text>):''}
                
               </View>
               }
 
               {data.niveau &&
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Niveaux</Text>
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Niveaux</Text>
                 {form1.niveauxToRender}
                 <View style={{flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center'}}>
                   <TouchableOpacity onPress={() => removeNiveauPicker()} style={{padding: 10}}>
@@ -1032,19 +1035,19 @@ const ProposEpreuve1 = ({ route, navigation }) => {
                     <Ionicons name="add-circle-outline" size={35} color="gray" />
                   </TouchableOpacity>
                 </View>
-                {form1Error.niveauError?(<Text style={styles.error}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
+                {form1Error.niveauError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
               </View>            
               }
         
               <View style={styles.section}>
-                <Text style={styles.sectionHeader}>Nombre de pages de l'épreuve</Text>
-                <TextInput style={styles.sectionField} onChangeText={updateNbPage} value={form1.nbPage}/>
-                {form1Error.nbPageError?(<Text style={styles.error}>{form1ErrorMessage.nbPageErrorMessage}</Text>):''}
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Nombre de pages de l'épreuve</Text>
+                <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateNbPage} value={form1.nbPage}/>
+                {form1Error.nbPageError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.nbPageErrorMessage}</Text>):''}
               </View>
 
 
               <TouchableOpacity style={styles.btn} onPress={() => handlePart1Propos()}>
-                  <Text style={styles.btnText}>Suivant</Text>
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Suivant</Text>
               </TouchableOpacity>
 
             </View>
@@ -1069,14 +1072,14 @@ const styles = StyleSheet.create({
     borderWidth: 1
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 22,
     alignSelf: 'flex-start',
     marginLeft: 10,
     marginVertical: 10,
   },
   header2: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 21,
   },
   texte: {

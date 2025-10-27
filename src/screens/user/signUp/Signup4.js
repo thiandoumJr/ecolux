@@ -1,10 +1,10 @@
-import { React, useState, useContext } from "react";
-import { ScrollView, StyleSheet, Alert, View, Text, TouchableOpacity, ImageBackground } from "react-native";
-import { gray, green, API_SERVER, lightBlue } from "../../../../assets/constants";
-import SettingNewPassword from "../../../components/form/SettingNewPassword";
-import { getIdsFromObjs } from "../../../navigation/algos"; 
 import { Ionicons } from "@expo/vector-icons";
+import { useContext, useState } from "react";
+import { Alert, ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { API_SERVER, lightBlue } from "../../../../assets/constants";
+import SettingNewPassword from "../../../components/form/SettingNewPassword";
 import { AuthContext } from "../../../navigation";
+import { getIdsFromObjs } from "../../../navigation/algos";
 
 /* <> </> */
 const SignUp4Screen = ({navigation, route}) => {
@@ -87,15 +87,15 @@ const SignUp4Screen = ({navigation, route}) => {
         <ScrollView>
           <View style={{...styles.container, backgroundColor: backgroundColorOnBackgroundImage}}>
               <View style={{width: '100%'}}> 
-                  <Text style={{...styles.header, color: fontColorOnBackgroundColor}}>Mot de passe</Text> 
-                  <Text style={{...styles.texte, color: fontColorOnBackgroundColor}}>Veuillez définir votre mot de passe.</Text>  
+                  <Text style={{...styles.header, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Mot de passe</Text> 
+                  <Text style={{...styles.texte, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>Veuillez définir votre mot de passe.</Text>  
               </View>  
             <SettingNewPassword navigation={navigation} form={formSetPwd} setForm={setFormSetPwd} actionInSuccess={actionInSuccess} 
             isLoadingPwd={isLoadingPwd} setIsLoadingPwd={setIsLoadingPwd} 
             customStyle={{color: fontColorOnBackgroundColor, color2: backgroundColorOnBackgroundImage2}}/>
 
             <TouchableOpacity onPress={() => navigation.goBack()} style={{paddingVertical: 10, alignSelf: "flex-end"}}>
-                <Text style={{fontSize: 18, color: fontColorOnBackgroundColor}}>
+                <Text style={{fontSize: 18, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>
                     <Ionicons name="arrow-undo-sharp" color={fontColorOnBackgroundColor} size={20}/>
                 </Text>
             </TouchableOpacity>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     borderWidth: 1
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 25,
   },  
 });

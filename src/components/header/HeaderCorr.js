@@ -1,6 +1,6 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity, Modal } from "react-native";
-import React, {useState} from "react";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
+import { Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { blue } from "../../../assets/constants";
 
 const HeaderCorr = ({livre, navigation }) => {
@@ -10,9 +10,9 @@ const HeaderCorr = ({livre, navigation }) => {
   const renderMatieres = (matieres) => {
     let toRender = [], i=0;
     for (i=0; i<matieres.length -1; i++) {
-      toRender[i] = (<Text>{matieres[i].nom}, </Text>);
+      toRender[i] = (<Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{matieres[i].nom}, </Text>);
     }
-    toRender[i] = (<Text>{matieres[i].nom}</Text>);
+    toRender[i] = (<Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{matieres[i].nom}</Text>);
     return toRender;
   }
 
@@ -26,13 +26,13 @@ const HeaderCorr = ({livre, navigation }) => {
         niveau = niveaux[i];
         delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
         if(!isParentSomewhereElse(niveau, delta)){
-          toRender.push(<Text key={niveau.id}>{niveau.nom}, </Text>);
+          toRender.push(<Text key={niveau.id} style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{niveau.nom}, </Text>);
         }
       }
       niveau = niveaux[i];
       delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
       if(!isParentSomewhereElse(niveau, delta)){
-        toRender.push(<Text key={niveau.id}>{niveau.nom}</Text>);
+        toRender.push(<Text key={niveau.id} style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{niveau.nom}</Text>);
       }
     }
     return toRender;
@@ -112,25 +112,25 @@ const HeaderCorr = ({livre, navigation }) => {
         )}
       </View>
       <View style={styles.contentH}>
-        <Text numberOfLines={1} style={styles.titleLivre}>
+        <Text numberOfLines={1} style={{...styles.titleLivre, fontFamily: "OpenSansRegular"}}>
           {livre.nom ? livre.nom : ""}
         </Text>
         {livre.matieres ? (
-        <Text numberOfLines={1} style={{...styles.normalTextH, fontWeight: "bold"}}>
+        <Text numberOfLines={1} style={{...styles.normalTextH, fontFamily: "OpenSansBold"}}>
           {renderMatieres(livre.matieres)}
         </Text> ) : ''}
         {livre.niveaux ? (
-        <Text numberOfLines={1} style={{...styles.normalTextH, fontWeight: "bold"}}>
+        <Text numberOfLines={1} style={{...styles.normalTextH, fontFamily: "OpenSansBold"}}>
           {renderNiveaux(livre.niveaux)}
         </Text> ) : ''}
         <View style={{flexDirection: 'row'}}>
           {livre.nbre_chapitres? ( 
-            <Text>
+            <Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>
               {livre.nbre_chapitres} Chapitres 
             </Text>) : ''}
-          {livre.nbre_chapitres && livre.nbre_pages ? <Text> - </Text> : ''} 
+          {livre.nbre_chapitres && livre.nbre_pages ? <Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}> - </Text> : ''} 
           {livre.nbre_pages ? (
-          <Text>
+          <Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>
             {livre.nbre_pages} Pages
           </Text> ) : ''}
         </View>
@@ -152,7 +152,7 @@ const HeaderCorr = ({livre, navigation }) => {
 
                     <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
                         <TouchableOpacity onPress={() => setIsPhotoCouvertureModalVisible(false)} style={{paddingVertical: 10}}>
-                            <Text style={{...styles.normalText, color: "white"}}>
+                            <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", color: "white"}}>
                                 <Ionicons name="arrow-undo-outline" color="white" size={20}/>
                                 {" retour"}
                             </Text>

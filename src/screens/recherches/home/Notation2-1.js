@@ -1,18 +1,18 @@
 //import liraries
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 
+import { AntDesign, FontAwesome } from "@expo/vector-icons";
 import {
   FlatList,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
-import { API_SERVER, blue } from "../../../../assets/constants";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { API_SERVER } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
-import { AntDesign, FontAwesome } from "@expo/vector-icons";
 
 // create a component
 const Notation2 = ({ route, navigation }) => {
@@ -115,7 +115,7 @@ const Notation2 = ({ route, navigation }) => {
                 }
           }
         >
-          <Text style={styles.text}>{text}</Text>
+          <Text style={{...styles.text, fontFamily: "OpenSansRegular"}}>{text}</Text>
         </Pressable>
       </View>
     );
@@ -158,7 +158,7 @@ const Notation2 = ({ route, navigation }) => {
           setCountI={setCountI}
         />
         <View>
-          <Text style={styles.text}>Question {item.numero}</Text>
+          <Text style={{...styles.text, fontFamily: "OpenSansRegular"}}>Question {item.numero}</Text>
         </View>
         <ItemButton
           text="Incorrect"
@@ -204,7 +204,7 @@ const Notation2 = ({ route, navigation }) => {
                 })
               }
             >
-              <Text style={styles.text}>Revoir</Text>
+              <Text style={{...styles.text, fontFamily: "OpenSansRegular"}}>Revoir</Text>
             </Pressable>
           </View>
 
@@ -294,6 +294,7 @@ const Notation2 = ({ route, navigation }) => {
           placeholder="Nombre de question"
           defaultValue={text}
           onChangeText={onChangeDo}
+          style={{fontFamily: "OpenSansRegular", fontSize: 18}}
         />
       </View>
     </SafeAreaView>

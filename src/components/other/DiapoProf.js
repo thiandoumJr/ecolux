@@ -1,10 +1,9 @@
-import {React, useState, useEffect, useRef, useContext} from "react";
-import { View, Text, StyleSheet, Image, Dimensions } from "react-native";
-import { randomIntFromInterval } from "../../navigation/algos";
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
-import { Ionicons } from "@expo/vector-icons";
-import { blue, lightBlue } from "../../../assets/constants";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Dimensions, Image, StyleSheet, Text, View } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { lightBlue } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
+import { randomIntFromInterval } from "../../navigation/algos";
 
 
 
@@ -94,7 +93,7 @@ const DiapoProf = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
               let pickedNumber = randomIntFromInterval(0, celebrity.data.speeches.length - 1);
                   
               onePage.push(
-                <Text style={{...styles.quote, color: fontColorOnBackgroundImage}}>
+                <Text style={{...styles.quote, fontFamily: "OpenSansBoldItalic", color: fontColorOnBackgroundImage}}>
                   {celebrity.true_speech && '"'} {celebrity.data.speeches[pickedNumber]} {celebrity.true_speech && '"'}
                 </Text>
               );
@@ -107,10 +106,10 @@ const DiapoProf = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
           if(celebrity.true_speech) {
             onePage.push(
                 <View style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{...styles.name, color: fontColorOnBackgroundImage}}>
+                  <Text style={{...styles.name, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>
                     {celebrity.name}
                   </Text>
-                  <Text style={{...styles.title, color: fontColorOnBackgroundImage}}>
+                  <Text style={{...styles.title, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage}}>
                     {celebrity.title}
                   </Text>
                 </View>
@@ -140,7 +139,7 @@ const DiapoProf = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
       
               if (subData && Array.isArray(subData) && (subData.length>0)) {
                   subRender.push(
-                    <Text style={{...styles.h3, color: fontColorOnBackgroundImage}}>
+                    <Text style={{...styles.h3, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>
                       {subData[0]}
                     </Text>
                   );
@@ -151,7 +150,7 @@ const DiapoProf = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
                     );
                     
                     subRender.push(
-                        <Text style={{...styles.h3, color: fontColorOnBackgroundImage}}>{subData[i]}</Text>
+                        <Text style={{...styles.h3, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>{subData[i]}</Text>
                     );
                   }
               }
@@ -159,13 +158,13 @@ const DiapoProf = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
                   subRender.push(
                       <View style={styles.pageContent}>
                           <Image source={subData.imageSource} style={subData.imageStyle} resizeMode={subData.imageResizeMode}/>
-                          <Text style={{...styles.h3, color: fontColorOnBackgroundImage}}>{subData.text}</Text>
+                          <Text style={{...styles.h3, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>{subData.text}</Text>
                       </View>
                   );
               } 
               else {
                     subRender.push(
-                    <Text style={{...styles.h3, color: fontColorOnBackgroundImage}}>
+                    <Text style={{...styles.h3, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>
                         {subData}
                     </Text>
                     );
@@ -182,14 +181,14 @@ const DiapoProf = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
             toRender.push(
                 <View style={styles.pageContent}>
                     <Image source={entryData.imageSource} style={entryData.imageStyle} resizeMode={entryData.imageResizeMode}/>
-                    <Text style={{...styles.h4, color: fontColorOnBackgroundImage}}>{entryData.text}</Text>
+                    <Text style={{...styles.h4, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>{entryData.text}</Text>
                 </View>
             );
         }
         else {
             toRender.push(
                 <View style={styles.pageContent}>
-                    <Text style={{...styles.h3, color: fontColorOnBackgroundImage}}>
+                    <Text style={{...styles.h3, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>
                         {entryData}
                     </Text>
                 </View>
@@ -252,8 +251,8 @@ export default DiapoProf;
 const styles = StyleSheet.create({
     quote: {
       fontSize: 23,
-      fontWeight: "bold",
-      fontStyle: "italic",
+      //fontWeight: "bold",
+      //fontStyle: "italic",
       color: "black",
       textAlign: "center"
     },
@@ -264,7 +263,7 @@ const styles = StyleSheet.create({
     },
     name: {
       fontSize: 18,
-      fontWeight: "bold",
+      //fontWeight: "bold",
       color: "black",
       textAlign: "center"
     },
@@ -275,19 +274,19 @@ const styles = StyleSheet.create({
     },
     h2: {
       fontSize: 30,
-      fontWeight: "bold",
+      //fontWeight: "bold",
       color: "black",
       textAlign: "center"
     },
     h3: {
       fontSize: 26,
-      fontWeight: "bold",
+      //fontWeight: "bold",
       color: "black",
       textAlign: "center"
     },
     h4: {
       fontSize: 21,
-      fontWeight: "bold",
+      //fontWeight: "bold",
       color: "black",
       textAlign: "center"
     },

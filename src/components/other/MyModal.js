@@ -1,6 +1,5 @@
-import React from 'react';
-import {Modal, StyleSheet, Text, TouchableOpacity, View, ScrollView} from 'react-native';
-import { blue, gray, green } from "../../../assets/constants";
+import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { green } from "../../../assets/constants";
 
 
 const MyModal = ({modalVisible, setModalVisible, content}) => {
@@ -20,7 +19,7 @@ const MyModal = ({modalVisible, setModalVisible, content}) => {
               <TouchableOpacity
                 style={[styles.button, styles.buttonClose, {marginTop: 10}]}
                 onPress={() => setModalVisible(!modalVisible)}>
-                <Text style={styles.textStyle}>Quitter</Text>
+                <Text style={{...styles.textStyle, fontFamily:"OpenSansRegular"}}>Quitter</Text>
               </TouchableOpacity>
             </View>
           </View>

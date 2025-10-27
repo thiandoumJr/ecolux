@@ -1,14 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
-import React, { useState, useEffect, useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
-  TouchableOpacity,
-  Pressable,
   StyleSheet,
   Text,
-  View,
+  TouchableOpacity,
+  View
 } from "react-native";
-import { API_SERVER, blue, gray, green } from "../../../../../assets/constants";
+import { API_SERVER } from "../../../../../assets/constants";
 import { AuthContext } from "../../navigation";
 
 const MultiplePickers = ({ navigation }) => {
@@ -139,12 +138,12 @@ const addMatiere = () => {
 
   return (
             <View style={styles.section}>
-              <Text style={styles.sectionHeader}>Matières *</Text>
+              <Text style={{...styles.sectionHeader, fontFamily:"OpenSansRegular"}}>Matières *</Text>
               {form1.matieresToRender}
               <TouchableOpacity onPress={() => addMatiere()} style={{alignSelf: 'center'}}>      
                 <Ionicons name='add-circle-outline' color='gray' size={35}/>    
               </TouchableOpacity>
-              {form1Error.matiereError?(<Text style={styles.error}>{form1ErrorMessage.matiereErrorMessage}</Text>):''}
+              {form1Error.matiereError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.matiereErrorMessage}</Text>):''}
             </View>
        
   );

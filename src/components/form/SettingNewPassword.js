@@ -1,6 +1,5 @@
-import { React, useState } from "react"
-import { View, TextInput, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native"
-import { gray, green } from "../../../assets/constants";
+import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { green } from "../../../assets/constants";
 
 
 /* <> </> */
@@ -37,20 +36,20 @@ const SettingNewPassword = ({navigation, form, setForm, isLoadingPwd, setIsLoadi
     return (
             <View style={{width: '94%', flexDirection: "column", alignSelf: "center", justifyContent: "center", alignItems: "center"}}>
                 <View style={styles.section}>
-                    <Text style={{...styles.sectionHeader, color: customStyle?.color}}>mot de passe</Text>
-                    <TextInput style={styles.sectionField} onChangeText={updatePwd} value={form.motDePasse} secureTextEntry={true}/>
-                    {form.errorMatching?(<Text style={styles.error}>{form.errorMatchingMessage}</Text>):''}
+                    <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>mot de passe</Text>
+                    <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updatePwd} value={form.motDePasse} secureTextEntry={true}/>
+                    {form.errorMatching?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form.errorMatchingMessage}</Text>):''}
                 </View>
                 <View style={styles.section}>
-                    <Text style={{...styles.sectionHeader, color: customStyle?.color}}>confirmer votre mot de passe</Text>
-                    <TextInput style={styles.sectionField} onChangeText={updatePwd2} value={form.motDePasse2} secureTextEntry={true}/>
-                    {form.errorMatching?(<Text style={styles.error}>{form.errorMatchingMessage}</Text>):''}
+                    <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>confirmer votre mot de passe</Text>
+                    <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updatePwd2} value={form.motDePasse2} secureTextEntry={true}/>
+                    {form.errorMatching?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form.errorMatchingMessage}</Text>):''}
                 </View>
                 {isLoadingPwd ? 
                     <ActivityIndicator style={{ alignSelf: 'center', marginTop: styles.btn.marginTop, marginBottom: styles.btn.marginBottom }} color={customStyle?.color}/>
                   :
                   <TouchableOpacity style={{...styles.btn, backgroundColor: customStyle?.color}} onPress={() => {handlePart4Signup();}}>
-                      <Text style={{...styles.btnText, color: customStyle?.color2}}>terminer</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: customStyle?.color2}}>terminer</Text>
                   </TouchableOpacity>
                 }
             </View>

@@ -1,9 +1,8 @@
 // App.js
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, Button, ActivityIndicator, Platform, TouchableOpacity, Dimensions, Modal, Alert } from 'react-native';
-import { WebView } from 'react-native-webview';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { Dimensions, Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { WebView } from 'react-native-webview';
 
 
 export default function RemotePdfShower({remoteLink, isDocumentModalVisible, setIsDocumentModalVisible}) {

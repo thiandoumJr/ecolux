@@ -5,31 +5,31 @@ import * as FileSystem from "expo-file-system";
 import * as MediaLibrary from 'expo-media-library';
 import { useContext, useEffect, useState } from "react";
 import {
-  ActivityIndicator,
-  Alert,
-  Dimensions,
-  FlatList,
-  Image,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
+    ActivityIndicator,
+    Alert,
+    Dimensions,
+    FlatList,
+    Image,
+    Modal,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
 } from "react-native";
 import ImageViewer from "react-native-image-zoom-viewer";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
-  API_SERVER, blue,
-  expoCamera,
-  globalImages,
-  learningTips,
-  lightBlue,
-  maxPropositionParDay,
-  reputationSolutionAdd,
-  seuilGiveHimAChance, statusRank,
-  visitedExosExpirationBail
+    API_SERVER, blue,
+    expoCamera,
+    globalImages,
+    learningTips,
+    lightBlue,
+    maxPropositionParDay,
+    reputationSolutionAdd,
+    seuilGiveHimAChance, statusRank,
+    visitedExosExpirationBail
 } from "../../../../assets/constants";
 import CameraMultiShots from "../../../components/camera/multiShots/CameraMultiShots";
 import HeaderCorr from "../../../components/header/HeaderCorr";
@@ -770,7 +770,7 @@ const ListeSolutions = ({ route, navigation }) => {
                         }
                   }}
                 >
-                  <Text style={styles.btnText}>Poster ma solution</Text>
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Poster ma solution</Text>
                 </TouchableOpacity>
             }
 
@@ -1015,7 +1015,7 @@ const ListeSolutions = ({ route, navigation }) => {
                       style={styles.btn}
                   >
                     <Ionicons name="camera-outline" color={blue} size={25}/>
-                    <Text style={styles.btnText}>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                       Prendre en photo
                     </Text>
                   </TouchableOpacity>
@@ -1039,7 +1039,7 @@ const ListeSolutions = ({ route, navigation }) => {
           </View>
           <TouchableOpacity style={styles.btn} onPress={() => navigation.goBack()}>
                 <Ionicons name='arrow-undo-circle-outline' color={blue} size={20}/> 
-                <Text style={styles.btnText}> Retour</Text>
+                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Retour</Text>
           </TouchableOpacity>
           </View>
         ) 

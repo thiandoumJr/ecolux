@@ -1,14 +1,14 @@
-import {React, useState, useContext, useRef, useEffect} from "react";
-import {Text, TouchableOpacity, StyleSheet, View, ScrollView, AppState, Alert, Image, ImageBackground} from "react-native";
-import { AuthContext } from "../../../navigation/index";
-import Link from "../../../components/other/Link";
-import {Ionicons} from '@expo/vector-icons';
-import { savePaydunyaToken2, getPaydunyaToken2, saveUser } from "../../../navigation/UserData";
-import { blue, lightBlue, API_SERVER } from "../../../../assets/constants";
-import Loading from "../../../components/loading/loading";
+import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
-import { getCustomJMYDateFormat } from "../../../navigation/algos";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Alert, AppState, Image, ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { API_SERVER, blue, lightBlue } from "../../../../assets/constants";
+import Loading from "../../../components/loading/loading";
 import DiapoProf from "../../../components/other/DiapoProf";
+import Link from "../../../components/other/Link";
+import { getCustomJMYDateFormat } from "../../../navigation/algos";
+import { AuthContext } from "../../../navigation/index";
+import { getPaydunyaToken2, savePaydunyaToken2, saveUser } from "../../../navigation/UserData";
 
 /* <> </> */
 const CandidatureScreen = ({navigation}) => {
@@ -297,23 +297,23 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                 {userData.user.professeur.feu_vert_ecolux ?
                   <View style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: 20, marginBottom: 10, marginHorizontal: 10 }}>
                     <Image source={require('../../../../assets/check.png')} style={{ width: 80, height: 80 }} resizeMode='contain'/>
-                    <Text style={{...styles.normalText, fontWeight: 'bold', color: fontColorOnBackgroundColor}}>Candidature en cours de validité</Text>
+                    <Text style={{...styles.normalText, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Candidature en cours de validité</Text>
                   </View>
                 :
                   <View style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: 20, marginBottom: 10, marginHorizontal: 10 }}>
                     <Image source={require('../../../../assets/uncheck.png')} style={{ width: 80, height: 80 }} resizeMode='contain'/>
-                    <Text style={{...styles.normalText, fontWeight: 'bold', color: fontColorOnBackgroundColor}}>Candidature en cours d'invalidité</Text>
+                    <Text style={{...styles.normalText, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Candidature en cours d'invalidité</Text>
                   </View>
                 }
 
                 {userData.user.professeur.date_verification_profil_terminee && userData.user.professeur.date_verification_profil_terminee.trim()
                 ?
-                  <Text style={{...styles.consigne, marginHorizontal: 10, color: fontColorOnBackgroundColor }}>
+                  <Text style={{...styles.consigne, fontFamily: "OpenSansRegularItalic", marginHorizontal: 10, color: fontColorOnBackgroundColor }}>
                     Votre candidature a été etudiée pour la dernière fois le {getCustomJMYDateFormat(userData.user.professeur.date_verification_profil_terminee)}
                   </Text>
                 : (((!userData.user.professeur.verification_profil_terminee) && (!userData.user.professeur.feu_vert_ecolux) && (!userData.user.professeur.exclusion))
                   &&
-                  <Text style={{...styles.consigne, marginHorizontal: 10, color: fontColorOnBackgroundColor }}>
+                  <Text style={{...styles.consigne, fontFamily: "OpenSansRegularItalic", marginHorizontal: 10, color: fontColorOnBackgroundColor }}>
                     Votre candidature n'a pas encore été étudiée. Ecolux vous notifiera le moment venu. Assurez-vous que votre dossier soit prêt et au complet.
                   </Text>
                 )}
@@ -327,9 +327,9 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                 , backgroundColor: backgroundColorOnBackgroundImage2, borderRadius: 10, paddingVertical: 10 }}>
                   <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                     <Ionicons name='chatbubble-ellipses' color={fontColorOnBackgroundColor} size={30}/>
-                    <Text style={{...styles.infosHeader, color: fontColorOnBackgroundColor}}>{" Message de Ecolux :"}</Text>
+                    <Text style={{...styles.infosHeader, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>{" Message de Ecolux :"}</Text>
                   </View>
-                  <Text style={{...styles.normalText, textAlign: 'center', fontStyle: 'italic', color: fontColorOnBackgroundColor}}>
+                  <Text style={{...styles.normalText, textAlign: 'center', fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor}}>
                     {userData.user.professeur.message}
                   </Text>
                 </View>
@@ -341,9 +341,9 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                 , backgroundColor: backgroundColorOnBackgroundImage, borderRadius: 20 }}>
                   <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                     <Ionicons name='folder-open' color={fontColorOnBackgroundColor} size={30}/>
-                    <Text style={{...styles.infosHeader, color: fontColorOnBackgroundColor}}>{" Dossier de candidature"}</Text>
+                    <Text style={{...styles.infosHeader, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>{" Dossier de candidature"}</Text>
                   </View>
-                  <Text style={{...styles.smallText, marginBottom: 20, color: fontColorOnBackgroundColor}}>
+                  <Text style={{...styles.smallText, fontFamily: "OpenSansRegular", marginBottom: 20, color: fontColorOnBackgroundColor}}>
                     Votre dossier de candidature doit contenir l'ensemble des éléments nécessaires à l'approbation de votre candidature afin de proposer aux élèves de bons professeurs.
                   </Text>
                   <Link url={((userData.user.professeur.url_formulaire && userData.user.professeur.url_formulaire.trim()) || (pass && pass.formulaire && pass.formulaire.trim()))} label={"consulter"} styleBtn={true} customStyle={{color: fontColorOnBackgroundColor, color2: backgroundColorOnBackgroundImage}}/>
@@ -360,9 +360,9 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                     , backgroundColor: backgroundColorOnBackgroundImage, borderRadius: 20 }}>
                   <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                     <Ionicons name='pricetags' color={fontColorOnBackgroundColor} size={30}/>
-                    <Text style={{...styles.infosHeader, color: fontColorOnBackgroundColor}}>{" Frais d'étude de dossier"}</Text>
+                    <Text style={{...styles.infosHeader, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>{" Frais d'étude de dossier"}</Text>
                   </View>
-                  <Text style={{...styles.smallText, color: fontColorOnBackgroundColor}}>
+                  <Text style={{...styles.smallText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>
                     Veuillez payer les frais d'étude de dossier afin de décider de l'éligibilité ou non éligibilité de votre candidature.
                   </Text>
                   <TouchableOpacity style={{...styles.btn, backgroundColor: fontColorOnBackgroundColor}}
@@ -374,7 +374,7 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                         setIsLoading2(true);
                       }, 100);                  
                     }} >
-                      <Text style={{...styles.btnText, color: backgroundColorOnBackgroundImage}}>Payer</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage}}>Payer</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -386,9 +386,9 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                     , backgroundColor: backgroundColorOnBackgroundImage, borderRadius: 20 }}>
                   <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                     <Ionicons name='folder-open' color={fontColorOnBackgroundColor} size={30}/>
-                    <Text style={{...styles.infosHeader, color: fontColorOnBackgroundColor}}>{" Complément Dossier"}</Text>
+                    <Text style={{...styles.infosHeader, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>{" Complément Dossier"}</Text>
                   </View>
-                  <Text style={{...styles.smallText, marginBottom: 20, color: fontColorOnBackgroundColor}}>
+                  <Text style={{...styles.smallText, fontFamily: "OpenSansRegular", marginBottom: 20, color: fontColorOnBackgroundColor}}>
                     Veuillez compléter votre dossier de candidature avec les éléments justificatifs afin de permettre 
                     à Ecolux de valider les nouvelles modifications de votre profil.
                   </Text>
@@ -408,9 +408,9 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                  }}>
                   <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
                     <Ionicons name='pricetags' color={fontColorOnBackgroundColor} size={30}/>
-                    <Text style={{...styles.infosHeader, color: fontColorOnBackgroundColor}}>{" Frais d'étude complément de dossier"}</Text>
+                    <Text style={{...styles.infosHeader, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>{" Frais d'étude complément de dossier"}</Text>
                   </View>
-                  <Text style={{...styles.smallText, color: fontColorOnBackgroundColor}}>
+                  <Text style={{...styles.smallText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>
                     Veuillez payer les frais d'étude de dossier afin d'étudier les nouvelles modifications de votre profil.
                   </Text>
                   <TouchableOpacity style={{...styles.btn, backgroundColor: fontColorOnBackgroundColor}}
@@ -422,7 +422,7 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                         setIsLoading2(true);
                       }, 100);                  
                     }} >
-                      <Text style={{...styles.btnText, color: backgroundColorOnBackgroundImage}}>Payer</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage}}>Payer</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -449,10 +449,10 @@ export default CandidatureScreen;
 const styles = StyleSheet.create({
   infosHeader: {
     fontSize: 18,
-    fontWeight: "bold"
+    //fontWeight: "bold"
   },
   info: {
-    fontWeight: "700",
+    //fontWeight: "700",
     fontSize: 18,
   },
   infoSection: {
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   },
   consigne: {
     fontSize: 16,
-    fontStyle: "italic",
+    //fontStyle: "italic",
     textAlign: "center",
     color: 'blue',
   }

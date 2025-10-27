@@ -8,7 +8,7 @@ const CustomInput = ({ value='', onChange, placeholder, secureTextEntry }) => {
         value={value}
         onChangeText={onChange}
         secureTextEntry={secureTextEntry}
-        style={styles.input}
+        style={{...styles.input, fontFamily: "OpenSansRegular"}}
       />
   );
 };

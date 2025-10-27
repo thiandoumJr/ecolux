@@ -1,11 +1,11 @@
-import {React, useState, useContext, useEffect} from "react";
-import { View, FlatList, ActivityIndicator, ScrollView, StyleSheet, Image, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import VARSolutionItem from "../../../components/VAR/VARSolutionItem";
+import { useContext, useEffect, useState } from "react";
+import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { API_SERVER } from "../../../../assets/constants";
-import { AuthContext } from "../../../navigation";
 import HeaderTitle from "../../../components/header/HeaderTitle";
 import ShowNewSolutionsShortList from "../../../components/VAR/ShowNewSolutionsShortList";
+import VARSolutionItem from "../../../components/VAR/VARSolutionItem";
+import { AuthContext } from "../../../navigation";
 
 const VARScreen = ({navigation, route}) => {
     const {isLivre} = route.params;
@@ -93,7 +93,7 @@ const VARScreen = ({navigation, route}) => {
 
                     {(solutions && solutions.length > 0) && 
                         <View style={{flexDirection: "column", width: "100%", alignItems: "center"}}>
-                            <Text style={{...styles.consigne, fontSize: 20, fontWeight: "bold", alignSelf: "flex-start", marginTop: 40, marginBottom: 10, paddingHorizontal: 10}}>
+                            <Text style={{...styles.consigne, fontSize: 18, fontFamily: "OpenSansBoldItalic", alignSelf: "flex-start", marginTop: 40, marginBottom: 10, paddingHorizontal: 10}}>
                                 Zoom sur quelques solutions d'élèves :
                             </Text>
                             <Image source={require("../../../../assets/VAR.png")} style={{width:200, height:200}} resizeMode="contain"/>
@@ -106,11 +106,11 @@ const VARScreen = ({navigation, route}) => {
                                 <View style={styles.pagination}>
                                 {previousPage ? (
                                 <TouchableOpacity onPress={() => {setIsLoading(true); requestPaginatedVarSolutions(previousPage);}} style={styles.btnPagination}>
-                                    <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text> Précedent</Text>
+                                    <Ionicons name='chevron-back-outline' color='gray' size={20}/><Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}> Précedent</Text>
                                 </TouchableOpacity> ) : <View></View>}
                                 {nextPage ? (
                                 <TouchableOpacity onPress={() => {setIsLoading(true); requestPaginatedVarSolutions(nextPage);}} style={styles.btnPagination}>
-                                    <Text>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
+                                    <Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>Suivant </Text><Ionicons name='chevron-forward-outline' color='gray' size={20}/>
                                 </TouchableOpacity> ) : <View></View>}
                                 </View> ) : ''} 
                         </View>
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   },
   consigne: {
     fontSize: 16,
-    fontStyle: "italic",
+    //fontStyle: "italic",
     textAlign: "center",
     color: 'blue',
   }

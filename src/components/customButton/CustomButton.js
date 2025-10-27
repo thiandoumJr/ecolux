@@ -1,5 +1,4 @@
-import React from "react";
-import { Text, StyleSheet, TouchableOpacity } from "react-native";
+import { StyleSheet, Text, TouchableOpacity } from "react-native";
 
 const CustomButton = ({
   onPress,
@@ -28,6 +27,7 @@ const CustomButton = ({
           styles.text,
           styles[`text_${type}`],
           fgColor ? { color: fgColor } : {},
+          {fontFamily: "OpenSansRegular"}
         ]}
       >
         {text}

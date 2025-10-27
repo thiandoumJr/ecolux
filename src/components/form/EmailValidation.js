@@ -1,10 +1,10 @@
-import { React, useEffect, useState } from "react"
-import { View, TextInput, Text, TouchableOpacity, StyleSheet, Alert, Modal, Image, ScrollView } from "react-native"
-import { gray, green, API_SERVER, blue } from "../../../assets/constants";
-import {Ionicons} from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import { useEffect, useState } from "react";
+import { Alert, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { API_SERVER, blue, green } from "../../../assets/constants";
 import { generateCode } from "../../navigation/algos";
-import Link from "../other/Link";
 import WhatsAppButton from "../customButton/WhatsappButton";
+import Link from "../other/Link";
 
 /* <> </> */ 
 const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFailure, customStyle}) => {
@@ -90,21 +90,21 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
     return (
         <View style={{width: '100%'}}>
                 <View style={{width: '100%'}}>
-                    <Text style={{...styles.header, color: customStyle?.color}}>Code de confirmation Email</Text>
-                    <Text style={{...styles.texte, color: customStyle?.color}}>Vous allez recevoir un code de confirmation dans votre boîte email <Text style={{fontWeight: "bold", color: customStyle?.color}}>{email}</Text>. Merci de le saisir.</Text>
+                    <Text style={{...styles.header, fontFamily: "OpenSansBold", fontSize: 20, color: customStyle?.color}}>Code de confirmation Email</Text>
+                    <Text style={{...styles.texte, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Vous allez recevoir un code de confirmation dans votre boîte email <Text style={{fontFamily: "OpenSansBold", fontSize: 18, color: customStyle?.color}}>{email}</Text>. Merci de le saisir.</Text>
                 </View>
                 <View style={styles.section}>
-                    <Text style={{...styles.sectionHeader, color: customStyle?.color}}>Code</Text>
-                    <TextInput style={styles.sectionField} onChangeText={updateInputCode} value={inputCode}/>
-                    {errorCode?(<Text style={styles.error}>{errorCodeMessage}</Text>):''}
+                    <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Code</Text>
+                    <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateInputCode} value={inputCode}/>
+                    {errorCode?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{errorCodeMessage}</Text>):''}
                     {notReceivedCode &&
                         <TouchableOpacity onPress={() => setIsNotReceivedCodeModalVisible(true)} style={{alignSelf: "center", marginTop: 5}}>
-                            <Text style={{...styles.normalText, textAlign: "center", textDecorationLine: "underline", color: (isLightOn ? customStyle?.color : customStyle?.color2)}}>Tu n'as pas reçu le code ? {"cliques sur moi"}</Text>
+                            <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", textAlign: "center", textDecorationLine: "underline", color: (isLightOn ? customStyle?.color : customStyle?.color2)}}>Tu n'as pas reçu le code ? {"cliques sur moi"}</Text>
                         </TouchableOpacity>
                     }
                 </View>
                 <TouchableOpacity style={{...styles.btn, alignSelf: "center", backgroundColor: customStyle?.color}} onPress={() => handlePart3Signup()}>
-                    <Text style={{...styles.btnText, color: customStyle?.color2}}>envoyer</Text>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: customStyle?.color2}}>envoyer</Text>
                 </TouchableOpacity>
 
                 {isNotReceivedCodeModalVisible &&
@@ -121,7 +121,7 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                                 <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                                     <View style={{flexDirection: "row", alignItems: "center"}}>
                                     <Ionicons name='help-circle-outline' color='black' size={30} />
-                                    <Text style={{fontSize:20, fontWeight: "bold",}}>
+                                    <Text style={{fontSize: 18, fontFamily: "OpenSansBold",}}>
                                         {" Aide"}
                                     </Text>
                                     </View>
@@ -135,49 +135,49 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                                 </View>
                                 
                                 <View style={{ flexDirection: "column", marginBottom: 20}}>
-                                    <Text style={styles.normalText}>
-                                        Veuillez ouvrir votre app Gmail ou Mail dans votre téléphone pour chercher le code à taper envoyé par Ecolux à <Text style={{fontWeight: "bold",}}>{email}</Text> {"\n\n\n"}
+                                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
+                                        Veuillez ouvrir votre app Gmail ou Mail dans votre téléphone pour chercher le code à taper envoyé par Ecolux à <Text style={{fontFamily: "OpenSansBold", fontSize: 18}}>{email}</Text> {"\n\n\n"}
                                         Si vous avez des difficultés à le trouver, vérifiez dans les messages spams, indésirables, junks.{"\n"}
                                     </Text>
                                     <View style={styles.itemListContainer}>
                                         <View style={styles.itemList}>
                                             <View style={styles.numero}>
-                                                <Text style={styles.textNumero}>
+                                                <Text style={{...styles.textNumero, fontFamily: "OpenSansMedium"}}>
                                                     {"1"}
                                                 </Text>
                                             </View>
-                                            <Text style={styles.normalText}>Boîte principale</Text>
+                                            <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Boîte principale</Text>
                                         </View>
                                         <Image source={require("../../../assets/gmail-1.jpg")} style={styles.imageGoogle} resizeMode="contain"/>
                                     </View>
                                     <View style={styles.itemListContainer}>
                                         <View style={styles.itemList}>
                                             <View style={styles.numero}>
-                                                <Text style={styles.textNumero}>
+                                                <Text style={{...styles.textNumero, fontFamily: "OpenSansMedium"}}>
                                                     {"2"}
                                                 </Text>
                                             </View>
-                                            <Text style={styles.normalText}>les spams (indésirables ou junks)</Text>
+                                            <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>les spams (indésirables ou junks)</Text>
                                         </View>   
                                         <Image source={require("../../../assets/gmail-2.jpg")} style={styles.imageGoogle} resizeMode="contain"/> 
                                     </View>
                                 </View>
                                 <View style={{flexDirection: "column", marginTop: 10, marginBottom: 20}}>
                                     <View style={styles.numero}>
-                                        <Text style={styles.textNumero}>
+                                        <Text style={{...styles.textNumero, fontFamily: "OpenSansMedium"}}>
                                             {"Pas de mail ?"}
                                         </Text>
                                     </View>
-                                    <Text style={{...styles.normalText}}>Vous n'avez pas de mail ou ne le connaissez pas? Créez-en un en cliquant sur le bouton ci-dessous. Puis recommencez l'inscription:{"\n"}</Text>
+                                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Vous n'avez pas de mail ou ne le connaissez pas? Créez-en un en cliquant sur le bouton ci-dessous. Puis recommencez l'inscription:{"\n"}</Text>
                                     <Link label={"Créer nouveau mail"} url={"https://workspace.google.com/intl/fr/gmail/"} styleBtn={true}/>
                                 </View>
                                 <View style={{flexDirection: "column", marginTop: 10, marginBottom: 20}}>
                                     <View style={styles.numero}>
-                                        <Text style={styles.textNumero}>
+                                        <Text style={{...styles.textNumero, fontFamily: "OpenSansMedium"}}>
                                             {"Dernier recours"}
                                         </Text>
                                     </View>
-                                    <Text style={{...styles.normalText}}>Contactez-nous sur WhatsApp en cliquant ci-dessous:{"\n"}</Text>
+                                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Contactez-nous sur WhatsApp en cliquant ci-dessous:{"\n"}</Text>
                                     <WhatsAppButton phoneNumber={"+221774967072"}
                                     message={"Salut, j'ai consulté ma boîte email " + email + " pour lire le code de confirmation Mais je n’arrive pas à le trouver."}/>
                                 </View>
@@ -195,7 +195,7 @@ export default EmailValidation;
 
 const styles = StyleSheet.create({
       header: {
-        fontWeight: "bold",
+        //fontWeight: "bold",
         fontSize: 23
       },
       texte: {
@@ -264,7 +264,8 @@ const styles = StyleSheet.create({
       },
       textNumero:{
        alignSelf: "center",
-       fontWeight: "700"
+       fontSize: 18,
+       //fontWeight: "700"
       },
       normalText: {
         fontSize:18

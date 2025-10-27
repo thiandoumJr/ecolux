@@ -1,6 +1,5 @@
-import React from 'react';
-import { TouchableOpacity, Pressable, Text, Linking, StyleSheet } from 'react-native';
-import {Ionicons} from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import { Linking, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 const WhatsAppButton = ({ phoneNumber, message = '' }) => {
   // Format phone number to remove any non-numeric characters
@@ -30,7 +29,7 @@ const WhatsAppButton = ({ phoneNumber, message = '' }) => {
       style={styles.btn}
     >
         <Ionicons name="chatbubble-ellipses-outline" color={'white'} size={25} />
-        <Text style={styles.btnText}>
+        <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
             WhatsApp
         </Text>
     </TouchableOpacity>

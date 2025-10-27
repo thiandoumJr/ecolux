@@ -1,12 +1,15 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Picker } from '@react-native-picker/picker';
 import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   StyleSheet,
-  Text, ActivityIndicator, TouchableOpacity,
-  View, Alert
+  Text,
+  TouchableOpacity,
+  View
 } from "react-native";
-import {Picker} from '@react-native-picker/picker';
-import { API_SERVER, blue, green } from "../../../assets/constants";
-import { Ionicons } from "@expo/vector-icons";
+import { API_SERVER } from "../../../assets/constants";
 import { getIdsFromObjs } from "../../navigation/algos";
 
 /* <> </> */
@@ -58,7 +61,7 @@ const MatieresSelection = ({form, setForm, formError, setFormError, formErrorMes
       matieresToRender: [
         ...(f.matieresToRender), 
         <Picker
-        style={{...styles.sectionFieldChoice, marginTop: 10}}
+        style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular", marginTop: 10}}
         selectedValue={0}
         onValueChange={(itemValue, itemIndex) => updateMatiere(itemValue, f.matieresToRender.length)}>
           {defineMatierePickerItemsToAdd(f.matieresToRender)}
@@ -90,7 +93,7 @@ const MatieresSelection = ({form, setForm, formError, setFormError, formErrorMes
 
       toRender[indexInPickerTab] = (
         <Picker
-          style={{...styles.sectionFieldChoice, marginTop: 10}}
+          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular", marginTop: 10}}
           selectedValue={idMatiereToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateMatiere(itemValue, indexInPickerTab)
@@ -233,7 +236,7 @@ const MatieresSelection = ({form, setForm, formError, setFormError, formErrorMes
         {form.isStaticMatieres ? 
           <View style={{...styles.section, flexDirection: "column"}}>
             <View style={{flexDirection: "row"}}>
-              <Text style={{...styles.sectionHeader, color: customStyle?.color}}>{"Matières enseignées  "}</Text>
+              <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{"Matières enseignées  "}</Text>
               <TouchableOpacity onPress={() => {
                     setForm(f => ({
                       ...f,
@@ -247,7 +250,7 @@ const MatieresSelection = ({form, setForm, formError, setFormError, formErrorMes
                 <Ionicons name="pencil-sharp" color={customStyle?.color} size={20}/>
               </TouchableOpacity>
             </View>
-            <Text style={{...styles.sectionValue, color: customStyle?.color}}>{form.staticMatieres}</Text>
+            <Text style={{...styles.sectionValue, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{form.staticMatieres}</Text>
             <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center"}}>
                 <TouchableOpacity style={{...styles.btn, backgroundColor: customStyle?.color}} onPress={() => finalAction()}>
                     <Text style={{...styles.btnText, color: customStyle?.color2}}>Suivant</Text>
@@ -275,7 +278,7 @@ const MatieresSelection = ({form, setForm, formError, setFormError, formErrorMes
                         <Ionicons name="add-circle-outline" size={35} color={customStyle?.color} />
                       </TouchableOpacity>
                     </View>
-                    {formError.matiereError?(<Text style={styles.error}>{formErrorMessage.matiereErrorMessage}</Text>):''}
+                    {formError.matiereError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{formErrorMessage.matiereErrorMessage}</Text>):''}
                 
                 </View>
                 <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center"}}>

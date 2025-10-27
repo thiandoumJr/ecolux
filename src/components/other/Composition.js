@@ -1,16 +1,18 @@
-import { Picker } from "@react-native-picker/picker";
-import React, { useState } from "react";
-import {
-  TouchableOpacity,
-  StyleSheet,
-  Text,
-  TextInput, Alert,
-  View, Modal, ScrollView
-} from "react-native";
-import Checkbox from "expo-checkbox";
-import { blue, gray, lightBlue, maxNumberOfExerciseInHierarchieComposition, LABELS_PARTIES } from "../../../assets/constants";
-import { getLabelName } from "../../navigation/algos";
 import { Ionicons } from "@expo/vector-icons";
+import { Picker } from "@react-native-picker/picker";
+import Checkbox from "expo-checkbox";
+import { useState } from "react";
+import {
+    Alert,
+    Modal, ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
+} from "react-native";
+import { blue, LABELS_PARTIES, lightBlue, maxNumberOfExerciseInHierarchieComposition } from "../../../assets/constants";
+import { getLabelName } from "../../navigation/algos";
 import Contact from "./Contact";
 
 const Composition = ({composition, setComposition, sujet, contact, setContact, isLoading, setIsLoading, toLoad, setToLoad, setReadyToSubmit}) => {
@@ -147,7 +149,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                         console.log(i);
                         let currentI = i; 
                         toRender.push(
-                            <TextInput style={styles.sectionField} 
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} 
                                 onChangeText={(newValue) => {console.log(currentI); console.log("&"); console.log(newValue); renderTitres(undefined, newValue, currentI, false, false)}} 
                                 value={newValue} placeholder={"titre "+(i+1)}
                             />
@@ -163,7 +165,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                         console.log(i);
                         let currentI = i;
                         toRender.push(
-                            <TextInput style={styles.sectionField} 
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} 
                                 onChangeText={(newValue) => {console.log(currentI); console.log("index"); console.log(i); console.log(indexInput); renderTitres(undefined, newValue, currentI, false, false)}} 
                                 value={a.sousParties[currentI].titre} placeholder={"titre "+(i+1)}
                             />
@@ -185,7 +187,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
             if(add) {
                 console.log("@@@@@@@@@@@@@");
                 toRender.push(
-                    <TextInput style={styles.sectionField} 
+                    <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} 
                         onChangeText={(newValue) => {console.log(i); renderTitres(undefined, newValue, i, false, false)}} 
                         value={''} placeholder={"titre "+(i+1)}
                     />
@@ -200,8 +202,8 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
             
             toRender = (<View style={{ flexDirection: "column", alignItems: 'center', marginTop: 10, marginBottom: 30 }}>
                             <View style={{ flexDirection: "column", alignItems: "flex-start", width: "100%" }}>
-                                <Text style={styles.normalText}>{"Quelle est l'étape qui suit dans la hierarchie " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
-                                <Picker style={styles.sectionFieldChoice}
+                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>{"Quelle est l'étape qui suit dans la hierarchie " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
+                                <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
                                         selectedValue={valPicker || LABELS_PARTIES.UNKNOWN.key}
                                         onValueChange={(itemValue) => renderTitres(newPickerValue=itemValue, newValue=undefined, indexInput=undefined, add=false, remove=false)}
                                 >
@@ -216,7 +218,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
 
                             {((valPicker == LABELS_PARTIES.SOUS_PARTIE.key) || (valPicker == LABELS_PARTIES.CHAPITRE.key) || (valPicker == LABELS_PARTIES.EXO.key)) &&
                             <View style={{ flexDirection: "column", alignItems: 'center', width: "100%"}}>
-                                <Text style={{...styles.normalText, fontWeight: "bold", marginTop: 20, alignSelf: "flex-start"}}>
+                                <Text style={{...styles.normalText, fontFamily: "OpenSansBold", marginTop: 20, alignSelf: "flex-start"}}>
                                     {"Renseignez leurs titres:"}
                                 </Text>
 
@@ -233,7 +235,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
 
                                 <TouchableOpacity style={{...styles.btn, marginVertical: 10}} 
                                 onPress={() => updateComposition(chemin)}>
-                                    <Text style={styles.btnText}>Enregistrer</Text>
+                                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Enregistrer</Text>
                                 </TouchableOpacity>
                             </View>
                             }
@@ -273,7 +275,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                 console.log("&&&&&&&&&&&&&&&&&&");
                 for (let i = 0; i < form.nombre; i++) {
                   toRender.push(
-                    <Text style={styles.normalText} key={"nom" + (form.debut + i)}>{((form.label == LABELS_PARTIES.AUTRE.key)?form.autre:getLabelName(LABELS_PARTIES, form.label))+" "+(form.debut + i)}</Text>
+                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}} key={"nom" + (form.debut + i)}>{((form.label == LABELS_PARTIES.AUTRE.key)?form.autre:getLabelName(LABELS_PARTIES, form.label))+" "+(form.debut + i)}</Text>
                   );
                   
                   let obj = {nom: ((form.label == LABELS_PARTIES.AUTRE.key)?form.autre:getLabelName(LABELS_PARTIES, form.label))+" "+(form.debut + i)};
@@ -292,9 +294,9 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", width: "100%", marginVertical: 10 }}>
                         <View style={{ flexDirection: "column", alignItems: "flex-start", flex: 1, marginRight: 5 }}>
                             <TouchableOpacity onPress={() => Alert.alert('Renseigner un label', 'Le label représente le nom de ce que vous voulez renseigner par leurs numéros. Par exemple Exo ou Chapitre.')}>
-                                <Text style={styles.normalText} numberOfLines={2}>{"Quelle est l'étape qui suit dans la hierarchie " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
+                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{"Quelle est l'étape qui suit dans la hierarchie " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
                             </TouchableOpacity>
-                            <Picker style={styles.sectionFieldChoice}
+                            <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
                                     selectedValue={(form && form.label) || LABELS_PARTIES.UNKNOWN.key}
                                     onValueChange={(itemValue) => renderNumeros(newPickerLabelValue = Number(itemValue), newInputLabelValue = undefined, newInputDebutValue = undefined, newInputNombreValue = undefined)}
                             >
@@ -307,37 +309,37 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                         {(form && (form.label != undefined) && (form.label == LABELS_PARTIES.AUTRE.key)) &&
                         <View style={{ flexDirection: "column", alignItems: "flex-start", width: "45%" }}>
                             <TouchableOpacity onPress={() => Alert.alert('Autre', 'Renseignez la valeur de Autre.')}>
-                                <Text style={styles.normalText}>Autre ?</Text>
+                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Autre ?</Text>
                             </TouchableOpacity>    
-                            <TextInput style={styles.sectionField} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = newValue, newInputDebutValue = undefined, newInputNombreValue = undefined)} value={(form && form.autre)} />
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = newValue, newInputDebutValue = undefined, newInputNombreValue = undefined)} value={(form && form.autre)} />
                         </View>
                         }
                     </View>
-                    <Text style={{...styles.normalText, fontWeight: "bold", marginTop: 10}}>Infos sur la numérotation</Text>
+                    <Text style={{...styles.normalText, fontFamily: "OpenSansBold", marginTop: 10}}>Infos sur la numérotation</Text>
                     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", width: "100%", marginVertical: 10 }}>
                         <View style={{ flexDirection: "column", alignItems: "flex-start", width: "45%" }}>
                             <TouchableOpacity onPress={() => Alert.alert('Renseigner un début', 'Le début représente le numéro avec lequel débute la numérotation de ce que vous voulez renseigner. Par exemple 1.')}>
-                                <Text style={styles.normalText}>Début ?</Text>
+                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Début ?</Text>
                             </TouchableOpacity>
-                            <TextInput style={styles.sectionField} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = Number(newValue), newInputNombreValue = undefined)} value={(form && Number(form.debut))} />
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = Number(newValue), newInputNombreValue = undefined)} value={(form && Number(form.debut))} />
                         </View>
                         <View style={{ flexDirection: "column", alignItems: "flex-start", width: "45%" }}>
                             <TouchableOpacity onPress={() => Alert.alert('Renseigner un nombre', 'Le nombre représente le nombre total de ce que vous voulez renseigner. Par exemple: 10, 24, 60')}>
-                                <Text style={styles.normalText}>Nombre ?</Text>
+                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Nombre ?</Text>
                             </TouchableOpacity>
-                            <TextInput style={styles.sectionField} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = undefined, newInputNombreValue = Number(newValue))} value={(form && Number(form.nombre))} />
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = undefined, newInputNombreValue = Number(newValue))} value={(form && Number(form.nombre))} />
                         </View>
                     </View>
                     {toRender && (toRender.length>0) &&
                     <View style={{ flexDirection: "column", alignItems: 'flex-start', marginVertical: 10, width: "100%" }}>
-                        <Text style={{...styles.normalText, fontWeight: "bold", width: "100%"}}>
+                        <Text style={{...styles.normalText, fontFamily: "OpenSansBold", width: "100%"}}>
                             {"Liste générée des éléments " + ((a && ((a.titre && a.titre.trim()) || (a.nom && a.nom.trim()))) || sujet)}
                         </Text>
 
                         {toRender}
 
                         <TouchableOpacity style={{...styles.btn, marginVertical: 10, alignSelf: "center"}} onPress={() => updateComposition(chemin)}>
-                            <Text style={styles.btnText}>Enregistrer</Text>
+                            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Enregistrer</Text>
                         </TouchableOpacity>
                     </View>
                     }
@@ -403,13 +405,13 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
   
     return (
       <View style={{ flexDirection: 'column', width: "100%" }}>
-        <Text style={styles.header}>
+        <Text style={{...styles.header, fontFamily: "OpenSansBold"}}>
             Hierarchisation {(activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet} 
         </Text>
 
         {(chemin && (chemin.length > 0)) &&
-            <Text style={styles.link}>
-            {printHistory()}
+            <Text style={{...styles.link, fontFamily: "OpenSansRegular"}}>
+                {printHistory()}
             </Text>
         }
 
@@ -428,31 +430,31 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                     }
                 }}
             >
-                <Text style={styles.normalText}>
+                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
                     {item && ((item.titre && item.titre.trim()) || (item.nom && item.nom.trim()))}
                 </Text>
             </TouchableOpacity>
             ))
         : 
-            <Text style={{fontSize: 18 }}>
-                Aucun élément. Veuillez les ajouter en appuyant sur <Text style={{fontSize: 18, fontWeight: "bold"}}>Ajouter/Modifier</Text>.
+            <Text style={{fontSize: 18, fontFamily: "OpenSansRegular" }}>
+                Aucun élément. Veuillez les ajouter en appuyant sur <Text style={{fontSize: 18, fontFamily: "OpenSansBold"}}>Ajouter/Modifier</Text>.
             </Text>
         }
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 20 }}>
             <TouchableOpacity style={styles.btn} onPress={() => setIsEditModalVisible(true)}>
                 <Ionicons name="add-circle-outline" color={blue} size={30}/>
-                <Text style={styles.btnText}> Ajouter/Modifier</Text>
+                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Ajouter/Modifier</Text>
             </TouchableOpacity>
             {(chemin && chemin.length > 0) ? (
                 <TouchableOpacity style={styles.btn} onPress={() => goBack()}>
                     <Ionicons name="arrow-back-outline" color={blue} size={30}/>
-                    <Text style={styles.btnText}> Retour</Text>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Retour</Text>
                 </TouchableOpacity>
             ) : (
             <TouchableOpacity style={styles.btn} onPress={() => askConfirmation()}>
                 <Ionicons name="checkmark" color={blue} size={30}/>
-                <Text style={styles.btnText}> Finaliser</Text>
+                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Finaliser</Text>
             </TouchableOpacity>
             )}
         </View>
@@ -477,7 +479,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                         <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                             <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 7}}>
                             <Ionicons name='snow' color='black' size={30} />
-                            <Text style={{fontWeight: "bold", fontSize:20, marginLeft: 5}}>
+                            <Text style={{fontFamily: "OpenSansBold", fontSize: 18, marginLeft: 5}}>
                                 {" Éléments "}{(chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : sujet}
                             </Text>
                             </View>
@@ -496,11 +498,11 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                         <View style={{ flexDirection: "column"}}>
                             <View style={{flexDirection: "column", alignItems: "flex-start", marginVertical: 10}}>
                                 {(chemin && (chemin.length > 0)) &&
-                                <Text style={styles.link}>
+                                <Text style={{...styles.link, fontFamily: "OpenSansRegular"}}>
                                     {printHistory()}
                                 </Text>}
-                                <Text style={styles.normalText}>
-                                    {"Décrivons ce qui suit dans la"} <Text style={{...styles.normalText, fontWeight: "bold"}}>{" hierarchisation " + ((chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : sujet)}</Text> 
+                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
+                                    {"Décrivons ce qui suit dans la"} <Text style={{...styles.normalText, fontFamily: "OpenSansMedium"}}>{" hierarchisation " + ((chemin && (chemin.length > 0)) ? activePartie && (activePartie.titre || activePartie.nom) : sujet)}</Text> 
                                     {". Il peut s'agir de sous-parties, de chapitres ou d'exos. Cochez une case en bas pour décrire.\n"}
                                 </Text>
                                 <View style={styles.box}>
@@ -511,8 +513,8 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                                         } else {
                                             removeTitres();
                                         }
-                                    }} color={blue} style={{padding: 5}}/>
-                                    <Text style={styles.normalText}>
+                                    }} color={blue} style={{padding: 5, fontFamily: "OpenSansRegular"}}/>
+                                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
                                         {" Décrire par titres (plus précise)"}
                                     </Text>
                                 </View>
@@ -524,8 +526,8 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                                         } else {
                                             removeNumeros();
                                         }
-                                    }} color={blue} style={{padding: 5}}/>
-                                    <Text style={styles.normalText}>
+                                    }} color={blue} style={{padding: 5, fontFamily: "OpenSansRegular"}}/>
+                                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
                                         {" Décrire par numéros (plus rapide)"}
                                     </Text>
                                 </View>
@@ -563,7 +565,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
       borderWidth: 1
     },
     header: {
-      fontWeight: "bold",
+      //fontWeight: "bold",
       fontSize: 22,
       alignSelf: 'flex-start',
       marginLeft: 10,

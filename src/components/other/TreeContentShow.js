@@ -1,7 +1,7 @@
-import {React, useState, useEffect} from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Alert, Image, ScrollView } from "react-native";
-import { blue } from "../../../assets/constants";
 import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { blue } from "../../../assets/constants";
 
 const TreeContentShow = ({ partie, chemin, setChemin }) => {
     const [partieCourante, setPartieCourante] = useState(null);
@@ -88,7 +88,7 @@ const TreeContentShow = ({ partie, chemin, setChemin }) => {
       <View style={{ marginTop: 10, flex: 1, width: "100%", flexDirection: "column", alignItems: "center" }}>
 
         {(chemin && (chemin.length > 0)) &&
-            <Text style={styles.link}>
+            <Text style={{...styles.link, fontFamily: "OpenSansRegular"}}>
             {printHistory(partie, chemin)}
             </Text>
         }
@@ -96,12 +96,12 @@ const TreeContentShow = ({ partie, chemin, setChemin }) => {
         {(chemin && chemin.length > 0) && (
                 <TouchableOpacity style={styles.btn} onPress={() => goBack()}>
                     <Ionicons name="arrow-back-outline" color={blue} size={30}/>
-                    <Text style={styles.btnText}> Retour</Text>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Retour</Text>
                 </TouchableOpacity>
         )}
 
         {partieCourante && partieCourante.titre &&
-          <Text style={styles.titre}>
+          <Text style={{...styles.titre, fontFamily: "OpenSansMediumItalic"}}>
             {partieCourante.titre}
           </Text>
         }
@@ -113,7 +113,7 @@ const TreeContentShow = ({ partie, chemin, setChemin }) => {
                 style = {{flexDirection: "column", alignItems: "center", justifyContent: "center", marginVertical: 30, borderWidth: 1, borderRadius: 30, padding: 10}}
                 onPress={() => handleItemPress(item, index)}
               >
-                <Text style ={{...styles.normalText, fontWeight: "bold", backgroundColor: "black", color: "white", paddingVertical: 2, paddingHorizontal: 5, borderRadius: 10, marginBottom: 5}}>
+                <Text style ={{...styles.normalText, fontFamily: "OpenSansBold", backgroundColor: "black", color: "white", paddingVertical: 2, paddingHorizontal: 5, borderRadius: 10, marginBottom: 5}}>
                     {index + 1}
                 </Text>
 
@@ -121,7 +121,7 @@ const TreeContentShow = ({ partie, chemin, setChemin }) => {
                   <Image style={{width: 100, height: 100}} source={item.image}/> 
                 }
                 {item && item.texte &&
-                  <Text style ={styles.texte}>
+                  <Text style ={{...styles.texte, fontFamily: "OpenSansRegular"}}>
                     {item.texte}
                   </Text>
                 }
@@ -133,12 +133,12 @@ const TreeContentShow = ({ partie, chemin, setChemin }) => {
         {(chemin && chemin.length > 0) && (
                 <TouchableOpacity style={styles.btn} onPress={() => goBack()}>
                     <Ionicons name="arrow-back-outline" color={blue} size={30}/>
-                    <Text style={styles.btnText}> Retour</Text>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Retour</Text>
                 </TouchableOpacity>
         )}
 
         {(chemin && (chemin.length > 0)) &&
-            <Text style={styles.link}>
+            <Text style={{...styles.link, fontFamily: "OpenSansRegular"}}>
             {printHistory(partie, chemin)}
             </Text>
         }
@@ -168,8 +168,8 @@ const styles = StyleSheet.create({
     titre: {
       fontSize: 20,
       textAlign: "center",
-      fontStyle: 'italic',
-      fontWeight: "500",
+      //fontStyle: 'italic',
+      //fontWeight: "500",
       paddingVertical: 10
     },
     texte: {

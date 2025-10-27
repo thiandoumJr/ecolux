@@ -97,7 +97,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
                            }
                        }
                    >
-                       <Text style={styles.btnText}>
+                       <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                            Challenger
                        </Text>
                   </TouchableOpacity>
@@ -107,7 +107,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
           </ScrollView>
       ) :
           (
-              <Text style= {{...styles.consigne, fontSize: 20, fontWeight : "bold", alignSelf: "center", marginVertical: 10}}>
+              <Text style= {{...styles.consigne, fontSize: 18, fontFamily: "OpenSansBoldItalic", alignSelf: "center", marginVertical: 10}}>
                 Les solutions à cette épreuve ne sont pas accessibles pour le moment.
               </Text>
         ) 
@@ -134,7 +134,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
                         {isDocLoadingVisible &&
                           <View style={{ position: 'absolute', elevation: 2000, zIndex: 2000, alignSelf: "center", flexDirection: "column", alignItems: "center", justifyContent: "center", top: Number(Dimensions.get("window").height / 2) - 50}}>
                             <ActivityIndicator color={"white"} size={50} style={{alignSelf: "center"}}/>
-                            <Text style={{fontSize: 20, fontStyle: 'italic', textAlign: "center", alignSelf: "center",
+                            <Text style={{fontSize: 18, fontFamily: "OpenSansRegularItalic", textAlign: "center", alignSelf: "center",
                                          paddingHorizontal: 10, paddingVertical: 10, color: "white"}}>
                               Chargement en cours selon la qualité de votre connexion internet!
                             </Text> 
@@ -164,7 +164,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
                         />
                         <View style={{ bottom: 50, flexDirection: "row", justifyContent: "center" }}>
                             <TouchableOpacity onPress={() => setIsDocumentModalVisible(false)} style={{ paddingVertical: 10 }}>
-                                <Text style={{ ...styles.normalText, color: "white" }}>
+                                <Text style={{ ...styles.normalText, fontFamily: "OpenSansRegular", color: "white" }}>
                                 <Ionicons name="arrow-undo-outline" color="white" size={24} /> retour
                                 </Text>
                             </TouchableOpacity>
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   },
   consigne: {
     fontSize: 16,
-    fontStyle: "italic",
+    //fontStyle: "italic",
     textAlign: "center",
     color: 'blue',
   }

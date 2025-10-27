@@ -1,8 +1,8 @@
-import {React, useState, useEffect} from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from "react-native";
-import { printHistory } from "../../navigation/algos";
-import { blue, LABELS_PARTIES, lightBlue } from "../../../assets/constants";
 import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { blue, LABELS_PARTIES } from "../../../assets/constants";
+import { printHistory } from "../../navigation/algos";
 
 const Parties = ({ partie, chemin, setChemin, finalAction }) => {
     const [partieCourante, setPartieCourante] = useState(null);
@@ -71,7 +71,7 @@ const Parties = ({ partie, chemin, setChemin, finalAction }) => {
       <View style={{ marginTop: 10, marginBottom: 40, width: "100%" }}>
 
         {(chemin && (chemin.length > 0)) &&
-            <Text style={styles.link}>
+            <Text style={{...styles.link, fontFamily: "OpenSansRegular"}}>
             {printHistory(partie, chemin)}
             </Text>
         }
@@ -79,7 +79,7 @@ const Parties = ({ partie, chemin, setChemin, finalAction }) => {
         {(chemin && chemin.length > 0) && (
                 <TouchableOpacity style={styles.btn} onPress={() => goBack()}>
                     <Ionicons name="arrow-back-outline" color={blue} size={30}/>
-                    <Text style={styles.btnText}> Retour</Text>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Retour</Text>
                 </TouchableOpacity>
         )}
         
@@ -91,11 +91,11 @@ const Parties = ({ partie, chemin, setChemin, finalAction }) => {
                   style={styles.partie}
                   onPress={() => handleItemPress(item, index)}
                 >
-                  <Text style={{...styles.normalText, textAlign: "center"}}>{ item.titre || item.nom }</Text>
+                  <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", textAlign: "center"}}>{ item.titre || item.nom }</Text>
                 </TouchableOpacity>
               )
             ) : 
-            <Text style={{fontSize: 18 }}>
+            <Text style={{fontSize: 18, fontFamily: "OpenSansRegular"}}>
                 Aucun élément à afficher.
             </Text>
         }
@@ -103,12 +103,12 @@ const Parties = ({ partie, chemin, setChemin, finalAction }) => {
         {(chemin && chemin.length > 0) && (
                 <TouchableOpacity style={styles.btn} onPress={() => goBack()}>
                     <Ionicons name="arrow-back-outline" color={blue} size={30}/>
-                    <Text style={styles.btnText}> Retour</Text>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Retour</Text>
                 </TouchableOpacity>
         )}
 
         {(chemin && (chemin.length > 0)) &&
-            <Text style={styles.link}>
+            <Text style={{...styles.link, fontFamily: "OpenSansRegular"}}>
             {printHistory(partie, chemin)}
             </Text>
         }

@@ -1,7 +1,6 @@
 import { AntDesign } from "@expo/vector-icons";
-import React from "react";
 import {
-  Pressable, StyleSheet, Text, TouchableOpacity, View
+  StyleSheet, Text, TouchableOpacity, View
 } from "react-native";
 import { blue } from "../../../assets/constants";
 
@@ -17,7 +16,7 @@ const HeaderTitle = ({ item, navigation, title }) => {
         </TouchableOpacity>
       </View>
       <View>
-        <Text style={{ fontSize: 22, fontWeight: "bold" }}>{title}</Text>
+        <Text style={{ fontSize: 20, fontFamily: "OpenSansBold" }}>{title}</Text>
       </View>
     </View>
   );

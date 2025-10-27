@@ -1,11 +1,11 @@
-import {React, useState, useEffect, useContext} from "react";
-import { TouchableOpacity, Text, Pressable, Image, View, StyleSheet, Dimensions, Modal, ActivityIndicator, FlatList } from "react-native";
-import { printNiveau, fullNameUser, renderHeaderExo, printNomTypeEpreuve, getPhotos, renderCheminPartie, estimatedDuration } from "../../navigation/algos";
-import { Entypo, Ionicons } from "@expo/vector-icons";
-import { blue, gray, API_SERVER } from "../../../assets/constants";
-import { AuthContext } from "../../navigation";
+import { Ionicons } from "@expo/vector-icons";
+import { useContext, useEffect, useState } from "react";
+import { ActivityIndicator, Dimensions, FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ImageViewer from "react-native-image-zoom-viewer";
-import WebView  from "react-native-webview";
+import WebView from "react-native-webview";
+import { API_SERVER, blue, gray } from "../../../assets/constants";
+import { AuthContext } from "../../navigation";
+import { estimatedDuration, fullNameUser, getPhotos, printNiveau, printNomTypeEpreuve, renderCheminPartie } from "../../navigation/algos";
 
 
 const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
@@ -81,8 +81,8 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                           resizeMode="cover"
                         />
                     )}
-                    <Text style={styles.prettySmallText} numberOfLines={2}>{fullNameUser(item.utilisateur)}</Text>
-                    <Text style={styles.prettySmallText} numberOfLines={2}>{printNiveau(item.utilisateur && item.utilisateur.eleve && item.utilisateur.eleve.niveau)}</Text>
+                    <Text style={{...styles.prettySmallText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{fullNameUser(item.utilisateur)}</Text>
+                    <Text style={{...styles.prettySmallText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{printNiveau(item.utilisateur && item.utilisateur.eleve && item.utilisateur.eleve.niveau)}</Text>
                 </View> 
 
                 {item && item.partie && item.partie.livre &&
@@ -92,7 +92,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                             source={{ uri: item && item.partie && item.partie.livre && item.partie.livre.couverture }}
                             resizeMode="cover"
                         />
-                        <Text style={styles.prettySmallText} numberOfLines={2}>{item.partie.livre.nom}</Text>
+                        <Text style={{...styles.prettySmallText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{item.partie.livre.nom}</Text>
                     </TouchableOpacity>
                 }
                         
@@ -117,13 +117,13 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                                 <Image style={styles.imageLivre} source={{uri: item.partie.epreuve.documents[0].image}} resizeMode="cover" />
                             </TouchableOpacity>
                         )}
-                        <Text style={styles.prettySmallText} numberOfLines={2}>{printNomTypeEpreuve(item.partie.epreuve.type_epreuve)}</Text>
+                        <Text style={{...styles.prettySmallText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{printNomTypeEpreuve(item.partie.epreuve.type_epreuve)}</Text>
                     </View>
                 }                                
         </View>
-        <Text style={{...styles.normalText, fontStyle: "italic", paddingHorizontal: 10}}> a proposé une nouvelle solution </Text>
-        <Text style={{...styles.normalText, fontWeight: "bold", color: "blue", paddingHorizontal: 10}}>{renderCheminPartie(item.partie)}</Text>
-        <Text style={styles.normalText}> {item && item.created_at && estimatedDuration(item.created_at)}</Text>
+        <Text style={{...styles.normalText, fontFamily: "OpenSansRegularItalic", paddingHorizontal: 10}}> a proposé une nouvelle solution </Text>
+        <Text style={{...styles.normalText, fontFamily: "OpenSansBold", color: "blue", paddingHorizontal: 10}}>{renderCheminPartie(item.partie)}</Text>
+        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}> {item && item.created_at && estimatedDuration(item.created_at)}</Text>
 
       </View>
     );
@@ -139,7 +139,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
             <View style={{flexDirection: "column", width: "100%", alignItems: "center"}}>
               <View style={{flexDirection: "row", width: "100%", justifyContent: "flex-start", alignItems: "center", marginVertical: 20, paddingHorizontal: 10}}>
                   <Ionicons name="star" color="blue" size={25} />
-                  <Text style={{...styles.consigne, fontSize: 20, fontWeight: "bold", alignSelf: "flex-start", paddingHorizontal: 10}}>
+                  <Text style={{...styles.consigne, fontSize: 18, fontFamily: "OpenSansBoldItalic", alignSelf: "flex-start", paddingHorizontal: 10}}>
                     Cracks en activité :
                   </Text>
               </View>
@@ -162,7 +162,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
 
                             <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
                                 <TouchableOpacity onPress={() => setIsPhotoCouvertureModalVisible(false)} style={{paddingVertical: 10}}>
-                                    <Text style={{...styles.normalText, color: "white"}}>
+                                    <Text style={{...styles.normalText, color: "white", fontFamily: "OpenSansRegular"}}>
                                         <Ionicons name="arrow-undo-outline" color="white" size={20}/>
                                         {" retour"}
                                     </Text>
@@ -201,7 +201,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                                     />
                                     <View style={{ bottom: 50, flexDirection: "row", justifyContent: "center" }}>
                                         <TouchableOpacity onPress={() => setIsDocumentModalVisible(false)} style={{ paddingVertical: 10 }}>
-                                            <Text style={{ ...styles.normalText, color: "white" }}>
+                                            <Text style={{ ...styles.normalText, color: "white", fontFamily: "OpenSansRegular"}}>
                                             <Ionicons name="arrow-undo-outline" color="white" size={24} /> retour
                                             </Text>
                                         </TouchableOpacity>
@@ -224,7 +224,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
 
                     <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
                             <TouchableOpacity onPress={() => setIsPhotoModalVisible(false)} style={{paddingVertical: 10}}>
-                                <Text style={{...styles.normalText, color: "white"}}>
+                                <Text style={{...styles.normalText, color: "white", fontFamily: "OpenSansRegular"}}>
                                     <Ionicons name="arrow-undo-outline" color="white" size={20}/>
                                     {" retour"}
                                 </Text>
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     },
     consigne: {
       fontSize: 16,
-      fontStyle: "italic",
+      //fontStyle: "italic",
       textAlign: "center",
       color: 'blue',
     }

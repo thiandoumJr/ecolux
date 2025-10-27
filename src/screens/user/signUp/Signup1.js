@@ -1,16 +1,18 @@
-import React, { useState, useContext } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { useContext, useState } from "react";
 import {
+  ActivityIndicator,
+  ImageBackground,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
-  ScrollView, ImageBackground,
-  TouchableOpacity, ActivityIndicator
+  TouchableOpacity,
+  View
 } from "react-native";
-import { API_SERVER, gray, green, blue, delayBetweenTwoPrincipalesInfosUpdates, lightBlue, statusRank } from "../../../../assets/constants";
+import { API_SERVER, blue, delayBetweenTwoPrincipalesInfosUpdates, lightBlue, statusRank } from "../../../../assets/constants";
 import FormInscription from "../../../components/form/FormInscription";
-import { generateCode } from "../../../navigation/algos";
-import { Ionicons } from "@expo/vector-icons";
 import { AuthContext } from "../../../navigation";
+import { generateCode } from "../../../navigation/algos";
 
 /* <> </> */
 const SignUp1Screen = ({navigation}) => {
@@ -490,8 +492,8 @@ const SignUp1Screen = ({navigation}) => {
       <ScrollView>
       <View style={{...styles.container, backgroundColor: backgroundColorOnBackgroundImage}}>
         <View style={{width: '100%'}}>
-          <Text style={{...styles.header, color: fontColorOnBackgroundColor}}>Inscription</Text>
-          <Text style={{...styles.consigne, color: fontColorOnBackgroundColor}}>Les infos que vous soumettez à l'inscription ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold", color: fontColorOnBackgroundColor}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+          <Text style={{...styles.header, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Inscription</Text>
+          <Text style={{...styles.consigne, fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor}}>Les infos que vous soumettez à l'inscription ne seront pas modifiables pendant <Text style={{...styles.normalText, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
         </View>
 
         
@@ -508,7 +510,7 @@ const SignUp1Screen = ({navigation}) => {
 
           <TouchableOpacity style={{...styles.btn, backgroundColor: fontColorOnBackgroundColor}} onPress={() => {setIsLoading(true); handlePart1Signup()}}>
             <Ionicons name="play-circle-outline" color={backgroundColorOnBackgroundImage2} size={30}/>
-            <Text style={{...styles.btnText, color: backgroundColorOnBackgroundImage2}}> M'inscrire</Text>
+            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage2}}> M'inscrire</Text>
           </TouchableOpacity>
         }
         
@@ -534,7 +536,7 @@ const styles = StyleSheet.create({
     borderWidth: 1
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 25,
     alignSelf: 'center'
   },
@@ -559,5 +561,11 @@ const styles = StyleSheet.create({
       fontSize: 18,
       color: blue
   },
+  consigne: {
+    fontSize: 16,
+    //fontStyle: "italic",
+    textAlign: "center",
+    color: 'blue',
+  }
 
 });

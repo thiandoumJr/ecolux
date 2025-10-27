@@ -1,4 +1,3 @@
-import React from "react";
 import {
   StyleSheet, Text, View
 } from "react-native";
@@ -7,7 +6,7 @@ import { blue } from "../../../assets/constants";
 const HeaderProfile = ({ item, navigation }) => {
   return (
     <View style={styles.bande}>
-        <Text style={{ fontSize: 36, marginLeft: 30 }}>Mon Profil</Text>
+        <Text style={{ fontSize: 36, marginLeft: 30, fontFamily: "OpenSansRegular" }}>Mon Profil</Text>
     </View>
   );
 };

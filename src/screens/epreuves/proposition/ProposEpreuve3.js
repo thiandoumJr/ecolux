@@ -1,16 +1,19 @@
-import {React, useState, useContext} from "react";
-import {
-  StyleSheet, Text, TouchableOpacity, ScrollView, View, Alert, Dimensions
-} from "react-native";
-import HeaderPropos1 from "../../../components/header/HeaderPropos1";
-import Step from "../../../components/other/Step";
-import { API_SERVER, blue, gray, green, lightBlue, expoCamera } from "../../../../assets/constants";
-import CameraMultiShots from "../../../components/camera/multiShots/CameraMultiShots";
-import Loading from "../../../components/loading/loading";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
-import { AuthContext } from "../../../navigation";
-import * as FileSystem from 'expo-file-system';
 import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system';
+import { useContext, useState } from "react";
+import {
+  Alert, Dimensions,
+  ScrollView,
+  StyleSheet, Text, TouchableOpacity,
+  View
+} from "react-native";
+import { API_SERVER, blue, expoCamera, lightBlue } from "../../../../assets/constants";
+import CameraMultiShots from "../../../components/camera/multiShots/CameraMultiShots";
+import HeaderPropos1 from "../../../components/header/HeaderPropos1";
+import Loading from "../../../components/loading/loading";
+import Step from "../../../components/other/Step";
+import { AuthContext } from "../../../navigation";
 
 const ProposEpreuve3 = ({ route, navigation }) => {
   const { form1 } = route.params;
@@ -249,7 +252,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
         <HeaderPropos1 isLivre={false} navigation={navigation} />
         <ScrollView>
         <View>
-          <Text style={styles.header}>
+          <Text style={{...styles.header, fontFamily: "OpenSansBold"}}>
             Nouvelle proposition d'épreuve:
           </Text>
         </View>
@@ -257,27 +260,27 @@ const ProposEpreuve3 = ({ route, navigation }) => {
         <View style={styles.container}>
         {!submitted ?
           <View style={{ width: '100%' }}>
-              <Text style={styles.header2}>
+              <Text style={{...styles.header2, fontFamily: "OpenSansBold"}}>
                 Caractéristiques d'épreuve
               </Text>
-              <Text style={styles.texte}>
+              <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>
                   Veuillez joindre l'énoncé de l'épreuve par photos ou par fichier joint.
               </Text>
               <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', marginTop: 30, marginBottom: 10 }}>
                   <TouchableOpacity style={styles.btn} onPress={() => setIsCameraActive(true)}>
                       <Ionicons name="camera-outline" size={32} color={blue} />
-                      <Text style={styles.btnText}>Photographier</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Photographier</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.btn} onPress={() => pickDocument()}>
                       <Ionicons name="attach-outline" size={32} color={blue} />
-                      <Text style={styles.btnText}>Joindre fichier</Text> 
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Joindre fichier</Text> 
                   </TouchableOpacity>
               </View>
           </View> :
           <View style={{ flexDirection: 'column', width: '100%' }}>
               <View style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="checkmark-circle-sharp" size={70} color="green" />
-                  <Text style={styles.texte}>
+                  <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>
                       Enoncé soumis avec succès
                   </Text>
               </View>
@@ -287,13 +290,13 @@ const ProposEpreuve3 = ({ route, navigation }) => {
                         form1: {...form1, idEpreuve: epreuveId}
                       });
                   }}>
-                      <Text style={styles.btnText}>Continuer</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Continuer</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.btn} onPress={() => {
                       setSubmitted(false);
                       deleteEpreuve(epreuveId);
                   }}>
-                      <Text style={styles.btnText}>Supprimer</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Supprimer</Text>
                   </TouchableOpacity>
               </View>
           </View>
@@ -355,14 +358,14 @@ const styles = StyleSheet.create({
     borderWidth: 1
   },
   header: {
-    fontWeight: 'bold',
+    //fontWeight: 'bold',
     fontSize: 22,
     alignSelf: 'flex-start',
     marginLeft: 10,
     marginVertical: 10,
   },
   header2: {
-    fontWeight: 'bold',
+    //fontWeight: 'bold',
     fontSize: 21,
   },
   texte: {

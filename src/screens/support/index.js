@@ -1,16 +1,16 @@
-import {React, useState, useContext, useRef, useEffect} from "react";
-import {Text, TouchableOpacity, StyleSheet, View, ScrollView, AppState, Alert, Modal, Image, Platform, ImageBackground} from "react-native";
-import {Ionicons} from '@expo/vector-icons';
-import ShareApp from '../../components/shareApp/shareApp'; 
-import {API_SERVER, blue, lightBlue, APP_VERSION_IN_STORE, statusRank} from '../../../assets/constants';
+import { Ionicons } from '@expo/vector-icons';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { useContext, useEffect, useRef, useState } from "react";
+import { Alert, AppState, Image, ImageBackground, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { API_SERVER, APP_VERSION_IN_STORE, blue, lightBlue, statusRank } from '../../../assets/constants';
 import Loading from "../../components/loading/loading";
+import Diapo1 from "../../components/other/Diapo1";
+import ShareApp from '../../components/shareApp/shareApp';
+import CallAndBuySomething from "../../components/shop/CallAndBuySomething";
+import { getSupportSince, passValid } from "../../navigation/algos";
 import { AuthContext } from "../../navigation/index";
 import { savePaydunyaToken, saveUser } from "../../navigation/UserData";
-import {passValid, getSupportSince, getCustomJMYDateFormat} from "../../navigation/algos";
-import * as WebBrowser from 'expo-web-browser';
-import * as Linking from 'expo-linking';
-import Diapo1 from "../../components/other/Diapo1";
-import CallAndBuySomething from "../../components/shop/CallAndBuySomething";
 
 /* <> </> */
 const SupportScreen = ({navigation}) => {
@@ -272,10 +272,10 @@ const SupportScreen = ({navigation}) => {
                         <Image source={require('../../../assets/actforall.jpg')} resizeMode="contain" style={{height: 200, width: 200}}/>
                         <View style={{flexDirection: "row", width: "100%", alignItems: "center"}}>
                           <Ionicons name="stats-chart" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
-                          <Text style={{...styles.text, color: fontColorOnBackgroundColor, paddingRight: 20, textAlign: "center"}}> {"Classement des grands acteurs \n de la communauté"} </Text>
+                          <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor, paddingRight: 20, textAlign: "center"}}> {"Classement des grands acteurs \n de la communauté"} </Text>
                           <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                         </View>
-                        <Text style={{...styles.text, color: fontColorOnBackgroundImage, textAlign: "center"}}>  </Text>
+                        <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage, textAlign: "center"}}>  </Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={{...styles.item, flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-end"
                       , backgroundColor: backgroundColorOnBackgroundImage
@@ -289,10 +289,10 @@ const SupportScreen = ({navigation}) => {
                       }}>
                         <View style={{flexDirection: "row", width: "100%", alignItems: "center"}}>
                           <Ionicons name="people" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
-                          <Text style={{...styles.text, color: fontColorOnBackgroundColor}}> Partager avec de nouveaux élèves </Text>
+                          <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Partager avec de nouveaux élèves </Text>
                           <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                         </View>
-                        <Text style={{...styles.smallText, color: fontColorOnBackgroundImage, fontWeight: "bold", alignSelf: "center"}}>{"-->"} Pour faire grandir la communauté </Text>
+                        <Text style={{...styles.smallText, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage, alignSelf: "center"}}>{"-->"} Pour faire grandir la communauté </Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={{...styles.item, flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-end"
                       , backgroundColor: backgroundColorOnBackgroundImage
@@ -305,10 +305,10 @@ const SupportScreen = ({navigation}) => {
                       }}>
                         <View style={{flexDirection: "row", width: "100%", alignItems: "center"}}>
                           <Ionicons name="people" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
-                          <Text style={{...styles.text, color: fontColorOnBackgroundColor}}> Partager avec de nouveaux profs </Text>
+                          <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Partager avec de nouveaux profs </Text>
                           <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                         </View>
-                        <Text style={{...styles.smallText, color: fontColorOnBackgroundImage, fontWeight: "bold", alignSelf: "center"}}>{"-->"} Qui veulent donner des cours </Text>
+                        <Text style={{...styles.smallText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage, fontWeight: "bold", alignSelf: "center"}}>{"-->"} Qui veulent donner des cours </Text>
                     </TouchableOpacity>
 
 
@@ -325,7 +325,7 @@ const SupportScreen = ({navigation}) => {
                           handleRedirectToShop();
                       }}>
                           <Ionicons name="bag" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
-                          <Text style={{...styles.text, color: fontColorOnBackgroundColor}}> Boutique remontada</Text>
+                          <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Boutique remontada</Text>
                           <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>
                     
@@ -334,7 +334,7 @@ const SupportScreen = ({navigation}) => {
                     (((Platform.OS == 'android') && appVersion && APP_VERSION_IN_STORE && appVersion.GOOGLE_PLAY_STORE && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE && appVersion.GOOGLE_PLAY_STORE.trim() && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim() && (appVersion.GOOGLE_PLAY_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim().toLowerCase()))) ?
                     (<TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} onPress={()=>{setToLoad(<Loading callback={() => redirectToStore('android')}/>); setIsLoading2(true);}}>
                         <Ionicons name="logo-google-playstore" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
-                        <Text style={{...styles.text, color: fontColorOnBackgroundColor}}> Télécharger la nouvelle version de l'app </Text>
+                        <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Télécharger la nouvelle version de l'app </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>) : ''
                     }
@@ -342,7 +342,7 @@ const SupportScreen = ({navigation}) => {
                     (((Platform.OS == 'ios') && appVersion && APP_VERSION_IN_STORE && appVersion.APPLE_STORE && APP_VERSION_IN_STORE.APPLE_STORE && appVersion.APPLE_STORE.trim() && APP_VERSION_IN_STORE.APPLE_STORE.trim() && (appVersion.APPLE_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.APPLE_STORE.trim().toLowerCase()))) ?
                     (<TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} onPress={()=>{setToLoad(<Loading callback={() => redirectToStore('ios')}/>); setIsLoading2(true);}}>
                         <Ionicons name="logo-apple-appstore" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
-                        <Text style={{...styles.text, color: fontColorOnBackgroundColor}}> Télécharger la nouvelle version de l'app </Text>
+                        <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Télécharger la nouvelle version de l'app </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>) : ''
                     }
@@ -356,16 +356,16 @@ const SupportScreen = ({navigation}) => {
                       }}>
                         <View style={{flexDirection: "row", width: "100%", alignItems: "center"}}>
                           <Ionicons name="document-attach" color={fontColorOnBackgroundColor2} size={35} style={styles.contentItemLeft}/>
-                          <Text style={{...styles.text, color: fontColorOnBackgroundColor2}}> Joindre de nouveaux documents </Text>
+                          <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor2}}> Joindre de nouveaux documents </Text>
                           <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                         </View>
-                        <Text style={{...styles.smallText, color: fontColorOnBackgroundImage, fontWeight: "bold", alignSelf: "center"}}>{"-->"} Pour enrichir la bibliothèque d'épreuves </Text>
+                        <Text style={{...styles.smallText, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage, alignSelf: "center"}}>{"-->"} Pour enrichir la bibliothèque d'épreuves </Text>
                     </TouchableOpacity>
 
 
                     <TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} onPress={() => navigation.navigate("super_box")}>
                         <Ionicons name="logo-android" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
-                        <Text style={{...styles.text, color: fontColorOnBackgroundColor}}> Intelligence de robots </Text>
+                        <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Intelligence de robots </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>
 
@@ -377,7 +377,7 @@ const SupportScreen = ({navigation}) => {
                     && pass && pass.user && (pass.user.id == userData.user.id)) ?
                     (<TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} onPress={() => checkPass()}>
                         <Ionicons name="heart" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
-                        <Text style={{...styles.text, color: fontColorOnBackgroundColor}}> Devenir Supporter de Ecolux  </Text>
+                        <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Devenir Supporter de Ecolux  </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                     </TouchableOpacity>) : ''
                     
@@ -388,7 +388,7 @@ const SupportScreen = ({navigation}) => {
                           <Image source={require('../../../assets/supporters.png')}
                                 style={{height: 150, width: 150}}
                           />             
-                          <Text style={{color: fontColorOnBackgroundImage, fontSize: 15, }}>
+                          <Text style={{color: fontColorOnBackgroundImage, fontSize: 15, fontFamily: "OpenSansRegular"}}>
                             {userData.user.passSince?
                               "Supporter depuis " + getSupportSince(userData.user.passSince)
                               : "Supporter"
@@ -416,7 +416,7 @@ const SupportScreen = ({navigation}) => {
                         <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                             <View style={{flexDirection: "row", alignItems: "center"}}>
                               <Ionicons name='heart' color={blue} size={30} />
-                              <Text style={{fontSize:19, fontWeight: "bold",}}>
+                              <Text style={{fontSize: 18, fontFamily: "OpenSansBold",}}>
                                   {" Achat de Carte Supporter Ecolux"}
                               </Text>
                             </View>
@@ -461,7 +461,7 @@ const SupportScreen = ({navigation}) => {
                               }}
                               style={{...styles.btn, backgroundColor: 'black'}}
                           >
-                            <Text style={styles.btnText}>
+                            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                               Payer
                             </Text>
                           </TouchableOpacity>

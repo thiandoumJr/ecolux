@@ -1,5 +1,4 @@
 import { AntDesign } from "@expo/vector-icons";
-import React from "react";
 import {
   Pressable,
   StyleSheet,
@@ -21,7 +20,7 @@ const HeaderPropos = ({ navigation }) => {
         </TouchableOpacity>
       </View>
       <View>
-        <Text style={{ fontSize: 36 }}>Ecolux</Text>
+        <Text style={{ fontSize: 36, fontFamily: "OpenSansRegular" }}>Ecolux</Text>
       </View>
       <View style={{ flex: 1 }}>
         <Pressable
@@ -42,6 +41,7 @@ const HeaderPropos = ({ navigation }) => {
             style={{
               fontSize: 16,
               alignSelf: "flex-end",
+              fontFamily: "OpenSansRegular"
             }}
           >
             Nouvelle Proposition

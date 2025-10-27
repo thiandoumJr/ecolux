@@ -1,10 +1,10 @@
-import { React, useState, useEffect, useContext } from "react";
-import { ActivityIndicator, ScrollView, View, Text, Image, TouchableOpacity, StyleSheet, TextInput, FlatList } from "react-native";
+import { AntDesign, Ionicons } from "@expo/vector-icons";
+import { useContext, useEffect, useState } from "react";
+import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { API_SERVER, blue, lightBlue, statusRank } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
-import { AntDesign, Ionicons } from "@expo/vector-icons";
-import { saveChallenges, getChallenges, saveIdChallenge } from "../../navigation/UserData";
-import { printSearchPath, printNomTypeEpreuve, printLocaliteEcole, printMatieresSelected, printNiveaux } from "../../navigation/algos";
+import { saveChallenges, saveIdChallenge } from "../../navigation/UserData";
+import { printLocaliteEcole, printMatieresSelected, printNiveaux, printNomTypeEpreuve, printSearchPath } from "../../navigation/algos";
 
 const NouveauChallenge = ({navigation}) => {
     const {userData, setUserData, updateUserData, challenges, setChallenges, updateChallenges} = useContext(AuthContext);
@@ -123,10 +123,10 @@ const NouveauChallenge = ({navigation}) => {
                                   <Image source={require('../../../assets/file.png')} style={styles.image} resizeMode="contain" />
                               )
                       }
-                      <Text style={{...styles.normalText, fontWeight: "700", textAlign: "center", marginTop: 10}}>
+                      <Text style={{...styles.normalText, fontFamily: "OpenSansMedium", textAlign: "center", marginTop: 10}}>
                           {item.type_epreuve ? item.type_epreuve.nom + ' ' + item.numero + ' ' + printMatieresSelected(item.matieres) : ""}
                       </Text>
-                      <Text style={{...styles.normalText, textAlign: "center"}}>
+                      <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", textAlign: "center"}}>
                           {printNiveaux(item.niveaux) + ' ' + item.annee_scolaire}
                       </Text>
                       <TouchableOpacity style={styles.btn} 
@@ -146,7 +146,7 @@ const NouveauChallenge = ({navigation}) => {
                                 }
                             }
                         >
-                            <Text style={styles.btnText}>
+                            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                 Challenger
                             </Text>
                        </TouchableOpacity>
@@ -201,14 +201,14 @@ const NouveauChallenge = ({navigation}) => {
         >
             {activeSet.types_epreuves
                 ? 
-                    <Text style={styles.normalText}>
+                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
                         {printNomTypeEpreuve(item)}
                     </Text>
                 :
                 (activeSet.ecoles ?             
                     <View style={{flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                        <Text style={styles.normalText}>{item.nom}</Text>
-                        <Text style={styles.normalText}>({printLocaliteEcole(item)})</Text>
+                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>{item.nom}</Text>
+                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>({printLocaliteEcole(item)})</Text>
                     </View>
                     : ""
                 )
@@ -262,7 +262,7 @@ const NouveauChallenge = ({navigation}) => {
                 setSearchPath((sp) => [...sp, item.id ? item.value : item]);
                                       
             }}  style={styles.line}>
-            <Text style={styles.normalText}>{(item && item.id) ? item.value : item}</Text>
+            <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>{(item && item.id) ? item.value : item}</Text>
         </TouchableOpacity>
         );
 
@@ -277,7 +277,7 @@ const NouveauChallenge = ({navigation}) => {
                     >
                         <AntDesign name="left" size={40} color="black" />
                     </TouchableOpacity>
-                    <Text style={styles.title}>Nouveau Challenge</Text>
+                    <Text style={{...styles.title, fontFamily: "OpenSansMedium"}}>Nouveau Challenge</Text>
                 </View>
             </View>
 
@@ -286,11 +286,11 @@ const NouveauChallenge = ({navigation}) => {
                     <ActivityIndicator style={{marginTop: 10, alignSelf: "center"}} />
                 :
                 <View style= {{flexDirection:"column", marginTop: 10, marginHorizontal: 10, marginBottom: 50}} >
-                    <Text style= {{...styles.consigne, fontSize: 20, fontWeight : "bold", alignSelf: "flex-start", marginVertical: 10}}>
+                    <Text style= {{...styles.consigne, fontSize: 18, fontFamily: "OpenSansBold", alignSelf: "flex-start", marginVertical: 10}}>
                         Choisissez votre nouveau Challenge
                     </Text>
                     {(searchPath && (searchPath.length > 0)) &&
-                        <Text style={styles.link}>
+                        <Text style={{...styles.link, fontFamily: "OpenSansRegular"}}>
                             {printSearchPath(searchPath)}
                         </Text>
                     }
@@ -313,7 +313,7 @@ const NouveauChallenge = ({navigation}) => {
                                 style={styles.btn}
                             >
                             <Ionicons name="arrow-back-outline" color={blue} size={30}/>
-                            <Text style={styles.btnText}> Retour</Text>
+                            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Retour</Text>
                         </TouchableOpacity>    
 
                     }
@@ -323,7 +323,7 @@ const NouveauChallenge = ({navigation}) => {
                             <View style={{flexDirection: "column"}}>
                                 {history && (history.length> 0) &&
                                 <View style= {{flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginVertical: 10, marginHorizontal: 5}}>
-                                    <TextInput style={styles.searchInput}
+                                    <TextInput style={{...styles.searchInput, fontFamily: "OpenSansRegular"}}
                                         onChangeText = {(newText) => 
                                             setActiveSet((a) => {
                                                 if (a.types_epreuves) {
@@ -340,7 +340,7 @@ const NouveauChallenge = ({navigation}) => {
                                     <TouchableOpacity onPress = {() => requestNextData({link : '', idPays : activePays.id, idTypeEpreuve : (activeSet.idTypeEpreuve || 0)
                                     , idEcole : (activeSet.idEcole || 0), textTypeEpreuve : activeSet.textTypeEpreuve, textEcole : activeSet.textEcole})}
                                         style = {{...styles.btnSearch, backgroundColor:"white",  borderColor : "gray"}}>
-                                        <Text style={styles.normalText}>
+                                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
                                             Rechercher
                                         </Text>
                                     </TouchableOpacity> 
@@ -358,7 +358,7 @@ const NouveauChallenge = ({navigation}) => {
 
                                         {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
                                             <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                                <Text style={styles.btnText}>
+                                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                                     Ajouter une épreuve
                                                 </Text>
                                             </TouchableOpacity>
@@ -367,13 +367,13 @@ const NouveauChallenge = ({navigation}) => {
                                 :
                                     <View style={{flexDirection: "column", marginVertical: 10, marginHorizontal: 5}}>
                                         <View style={{...styles.pack}}>
-                                            <Text style = {{...styles.normalText, textAlign: "center"}}> 
+                                            <Text style = {{...styles.normalText, fontFamily: "OpenSansRegular", textAlign: "center"}}> 
                                                 Aucune épreuve disponible {searchPath && (searchPath.length>0) && ("pour " + searchPath[searchPath.length - 1])}
                                             </Text>
 
                                             {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
                                                 <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                                    <Text style={styles.btnText}>
+                                                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                                         Ajouter une épreuve
                                                     </Text>
                                                 </TouchableOpacity>
@@ -391,7 +391,7 @@ const NouveauChallenge = ({navigation}) => {
                                             }}
                                             style={styles.btnPagination}>
                                                 <Ionicons name='chevron-back-outline' color='gray' size={20} />
-                                                <Text style={styles.normalText}>Précédent</Text>
+                                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Précédent</Text>
                                             </TouchableOpacity>: <View></View>
                                         }
                                         {activeSet.nextPage ? 
@@ -400,7 +400,7 @@ const NouveauChallenge = ({navigation}) => {
                                             requestNextData({link:activeSet.nextPage});
                                             }}
                                             style={styles.btnPagination}>
-                                                <Text style={styles.normalText}>Suivant</Text>
+                                                <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Suivant</Text>
                                                 <Ionicons name="chevron-forward-outline" color="gray" size={20} />
                                             </TouchableOpacity>: <View></View>
                                         }
@@ -412,7 +412,7 @@ const NouveauChallenge = ({navigation}) => {
                         ((activeSet && ((activeSet.niveaux && (activeSet.niveaux.length > 0)) || (activeSet.matieres && (activeSet.matieres.length > 0)) || (activeSet.annees && (activeSet.annees.length > 0)))) 
                         ?   
                             <View style= {{flexDirection:"column", marginTop:10, alignItems:"center", width: "100%"}}> 
-                                <TextInput style={{borderRadius:6, width:"50%", backgroundColor:"white", padding:5, borderColor:blue, borderWidth:1, marginBottom: 10}}
+                                <TextInput style={{fontFamily: "OpenSansRegular", borderRadius:6, width:"50%", backgroundColor:"white", padding:5, borderColor:blue, borderWidth:1, marginBottom: 10}}
                                     onChangeText = {(newText) => setActiveSet((a) => ({...a, textSearch: newText,
                                         filteredData: a.resultData && a.resultData.filter((item) => (item && item.id && item.value) ? item.value.toLowerCase().includes(newText.toLowerCase()) : (item ? item.toLowerCase().includes(newText.toLowerCase()) : false))
                                                                 }))
@@ -428,7 +428,7 @@ const NouveauChallenge = ({navigation}) => {
 
                                 {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
                                     <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                        <Text style={styles.btnText}>
+                                        <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                             Ajouter une épreuve
                                         </Text>
                                     </TouchableOpacity>
@@ -447,7 +447,7 @@ const NouveauChallenge = ({navigation}) => {
 
                                         {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
                                             <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                                <Text style={styles.btnText}>
+                                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                                     Ajouter une épreuve
                                                 </Text>
                                             </TouchableOpacity>
@@ -457,13 +457,13 @@ const NouveauChallenge = ({navigation}) => {
                                 :
                                 <View style={{flexDirection: "column", marginVertical: 10, marginHorizontal: 5}}>
                                     <View style={{...styles.pack}}>
-                                        <Text style = {{...styles.normalText, textAlign: "center"}}> 
+                                        <Text style = {{...styles.normalText, fontFamily: "OpenSansRegular", textAlign: "center"}}> 
                                             Aucune épreuve disponible {searchPath && (searchPath.length>0) && ("pour " + searchPath[searchPath.length - 1])}
                                         </Text>
 
                                         {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
                                             <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                                <Text style={styles.btnText}>
+                                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                                     Ajouter une épreuve
                                                 </Text>
                                             </TouchableOpacity>
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
       marginBottom: 15,
     },
     title: {
-      fontWeight: "500",
+      //fontWeight: "500",
       fontSize: 26,
       color: "black",
       margin: 10,
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
     VAR: {
       fontSize: 15,
       color: 'black',
-      fontStyle: 'italic',
+      //fontStyle: 'italic',
     },
     panel: {
       backgroundColor: 'white',
@@ -608,7 +608,7 @@ const styles = StyleSheet.create({
     },
     consigne: {
       fontSize: 16,
-      fontStyle: "italic",
+      //fontStyle: "italic",
       textAlign: "center",
       color: 'blue',
     }

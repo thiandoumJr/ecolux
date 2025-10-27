@@ -1,16 +1,17 @@
-import React, { useState, useContext } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { useContext, useState } from "react";
 import {
-  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  View, FlatList,
-  ActivityIndicator, Modal,
-  Alert
+  TouchableOpacity,
+  View
 } from "react-native";
-import { Picker } from "@react-native-picker/picker";
-import { Ionicons } from "@expo/vector-icons";
 import { API_SERVER, blue, green, lightBlue } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { printNomTypeEpreuve, printSearchPath } from "../../navigation/algos";
@@ -58,7 +59,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
         setIsLoading(true);
         requestTypeEpreuve({link:null, id:item.id});
       }} style={styles.line}>
-        <Text style={{...styles.normalText, textAlign: "center"}}>
+        <Text style={{...styles.normalText, textAlign: "center", fontFamily: "OpenSansRegular"}}>
           {printNomTypeEpreuve(item)}
         </Text>
       </TouchableOpacity>
@@ -73,7 +74,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
           }));
         }}>
         <Ionicons name="checkmark-circle-sharp" size={35} color="black"/>
-        <Text style={{...styles.smallText, fontSize: 10}}>
+        <Text style={{...styles.smallText, fontSize: 10, fontFamily: "OpenSansRegular"}}>
           Choisir
         </Text>
       </TouchableOpacity>
@@ -84,7 +85,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
   return (
     <View style={{width: "100%"}}>
       <View style={styles.section}>
-        <Text style={styles.sectionHeader}>
+        <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>
           Quel est le type d'épreuve?
         </Text>
         {!((typeEpreuveSearch.typeEpreuve && typeEpreuveSearch.typeEpreuve.id) || 
@@ -103,12 +104,12 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                 }
               }
             >
-                <Text style={{...styles.btnText, color: "black"}}>Choisir</Text>
+                <Text style={{...styles.btnText, color: "black", fontFamily: "OpenSansRegular"}}>Choisir</Text>
             </TouchableOpacity>
         : (typeEpreuveSearch.typeEpreuve && typeEpreuveSearch.typeEpreuve.id ?
             <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginHorizontal: 10}}>
-                <Text style={{...styles.normalText, fontWeight: "bold", flex: 1}}>
-                    {typeEpreuveSearch.typeEpreuve.nom} <Text style={styles.smallText}>{typeEpreuveSearch.typeEpreuve.aliases && 
+                <Text style={{...styles.normalText, fontFamily: "OpenSansBold", flex: 1}}>
+                    {typeEpreuveSearch.typeEpreuve.nom} <Text style={{...styles.smallText, fontFamily: "OpenSansRegular"}}>{typeEpreuveSearch.typeEpreuve.aliases && 
                     typeEpreuveSearch.typeEpreuve.aliases.trim() && (" (" + typeEpreuveSearch.typeEpreuve.aliases + ")")}</Text>
                 </Text>
                 <TouchableOpacity onPress={() => {
@@ -122,11 +123,11 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
             :
             <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginHorizontal: 10}}>
                 {typeEpreuveSearch.newTypeEpreuveProposition ?
-                    <Text style={{...styles.normalText, fontWeight: "bold", flex: 1}}>
-                    {typeEpreuveSearch.newTypeEpreuveProposition.nom} <Text style={styles.smallText}>{typeEpreuveSearch.newTypeEpreuveProposition.aliases && 
+                    <Text style={{...styles.normalText, fontFamily: "OpenSansBold", flex: 1}}>
+                    {typeEpreuveSearch.newTypeEpreuveProposition.nom} <Text style={{...styles.smallText, fontFamily: "OpenSansRegular"}}>{typeEpreuveSearch.newTypeEpreuveProposition.aliases && 
                     typeEpreuveSearch.newTypeEpreuveProposition.aliases.trim() && (" (" + typeEpreuveSearch.newTypeEpreuveProposition.aliases + ")")}</Text>
                     </Text>
-                    : <Text style={{...styles.normalText, fontWeight: "bold", flex: 1}}>inconnue</Text>
+                    : <Text style={{...styles.normalText, fontFamily: "OpenSansBold", flex: 1}}>inconnue</Text>
                 }
                 <TouchableOpacity onPress={() => {
                   setTypeEpreuveSearch((t) => ({...t, typeEpreuve: null, newTypeEpreuveProposition: null,
@@ -137,7 +138,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                 </TouchableOpacity>
             </View>
         )}
-        {(typeEpreuveSearch && typeEpreuveSearch.error)?(<Text style={styles.error}>{typeEpreuveSearch.errorMessage}</Text>):''}
+        {(typeEpreuveSearch && typeEpreuveSearch.error)?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{typeEpreuveSearch.errorMessage}</Text>):''}
       </View>
 
       {isTypeEpreuveModalVisible && 
@@ -153,7 +154,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
               <View style={styles.containerModalView}>
                 <ScrollView>
                 <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                  <Text style={{fontSize:20, fontWeight: 'bold'}}>
+                  <Text style={{fontSize:18, fontFamily: "OpenSansBold"}}>
                     {" Indiquez le type d'épreuve"}
                   </Text>
                   <TouchableOpacity onPress={() => setIsTypeEpreuveModalVisible(false)} 
@@ -162,7 +163,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                   </TouchableOpacity>
                 </View>
                 <View>
-                    <Text style={{...styles.consigne}}>Indiquez le en cliquant sur le bouton choisir <Ionicons name="checkmark-circle-sharp" size={25} color="black" /> correspondant Oubien parcourez en cliquant sur le type d'épreuve.</Text>
+                    <Text style={{...styles.consigne, fontFamily: "OpenSansMediumItalic"}}>Indiquez le en cliquant sur le bouton choisir <Ionicons name="checkmark-circle-sharp" size={25} color="black" /> correspondant Oubien parcourez en cliquant sur le type d'épreuve.</Text>
 
 
                     {isLoading ?
@@ -170,7 +171,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                       :
                       <View style={{width: "100%"}}>
                             {(searchPath && (searchPath.length > 0)) &&
-                                <Text style={styles.link}>
+                                <Text style={{...styles.link, fontFamily: "OpenSansRegular"}}>
                                     {printSearchPath(searchPath)}
                                 </Text>
                             }
@@ -187,14 +188,14 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                                         style={styles.btn}
                                     >
                                     <Ionicons name="arrow-back-outline" color={blue} size={30}/>
-                                    <Text style={styles.btnText}> Retour</Text>
+                                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}> Retour</Text>
                                 </TouchableOpacity>    
 
                             }
 
                             <View style= {{flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginVertical: 10, marginHorizontal: 5}}>
                               <TextInput
-                                  style={styles.searchInput}
+                                  style={{...styles.searchInput, fontFamily: "OpenSansRegular"}}
                                   onChangeText={(newText) => setTypeEpreuveSearch((t) => ({...t, textTypeEpreuve: newText}))}
                                   value={typeEpreuveSearch.textTypeEpreuve}
                               />
@@ -202,7 +203,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                                   setIsLoading(true);
                                   requestTypeEpreuve({link:null, id:typeEpreuveSearch.idTypeEpreuve, text:typeEpreuveSearch.textTypeEpreuve});
                               }} style={{...styles.btnSearch, backgroundColor:"white",  borderColor : "gray"}}>
-                                  <Text style={{...styles.btnText, color: "black"}}>Rechercher</Text>
+                                  <Text style={{...styles.btnText, color: "black", fontFamily: "OpenSansRegular"}}>Rechercher</Text>
                               </TouchableOpacity>
                             </View>
                             {(typeEpreuveSearch && typeEpreuveSearch.typesEpreuves && (typeEpreuveSearch.typesEpreuves.length > 0)) ?
@@ -222,7 +223,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                                                 }}
                                                 style={styles.btnPagination}>
                                                     <Ionicons name='chevron-back-outline' color='gray' size={20} />
-                                                    <Text style={styles.normalText}>Précédent</Text>
+                                                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Précédent</Text>
                                             </TouchableOpacity>: <View></View>
                                         }
                                         {typeEpreuveSearch.next ? 
@@ -231,7 +232,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                                                 requestTypeEpreuve({link:typeEpreuveSearch.next});
                                                 }}
                                                 style={styles.btnPagination}>
-                                                    <Text style={styles.normalText}>Suivant</Text>
+                                                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Suivant</Text>
                                                     <Ionicons name="chevron-forward-outline" color="gray" size={20} />
                                             </TouchableOpacity>: <View></View>
                                         }
@@ -240,7 +241,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                               </View>
                             )
                             : <View style={{justifyContent: "center", alignItems: "center", marginVertical: 10}}>
-                                  <Text style = {styles.normalText}> 
+                                  <Text style = {{...styles.normalText, fontFamily: "OpenSansRegular"}}> 
                                       Aucune résultat disponible
                                   </Text>    
                               </View>
@@ -264,7 +265,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                                 }}
                                 style={{padding: 5, alignSelf: "center", flexDirection: "column", alignItems:"center"}}>
                                     <Ionicons name="add-circle" color={blue} size={40} />
-                                    <Text style={styles.smallText}>Nouveau</Text>
+                                    <Text style={{...styles.smallText, fontFamily: "OpenSansRegular"}}>Nouveau</Text>
                               </TouchableOpacity>
                             )}
                       </View>
@@ -298,7 +299,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
               <View style={styles.containerModalView}>
                 <ScrollView>
                 <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                  <Text style={{fontSize: 20, fontWeight: 'bold', flex: 1}}>
+                  <Text style={{fontSize: 18, fontFamily: "OpenSansBold", flex: 1}}>
                     {" Nouveau type d'épreuve"}
                   </Text>
                   <TouchableOpacity onPress={() => {
@@ -317,16 +318,16 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                 
                     {typeEpreuveSearch.typesEpreuves && (
                     <View style={{ flexDirection: "column", alignItems: "center", justifyContent: "center", marginVertical: 10, marginHorizontal: 5 }}>
-                        <Text style={{...styles.consigne, fontWeight: "bold"}}>Si le type d'épreuve recherché {typeEpreuveSearch.typeEpreuveParent ? "dans " + typeEpreuveSearch.typeEpreuveParent.nom + " ": ""}n'existe pas encore vous pouvez proposer sa création à Ecolux</Text>
+                        <Text style={{...styles.consigne, fontFamily: "OpenSansBold"}}>Si le type d'épreuve recherché {typeEpreuveSearch.typeEpreuveParent ? "dans " + typeEpreuveSearch.typeEpreuveParent.nom + " ": ""}n'existe pas encore vous pouvez proposer sa création à Ecolux</Text>
                         <View style={styles.section}>
-                            <Text style={styles.sectionHeader}>Section: <Text style={{...styles.normalText, fontWeight: "bold"}}>
+                            <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Section: <Text style={{...styles.normalText, fontFamily: "OpenSansBold"}}>
                               {typeEpreuveSearch.typeEpreuveParent ? typeEpreuveSearch.typeEpreuveParent.nom: "Aucune"}</Text>
                             </Text>
                         </View>
                         
                         <View style={styles.section}>
-                            <Text style={styles.sectionHeader}>Nom type d'épreuve</Text>
-                            <TextInput style={styles.sectionField} onChangeText={(newText) => setTypeEpreuveSearch((t) => ({
+                            <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Nom type d'épreuve</Text>
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newText) => setTypeEpreuveSearch((t) => ({
                                 ...t,
                                 newTypeEpreuveProposition: {
                                     ...(t.newTypeEpreuveProposition),
@@ -335,8 +336,8 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                             }))} value={(typeEpreuveSearch.newTypeEpreuveProposition && typeEpreuveSearch.newTypeEpreuveProposition.nom) || ""}/>
                         </View>
                         <View style={styles.section}>
-                            <Text style={styles.sectionHeader}>Autres appellations</Text>
-                            <TextInput style={styles.sectionField} onChangeText={(newText) => setTypeEpreuveSearch((t) => ({
+                            <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Autres appellations</Text>
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newText) => setTypeEpreuveSearch((t) => ({
                                 ...t,
                                 newTypeEpreuveProposition: {
                                     ...(t.newTypeEpreuveProposition),
@@ -345,8 +346,8 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                             }))} value={(typeEpreuveSearch.newTypeEpreuveProposition && typeEpreuveSearch.newTypeEpreuveProposition.aliases) || ""}/>
                         </View>
                         <View style={styles.section}>
-                            <Text style={styles.sectionHeader}>Description</Text>
-                            <TextInput style={{...styles.sectionField, height: 300}} multiline={true} 
+                            <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Description</Text>
+                            <TextInput style={{...styles.sectionField, height: 300, fontFamily: "OpenSansRegular"}} multiline={true} 
                             onChangeText={(newText) => setTypeEpreuveSearch((t) => ({
                                 ...t,
                                 newTypeEpreuveProposition: {
@@ -373,7 +374,7 @@ const TypeEpreuveSelection = ({typeEpreuveSearch, setTypeEpreuveSearch}) => {
                                   }}
                                 style={styles.btn}
                             >
-                                <Text style={styles.btnText}>
+                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                     Ajouter type épreuve
                                 </Text>
                             </TouchableOpacity>
@@ -484,8 +485,8 @@ const styles = StyleSheet.create({
     },
     consigne: {
       fontSize: 16,
-      fontStyle: "italic",
-      fontWeight: "800",
+      //fontStyle: "italic",
+      //fontWeight: "800",
       textAlign: "center",
       color: 'blue',
     },

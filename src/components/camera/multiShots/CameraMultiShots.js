@@ -1,20 +1,23 @@
 //import liraries
-import React, { useEffect, useState, useContext, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
 import {
   Ionicons
 } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import {
-  Alert, Text,
+  Alert,
+  Dimensions, Platform,
+  StyleSheet,
+  Text,
   TouchableOpacity,
-  View, StyleSheet, Dimensions, Platform
+  View
 } from "react-native";
-import CameraPreview from "./CameraPreview";
-import Gallery from "./Gallery";
+import { blue, compressImageQuality, scrCamera } from "../../../../assets/constants";
 import { AuthContext } from "../../../navigation/index";
 import Loading from "../../loading/loading";
-import { API_SERVER, blue, scrCamera, compressImageQuality } from "../../../../assets/constants";
+import CameraPreview from "./CameraPreview";
+import Gallery from "./Gallery";
 
 
 // create a component
@@ -269,7 +272,7 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
                           alignItems: "center",
                           justifyContent: "center",
                         }}>
-                        <Text style={{  fontSize: 20, color: "black"}}>{tab.length}</Text>
+                        <Text style={{  fontSize: 20, color: "black", fontFamily: "OpenSansRegular"}}>{tab.length}</Text>
                       </TouchableOpacity>
                 ): ''}
         </View>

@@ -1,11 +1,13 @@
+import { Picker } from '@react-native-picker/picker';
 import { useEffect } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   StyleSheet,
-  Text, ActivityIndicator,
-  View, Alert
+  Text,
+  View
 } from "react-native";
-import {Picker} from '@react-native-picker/picker';
-import { API_SERVER, blue } from "../../../assets/constants";
+import { API_SERVER } from "../../../assets/constants";
 
 
 /* <> </> */
@@ -41,7 +43,7 @@ const LocaliteSelection = ({localiteSearch, setLocaliteSearch}) => {
     if (currentLocalitiesPickerItems.length > 1) {
         toRender.push(
             <Picker
-                style={styles.sectionFieldChoice}
+                style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
                 selectedValue={id}
                 onValueChange={(itemValue) => {
                     updateLocalities({id:itemValue, toRenderBefore:toRenderBefore, currentLocalities:currentLocalities, level:level});
@@ -99,7 +101,7 @@ const LocaliteSelection = ({localiteSearch, setLocaliteSearch}) => {
       <View style={{width: "100%"}}>
         {localiteSearch && localiteSearch.toRender && localiteSearch.toRender.length>0 &&
           <View style={styles.section2}>
-            <Text style={styles.sectionHeader}>Localite</Text>
+            <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Localite</Text>
             {localiteSearch.toRender}
           </View>
         }

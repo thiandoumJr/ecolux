@@ -1,17 +1,20 @@
 //import liraries
-import React, { useState, useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 
-import {
-  StyleSheet, ActivityIndicator,
-  Text, TouchableOpacity, View, ScrollView, Alert, Dimensions
-} from "react-native";
-import { API_SERVER, blue, gray, green, moyenneRequiseToVote, expoCamera } from "../../../../../assets/constants";
-import HeaderTitle from "../../../../components/header/HeaderTitle";
-import { AuthContext } from "../../../../navigation/index";
-import ListDossier from "../../../../components/list/ListDossier";
-import CameraMultiShots from "../../../../components/camera/multiShots/CameraMultiShots";
-import { Ionicons, AntDesign } from "@expo/vector-icons";
+import { AntDesign } from "@expo/vector-icons";
 import * as FileSystem from "expo-file-system";
+import {
+  ActivityIndicator,
+  Alert, Dimensions,
+  ScrollView,
+  StyleSheet,
+  Text, TouchableOpacity, View
+} from "react-native";
+import { API_SERVER, expoCamera, green, moyenneRequiseToVote } from "../../../../../assets/constants";
+import CameraMultiShots from "../../../../components/camera/multiShots/CameraMultiShots";
+import HeaderTitle from "../../../../components/header/HeaderTitle";
+import ListDossier from "../../../../components/list/ListDossier";
+import { AuthContext } from "../../../../navigation/index";
 
 
 // create a component
@@ -140,7 +143,7 @@ const Dossier1 = ({ route, navigation }) => {
         <ScrollView style={{ marginBottom: 120}} >
         
         <View>
-          <Text style={{...styles.header, marginTop: 10, marginLeft: 20}}>
+          <Text style={{...styles.header, fontFamily: "OpenSansBold", marginTop: 10, marginLeft: 20}}>
             Historique 
           </Text>
 
@@ -154,7 +157,7 @@ const Dossier1 = ({ route, navigation }) => {
             
           </View>
           ) :  (
-              <Text style={{...styles.consigne, marginTop: 10, marginHorizontal: 5, fontWeight: "bold"}}>
+              <Text style={{...styles.consigne, marginTop: 10, marginHorizontal: 5, fontFamily: "OpenSansBoldItalic"}}>
                 Aucune demande n'a été enregistrée. {'\n\n'}
                 Pour en faire une, il vous suffit d'envoyer une photo de votre bulletin de notes d'école avec une note supérieure ou égale à {moyenneRequiseToVote}/20 sur la discipline.
               </Text>
@@ -163,11 +166,11 @@ const Dossier1 = ({ route, navigation }) => {
 
           <View style={{flexDirection: "row", flexWrap: 'wrap', justifyContent: "space-around", marginBottom: 50}}>
               <TouchableOpacity style={styles.btn} onPress={() => setIsCameraActive(true)}>
-                  <Text style={styles.btnText}>Demander autorisation</Text>
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Demander autorisation</Text>
               </TouchableOpacity>
                 
               <TouchableOpacity style={styles.btnWhite} onPress={() => navigation.goBack()}>
-                  <Text style={styles.btnText}>Retour</Text>
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Retour</Text>
               </TouchableOpacity>
             </View>
         </View>
@@ -231,7 +234,7 @@ const styles = StyleSheet.create({
     color: 'black'
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 22,
     alignSelf: 'flex-start'
   },
@@ -264,7 +267,7 @@ const styles = StyleSheet.create({
   },
   consigne: {
     fontSize: 16,
-    fontStyle: "italic",
+    //fontStyle: "italic",
     textAlign: "center",
     color: 'blue',
   }

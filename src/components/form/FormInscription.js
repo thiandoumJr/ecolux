@@ -1,17 +1,20 @@
+import { Ionicons } from '@expo/vector-icons';
+import NetInfo from "@react-native-community/netinfo";
+import { Picker } from '@react-native-picker/picker';
+import CheckBox from "expo-checkbox";
 import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
+  Image, Modal, ScrollView,
   StyleSheet,
   Text,
-  TextInput, ActivityIndicator,
-  Image, Modal, ScrollView,
-  View, TouchableOpacity, Alert
+  TextInput,
+  TouchableOpacity,
+  View
 } from "react-native";
-import {Picker} from '@react-native-picker/picker';
-import CheckBox from "expo-checkbox";
-import { API_SERVER, blue, lightBlue, gray, green, pays, statusRank } from "../../../assets/constants";
-import {Ionicons} from '@expo/vector-icons';
+import { API_SERVER, blue, lightBlue, pays, statusRank } from "../../../assets/constants";
 import Loading from "../loading/loading";
-import NetInfo from "@react-native-community/netinfo";
 import Link from "../other/Link";
 
 
@@ -104,10 +107,10 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
           //console.log(pays[i]);
           }} style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", alignSelf: "center", borderBottomWidth: 1, borderColor: "gray", width: "70%", paddingVertical: 5}}>
             <View style={{flexDirection: "row"}}>
-              <Text style={{marginRight: 5, color: "gray", fontSize: 18}}>{pays[i].indicatif}</Text>     
+              <Text style={{marginRight: 5, color: "gray", fontSize: 18, fontFamily: "OpenSansRegular"}}>{pays[i].indicatif}</Text>     
               <Image style={{width: 28, height: 20}} source={pays[i].image}/> 
             </View>
-            <Text style={{color: "gray", fontSize: 18}}>{pays[i].nom}</Text> 
+            <Text style={{color: "gray", fontSize: 18, fontFamily: "OpenSansRegular"}}>{pays[i].nom}</Text> 
             
         </TouchableOpacity>
       );
@@ -192,17 +195,17 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
     let toRender = []; 
     toRender.push(
     <View style={styles.section}> 
-        <Text style={{...styles.sectionHeader, color: customStyle?.color}}>
+        <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>
             Q'enseignez-vous?
         </Text> 
-        <Picker style={styles.sectionFieldChoice} selectedValue={0} 
+        <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={0} 
           onValueChange={(itemValue, itemIndex) => updateTypeEnseignement(itemValue, status)} itemStyle={{color: "black"}}
         > 
           <Picker.Item label="---" value={0} key="enseign-0"/> 
           <Picker.Item label="Matières Scolaires" value={1} key="enseign-1"/> 
           <Picker.Item label="Autres Disciplines" value={2} key="enseign-2"/> 
         </Picker> 
-        {form1Error.typeEnseignementError?(<Text style={styles.error}>{form1ErrorMessage.typeEnseignementErrorMessage}</Text>):''}
+        {form1Error.typeEnseignementError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.typeEnseignementErrorMessage}</Text>):''}
     </View> 
     );
     
@@ -219,17 +222,17 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
     let toRender = []; 
     toRender.push(
       <View style={styles.section}> 
-          <Text style={{...styles.sectionHeader, color: customStyle?.color}}>
+          <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>
               Q'enseignez-vous? 
           </Text> 
-          <Picker style={styles.sectionFieldChoice} selectedValue={itemValue} 
+          <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={itemValue} 
             onValueChange={(itemValue, itemIndex) => updateTypeEnseignement(itemValue, status)} itemStyle={{color: "black"}}
           > 
             <Picker.Item label="---" value={0} key="enseign-0"/> 
             <Picker.Item label="Matières Scolaires" value={1} key="enseign-1"/> 
             <Picker.Item label="Autres Disciplines" value={2} key="enseign-2"/> 
           </Picker> 
-          {form1Error.typeEnseignementError?(<Text style={styles.error}>{form1ErrorMessage.typeEnseignementErrorMessage}</Text>):''}
+          {form1Error.typeEnseignementError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.typeEnseignementErrorMessage}</Text>):''}
       </View> 
     );
     
@@ -272,7 +275,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
       }
 
       if (pickerItems.length > 1) {
-        toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
+        toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
             {pickerItems}
           </Picker>
         );
@@ -334,12 +337,12 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
           }
         }
 
-        toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={idNiveauToSet} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
+        toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={idNiveauToSet} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
             {pickerItemsToUpdate}
           </Picker>);
 
         if (nextPickerItemsToRender && nextPickerItemsToRender.length > 0) {
-            toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, 1, toRender, [niveauToSet])} itemStyle={{ color: "black" }}>
+            toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, 1, toRender, [niveauToSet])} itemStyle={{ color: "black" }}>
               {nextPickerItemsToRender}
             </Picker>);
         }
@@ -392,7 +395,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
               toRender.push(renderedNiveaux[i]);
           }
           if (pickerItemsToUpdate && pickerItemsToUpdate.length > 0) {
-            toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={idNiveauToSet} 
+            toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={idNiveauToSet} 
               onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, indexPickerNiveau, toRender, [...selectedNiveaux.slice(0, indexPickerNiveau), niveauToSet])} 
               itemStyle={{ color: "black" }}>
                 {pickerItemsToUpdate}
@@ -400,7 +403,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
             );
           }
           if (nextPickerItemsToRender && nextPickerItemsToRender.length > 0) {
-            toRender.push(<Picker style={styles.sectionFieldChoice} selectedValue={0} 
+            toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={0} 
               onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, indexPickerNiveau + 1, toRender, [...selectedNiveaux.slice(0, indexPickerNiveau), niveauToSet])} 
               itemStyle={{ color: "black" }}>
                 {nextPickerItemsToRender}
@@ -464,7 +467,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
         
           group.push(
             <Picker
-              style={{...styles.sectionFieldChoice, marginTop: 30}}
+              style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular", marginTop: 30}}
               selectedValue={0}
               onValueChange={(itemValue, itemIndex) => {
                 console.log(f.niveauxToRender);
@@ -530,7 +533,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
       let group = [];
       group.push(
         <Picker
-          style={{...styles.sectionFieldChoice, marginTop: 30}}
+          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular", marginTop: 30}}
           selectedValue={idNiveauToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateNiveauPicker(niveaux, itemValue, indexInPickerTab)
@@ -561,7 +564,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
                 onValueChange={(newValue) => updateBox(niveaux, newValue, i, indexInPickerTab, 1)}
                 color={customStyle?.color || blue}
               />
-              <Text style={{...styles.textBox, color: customStyle?.color}}>
+              <Text style={{...styles.textBox, fontFamily: "OpenSansRegular", color: customStyle?.color}}>
                 {niveauOnPicker.sous_niveaux[i].nom}
               </Text>
             </View>
@@ -670,7 +673,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
               onValueChange={(newValue) => updateBox(niveaux, newValue, indexInListBox, indexInPickerTab, levelBox)}
               color={customStyle?.color || blue}
             />
-            <Text style={{...styles.textBox, color: customStyle?.color}}>{touchedNiveau.nom}</Text>
+            <Text style={{...styles.textBox, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{touchedNiveau.nom}</Text>
           </View>
         );
         boxSelection[indexInListBox] = value;
@@ -733,7 +736,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
                   }}
                   color={customStyle?.color || blue}
                 />
-                <Text style={{...styles.textBox, color: customStyle?.color}}>{checkedNiveaux[l].sous_niveaux[m].nom}</Text>
+                <Text style={{...styles.textBox, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{checkedNiveaux[l].sous_niveaux[m].nom}</Text>
               </View>
             );
           }
@@ -835,30 +838,30 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
   return (
     <View style={{width: '100%'}}>
       <View style={{...styles.section}}>
-        <Text style={{...styles.sectionHeader, color: customStyle?.color}}>Prénom</Text>
-        <TextInput style={styles.sectionField} onChangeText={updatePrenom} value={form1.prenom}/>
-        {form1Error.prenomError?(<Text style={styles.error}>{form1ErrorMessage.prenomErrorMessage}</Text>):''}
+        <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Prénom</Text>
+        <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updatePrenom} value={form1.prenom}/>
+        {form1Error.prenomError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.prenomErrorMessage}</Text>):''}
       </View>
       <View style={{...styles.section}}>
-        <Text style={{...styles.sectionHeader, color: customStyle?.color}}>Nom</Text>
-        <TextInput style={styles.sectionField} onChangeText={updateNom} value={form1.nom}/>
-        {form1Error.nomError?(<Text style={styles.error}>{form1ErrorMessage.nomErrorMessage}</Text>):''}
+        <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Nom</Text>
+        <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateNom} value={form1.nom}/>
+        {form1Error.nomError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.nomErrorMessage}</Text>):''}
       </View>
       <View style={{...styles.section}}>
-        <Text style={{...styles.sectionHeader, color: customStyle?.color}}>Email</Text>
-        <TextInput style={styles.sectionField} onChangeText={updateEmail} value={form1.email} placeholder="xxxxxxxxxxxxx@xxx.xxx"/>
-        {form1Error.emailError?(<Text style={styles.error}>{form1ErrorMessage.emailErrorMessage}</Text>):''}
+        <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Email</Text>
+        <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updateEmail} value={form1.email} placeholder="xxxxxxxxxxxxx@xxx.xxx"/>
+        {form1Error.emailError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.emailErrorMessage}</Text>):''}
         
         {form1Error.emailError &&
           <Link label={"Pas de mail ? Cliques ici pour en créer."} url={"https://workspace.google.com/intl/fr/gmail/"} styleBtn={false}/>}
       </View>
       <View style={styles.section}>
-          <Text style={{...styles.sectionHeader, color: customStyle?.color}}>
+          <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>
             Pays d'étude ou d'enseignement
           </Text>
-          <TouchableOpacity onPress={() => setIsPaysModalVisible(true)} style={styles.sectionField}>
+          <TouchableOpacity onPress={() => setIsPaysModalVisible(true)} style={{...styles.sectionField, fontFamily: "OpenSansRegular"}}>
             <View style={{flexDirection: 'row', justifyContent: "space-between", alignItems: "center", marginHorizontal: 10, marginTop: 4}}>
-            <Text style={{fontSize: 18}}>
+            <Text style={{fontSize: 18, fontFamily: "OpenSansRegular"}}>
               {form1.pays && form1.pays.nom
                 ? form1.pays.nom
                 : "Où étudiez-vous ?"}
@@ -866,27 +869,27 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
             <Ionicons name="caret-down-outline" size={25} color="black" />
             </View>
           </TouchableOpacity>
-          {form1Error.paysError?(<Text style={styles.error}>{form1ErrorMessage.paysErrorMessage}</Text>):''}
+          {form1Error.paysError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.paysErrorMessage}</Text>):''}
       </View>
 
       <View style={{...styles.section}}>
-        <Text style={{...styles.sectionHeader, color: customStyle?.color}}>Téléphone</Text>
+        <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Téléphone</Text>
         <View style={{flexDirection: "row", justifyContent: 'space-between'}}>
           <View 
           style={{flexDirection: "row", backgroundColor: "white", borderColor: 'black', borderWidth: 1, alignItems: 'center', paddingHorizontal: 5}}>
               {(form1.pays && form1.pays.indicatif) ?
                 <View style={{flexDirection: "row"}}>
                   <Image style={{width: 28, height: 20}} source={form1.pays.image}/>
-                  <Text style={{fontSize: 18}}> {form1.pays.indicatif}</Text>
+                  <Text style={{fontSize: 18, fontFamily: "OpenSansRegular"}}> {form1.pays.indicatif}</Text>
                 </View>
-                : <Text style={{fontSize: 18}}>    --- </Text>
+                : <Text style={{fontSize: 18, fontFamily: "OpenSansRegular"}}>    --- </Text>
               }
           </View>
           <View style={{flex: 1, marginLeft: 10}}>
-            <TextInput style={styles.sectionField} onChangeText={updatePhoneNumber} value={form1.phoneNumber}/>
+            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={updatePhoneNumber} value={form1.phoneNumber}/>
           </View>
         </View>
-        {form1Error.phoneNumberError?(<Text style={styles.error}>{form1ErrorMessage.phoneNumberErrorMessage}</Text>):''}
+        {form1Error.phoneNumberError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.phoneNumberErrorMessage}</Text>):''}
       </View>
 
       {form1.isStaticStatus ? 
@@ -894,40 +897,40 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
           (((form1.selectedStatus.rang == statusRank.ELEVE) || (form1.selectedStatus.rang == statusRank.ETUDIANT)) ?
             <View style={{...styles.section, flexDirection: "column"}}>
               <View style={{flexDirection: "row"}}>
-                <Text style={{...styles.sectionHeader, color: customStyle?.color}}>{"Classe   "}</Text>
+                <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{"Classe   "}</Text>
                 <TouchableOpacity onPress={() => {
                       setForm1((f) => {return {...f, isStaticStatus: !(f.isStaticStatus), staticStatus: "", selectedStatus: null, isStaticMatieres: false}});
                 }}>
                   <Ionicons name="pencil-sharp" color={customStyle?.color} size={20}/>
                 </TouchableOpacity>
               </View>
-              <Text style={{...styles.sectionValue, color: customStyle?.color}}>{form1.staticStatus}</Text>
+              <Text style={{...styles.sectionValue, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{form1.staticStatus}</Text>
             </View> 
               :
             ((form1.selectedStatus.rang == statusRank.PROFESSEUR) ? 
               <View style={{...styles.section, flexDirection: "column"}}>
                 <View style={{flexDirection: "row"}}>
-                  <Text style={{...styles.sectionHeader, color: customStyle?.color}}>{"Classes enseignées   "}</Text>
+                  <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{"Classes enseignées   "}</Text>
                   <TouchableOpacity onPress={() => {
                         setForm1((f) => {return {...f, isStaticStatus: !(f.isStaticStatus), staticStatus: "", selectedStatus: null, isStaticMatieres: false}});
                   }}>
                     <Ionicons name="pencil-sharp" color={customStyle?.color} size={20}/>
                   </TouchableOpacity>
                 </View>
-                <Text style={{...styles.sectionValue, color: customStyle?.color, fontWeight: "bold"}}>{form1.staticStatus}</Text>
-                <Text style={{...styles.sectionValue, color: customStyle?.color}}>{form1.staticMatieres}</Text>
+                <Text style={{...styles.sectionValue, fontFamily: "OpenSansRegular", color: customStyle?.color, fontWeight: "bold"}}>{form1.staticStatus}</Text>
+                <Text style={{...styles.sectionValue, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{form1.staticMatieres}</Text>
               </View> 
                 :
               <View style={{...styles.section, flexDirection: "column"}}>
                     <View style={{flexDirection: "row"}}>
-                      <Text style={{...styles.sectionHeader, color: customStyle?.color}}>{"Classe   "}</Text>
+                      <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{"Classe   "}</Text>
                       <TouchableOpacity onPress={() => {
                             setForm1((f) => {return {...f, isStaticStatus: !(f.isStaticStatus), staticStatus: "", selectedStatus: null, isStaticMatieres: false}});
                       }}>
                         <Ionicons name="pencil-sharp" color={customStyle?.color} size={20}/>
                       </TouchableOpacity>
                     </View>
-                    <Text style={{...styles.sectionValue, color: customStyle?.color}}>{form1.staticStatus}</Text>
+                    <Text style={{...styles.sectionValue, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{form1.staticStatus}</Text>
               </View>
             ))
       )  
@@ -936,15 +939,15 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
       <View>
           {(allData.statuses && (allData.statuses.length>0)) ?
           <View style={{...styles.section}}>
-            <Text style={{...styles.sectionHeader, color: customStyle?.color}}>Statut</Text>
-            <Picker style={styles.sectionFieldChoice} 
+            <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Statut</Text>
+            <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} 
                     selectedValue={form1.selectedStatus && form1.selectedStatus.id} 
                     onValueChange={(itemValue, itemIndex) => updateStatus(itemValue)}
                     itemStyle={{color: "black"}}
             >
               {printAllStatus()}
             </Picker>
-            {form1Error.statusError?(<Text style={styles.error}>{form1ErrorMessage.statusErrorMessage}</Text>):''}
+            {form1Error.statusError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.statusErrorMessage}</Text>):''}
           </View>
           : ((form1.pays && form1.pays.indicatif) ? 
               <ActivityIndicator style={{ alignSelf: 'center', marginTop: styles.section.marginTop }} />
@@ -957,15 +960,15 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
             (((form1.selectedStatus.rang == statusRank.ELEVE) || (form1.selectedStatus.rang == statusRank.ETUDIANT)) 
               ? ((form1 && form1.niveauxToRender && (form1.niveauxToRender.length > 0))  ?
                   <View style={styles.section2}>
-                    <Text style={{...styles.sectionHeader, color: customStyle?.color}}>Niveau</Text>
+                    <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Niveau</Text>
                     {form1.niveauxToRender}
-                    {form1Error.niveauError?(<Text style={styles.error}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
+                    {form1Error.niveauError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
                   </View> : '')
               : 
               ((form1.selectedStatus.rang == statusRank.PROFESSEUR) ? 
                 ((form1 && form1.niveauxToRender && (form1.niveauxToRender.length > 0))  ?
                 <View style={styles.section2}>
-                  <Text style={{...styles.sectionHeader, color: customStyle?.color}}>Niveaux enseignés</Text>
+                  <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Niveaux enseignés</Text>
                   {form1.niveauxToRender}
                   {form1 && form1.niveauxToRender && form1.niveauxToRender.length > 0 &&
                     <View style={{flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center'}}>
@@ -976,7 +979,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
                         <Ionicons name="add-circle-outline" size={35} color={customStyle?.color || blue} />
                       </TouchableOpacity>
                     </View>}
-                  {form1Error.niveauError?(<Text style={styles.error}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
+                  {form1Error.niveauError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.niveauErrorMessage}</Text>):''}
                 </View> : '')
                 : ''
               )
@@ -1002,7 +1005,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
                         <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                           <View style={{flexDirection: "row", alignItems: "center"}}>
                             <Ionicons name='flag' color={"black"} size={30} />
-                            <Text style={{fontSize: 19, fontWeight: "bold"}}>
+                            <Text style={{fontSize: 18, fontFamily: "OpenSansBold"}}>
                               {" Choisissez votre pays d'étude :"}
                             </Text>
                           </View>

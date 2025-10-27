@@ -1,12 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import {
   Image,
-  TouchableOpacity,
-  Text,
-  View,
-  ScrollView,
   Modal,
-  StyleSheet
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from "react-native";
 
 const InfosComponent = ({content, closingAction}) => {
@@ -24,7 +24,7 @@ const InfosComponent = ({content, closingAction}) => {
                       <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                         <View style={{flexDirection: "row", alignItems: "center"}}>
                           <Image source={require('../../../assets/icon-gray-512px.png')} style={{height: 50, width: 50, borderRadius: 10}} resizeMode="cover" />
-                          <Text style={{fontWeight: "bold", fontSize:20,}}>
+                          <Text style={{fontFamily: "OpenSansBold", fontSize: 18,}}>
                             {" Ecolux"}
                           </Text>
                         </View>

@@ -1,16 +1,17 @@
-import React, {useContext,  useState, useEffect } from "react";
+import { Ionicons } from '@expo/vector-icons';
+import { useContext, useEffect, useState } from "react";
 import {
-  TouchableOpacity,
+  Alert,
+  Image,
+  Linking,
+  Modal,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
-  TextInput,
-  ScrollView,
-  Modal, Image
+  TouchableOpacity,
+  View
 } from "react-native";
-import {Ionicons} from '@expo/vector-icons';
 import { blue } from "../../../assets/constants";
-import { Linking, Alert } from 'react-native';
 import { AuthContext } from "../../navigation";
 import { fullNameUser, phoneNumberAvailable } from "../../navigation/algos";
 import WhatsAppButton from "../customButton/WhatsappButton";
@@ -61,7 +62,7 @@ const CallAndBuySomething = ({message, isProduct, customStyle = {}}) => {
                             <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                             <View style={{flexDirection: "row", alignItems: "center"}}>
                                 <Ionicons name="cart" color="black" size={30}/>
-                                <Text style={{fontWeight: "bold", fontSize:20,}}>
+                                <Text style={{fontFamily: "OpenSansBold", fontSize: 18,}}>
                                     {" Une commande à faire ?"}
                                 </Text>
                             </View>
@@ -77,7 +78,7 @@ const CallAndBuySomething = ({message, isProduct, customStyle = {}}) => {
                             <View style={{ flexDirection: "column"}}>
                            
                                 <View style={{ flexDirection: "column", alignItems: "center", justifyContent: "space-around", marginTop: 10}}>
-                                    <Text style={styles.message}>
+                                    <Text style={{...styles.message, fontFamily: "OpenSansBoldItalic"}}>
                                         {message}
                                     </Text>
                                     <Image source={{uri: celebrities.buy && celebrities.buy.photo}} style={styles.photo} resizeMode="cover"/>
@@ -94,7 +95,7 @@ const CallAndBuySomething = ({message, isProduct, customStyle = {}}) => {
                                       style={{...styles.btn, backgroundColor: 'black'}}
                                   >
                                           <Ionicons name="call-outline" color={blue} size={25} />
-                                          <Text style={styles.btnText}>
+                                          <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                               Appeler
                                           </Text>
                                   </TouchableOpacity>
@@ -134,7 +135,7 @@ const CallAndBuySomething = ({message, isProduct, customStyle = {}}) => {
                         <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                         <View style={{flexDirection: "row", alignItems: "center"}}>
                             <Ionicons name="person-circle" color="black" size={30}/>
-                            <Text style={{fontWeight: "bold", fontSize:20}}>
+                            <Text style={{fontFamily: "OpenSansBold", fontSize: 18}}>
                                 {" Besoin Cours Particuliers ?"}
                             </Text>
                         </View>
@@ -149,12 +150,12 @@ const CallAndBuySomething = ({message, isProduct, customStyle = {}}) => {
                     
                         <View style={{ flexDirection: "column"}}>
                             <View style={{ flexDirection: "column", alignItems: "center", justifyContent: "space-around", marginTop: 10}}>
-                                <Text style={{...styles.consigne, fontWeight: "bold", marginHorizontal: 10 }}>
+                                <Text style={{...styles.consigne, fontFamily: "OpenSansBoldItalic", marginHorizontal: 10 }}>
                                   Les professeurs qui donnent des cours particuliers dans Ecolux sont des profs indépendants 
                                   qui ne sont pas sous la responsabilités de Ecolux. Lorsqu’un élève accepte de travailler avec un prof 
                                   indépendant, le prof reconnaît, assure et assume toutes les responsabilités qui découlent de la prestation.
                                 </Text>
-                                <Text style={styles.message}>
+                                <Text style={{...styles.message, fontFamily: "OpenSansBoldItalic"}}>
                                     {message}
                                 </Text>
                                 <Image source={{uri: celebrities.buy && celebrities.buy.photo}} style={styles.photo} resizeMode="cover"/>
@@ -171,7 +172,7 @@ const CallAndBuySomething = ({message, isProduct, customStyle = {}}) => {
                                       style={{...styles.btn, backgroundColor: 'black'}}
                                   >
                                           <Ionicons name="call-outline" color={blue} size={25} />
-                                          <Text style={styles.btnText}>
+                                          <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                                               Appeler
                                           </Text>
                                   </TouchableOpacity>
@@ -189,7 +190,7 @@ const CallAndBuySomething = ({message, isProduct, customStyle = {}}) => {
             style={customStyle}
         >
             <Ionicons name="person-circle" color={customStyle?.color} size={40} style={{paddingLeft: 10, paddingRight: 10}}/>
-            <Text style={{fontSize: 16, color: customStyle?.color, textAlign: "center"}}>
+            <Text style={{fontSize: 16, color: customStyle?.color, textAlign: "center", fontFamily: "OpenSansRegular"}}>
               {"Besoin de Cours Particuliers ?"}
             </Text>
             <Ionicons name="play" color="gray" size={20} style={{position: "absolute", right: 10}}/>
@@ -250,9 +251,9 @@ const styles = StyleSheet.create({
       alignItems: 'center',
     },
     message: {
-        fontSize: 22,
-        fontWeight: "bold",
-        fontStyle: "italic",
+        fontSize: 20,
+        //fontWeight: "bold",
+        //fontStyle: "italic",
         color: "black",
         textAlign: "center"
     },
@@ -263,8 +264,8 @@ const styles = StyleSheet.create({
     },
     consigne: {
       fontSize: 16,
-      fontStyle: "italic",
-      textAlign: "center",
+      //fontStyle: "italic",
+      //textAlign: "center",
       color: 'blue',
     }
     

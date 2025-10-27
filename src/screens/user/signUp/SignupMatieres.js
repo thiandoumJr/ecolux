@@ -1,12 +1,12 @@
-import React, { useState, useContext } from "react";
+import { useContext, useState } from "react";
 import {
+  ImageBackground,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
-  ScrollView, ImageBackground,
-  TouchableOpacity, ActivityIndicator
+  View
 } from "react-native";
-import { API_SERVER, blue, gray, green, delayBetweenTwoPrincipalesInfosUpdates, lightBlue } from "../../../../assets/constants";
+import { delayBetweenTwoPrincipalesInfosUpdates, green, lightBlue } from "../../../../assets/constants";
 import MatieresSelection from "../../../components/form/MatieresSelection";
 import { AuthContext } from "../../../navigation";
 
@@ -64,11 +64,11 @@ const SignupMatieresScreen = ({navigation, route}) => {
       <ScrollView>
             <View style={{...styles.container, backgroundColor: backgroundColorOnBackgroundImage}}>
               <View style={{width: '100%'}}>
-                <Text style={{...styles.header, color: fontColorOnBackgroundColor}}>Inscription</Text>
+                <Text style={{...styles.header, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Inscription</Text>
 
-                <Text style={{...styles.consigne, color: fontColorOnBackgroundColor}}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontWeight: "bold"}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+                <Text style={{...styles.consigne, fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor}}>Les infos que vous soumettez ne seront pas modifiables pendant <Text style={{...styles.normalText, fontFamily: "OpenSansBold"}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
               
-                <Text style={{...styles.texte, marginTop: 10, fontWeight: "bold", color: fontColorOnBackgroundColor}}>
+                <Text style={{...styles.texte, marginTop: 10, fontFamily:"OpenSansBold", color: fontColorOnBackgroundColor}}>
                     Quelles matières ou disciplines enseignez-vous ?
                 </Text>
 
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     borderWidth: 1
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 25,
     alignSelf: 'center'
   },
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   },
   consigne: {
     fontSize: 16,
-    fontStyle: "italic",
+    //fontStyle: "italic",
     textAlign: "center",
     color: 'blue',
   }

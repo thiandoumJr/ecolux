@@ -1,9 +1,7 @@
-import {React, useState, useEffect, useRef} from "react";
-import { View, Text, StyleSheet, Image, Dimensions } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Dimensions, Image, StyleSheet, Text, View } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { randomIntFromInterval } from "../../navigation/algos";
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
-import { Ionicons } from "@expo/vector-icons";
-import { blue } from "../../../assets/constants";
 
 
 
@@ -78,7 +76,7 @@ const Diapo1 = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
               let pickedNumber = randomIntFromInterval(0, celebrity.data.speeches.length - 1);
                   
               onePage.push(
-                <Text style={styles.quote}>
+                <Text style={{...styles.quote, fontFamily: "OpenSansBoldItalic"}}>
                   {celebrity.true_speech && '"'} {celebrity.data.speeches[pickedNumber]} {celebrity.true_speech && '"'}
                 </Text>
               );
@@ -91,10 +89,10 @@ const Diapo1 = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
           if(celebrity.true_speech) {
             onePage.push(
                 <View style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={styles.name}>
+                  <Text style={{...styles.name, fontFamily: "OpenSansBold"}}>
                     {celebrity.name}
                   </Text>
-                  <Text style={styles.title}>
+                  <Text style={{...styles.title, fontFamily: "OpenSansRegular"}}>
                     {celebrity.title}
                   </Text>
                 </View>
@@ -124,7 +122,7 @@ const Diapo1 = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
       
               if (subData && Array.isArray(subData) && (subData.length>0)) {
                   subRender.push(
-                    <Text style={styles.h3}>
+                    <Text style={{...styles.h3, fontFamily: "OpenSansBold"}}>
                       {subData[0]}
                     </Text>
                   );
@@ -135,7 +133,7 @@ const Diapo1 = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
                     );
                     
                     subRender.push(
-                        <Text style={styles.h3}>{subData[i]}</Text>
+                        <Text style={{...styles.h3, fontFamily: "OpenSansBold"}}>{subData[i]}</Text>
                     );
                   }
               }
@@ -143,13 +141,13 @@ const Diapo1 = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
                   subRender.push(
                       <View style={styles.pageContent}>
                           <Image source={subData.imageSource} style={subData.imageStyle} resizeMode={subData.imageResizeMode}/>
-                          <Text style={styles.h3}>{subData.text}</Text>
+                          <Text style={{...styles.h3, fontFamily: "OpenSansBold"}}>{subData.text}</Text>
                       </View>
                   );
               } 
               else {
                     subRender.push(
-                    <Text style={styles.h3}>
+                    <Text style={{...styles.h3, fontFamily: "OpenSansBold"}}>
                         {subData}
                     </Text>
                     );
@@ -166,14 +164,14 @@ const Diapo1 = ({ celebrity, beforeCelebrityShow, afterCelebrityShow }) => {
             toRender.push(
                 <View style={styles.pageContent}>
                     <Image source={entryData.imageSource} style={entryData.imageStyle} resizeMode={entryData.imageResizeMode}/>
-                    <Text style={styles.h4}>{entryData.text}</Text>
+                    <Text style={{...styles.h4, fontFamily: "OpenSansBold"}}>{entryData.text}</Text>
                 </View>
             );
         }
         else {
             toRender.push(
                 <View style={styles.pageContent}>
-                    <Text style={styles.h3}>
+                    <Text style={{...styles.h3, fontFamily: "OpenSansBold"}}>
                         {entryData}
                     </Text>
                 </View>
@@ -236,8 +234,8 @@ export default Diapo1;
 const styles = StyleSheet.create({
     quote: {
       fontSize: 23,
-      fontWeight: "bold",
-      fontStyle: "italic",
+      //fontWeight: "bold",
+      //fontStyle: "italic",
       color: "black",
       textAlign: "center"
     },
@@ -248,7 +246,7 @@ const styles = StyleSheet.create({
     },
     name: {
       fontSize: 18,
-      fontWeight: "bold",
+      //fontWeight: "bold",
       color: "black",
       textAlign: "center"
     },
@@ -259,19 +257,19 @@ const styles = StyleSheet.create({
     },
     h2: {
       fontSize: 30,
-      fontWeight: "bold",
+      //fontWeight: "bold",
       color: "black",
       textAlign: "center"
     },
     h3: {
       fontSize: 26,
-      fontWeight: "bold",
+      //fontWeight: "bold",
       color: "black",
       textAlign: "center"
     },
     h4: {
       fontSize: 21,
-      fontWeight: "bold",
+      //fontWeight: "bold",
       color: "black",
       textAlign: "center"
     },

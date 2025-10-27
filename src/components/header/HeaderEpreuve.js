@@ -1,6 +1,5 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity} from "react-native";
-import React from "react";
 import { AntDesign } from "@expo/vector-icons";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { blue } from "../../../assets/constants";
 import { printMatieresSelected, printNiveaux, printNomTypeEpreuve } from "../../navigation/algos";
 
@@ -68,12 +67,12 @@ const HeaderEpreuve = ({ epreuve, navigation, setIsDocumentModalVisible}) => {
 
         {epreuve &&
           <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style = {styles.contentH}>
-              <Text numberOfLines={1} style={{fontSize : 22}}>{printNomTypeEpreuve(epreuve.type_epreuve)}</Text>
-              <Text numberOfLines={1} style={{...styles.normalText, fontWeight: 'bold'}}>{printNiveaux(epreuve.niveaux)}</Text>
+              <Text numberOfLines={1} style={{fontSize : 22, fontFamily: "OpenSansRegular"}}>{printNomTypeEpreuve(epreuve.type_epreuve)}</Text>
+              <Text numberOfLines={1} style={{...styles.normalText, fontFamily: "OpenSansBold"}}>{printNiveaux(epreuve.niveaux)}</Text>
 
-              <Text numberOfLines={1} style={{...styles.normalText}}>{epreuve.annee_scolaire}</Text>
+              <Text numberOfLines={1} style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>{epreuve.annee_scolaire}</Text>
 
-              <Text numberOfLines={1} style={{...styles.normalText}}>{printMatieresSelected(epreuve.matieres)}</Text>
+              <Text numberOfLines={1} style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>{printMatieresSelected(epreuve.matieres)}</Text>
           </TouchableOpacity>
         }
 

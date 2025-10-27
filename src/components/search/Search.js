@@ -1,8 +1,6 @@
-import { View, StyleSheet, TouchableOpacity, Text} from "react-native";
-import React from "react";
-import CustomInput from "../customInput/CustomInput";
-import CustomButton from "../customButton/CustomButton";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { blue } from "../../../assets/constants";
+import CustomInput from "../customInput/CustomInput";
 
 const Search = ({ onSearch, search, setSearch }) => {
   return (
@@ -16,7 +14,7 @@ const Search = ({ onSearch, search, setSearch }) => {
       <TouchableOpacity style={styles.buttonTagFilter}
                         onPress={onSearch}
         >
-            <Text style={styles.textTagFilter}>{"Rechercher"}</Text>
+            <Text style={{...styles.textTagFilter, fontFamily: "OpenSansBold"}}>{"Rechercher"}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -40,7 +38,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   textTagFilter: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     color: blue,
     paddingHorizontal: 5,
     paddingVertical: 2

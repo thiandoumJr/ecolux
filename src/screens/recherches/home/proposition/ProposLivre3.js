@@ -1,12 +1,14 @@
-import {React, useState} from "react";
+import { AntDesign, Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import {
-  StyleSheet, Text, TouchableOpacity, ScrollView, View
+  ScrollView,
+  StyleSheet, Text, TouchableOpacity,
+  View
 } from "react-native";
+import { green, lightBlue } from "../../../../../assets/constants";
+import CameraOneShot from "../../../../components/camera/oneShot/CameraOneShot";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import Step from "../../../../components/other/Step";
-import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
-import CameraOneShot from "../../../../components/camera/oneShot/CameraOneShot";
-import { AntDesign, Ionicons } from "@expo/vector-icons";
 
 const ProposLivre3 = ({ route, navigation }) => {
   const { form1 } = route.params;
@@ -19,23 +21,23 @@ const ProposLivre3 = ({ route, navigation }) => {
         <HeaderPropos1 isLivre={true} navigation={navigation} />
         <ScrollView>
         <View>
-          <Text style={styles.header}>
+          <Text style={{...styles.header, fontFamily: "OpenSansBold"}}>
             Nouvelle proposition de livre:
           </Text>
         </View>
         <Step title={"Etape 2"} backward={()=>navigation.goBack()} forward={() => navigation.navigate("cam_couv", {form1: form1, navigation: navigation})}/> 
         <View style={styles.container}>
         <View>
-          <Text style={styles.header2}>
+          <Text style={{...styles.header2, fontFamily: "OpenSansBold"}}>
             Caractéristiques du livre
           </Text>
-          <Text style={styles.texte}>
+          <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>
             Continuons en prenant une photo claire de la page de couverture. 
           </Text>
           <TouchableOpacity style={styles.btn} onPress={() => setIsCameraActive(true)}>
             <View style={{flexDirection: 'row'}}>
               <Ionicons name="camera-outline" color="black" size={25}/>
-              <Text style={styles.btnText}>
+              <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
                 {" Photographier"}
               </Text>
             </View>
@@ -85,14 +87,14 @@ const styles = StyleSheet.create({
     borderWidth: 1
   },
   header: {
-    fontWeight: 'bold',
+    //fontWeight: 'bold',
     fontSize: 22,
     alignSelf: 'flex-start',
     marginLeft: 10,
     marginVertical: 10,
   },
   header2: {
-    fontWeight: 'bold',
+    //fontWeight: 'bold',
     fontSize: 21,
   },
   texte: {

@@ -24,7 +24,7 @@ const Step = ({title, backward, forward}) => {
         >
           <Text
             style={{
-              fontWeight: "bold",
+              fontFamily: "OpenSansBold",
               alignSelf: "center",
               fontSize: 18,
               marginTop: 5,
