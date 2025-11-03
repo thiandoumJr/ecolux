@@ -391,14 +391,16 @@ export const getChallenges = async () => {
 
 export const saveChallenges = async (challenges) => {
   try{
-      await SecureStore.setItemAsync('challenges_onGoing_proposition_origine', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.proposition_origine) || null));
-      await SecureStore.setItemAsync('challenges_onGoing_matieres', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.matieres) || null));
-      await SecureStore.setItemAsync('challenges_onGoing_niveaux', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.niveaux) || null));
-      await SecureStore.setItemAsync('challenges_onGoing_pays', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.pays) || null));
-      await SecureStore.setItemAsync('challenges_onGoing_ecole', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.ecole) || null));
-      await SecureStore.setItemAsync('challenges_onGoing_type_epreuve', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.type_epreuve) || null));
-      await SecureStore.setItemAsync('challenges_onGoing_composition', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.composition) || null));
-
+      if(challenges && challenges.onGoing) {
+        await SecureStore.setItemAsync('challenges_onGoing_proposition_origine', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.proposition_origine) || null));
+        await SecureStore.setItemAsync('challenges_onGoing_matieres', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.matieres) || null));
+        await SecureStore.setItemAsync('challenges_onGoing_niveaux', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.niveaux) || null));
+        await SecureStore.setItemAsync('challenges_onGoing_pays', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.pays) || null));
+        await SecureStore.setItemAsync('challenges_onGoing_ecole', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.ecole) || null));
+        await SecureStore.setItemAsync('challenges_onGoing_type_epreuve', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.type_epreuve) || null));
+        await SecureStore.setItemAsync('challenges_onGoing_composition', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.composition) || null));
+      }
+      
       await SecureStore.setItemAsync('challenges', JSON.stringify({...(challenges && challenges.onGoing ? 
         {onGoing: {...(challenges.onGoing), proposition_origine: null, matieres: null, niveaux: null
           , pays: null, ecole: null, type_epreuve: null, composition: null}} 

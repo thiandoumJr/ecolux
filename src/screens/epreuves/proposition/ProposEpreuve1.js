@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
 import CheckBox from "expo-checkbox";
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -19,6 +20,7 @@ import HeaderPropos1 from "../../../components/header/HeaderPropos1";
 import Step from "../../../components/other/Step";
 import { AuthContext } from "../../../navigation";
 import { getIdsFromObjs } from "../../../navigation/algos";
+
 
 const ProposEpreuve1 = ({ route, navigation }) => {
   const {userData, setUserData} = useContext(AuthContext);
@@ -83,6 +85,8 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
   const [data, setData] = useState({});
 
+
+
   useEffect(() => {
     if(!data.matieres) {
       requestData();
@@ -96,6 +100,19 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
   }, [data]
   );
+
+
+
+  useEffect(() => {
+  
+      try {
+          Speech.speak("Proposes un nouveau document à ajouter.     Commençons par définir les caractéristiques du document."
+            , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});    
+      } catch (error) {
+          console.log(error);
+      } 
+  
+  }, []);
 
 
 
@@ -126,7 +143,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
       matieresToRender: [
         ...(f.matieresToRender), 
         <Picker
-        style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+        style={{...styles.sectionFieldChoice}}
         selectedValue={0}
         onValueChange={(itemValue, itemIndex) => updateMatiere(itemValue, f.matieresToRender.length)}>
           {defineMatierePickerItemsToAdd(f.matieresToRender)}
@@ -158,7 +175,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
       toRender[indexInPickerTab] = (
         <Picker
-          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+          style={{...styles.sectionFieldChoice}}
           selectedValue={idMatiereToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateMatiere(itemValue, indexInPickerTab)
@@ -182,7 +199,6 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
 
   
-    setForm1Error((f) => {let obj = {...f, matiereError: false}; return obj;});
     setForm1ErrorMessage((f) => {let obj = {...f, matiereErrorMessage: ""}; return obj;});
   };
 
@@ -242,7 +258,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
     
       group.push(
         <Picker
-          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+          style={{...styles.sectionFieldChoice}}
           selectedValue={0}
           onValueChange={(itemValue, itemIndex) =>{
             console.log(f.niveauxToRender);
@@ -294,7 +310,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
       let group = [];
       group.push(
         <Picker
-          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+          style={{...styles.sectionFieldChoice}}
           selectedValue={idNiveauToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateNiveauPicker(itemValue, indexInPickerTab)
@@ -321,7 +337,6 @@ const ProposEpreuve1 = ({ route, navigation }) => {
                 value={false}
                 onValueChange={(newValue) => updateBox(newValue, i, indexInPickerTab, 1)}
                 color={blue}
-                style={{fontFamily: "OpenSansRegular", fontSize: 18}}
               />
               <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>
                 {niveauOnPicker.sous_niveaux[i].nom}
@@ -430,7 +445,6 @@ const ProposEpreuve1 = ({ route, navigation }) => {
               value={value}
               onValueChange={(newValue) => updateBox(newValue, indexInListBox, indexInPickerTab, levelBox)}
               color={blue}
-              style={{fontFamily: "OpenSansRegular", fontSize: 18}}
             />
             <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>{touchedNiveau.nom}</Text>
           </View>
@@ -492,7 +506,6 @@ const ProposEpreuve1 = ({ route, navigation }) => {
                     updateBox(newValue, currentCounter, indexInPickerTab, levelBox + 1);
                   }}
                   color={blue}
-                  style={{fontFamily: "OpenSansRegular", fontSize: 18}}
                 />
                 <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>{checkedNiveaux[l].sous_niveaux[m].nom}</Text>
               </View>
@@ -965,7 +978,7 @@ const ProposEpreuve1 = ({ route, navigation }) => {
         <View>
           <View>
             <Text style={{...styles.header, fontFamily: "OpenSansBold", textAlign: "center"}}>
-              Souhaitez-vous proposer une épreuve?
+              Proposition d'un nouveau document
             </Text>
           </View>
           <Step title={"Etape 1"} backward={()=>navigation.goBack()} forward={() => handlePart1Propos()}/>
@@ -1012,10 +1025,10 @@ const ProposEpreuve1 = ({ route, navigation }) => {
                 {form1.matieresToRender}
                 <View style={{flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center'}}>
                   <TouchableOpacity onPress={() => removeMatiere()} style={{padding: 10}}>
-                    <Ionicons name="remove-circle-outline" size={35} color={blue} />
+                    <Ionicons name="remove-circle-outline" size={35} color="gray" />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => addMatiere()} style={{padding: 10}}>
-                    <Ionicons name="add-circle-outline" size={35} color={blue} />
+                    <Ionicons name="add-circle-outline" size={35} color="gray" />
                   </TouchableOpacity>
                 </View>
                 {form1Error.matiereError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.matiereErrorMessage}</Text>):''}
@@ -1051,6 +1064,8 @@ const ProposEpreuve1 = ({ route, navigation }) => {
               </TouchableOpacity>
 
             </View>
+
+            <View style={{marginBottom: 200}}></View>
           </View>
           }
           </ScrollView>

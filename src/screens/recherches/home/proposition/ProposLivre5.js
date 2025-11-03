@@ -1,16 +1,19 @@
-import React, { useEffect, useState, useContext, useRef } from "react";
+import * as FileSystem from 'expo-file-system';
+import * as Speech from 'expo-speech';
+import { useContext, useEffect, useState } from "react";
 import {
+  Alert,
   ScrollView,
   StyleSheet,
-  View, Alert,
+  View,
 } from "react-native";
+import { API_SERVER, green, lightBlue } from "../../../../../assets/constants";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
-import { API_SERVER, blue, gray, green, lightBlue } from "../../../../../assets/constants";
-import { AuthContext } from "../../../../navigation/index";
-import Composition from "../../../../components/other/Composition";
-import { deleteListOfAttributeDeeplyFromObject} from "../../../../navigation/algos";
 import Loading from "../../../../components/loading/loading";
-import * as FileSystem from 'expo-file-system';
+import Composition from "../../../../components/other/Composition";
+import { deleteListOfAttributeDeeplyFromObject } from "../../../../navigation/algos";
+import { AuthContext } from "../../../../navigation/index";
+
 
 const ProposLivre5 = ({ route, navigation }) => {
   const {userData, setUserData, message, setMessage} = useContext(AuthContext);
@@ -34,7 +37,20 @@ const ProposLivre5 = ({ route, navigation }) => {
       setToLoad(<Loading callback={submitBook} infos={"Proposition en cours de soumission! Veuillez patienter!"}/>);
     }
   }, [readyToSubmit]);
+  
 
+
+  useEffect(() => {
+  
+        try {
+            Speech.speak("Tu vas indiquer étape par étape, les sous-parties s'il existe, les chapitres contenus dans chaque sous-partie, enfin indiquer les exos de chaque chapitre."
+                  , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+        } catch (error) {
+            console.log(error);
+        } 
+          
+      
+    }, []);
   
  /* MediaLibrary.getAssetInfoAsync(couverture)
           .then((info) => MediaLibrary.getAlbumAsync(info.uri)
@@ -90,7 +106,15 @@ const ProposLivre5 = ({ route, navigation }) => {
           })
           .then((result) => {
                   //console.log(result);
+                  try {
+                      Speech.speak("Bravo pour ta proposition, elle va être étudiée.     Nous vous contacterons au besoin." 
+                            , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                  } catch (error) {
+                      console.log(error);
+                  } 
+
                   Alert.alert("Success", "La proposition de livre a été soumise avec succés!", [{text: 'Ok', onPress: () => navigation.navigate("rechercher")}]);
+
           })
           .catch((error) => console.log(error))
       }

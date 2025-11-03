@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
 import CheckBox from "expo-checkbox";
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -65,10 +66,21 @@ const ProposLivre1 = ({ navigation }) => {
       addMatiere();
       addNiveauPicker();
     }
-  
 
   }, [data]
   );
+
+
+   useEffect(() => {
+
+    try {
+        Speech.speak("Commençons par définir les caractéristiques du livre", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});    
+    } catch (error) {
+        console.log(error);
+    } 
+
+
+  }, []);
 
 
 
@@ -100,7 +112,8 @@ const ProposLivre1 = ({ navigation }) => {
       matieresToRender: [
         ...(f.matieresToRender), 
         <Picker
-        style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+        key={"matieres_" + f.matieresToRender.length}
+        style={{...styles.sectionFieldChoice}}
         selectedValue={0}
         onValueChange={(itemValue, itemIndex) => updateMatiere(itemValue, f.matieresToRender.length)}>
           {defineMatierePickerItemsToAdd(f.matieresToRender)}
@@ -132,7 +145,8 @@ const ProposLivre1 = ({ navigation }) => {
 
       toRender[indexInPickerTab] = (
         <Picker
-          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+          key={"matieres_" + indexInPickerTab + 1}
+          style={{...styles.sectionFieldChoice}}
           selectedValue={idMatiereToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateMatiere(itemValue, indexInPickerTab)
@@ -216,7 +230,8 @@ const ProposLivre1 = ({ navigation }) => {
     
       group.push(
         <Picker
-          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+          key={"niveau-picker-" + f.niveauxToRender.length}
+          style={{...styles.sectionFieldChoice}}
           selectedValue={0}
           onValueChange={(itemValue, itemIndex) =>{
             console.log(f.niveauxToRender);
@@ -267,7 +282,8 @@ const ProposLivre1 = ({ navigation }) => {
       let group = [];
       group.push(
         <Picker
-          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+          key={"niveau-picker-" + f.niveauxToRender.length}
+          style={{...styles.sectionFieldChoice}}
           selectedValue={idNiveauToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateNiveauPicker(itemValue, indexInPickerTab)
@@ -294,7 +310,6 @@ const ProposLivre1 = ({ navigation }) => {
                 value={false}
                 onValueChange={(newValue) => updateBox(newValue, i, indexInPickerTab, 1)}
                 color={blue}
-                style={{fontFamily: "OpenSansRegular", fontSize: 18}}
               />
               <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>
                 {niveauOnPicker.sous_niveaux[i].nom}
@@ -345,7 +360,6 @@ const ProposLivre1 = ({ navigation }) => {
 
 
       
-      setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
       setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
     
   };
@@ -402,7 +416,6 @@ const ProposLivre1 = ({ navigation }) => {
               value={value}
               onValueChange={(newValue) => updateBox(newValue, indexInListBox, indexInPickerTab, levelBox)}
               color={blue}
-              style={{fontFamily: "OpenSansRegular", fontSize: 18}}
             />
             <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>{touchedNiveau.nom}</Text>
           </View>
@@ -464,7 +477,6 @@ const ProposLivre1 = ({ navigation }) => {
                     updateBox(newValue, currentCounter, indexInPickerTab, levelBox + 1);
                   }}
                   color={blue}
-                  style={{fontFamily: "OpenSansRegular", fontSize: 18}}
                 />
                 <Text style={{...styles.textBox, fontFamily: "OpenSansRegular"}}>{checkedNiveaux[l].sous_niveaux[m].nom}</Text>
               </View>
@@ -684,6 +696,7 @@ const ProposLivre1 = ({ navigation }) => {
     if(validateFormBeforeSendingIt()){
       console.log('Correct Form!');
       //console.log(form1);
+      
       try {
         navigation.navigate('prop_livre2', { form1: {
           nom: form1.nom,
@@ -847,7 +860,7 @@ const ProposLivre1 = ({ navigation }) => {
         <View>
           <View>
             <Text style={{...styles.header, fontFamily: "OpenSansBold"}}>
-              Souhaitez-vous proposer un livre?
+              Proposition d'un nouveau livre
             </Text>
           </View>
           <Step title={"Etape 1"} backward={()=>navigation.goBack()} forward={() => handlePart1Propos()}/>
@@ -914,13 +927,13 @@ const ProposLivre1 = ({ navigation }) => {
         
               <View style={styles.section}>
                 <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular"}}>Le livre est-il corrigé?</Text>
-                <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+                <Picker style={{...styles.sectionFieldChoice}}
                   selectedValue={form1.est_corrige}
                   onValueChange={(itemValue, itemIndex) => updateCorrected(itemValue)}
                 >
-                  <Picker.Item label="---" value={null} />
-                  <Picker.Item label="Oui" value={true} />
-                  <Picker.Item label="Non" value={false} />
+                  <Picker.Item label="---" value={undefined}/>
+                  <Picker.Item label="Oui" value={true}/>
+                  <Picker.Item label="Non" value={false}/>
                 </Picker>
                 {form1Error.correctedError?(<Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{form1ErrorMessage.correctedErrorMessage}</Text>):''}
               </View>
@@ -930,6 +943,8 @@ const ProposLivre1 = ({ navigation }) => {
               </TouchableOpacity>
 
             </View>
+
+            <View style={{marginBottom: 200}}></View>
           </View>
           }
           </ScrollView>
@@ -952,7 +967,7 @@ const styles = StyleSheet.create({
   },
   header: {
     //fontWeight: "bold",
-    fontSize: 22,
+    fontSize: 20,
     alignSelf: 'flex-start',
     marginLeft: 10,
     marginVertical: 10,
@@ -983,7 +998,8 @@ const styles = StyleSheet.create({
     borderColor: 'black',
     fontSize: 18,
     color: 'black',
-    paddingHorizontal: 10
+    paddingHorizontal: 10,
+    paddingVertical: 5
   },
   sectionFieldChoice: {
     width: '100%',

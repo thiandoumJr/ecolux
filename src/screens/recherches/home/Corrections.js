@@ -8,6 +8,7 @@ import * as MediaLibrary from 'expo-media-library';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { shareAsync } from "expo-sharing";
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -24,14 +25,17 @@ import {
   View
 } from "react-native";
 import ImageViewer from "react-native-image-zoom-viewer";
-import { API_SERVER, blue, cartonBlancheL, cartonBlancheR, cartonRouge, cartonVert, green, moyenneRequiseToVote, reputationSolutionDelete, solutionVerte, statusRank, storageExpirationBail } from "../../../../assets/constants";
+import {
+  API_SERVER, blue, cartonBlancheL, cartonBlancheR, cartonRouge, cartonVert, green, moyenneRequiseToVote,
+  reputationSolutionDelete, solutionVerte, statusRank, storageExpirationBail, studentSpeeches
+} from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import HeaderEpreuve from "../../../components/header/HeaderEpreuve";
 import Loading from "../../../components/loading/loading";
 import RemotePdfShower from "../../../components/pdf/RemotePdfShower";
 import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 import { checkAlertExistence, checkViewExistence, getAlertedPost, getViewedPost, hasExpired, resetStorage, saveUser } from "../../../navigation/UserData";
-import { getPhotos, printNiveau, printNiveaux, printNomTypeEpreuve, renderHeaderExo } from "../../../navigation/algos";
+import { chooseRandomlyFromTextList, getPhotos, printNiveau, printNiveaux, printNomTypeEpreuve, renderHeaderExo } from "../../../navigation/algos";
 import { AuthContext } from "../../../navigation/index";
 
 
@@ -134,6 +138,62 @@ const Corrections = ({ route }) => {
       didBlur;
     }
   }, [navigation, AppState, votes, solutions]);
+
+
+
+
+  useEffect(() => {
+  
+        try {
+          if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+            if(livre) {
+                if (solution && solution.id && currentUserSolution && (currentUserSolution.id) && (solution.id == currentUserSolution.id)) {
+                      
+                    let text = "Voici la solution de ";
+                    if (userData && userData.user && (userData.user.first_name || userData.user.last_name)) {
+                      if (userData.user.first_name && userData.user.first_name.trim()) {
+                        text = text + " " + userData.user.first_name.trim();
+                      }
+
+                      if (userData.user.last_name && userData.user.last_name.trim()) {
+                        text = text + " " + userData.user.last_name.trim();
+                      }
+                    }else{
+                      text = "Voici ta solution";
+                    }
+
+                    Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                      
+                }else if (solution && solution.id) {
+                    let text = chooseRandomlyFromTextList(studentSpeeches["decouverte_solution_camarade"])?.trim();
+                    console.log(text);
+                    if (text) {
+    
+                      if (solution && solution.utilisateur && (solution.utilisateur.first_name || solution.utilisateur.last_name)
+                        && solution.utilisateur.eleve && (!solution.utilisateur.eleve.mode_discret)) {
+                          if (solution.utilisateur.first_name && solution.utilisateur.first_name.trim()) {
+                            text = text + " " + solution.utilisateur.first_name.trim();
+                          }
+                          if (solution.utilisateur.last_name && solution.utilisateur.last_name.trim()) {
+                            text = text + " " + solution.utilisateur.last_name.trim();
+                          }
+                      }else{
+                          text = text + " " + "ton camarade";
+                      }
+
+                      text = text + ",   Procures-toi le livre pour lire l'énoncé"
+                            
+                      Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                    }
+                }
+            }
+          }
+        } catch (error) {
+          console.log(error);
+        }
+        
+        
+     }, [solution, currentUserSolution]);
 
   const requestPhotosSolution = async () => {
     fetch(API_SERVER + '/api/photosolution/?solutionId=' + solution.id

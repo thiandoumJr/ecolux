@@ -2,13 +2,13 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from "react";
 import {
-  FlatList,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View
+    FlatList,
+    Image,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View
 } from "react-native";
 //import { API_SERVER, blue, gray } from "../../../assets/constants.js";
 

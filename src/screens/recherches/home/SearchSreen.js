@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import NetInfo from "@react-native-community/netinfo";
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -11,11 +12,11 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
-import { API_SERVER, blue, lightBlue, statusRank } from "../../../../assets/constants";
+import { API_SERVER, blue, lightBlue, statusRank, studentSpeeches } from "../../../../assets/constants";
 import List from "../../../components/list/List";
 import Caller from "../../../components/loading/caller";
 import Search from "../../../components/search/Search";
-import ExpoTextToSpeech from "../../../components/textToSpeech/ExpoTextToSpeech";
+import { chooseRandomlyFromTextList } from '../../../navigation/algos';
 import { AuthContext } from "../../../navigation/index";
 
 const SearchScreen = ({ route, navigation }) => {
@@ -53,7 +54,6 @@ const SearchScreen = ({ route, navigation }) => {
   const [isLoading, setIsloading] = useState(false);
   const [toLoad, setToLoad] = useState("");
   const [isLoadingTag, setIsLoadingTag] = useState(false);
-  const [speechContent, setSpeechContent] = useState(null);
 
   const levels = {
     firstLevelNiveaux: 1
@@ -67,7 +67,19 @@ const SearchScreen = ({ route, navigation }) => {
         setIsloading(true);
         setToLoad(<Caller callback={() => customizedSearch()}/>);  
 
-        setSpeechContent(<ExpoTextToSpeech text="Avec quel livre étudies-tu aujourd'hui?"/>);
+
+        try {
+            if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+              let text = chooseRandomlyFromTextList([...studentSpeeches["welcome"], ...studentSpeeches["profile_score_plus"]])?.trim();
+              console.log(text);
+              if (text) {
+                Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+              }
+            }  
+        } catch (error) {
+            console.log(error);
+        }
+            
 
   }, []);
 
@@ -252,7 +264,7 @@ const SearchScreen = ({ route, navigation }) => {
                                 }}/>);
                               }}
             >
-              <Text style={{...styles.textTagFilter, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{item.nom}</Text>
+              <Text style={{...styles.textTagFilter, fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor}}>{item.nom}</Text>
           </TouchableOpacity>
         );
         });
@@ -286,12 +298,20 @@ const SearchScreen = ({ route, navigation }) => {
     <View style={{flex: 1}}>
       <View style={{backgroundColor: blue, width: "100%"}}>
         <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: 10}}>
-          <Text style={{...styles.title, fontFamily: "OpenSansMedium"}}>Mes Livres</Text>
+          <Text style={{...styles.title, fontFamily: "OpenSansBold"}}>Mes Livres</Text>
           <TouchableOpacity 
               onPress={() => {
                 navigation.navigate("var_solutions", {isLivre: true});
-              }} style={{borderBottomWidth: 1, marginTop: 5, marginLeft: 5}}>
-                <Text style={{...styles.VAR, fontFamily: "OpenSansRegularItalic"}}>voir à la une</Text>
+
+
+                try {
+                    Speech.speak("à la une du jour", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});  
+                } catch (error) {
+                    console.log(error);
+                }                 
+
+              }} style={{borderBottomWidth: 1, marginTop: 5}}>
+                <Text style={{...styles.VAR, paddingHorizontal: 5, fontFamily: "OpenSansRegularItalic"}}>voir à la une</Text>
           </TouchableOpacity>
         </View>
 
@@ -355,8 +375,6 @@ const SearchScreen = ({ route, navigation }) => {
                       setIsloading={setIsloading}
                     />
 
-                    {speechContent}
-
                   </View>) : ((!isInternetReachable) ? 
                     <View style={{flexDirection: "column", justifyContent: "center", alignItems: "center", alignSelf: "center", marginVertical: 30, marginHorizontal: 5, backgroundColor: backgroundColorOnBackgroundImage, paddingHorizontal: 20, paddingVertical: 20, borderRadius: 10}}>
                         <Image source={require("../../../../assets/wifi-off.png")} style={{width:200, height:200}} resizeMode="contain"/>
@@ -383,7 +401,16 @@ const SearchScreen = ({ route, navigation }) => {
                   } 
                   {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) &&
                     <TouchableOpacity
-                        onPress={() => navigation.navigate("prop_livre1", {navigation: navigation})}>
+                        onPress={() => {
+                          navigation.navigate("prop_livre1", {navigation: navigation});
+
+                          try {
+                              Speech.speak("Proposes un nouveau livre à ajouter", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});  
+                          } catch (error) {
+                              console.log(error);
+                          } 
+
+                          }}>
                         <Text
                           style={{...styles.link, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage2 || 'blue'}}>
                           Ajouter un livre
@@ -430,7 +457,7 @@ const styles = StyleSheet.create({
     alignItems: "center"
   },
   textTagFilter: {
-    fontWeight: "500",
+    //fontWeight: "700",
     paddingHorizontal: 5,
     paddingVertical: 2
   },
@@ -451,7 +478,7 @@ const styles = StyleSheet.create({
     color: "gray",
   },
   title: {
-    //fontWeight: "500",
+    //fontWeight: "700",
     fontSize: 26,
     color: "black",
     margin: 10,

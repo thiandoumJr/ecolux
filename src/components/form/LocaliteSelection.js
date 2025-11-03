@@ -43,7 +43,7 @@ const LocaliteSelection = ({localiteSearch, setLocaliteSearch}) => {
     if (currentLocalitiesPickerItems.length > 1) {
         toRender.push(
             <Picker
-                style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+                style={{...styles.sectionFieldChoice}}
                 selectedValue={id}
                 onValueChange={(itemValue) => {
                     updateLocalities({id:itemValue, toRenderBefore:toRenderBefore, currentLocalities:currentLocalities, level:level});

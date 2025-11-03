@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useContext, useState } from "react";
+import * as Speech from 'expo-speech';
+import { useContext, useEffect, useState } from "react";
 import { Alert, ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { API_SERVER, lightBlue } from "../../../../assets/constants";
 import SettingNewPassword from "../../../components/form/SettingNewPassword";
 import { AuthContext } from "../../../navigation";
 import { getIdsFromObjs } from "../../../navigation/algos";
+
 
 /* <> </> */
 const SignUp4Screen = ({navigation, route}) => {
@@ -31,6 +33,17 @@ const SignUp4Screen = ({navigation, route}) => {
       errorMatching: false,
       errorMatchingMessage: '',  
     });
+
+    useEffect(() => {
+                
+                    try {
+                        Speech.speak("Maintenant, définis ton mot de passe de connexion.", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                    } catch (error) {
+                        console.log(error);
+                    }
+                        
+            
+        }, []);
 
     const actionInSuccess = () => {
       setIsLoadingPwd(true);

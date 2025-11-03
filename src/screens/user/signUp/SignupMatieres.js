@@ -1,4 +1,5 @@
-import { useContext, useState } from "react";
+import * as Speech from 'expo-speech';
+import { useContext, useEffect, useState } from "react";
 import {
   ImageBackground,
   ScrollView,
@@ -31,6 +32,18 @@ const SignupMatieresScreen = ({navigation, route}) => {
   const fontColorOnBackgroundColor3 = globalData?.globalDataObject?.font_color_on_background_color_3 || fontColorOnBackgroundColor2;
   const backgroundColorOnBackgroundImage2 = globalData?.globalDataObject?.background_color_on_background_image_2 || backgroundColorOnBackgroundImage;
   const backgroundColorOnBackgroundImage3 = globalData?.globalDataObject?.background_color_on_background_image_3 || backgroundColorOnBackgroundImage2;
+
+
+  useEffect(() => {
+                  
+      try {
+          Speech.speak("Précisez les matières ou disciplines que vous enseignez.", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+      } catch (error) {
+          console.log(error);
+      }
+                          
+              
+  }, []);
 
 
 

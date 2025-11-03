@@ -1,8 +1,7 @@
-import React from "react";
 import {
-  Image, StyleSheet, Text,
-  TouchableOpacity,
-  View
+    Image, StyleSheet, Text,
+    TouchableOpacity,
+    View
 } from "react-native";
 import { blue } from "../../../assets/constants";
 import StarRating from "../star/StarRating";

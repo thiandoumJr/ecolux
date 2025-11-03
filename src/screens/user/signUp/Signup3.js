@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useContext } from "react";
+import * as Speech from 'expo-speech';
+import { useContext, useEffect } from "react";
 import { ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { lightBlue } from "../../../../assets/constants";
 import EmailValidation from "../../../components/form/EmailValidation";
@@ -22,6 +23,18 @@ const SignUp3Screen = ({navigation, route}) => {
     const fontColorOnBackgroundColor3 = globalData?.globalDataObject?.font_color_on_background_color_3 || fontColorOnBackgroundColor2;
     const backgroundColorOnBackgroundImage2 = globalData?.globalDataObject?.background_color_on_background_image_2 || backgroundColorOnBackgroundImage;
     const backgroundColorOnBackgroundImage3 = globalData?.globalDataObject?.background_color_on_background_image_3 || backgroundColorOnBackgroundImage2;
+
+
+    useEffect(() => {
+            
+                try {
+                    Speech.speak("Installes l'application Gmail ou Mail sur PlayStore ou AppStore. Puis ouvres-la et connectes-toi avec ton email renseigné à l'inscription pour lire le code que Ecoluxe t'a envoyer.", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                } catch (error) {
+                    console.log(error);
+                }
+                    
+        
+    }, []);
 
     const actionInSuccess = () => {
         navigation.navigate('sign_up_4', {form1: form1});

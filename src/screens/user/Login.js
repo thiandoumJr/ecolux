@@ -1,4 +1,5 @@
 import NetInfo from "@react-native-community/netinfo";
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator, Alert,
@@ -14,6 +15,7 @@ import {
 import { API_SERVER, blue, lightBlue } from "../../../assets/constants";
 import { AuthContext } from "../../navigation/index";
 import { saveUserData } from '../../navigation/UserData';
+
 
 /* <> </> */
 const Login = ({navigation}) => {
@@ -56,6 +58,19 @@ const Login = ({navigation}) => {
 
 
   },[]);
+
+
+
+  useEffect(() => {
+      
+          try {
+              Speech.speak("Bienvenue dans Ecoluxe.    Si tu es nouveau, appuie sur créer un compte.    Si tu as déjà un compte, connectes-toi avec ton email et mot de passe.", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+          } catch (error) {
+              console.log(error);
+          }
+              
+  
+  }, []);
 
   const handleLogin = async () => {
     if(email && password){

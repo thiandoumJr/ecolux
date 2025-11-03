@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Speech from 'expo-speech';
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { blue, LABELS_PARTIES } from "../../../assets/constants";
@@ -41,6 +42,18 @@ const Parties = ({ partie, chemin, setChemin, finalAction }) => {
 
 
     const handleItemPress = (item, index) => {
+
+      try {
+          if ((item && item.titre && item.titre.trim()) || (item && item.nom && item.nom.trim())) {
+            Speech.speak((item && item.titre && item.titre.trim()) || (item && item.nom && item.nom.trim())
+            , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2}); 
+          }
+      } catch (error) {
+        console.log(error);
+      }
+
+      
+
       if(item && item.sousParties && (item.sousParties.length>0)) {
         console.log("ééééééééééééééééé");
         console.log(item.id);
@@ -53,7 +66,8 @@ const Parties = ({ partie, chemin, setChemin, finalAction }) => {
           finalAction(item, [...chemin, index]);
       } else{
         Alert.alert('Solutions inaccessibles', "Les solutions dans cette section sont inaccessibles pour le moment!");
-      }
+      }   
+      
     };
 
 

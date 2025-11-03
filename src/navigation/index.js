@@ -102,6 +102,7 @@ const UserStack = ({navigation}) => {
       headerTitle: "Mon profil",
       headerTitleStyle: {
         fontSize: 26,
+        fontFamily: "OpenSansBold"
       }, 
       headerStyle: {
         backgroundColor: blue,
@@ -202,6 +203,7 @@ const SupportStack = ({navigation}) => {
         headerTitle: "Supporters de Ecolux",
         headerTitleStyle: {
           fontSize: 26,
+          fontFamily: "OpenSansBold"
         },
         headerStyle: {
           backgroundColor: blue, 
@@ -225,6 +227,7 @@ const CandidatureStack = ({navigation}) => {
         headerTitle: "Ma candidature",
         headerTitleStyle: {
           fontSize: 26,
+          fontFamily: "OpenSansBold"
         },
         headerStyle: {
           backgroundColor: blue,
@@ -244,6 +247,7 @@ const StudentsUniverseStack = ({ navigation }) => {
       headerTitle: "Arène des élèves",
       headerTitleStyle: {
         fontSize: 26,
+        fontFamily: "OpenSansBold"
       }, 
       headerStyle: {
         backgroundColor: blue,
@@ -276,6 +280,7 @@ const CourseStack = ({navigation}) => {
         headerTitle: "Mes cours particuliers",
         headerTitleStyle: {
           fontSize: 26,
+          fontFamily: "OpenSansBold"
         },
         headerStyle: {
           backgroundColor: blue,
@@ -296,6 +301,7 @@ const VisibilityStack = ({navigation}) => {
         headerTitle: "Les Tendances",
         headerTitleStyle: {
           fontSize: 26,
+          fontFamily: "OpenSansBold"
         },
         headerStyle: {
           backgroundColor: blue,
@@ -1349,6 +1355,7 @@ const handleNotificationResponse = (response) => {
                         name={iconName}
                         color={color}
                         size={focused ? 35 : size}
+                        style={{width: 40, height: 40, marginTop: 10}}
                       />
                     );
                   },
@@ -1378,8 +1385,8 @@ const handleNotificationResponse = (response) => {
             ):
             (isWhereToGoDetermined ? <AuthStack/> : 
               <View style={{flex: 1, backgroundColor: blue, justifyContent: "center", alignItems: "center"}}>
-                <Text style={{fontSize: 32, fontFamily: "OpenSansBold", color: 'white'}}>Ecolux</Text>
-                <Text style={{fontSize: 28, fontFamily: "OpenSansBold", color: 'white'}}>Welcome!</Text>
+                <Text style={{fontSize: 32, fontFamily: "OpenSansBold", color: 'white', padding: 5}}>Ecolux</Text>
+                <Text style={{fontSize: 25, fontFamily: "OpenSansBold", color: 'white', padding: 5}}>Welcome!</Text>
               </View>
             )
           }

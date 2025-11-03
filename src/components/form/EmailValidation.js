@@ -136,7 +136,7 @@ const EmailValidation = ({email, codeForEmailCheck, actionInSuccess, actionInFai
                                 
                                 <View style={{ flexDirection: "column", marginBottom: 20}}>
                                     <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
-                                        Veuillez ouvrir votre app Gmail ou Mail dans votre téléphone pour chercher le code à taper envoyé par Ecolux à <Text style={{fontFamily: "OpenSansBold", fontSize: 18}}>{email}</Text> {"\n\n\n"}
+                                        Installes l'application Gmail ou Mail sur Play Store ou AppStore. Ensuite, ouvres-la et connectes-toi avec l'email indiqué à l'inscription pour lire le code à taper envoyé par Ecolux à <Text style={{fontFamily: "OpenSansBold", fontSize: 18}}>{email}</Text> {"\n\n\n"}
                                         Si vous avez des difficultés à le trouver, vérifiez dans les messages spams, indésirables, junks.{"\n"}
                                     </Text>
                                     <View style={styles.itemListContainer}>

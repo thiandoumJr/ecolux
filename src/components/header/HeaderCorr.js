@@ -10,9 +10,9 @@ const HeaderCorr = ({livre, navigation }) => {
   const renderMatieres = (matieres) => {
     let toRender = [], i=0;
     for (i=0; i<matieres.length -1; i++) {
-      toRender[i] = (<Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{matieres[i].nom}, </Text>);
+      toRender[i] = (<Text>{matieres[i].nom}, </Text>);
     }
-    toRender[i] = (<Text style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{matieres[i].nom}</Text>);
+    toRender[i] = (<Text>{matieres[i].nom}</Text>);
     return toRender;
   }
 
@@ -26,13 +26,13 @@ const HeaderCorr = ({livre, navigation }) => {
         niveau = niveaux[i];
         delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
         if(!isParentSomewhereElse(niveau, delta)){
-          toRender.push(<Text key={niveau.id} style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{niveau.nom}, </Text>);
+          toRender.push(<Text key={niveau.id}>{niveau.nom}, </Text>);
         }
       }
       niveau = niveaux[i];
       delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
       if(!isParentSomewhereElse(niveau, delta)){
-        toRender.push(<Text key={niveau.id} style={{fontFamily: "OpenSansRegular", fontSize: 18}}>{niveau.nom}</Text>);
+        toRender.push(<Text key={niveau.id}>{niveau.nom}</Text>);
       }
     }
     return toRender;

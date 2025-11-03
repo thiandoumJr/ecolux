@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Speech from 'expo-speech';
 import { useContext } from "react";
 import {
   Alert,
@@ -35,13 +36,29 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
       for (i=0; i<matieres.length -1; i++) {
         id = matieres[i];
         matiere = getMatiereById(id);
-        toRender[i] = (<Text key={matiere.id} style={{color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular", fontSize: 18}}>{matiere.nom}, </Text>);
+        toRender[i] = (<Text key={matiere.id} style={{color: fontColorOnBackgroundColor}}>{matiere.nom}, </Text>);
       }
       id = matieres[i];
       matiere = getMatiereById(id);
-      toRender[i] = (<Text key={matiere.id} style={{color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular", fontSize: 18}}>{matiere.nom}</Text>);
+      toRender[i] = (<Text key={matiere.id} style={{color: fontColorOnBackgroundColor}}>{matiere.nom}</Text>);
     }
     return toRender;
+  }
+
+
+  const textMatieres = (matieres) => {
+    let toPrint = "", i=0, id, matiere;
+    if (matieres && matieres.length > 0){
+      for (i=0; i<matieres.length -1; i++) {
+        id = matieres[i];
+        matiere = getMatiereById(id);
+        toPrint = toPrint + matiere.nom + "  ";
+      }
+      id = matieres[i];
+      matiere = getMatiereById(id);
+      toPrint = toPrint + matiere.nom + " ";
+    }
+    return toPrint;
   }
   
   const getMatiereById = (id) => {
@@ -75,6 +92,28 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
       }
     }
     return toRender;
+  }
+
+
+  const textNiveaux = (niveauxIds) => {
+    let toPrint = "", i=0, id, niveau, delta;
+    if (niveauxIds && niveauxIds.length > 0){
+      for (i=0; i<niveauxIds.length -1; i++) {
+        id = niveauxIds[i];
+        niveau = getNiveauById(id);
+        delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
+        if(!isParentSomewhereElse(niveau, delta)){
+          toPrint = toPrint + niveau.nom + "  ";
+        }
+      }
+      id = niveauxIds[i];
+      niveau = getNiveauById(id);
+      delta = niveaux.filter((niv) => niv && (niv.id != niveau.id));
+      if(!isParentSomewhereElse(niveau, delta)){
+        toPrint = toPrint + niveau.nom + " ";
+      }
+    }
+    return toPrint;
   }
   
   const getNiveauById = (id) => {
@@ -111,6 +150,31 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
       onPress={() => {
         if(item.actif){
           navigation.navigate('livre_scene', {idLivre: item.id});
+
+          try {
+         
+            if (item && item.nom && item.nom.trim()) {
+              let text = item.nom.trim();
+
+              if (item.matieres && (item.matieres.length > 0)) {
+                text = text + " " + textMatieres(item.matieres);
+              }
+
+              if (item.niveaux && (item.niveaux.length > 0)) { 
+                text = text + " " + textNiveaux(item.niveaux);
+              }
+              
+              text = text.trim();
+              console.log(text);
+
+              Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+            }
+          } catch (error) {
+            console.log(error);
+          }
+
+          
+            
         }else if(item.etat){
           if (item.etat == bookStates.ACCEPTE) {
             Alert.alert('Infos', 'Cette proposition de livre a été validée par Ecolux. Ce livre sera bientôt disponible', [{text: 'OK', onPress: () => {}}]);
@@ -148,9 +212,9 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
           />
         )}
         <View style={styles.content}>
-          <Text style={{...styles.nomLivre, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>{item.nom}</Text>
+          <Text style={{...styles.nomLivre, color: fontColorOnBackgroundColor, fontFamily: "OpenSansBold"}}>{item.nom}</Text>
           {item.matieres && (item.matieres.length > 0)? ( 
-          <Text style={{...styles.matieresLivre, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
+          <Text style={{...styles.matieresLivre, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegularItalic"}}>
             {renderMatieres(item.matieres)}
           </Text>) : ''}
           {item.niveaux && (item.niveaux.length > 0) ? ( 
@@ -169,7 +233,7 @@ const List = ({livres, matieres, niveaux, navigation, previousPage, nextPage, re
           || (item.etat == bookStates.REJETE)) && 
           <Text style={{...styles.smallText, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
             <Text style={{...styles.smallText, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
-                <Text style={{...styles.header, color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>Etat: </Text>
+                <Text style={{...styles.header, color: fontColorOnBackgroundColor, fontFamily: "OpenSansBold"}}>Etat: </Text>
                 {(item.etat == bookStates.REJETE) &&
                 <Text style={{...styles.smallText, color: "red", fontFamily: "OpenSansRegular"}}>
                     Non Acceptée
@@ -239,7 +303,8 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
+    fontSize: 18
   },
   smallText: {
     fontSize: 14,
@@ -247,12 +312,12 @@ const styles = StyleSheet.create({
   },
   nomLivre: {
     fontSize: 18,
-    fontWeight: "bold",
+    //fontWeight: "bold",
     marginBottom: 7,
   },
   matieresLivre: {
     fontSize: 18,
-    fontStyle: "italic",
+    //fontStyle: "italic",
     marginBottom: 7,
   },
   classesLivre: {

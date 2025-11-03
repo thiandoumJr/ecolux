@@ -1,6 +1,6 @@
-import { Platform } from 'react-native' 
+import { Platform } from 'react-native'
 
-export const API_SERVER = "https://ecolux.app" //"http://192.168.1.18:8000"
+export const API_SERVER = "http://192.168.1.9:8000" //"https://ecolux.app"
 //WARNING DO NOT TOUCH! CRITICAL DATA!
 export const APP_VERSION_IN_STORE = {
   'APPLE_STORE': '19-01-2025', 
@@ -43,7 +43,7 @@ export const pays = [{indicatif: '+221', nom: 'Sénégal', sigle: 'sn', tel: 9, 
                      {indicatif: '+225', nom: "Côte d'ivoire", sigle: 'ci', tel: 10, image: require('./flags/225.png')},
                     {indicatif: '+226', nom: 'Burkina faso', sigle: 'bf', tel: 8, image: require('./flags/226.png')},
                     {indicatif: '+228', nom: 'Togo', sigle: 'Tg', tel: 8, image: require('./flags/228.png')},
-                    {indicatif: '+229', nom: 'Bénin', sigle: 'bn', tel: 8, image: require('./flags/229.png')}]
+                    {indicatif: '+229', nom: 'Bénin', sigle: 'bn', tel: 8, image: require('./flags/229.png')}];
 export const preRegisterTag = "<pre-register/>"
 export const paymentType = {pass: "pass", order: "order"}
 export const reputationSolutionAdd = 1
@@ -333,6 +333,87 @@ export const learningTips = {
       ]
     }
   ]
+};
+
+
+export const studentSpeeches = {
+  welcome: ["Bienvenue dans Ecoluxe",
+    , "Avec Ecoluxe, tu peux corriger tes lacunes en revisitant les livres et documents des classes antérieures mis à ta disposition.    C'est formidable."
+    , "Avec Ecoluxe, tu peux anticiper n'importe quel programme grâce aux livres et documents mis à ta disposition.    C'est génial."
+    , "Avec Ecoluxe, tu peux commander et te faire livrer des livres à la maison.     C'est très pratique."
+    , "Avec quel livre travailles-tu aujourd'hui?"
+    , "Tu peux partager une solution d'exo avec Ecoluxe", "Avec Ecoluxe, tu fais partie d'une grande communauté de solutionneurs d'exos"    , "Avec Ecoluxe, tu peux commander et te faire livrer des livres à la maison"
+    , "Avec Ecoluxe, tu peux travailler avec tout le monde sur des exos en toute organisation.    C'est super."
+    , "Travailler en solo et en communauté est facile avec Ecoluxe"
+    , "Avec Ecoluxe, tu peux commander et te faire livrer des livres à la maison.     C'est super."
+  ],
+  appel_a_resolution_exo_livre: ["Procures-toi le livre à la maison pour lire l'énoncé de l'exo et procéder à sa résolution"
+    , "Ecoluxe te permet de publier une solution d'exo"
+    , "Quand tu auras acheté le livre auprès d'un vendeur, tu pourras lire l'énoncé de cet exo et partager ta solution.    Livre disponible dans la boutique de Ecoluxe."
+    , "Ouvres ton livre à la maison et trouves une solution à cet exo"
+    , "Ne travailles-tu pas avec ce livre à la maison?    La communauté cherche des solutionneurs"
+    , "N'es-tu pas entrain de t'exercer avec le livre?    Se challengé est la clé pour devenir plus fort"
+    , "Résous cet exo ou un autre sur lequel tu travailles actuellement"
+    , "N'as-tu pas ce livre à la maison?    Considères chaque exo comme un jeu auquel tu joues"],
+  documents: ["Avec Ecoluxe, Des documents de tout horizon en accès libre pour toi"
+    , "Challenges un document de devoir, de composition, d'examen ou de concours"
+    , "Avec Ecoluxe, pas de prise de tête avec les tonnes de documents, on les prends en défi un à la fois"
+    , "Avec Ecoluxe, apprends des documents de n'importe où"
+    , "Envoies tes docs à toi par whatsapp à partir de la page des supporters pour qu'on les publie"
+    , "Tu peux aussi ajouter de nouveaux documents", "Aller,  un document à la fois"],
+  challenge_document_en_cours: ["Alors?  ça avance ton challenge?", "Où en es-tu avec ce défi? Est-ce que ça progresse?"
+    , "Se challengé est la clé pour devenir plus fort"],
+  appel_a_resolution_exo_document: ["Ne veux-tu pas poster une solution à cet exo?  Lis l'énoncé dans le document"
+    , "La communauté cherche une solution à cet exo.  Lis l'énoncé dans le document", "Ne travailles-tu pas avec ce document?   Publies une solution d'exo"
+    , "N'es-tu pas entrain de t'exercer avec le document?    Se challengé est la clé pour devenir plus fort"
+    , "Résous cet exo ou un autre sur lequel tu travailles actuellement"
+    , "N'as-tu pas lu le document?    Considères chaque exo comme un jeu auquel tu joues"],
+  poster_solution: ["Prépares-toi à prendre de jolies photos de ta résolution", "Tiens-toi debout pour prendre des photos bien cadrées de ta solution"],
+  bravo_solution: ["C'est Super", "Bravo", "On garde le rythme", "N'importe quel visiteur pourra voir ta solution"],
+  presence_propre_solution : ["Ta solution est toujours là", "Tout visiteur peut voir ta solution"],
+  presence_autres_solutions : ["Comment juges-tu une de ces solutions?", "Trouves-tu correcte ces solutions?", "As-tu une meilleure solution à proposer?"],
+  decouverte_solution_camarade : ["Comment juges-tu la solution de", "Que penses-tu de la solution de", "Trouves-tu correcte la solution de"],
+  page_supporters : [ "Découvres les grands acteurs de la communauté", "Regardes le classement actuel des grands acteurs"
+    , "Ne fais-tu pas partie des acteurs de la communauté"
+    , "Partages l'application avec tes connaissances ", "Invites des gens à rejoindre la communauté de Ecoluxe "
+    , "Partages l'application avec tes Profs "
+    , "N'as-tu pas besoin de cours particuliers "
+    , "As-tu visité la boutique remontada ? ", "Tu peux commander et te faire livrer à partir de la boutique remontada "
+    , " Beaucoup d'articles se vendent dans la boutique "
+    , " Enrichis la bibliothèque avec tes documents ", " N'as-tu pas des documents à publier dans Ecoluxe ? "
+    , " La seule façon de progresser est de réfléchir par toi-même d'abord ", " Ne demande de l'aide que lorsque tu es vraiment à bout "
+    , " C'est en attaquant les exos comme un jeu que tu progresses "
+    , "Dieu t'a offert un cerveau plus puissant que tu ne l'imagines. Mais, c'est en l'entraînant avec patience qu'il s'aiguise. Attaques les exos toi-même"
+    , " Fais-tu partie des supporters de Ecoluxe ? "], 
+  supporters_grands_acteurs : [ "Voici, nos champions ", " Ils font la fierté de la communauté "
+    , " C'est aussi grâce à eux, que les problèmes sont résolus ", "Prends exemple sur eux et la communauté ira loin "
+    , "Eux aussi, ils comptent sur toi ", " Franchement,    quel groupe formidable ", " C'est ça l'esprit d'équipe "
+    , " Cheminons ensemble vers la victoire de tout un chacun " ], 
+  supporters_invitation_eleves : [ "Plus il y'a de gens compétents mieux c'est pour la communauté "
+    , "Invites tes amis à nous rejoindre ", "Partages l'application avec tes connaissances "
+    , "Invites des gens à rejoindre la communauté de Ecoluxe " ],
+  supporters_invitation_profs : [ "Plus il y'a de profs compétents mieux c'est pour la communauté ", "Partages l'application avec tes Profs " ],
+  supporters_cours_particuliers : [ "Nous pouvons te mettre en contact avec des profs indépendants qui vendent leurs services sur une discipline bien déterminée ", "N'as-tu pas besoin de cours particuliers ?" ],
+  supporters_boutique : [ "As-tu visité la boutique remontada ? ", "Tu peux commander et te faire livrer à partir de la boutique remontada "
+    , " Beaucoup d'articles se vendent dans la boutique " ],
+  supporters_bibliotheque : [ " Enrichis la bibliothèque avec tes documents ", " N'as-tu pas des documents à publier dans Ecoluxe ? "],
+  supporters_IA : [ " La seule façon de progresser est de réfléchir par toi-même d'abord ", " Ne demande de l'aide que lorsque tu es vraiment à bout "
+    , " C'est en attaquant les exos comme un jeu que tu progresses "
+    , "Dieu t'a offert un cerveau plus puissant que tu ne l'imagines. C'est en l'entraînant avec patience qu'il s'aiguise. Attaques les exos toi-même"], 
+  supporters_pass : [ " Fais-tu partie des supporters de Ecoluxe ? " ],
+  profile_score_zero : [ " Qu'attends-tu pour marquer des points ?", " Postes des solutions pour marquer des points, tu vas voir c'est très cool ", " la communauté veut te voir marquer des points ", " Tu partages des solutions, tu marques des points et tout le monde en profite. C'est super ! " ],
+  profile_score_plus : [ "Profites de chaque solution partagée pour montrer la voie aux autres et scorer davantage ", " Plus tu publies, plus tu gagnes en points. C'est génial ", " Publies sans compter tes points, fais le par plaisir de relever des défis d'exos et de montrer la voie à ceux en difficulté ", " Le fait de marquer des points n'est qu'une marque de reconnaissance. Le plus important est l'expérience vécue dans la résolution d'exo ", " marquer des points c'est cool. Mais le plus important c'est la connaissance acquise dans le processus "
+    , " Ton pays a besoin de millions d'ingénieurs compétents pour servir la nation. Aides les élèves à progresser en partageant des solutions "
+    , " La compétition est plus fun quand tout le monde progresse. Fais partie de ceux qui avancent et font avancer "
+  , "Le plus important dans une compétition, ce n'est pas ton rang.    Mais ton niveau.    Augmentes le tien en résolvant des exercices et aides les autres en difficulté en partageant des solutions. " ]
+  };
+
+export const profSpeeches = {
+  welcome: ["Bienvenue dans Ecoluxe, cher Professeur"
+    , "Avec Ecoluxe vous pouvez vendre vos services de cours particuliers aux élèves sans commission sur vos gains.    C'est génial.    Assurez-vous de déposer votre candidature"
+    , "Devenez Prof de cours particuliers indépendant avec Ecoluxe"
+    , "L'arène des élèves est un espace de travail de groupe destiné à vos élèves.    Invitez-les à rejoindre la communauté"
+    , "Plus il y a d'élèves qui rejoignent la communauté, plus il y a de demandes de cours particuliers. Ainsi, vous aurez plus de chances de décrocher des offres.    Invitez vos élèves à rejoindre la communauté"]
 };
   
 

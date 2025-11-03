@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import {
   Alert,
@@ -11,10 +12,11 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
-import { blue } from "../../../assets/constants";
+import { blue, statusRank, studentSpeeches } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
-import { fullNameUser, phoneNumberAvailable } from "../../navigation/algos";
+import { chooseRandomlyFromTextList, fullNameUser, phoneNumberAvailable } from "../../navigation/algos";
 import WhatsAppButton from "../customButton/WhatsappButton";
+
 
 
 const CallAndBuySomething = ({message, isProduct, customStyle = {}}) => {
@@ -186,7 +188,21 @@ const CallAndBuySomething = ({message, isProduct, customStyle = {}}) => {
             </View>
         :
         <TouchableOpacity
-            onPress={() => setShowModal(true)}
+            onPress={() => {
+              try {
+                  if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                      let text = chooseRandomlyFromTextList(studentSpeeches["supporters_cours_particuliers"])?.trim();
+                      console.log(text);
+                      if (text) {
+                        Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                      }
+                  }  
+              } catch (error) {
+                  console.log(error);
+              }
+              
+              setShowModal(true);
+            }}
             style={customStyle}
         >
             <Ionicons name="person-circle" color={customStyle?.color} size={40} style={{paddingLeft: 10, paddingRight: 10}}/>

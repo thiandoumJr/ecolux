@@ -1,7 +1,8 @@
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
-import { useContext, useState } from "react";
+import * as Speech from 'expo-speech';
+import { useContext, useEffect, useState } from "react";
 import {
   Alert, Dimensions,
   ScrollView,
@@ -14,6 +15,8 @@ import HeaderPropos1 from "../../../components/header/HeaderPropos1";
 import Loading from "../../../components/loading/loading";
 import Step from "../../../components/other/Step";
 import { AuthContext } from "../../../navigation";
+
+
 
 const ProposEpreuve3 = ({ route, navigation }) => {
   const { form1 } = route.params;
@@ -29,6 +32,18 @@ const ProposEpreuve3 = ({ route, navigation }) => {
   const [submitted, setSubmitted] = useState(false);
   const [epreuveId, setEpreuveId] = useState(0);
 
+
+  useEffect(() => {
+      
+        try {
+            Speech.speak("Maintenant, il faut prendre en photos l'épreuve au complet ou joindre un fichier de l'épreuve."
+              , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+        } catch (error) {
+            console.log(error);
+        } 
+        
+    
+    }, []);
   
   const deleteEpreuve = (idEpreuve) =>  {
     fetch(API_SERVER + "/api/epreuves/propositions-epreuves/add/"+ idEpreuve +"/", {
@@ -141,7 +156,8 @@ const ProposEpreuve3 = ({ route, navigation }) => {
         }
     )
     .then((res) => {
-        console.log("tttttttttyyyyyyyyyyyy");
+        console.log("pppppppppyyyyyyyyyyyy");
+        console.log(res);
         if (res.status == 201) {
             setSubmitted(true);
             setEpreuveId(idEpreuve);
@@ -261,7 +277,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
         {!submitted ?
           <View style={{ width: '100%' }}>
               <Text style={{...styles.header2, fontFamily: "OpenSansBold"}}>
-                Caractéristiques d'épreuve
+                Photos ou Fichier de l'épreuve
               </Text>
               <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>
                   Veuillez joindre l'énoncé de l'épreuve par photos ou par fichier joint.

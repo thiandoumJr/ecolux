@@ -122,7 +122,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                 }                                
         </View>
         <Text style={{...styles.normalText, fontFamily: "OpenSansRegularItalic", paddingHorizontal: 10}}> a proposé une nouvelle solution </Text>
-        <Text style={{...styles.normalText, fontFamily: "OpenSansBold", color: "blue", paddingHorizontal: 10}}>{renderCheminPartie(item.partie)}</Text>
+        <Text style={{...styles.normalText, fontFamily: "OpenSansBold", textAlign: "center", color: "blue", paddingHorizontal: 10}}>{renderCheminPartie(item.partie)}</Text>
         <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}> {item && item.created_at && estimatedDuration(item.created_at)}</Text>
 
       </View>

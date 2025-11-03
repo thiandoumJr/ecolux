@@ -1,3 +1,5 @@
+import * as Speech from 'expo-speech';
+import { useEffect } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -11,6 +13,18 @@ import Step from "../../../../components/other/Step";
 
 const ProposLivre4 = ({ route, navigation }) => {
   const { form1, couverture } = route.params;
+
+  useEffect(() => {
+
+      try {
+          Speech.speak("Voici, l'étape la plus importante de votre proposition de livre.   Il faut que vous ayez le livre en main pour continuer.   Ici, vous devez feuilleter le livre et aussi sa table des matières pour comprendre comment il est structuré.    Vous allez d'abord indiquer étape par étape, les sous-parties s'il existe, les chapitres contenus dans chaque sous-partie, enfin indiquer les exos de chaque chapitre.     Référez-vous au tuto ci-dessous pour mieux comprendre."
+                , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+      } catch (error) {
+          console.log(error);
+      } 
+        
+    
+    }, []);
 
   return (
     <View>
@@ -28,7 +42,7 @@ const ProposLivre4 = ({ route, navigation }) => {
             Hierarchisation du livre
           </Text>
           <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>
-          Nous allons maintenant décrire la hierarchisation du livre : Des Sous-Parties Aux Chapitres Aux autres Sous-parties Aux Numéros d'exos. 
+            Nous allons maintenant décrire <Text style={{...styles.texte, fontFamily: "OpenSansMedium"}}>la hierarchisation du livre : </Text> Sous-Parties {"=>"} Chapitres {"=>"} autres Sous-parties {"=>"} Numéros d'exos. 
           </Text>
           <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre5", {form1: form1, couverture: couverture})}>
               <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>

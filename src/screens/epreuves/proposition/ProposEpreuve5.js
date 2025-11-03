@@ -1,16 +1,17 @@
-import React, { useEffect, useState, useContext, useRef } from "react";
+import * as Speech from 'expo-speech';
+import { useContext, useEffect, useState } from "react";
 import {
+  Alert,
   ScrollView,
   StyleSheet,
-  View, Alert,
+  View,
 } from "react-native";
+import { API_SERVER, green, lightBlue } from "../../../../assets/constants";
 import HeaderPropos1 from "../../../components/header/HeaderPropos1";
-import { API_SERVER, blue, gray, green, lightBlue } from "../../../../assets/constants";
-import { AuthContext } from "../../../navigation";
-import Composition from "../../../components/other/Composition";
-import { deleteListOfAttributeDeeplyFromObject} from "../../../navigation/algos";
 import Loading from "../../../components/loading/loading";
-import * as FileSystem from 'expo-file-system';
+import Composition from "../../../components/other/Composition";
+import { AuthContext } from "../../../navigation";
+import { deleteListOfAttributeDeeplyFromObject } from "../../../navigation/algos";
 
 const ProposEpreuve5 = ({ route, navigation }) => {
   const {userData, setUserData, message, setMessage} = useContext(AuthContext);
@@ -34,6 +35,19 @@ const ProposEpreuve5 = ({ route, navigation }) => {
       setToLoad(<Loading callback={submitEpreuve} infos={"Proposition en cours de soumission! Veuillez patienter!"}/>);
     }
   }, [readyToSubmit]);
+
+
+  useEffect(() => {
+    
+          try {
+              Speech.speak("Tu vas indiquer étape par étape, les sous-parties s'il existe, enfin indiquer les exos de chaque sous-partie."
+                    , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+          } catch (error) {
+              console.log(error);
+          } 
+            
+        
+      }, []);
 
   
  /* MediaLibrary.getAssetInfoAsync(couverture)
@@ -62,6 +76,13 @@ const ProposEpreuve5 = ({ route, navigation }) => {
     .then((response) => {
       console.log("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
       if(response.status == 201) {
+          try {
+              Speech.speak("Bravo pour ta proposition, elle va être étudiée.     Nous vous contacterons au besoin." 
+                    , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+          } catch (error) {
+              console.log(error);
+          }
+                            
           Alert.alert("Success", "La proposition d'épreuve a été finalisée avec succès!", [{text: 'Ok', onPress: () => navigation.navigate("challenge_welcome")}]);
       }else{
           //console.log(response);

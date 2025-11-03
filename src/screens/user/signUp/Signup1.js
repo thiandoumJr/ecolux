@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useContext, useState } from "react";
+import * as Speech from 'expo-speech';
+import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   ImageBackground,
@@ -13,6 +14,7 @@ import { API_SERVER, blue, delayBetweenTwoPrincipalesInfosUpdates, lightBlue, st
 import FormInscription from "../../../components/form/FormInscription";
 import { AuthContext } from "../../../navigation";
 import { generateCode } from "../../../navigation/algos";
+
 
 /* <> </> */
 const SignUp1Screen = ({navigation}) => {
@@ -76,6 +78,18 @@ const SignUp1Screen = ({navigation}) => {
     niveauErrorMessage: "",
     matiereErrorMessage: "",
   });
+
+
+  useEffect(() => {
+    
+        try {
+            Speech.speak("Renseignes tes informations pour la création de ton compte.", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+        } catch (error) {
+            console.log(error);
+        }
+            
+
+  }, []);
 
 
   const getNiveauxIdsSelected = () => {

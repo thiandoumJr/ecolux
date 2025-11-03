@@ -130,7 +130,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
     }
 
       
-    const renderTitres = (newPickerValue, newValue, indexInput, add, remove) => {
+    const renderTitres = ({newPickerValue, newValue, indexInput, add, remove}) => {
         console.log("==========================");
         console.log(newValue);
         console.log(indexInput);
@@ -150,7 +150,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                         let currentI = i; 
                         toRender.push(
                             <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} 
-                                onChangeText={(newValue) => {console.log(currentI); console.log("&"); console.log(newValue); renderTitres(undefined, newValue, currentI, false, false)}} 
+                                onChangeText={(newValue) => {console.log(currentI); console.log("&"); console.log(newValue); renderTitres({newPickerValue: undefined, newValue: newValue, indexInput: currentI, add: false, remove: false})}} 
                                 value={newValue} placeholder={"titre "+(i+1)}
                             />
                         );
@@ -166,7 +166,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                         let currentI = i;
                         toRender.push(
                             <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} 
-                                onChangeText={(newValue) => {console.log(currentI); console.log("index"); console.log(i); console.log(indexInput); renderTitres(undefined, newValue, currentI, false, false)}} 
+                                onChangeText={(newValue) => {console.log(currentI); console.log("index"); console.log(i); console.log(indexInput); renderTitres({newPickerValue: undefined, newValue: newValue, indexInput: currentI, add: false, remove: false})}} 
                                 value={a.sousParties[currentI].titre} placeholder={"titre "+(i+1)}
                             />
                         );
@@ -188,7 +188,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                 console.log("@@@@@@@@@@@@@");
                 toRender.push(
                     <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} 
-                        onChangeText={(newValue) => {console.log(i); renderTitres(undefined, newValue, i, false, false)}} 
+                        onChangeText={(newValue) => {console.log(i); renderTitres({newPickerValue: undefined, newValue: newValue, indexInput: i, add: false, remove: false})}} 
                         value={''} placeholder={"titre "+(i+1)}
                     />
                 );
@@ -203,9 +203,9 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
             toRender = (<View style={{ flexDirection: "column", alignItems: 'center', marginTop: 10, marginBottom: 30 }}>
                             <View style={{ flexDirection: "column", alignItems: "flex-start", width: "100%" }}>
                                 <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>{"Quelle est l'étape qui suit dans la hierarchie " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
-                                <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+                                <Picker style={{...styles.sectionFieldChoice}}
                                         selectedValue={valPicker || LABELS_PARTIES.UNKNOWN.key}
-                                        onValueChange={(itemValue) => renderTitres(newPickerValue=itemValue, newValue=undefined, indexInput=undefined, add=false, remove=false)}
+                                        onValueChange={(itemValue) => renderTitres({newPickerValue: itemValue, newValue: undefined, indexInput: undefined, add: false, remove:false})}
                                 >
                                         <Picker.Item label="---" value={LABELS_PARTIES.UNKNOWN.key} />
                                         <Picker.Item label="Liste de sous-parties" value={LABELS_PARTIES.SOUS_PARTIE.key} />
@@ -225,10 +225,10 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                                 {toRender}
 
                                 <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', marginVertical: 10 }}>
-                                    <TouchableOpacity onPress={() => renderTitres(newPickerValue=undefined, newValue=undefined, indexInput=undefined, add=false, remove=true)}>
+                                    <TouchableOpacity onPress={() => renderTitres({newPickerValue: undefined, newValue: undefined, indexInput: undefined, add: false, remove: true})}>
                                         <Ionicons name="remove-circle-outline" size={35} color={blue} />
                                     </TouchableOpacity>
-                                    <TouchableOpacity onPress={() => renderTitres(newPickerValue=undefined, newValue=undefined, indexInput=undefined, add=true, remove=false)}>
+                                    <TouchableOpacity onPress={() => renderTitres({newPickerValue: undefined, newValue: undefined, indexInput: undefined, add: true, remove: false})}>
                                         <Ionicons name="add-circle-outline" size={35} color={blue} />
                                     </TouchableOpacity>
                                 </View>
@@ -259,7 +259,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
     };
 
 
-    const renderNumeros = (newPickerLabelValue, newInputLabelValue, newInputDebutValue, newInputNombreValue) => {
+    const renderNumeros = ({newPickerLabelValue, newInputLabelValue, newInputDebutValue, newInputNombreValue}) => {
         
         setActivePartie((a) => {
             let toRender = [], sousParties = [];
@@ -296,9 +296,9 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                             <TouchableOpacity onPress={() => Alert.alert('Renseigner un label', 'Le label représente le nom de ce que vous voulez renseigner par leurs numéros. Par exemple Exo ou Chapitre.')}>
                                 <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}} numberOfLines={2}>{"Quelle est l'étape qui suit dans la hierarchie " + ((activePartie && ((activePartie.titre && activePartie.titre.trim()) || (activePartie.nom && activePartie.nom.trim()))) || sujet) + "?"}</Text>
                             </TouchableOpacity>
-                            <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}}
+                            <Picker style={{...styles.sectionFieldChoice}}
                                     selectedValue={(form && form.label) || LABELS_PARTIES.UNKNOWN.key}
-                                    onValueChange={(itemValue) => renderNumeros(newPickerLabelValue = Number(itemValue), newInputLabelValue = undefined, newInputDebutValue = undefined, newInputNombreValue = undefined)}
+                                    onValueChange={(itemValue) => renderNumeros({newPickerLabelValue : Number(itemValue), newInputLabelValue : undefined, newInputDebutValue : undefined, newInputNombreValue : undefined})}
                             >
                                     <Picker.Item label="---" value={LABELS_PARTIES.UNKNOWN.key} />
                                     <Picker.Item label="Liste d'exos" value={LABELS_PARTIES.EXO.key} />
@@ -311,7 +311,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                             <TouchableOpacity onPress={() => Alert.alert('Autre', 'Renseignez la valeur de Autre.')}>
                                 <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Autre ?</Text>
                             </TouchableOpacity>    
-                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = newValue, newInputDebutValue = undefined, newInputNombreValue = undefined)} value={(form && form.autre)} />
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newValue) => renderNumeros({newPickerLabelValue : undefined, newInputLabelValue : newValue, newInputDebutValue : undefined, newInputNombreValue : undefined})} value={(form && form.autre)} />
                         </View>
                         }
                     </View>
@@ -321,13 +321,13 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                             <TouchableOpacity onPress={() => Alert.alert('Renseigner un début', 'Le début représente le numéro avec lequel débute la numérotation de ce que vous voulez renseigner. Par exemple 1.')}>
                                 <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Début ?</Text>
                             </TouchableOpacity>
-                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = Number(newValue), newInputNombreValue = undefined)} value={(form && Number(form.debut))} />
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newValue) => renderNumeros({newPickerLabelValue : undefined, newInputLabelValue : undefined, newInputDebutValue : Number(newValue), newInputNombreValue : undefined})} value={(form && Number(form.debut))} />
                         </View>
                         <View style={{ flexDirection: "column", alignItems: "flex-start", width: "45%" }}>
                             <TouchableOpacity onPress={() => Alert.alert('Renseigner un nombre', 'Le nombre représente le nombre total de ce que vous voulez renseigner. Par exemple: 10, 24, 60')}>
                                 <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>Nombre ?</Text>
                             </TouchableOpacity>
-                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newValue) => renderNumeros(newPickerLabelValue = undefined, newInputLabelValue = undefined, newInputDebutValue = undefined, newInputNombreValue = Number(newValue))} value={(form && Number(form.nombre))} />
+                            <TextInput style={{...styles.sectionField, fontFamily: "OpenSansRegular"}} onChangeText={(newValue) => renderNumeros({newPickerLabelValue : undefined, newInputLabelValue : undefined, newInputDebutValue : undefined, newInputNombreValue : Number(newValue)})} value={(form && Number(form.nombre))} />
                         </View>
                     </View>
                     {toRender && (toRender.length>0) &&
@@ -509,7 +509,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                                     <Checkbox key="renseigner-1" value={activePartie && activePartie.areTitres && (!activePartie.areNumeros)} 
                                     onValueChange={(newValue) => {
                                         if (newValue) {
-                                            renderTitres(newPickerValue=undefined, newValue=undefined, indexInput=undefined, add=true, remove=false);
+                                            renderTitres({newPickerValue: undefined, newValue: undefined, indexInput: undefined, add: true, remove: false});
                                         } else {
                                             removeTitres();
                                         }
@@ -522,7 +522,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                                     <Checkbox key="renseigner-2" value={activePartie && activePartie.areNumeros && (!activePartie.areTitres)} 
                                     onValueChange={(newValue) => {
                                         if (newValue) {
-                                            renderNumeros(undefined, undefined, undefined, undefined);
+                                            renderNumeros({newPickerLabelValue: undefined, newInputLabelValue: undefined, newInputDebutValue: undefined, newInputNombreValue: undefined});
                                         } else {
                                             removeNumeros();
                                         }

@@ -61,7 +61,7 @@ const MatieresSelection = ({form, setForm, formError, setFormError, formErrorMes
       matieresToRender: [
         ...(f.matieresToRender), 
         <Picker
-        style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular", marginTop: 10}}
+        style={{...styles.sectionFieldChoice, marginTop: 10}}
         selectedValue={0}
         onValueChange={(itemValue, itemIndex) => updateMatiere(itemValue, f.matieresToRender.length)}>
           {defineMatierePickerItemsToAdd(f.matieresToRender)}
@@ -93,7 +93,7 @@ const MatieresSelection = ({form, setForm, formError, setFormError, formErrorMes
 
       toRender[indexInPickerTab] = (
         <Picker
-          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular", marginTop: 10}}
+          style={{...styles.sectionFieldChoice, marginTop: 10}}
           selectedValue={idMatiereToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateMatiere(itemValue, indexInPickerTab)
@@ -253,11 +253,11 @@ const MatieresSelection = ({form, setForm, formError, setFormError, formErrorMes
             <Text style={{...styles.sectionValue, fontFamily: "OpenSansRegular", color: customStyle?.color}}>{form.staticMatieres}</Text>
             <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center"}}>
                 <TouchableOpacity style={{...styles.btn, backgroundColor: customStyle?.color}} onPress={() => finalAction()}>
-                    <Text style={{...styles.btnText, color: customStyle?.color2}}>Suivant</Text>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: customStyle?.color2}}>Suivant</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={{...styles.btn, backgroundColor: customStyle?.color2}} onPress={() => cancelAction()}>
-                    <Text style={{...styles.btnText, color: customStyle?.color}}>Retour</Text>
+                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Retour</Text>
                 </TouchableOpacity>
             </View>
           </View> 
@@ -283,25 +283,25 @@ const MatieresSelection = ({form, setForm, formError, setFormError, formErrorMes
                 </View>
                 <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center"}}>
                   <TouchableOpacity style={{...styles.btn, backgroundColor: customStyle?.color}} onPress={() => {handlePartMatieresPropos()}}>
-                      <Text style={{...styles.btnText, color: customStyle?.color2}}>Suivant</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: customStyle?.color2}}>Suivant</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={{...styles.btn, backgroundColor: customStyle?.color2}} onPress={() => cancelAction()}>
-                      <Text style={{...styles.btnText, color: customStyle?.color}}>Retour</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Retour</Text>
                   </TouchableOpacity>
                 </View>
               </View>
                 
             : 
             <View style={{width: '100%'}}>
-              <Text style={{...styles.texte, color: customStyle?.color}}>Aucune matière ou discipline n'est accessible pour le moment</Text>
+              <Text style={{...styles.texte, fontFamily: "OpenSansRegular", textAlign: "center", color: customStyle?.color}}>Aucune matière ou discipline n'est accessible pour le moment</Text>
               <View style={{flexDirection: "row", justifyContent: "space-around", alignItems: "center"}}>
                   <TouchableOpacity style={{...styles.btn, backgroundColor: customStyle?.color}} onPress={() => finalAction()}>
-                      <Text style={{...styles.btnText, color: customStyle?.color2}}>Suivant</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: customStyle?.color2}}>Suivant</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={{...styles.btn, backgroundColor: customStyle?.color2}} onPress={() => cancelAction()}>
-                      <Text style={{...styles.btnText, color: customStyle?.color}}>Retour</Text>
+                      <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Retour</Text>
                   </TouchableOpacity>
               </View>
             </View>

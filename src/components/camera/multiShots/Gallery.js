@@ -165,7 +165,6 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
           alignItems: 'center',
           backgroundColor: blue,
           width: "100%",
-          height: 60,
           top: 0,
           paddingVertical: 10,
           paddingHorizontal: 5
@@ -176,6 +175,7 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
           fontSize: 18, 
           fontFamily: "OpenSansBold",
           paddingHorizontal: 10,
+          paddingVertical: 5,
           width: "90%"
         }}
       >
@@ -192,7 +192,7 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
     </View>
       <ScrollView>
         <View style={{ marginTop: 20, marginBottom: 20, justifyContent: "space-between" }}>
-          {images && images.length> 1 &&
+          {images && images.length> 0 &&
           <Text style={{ fontSize: 18, paddingHorizontal: 10, marginBottom: 10, fontFamily: "OpenSansRegular"}}>
             {consigne}
           </Text>

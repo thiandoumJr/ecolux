@@ -16,7 +16,7 @@ const HeaderPropos1 = ({ isLivre, navigation }) => {
         </TouchableOpacity>
       </View>
       <View>
-        <Text style={{ fontSize: 30, fontFamily: "OpenSansMedium" }}>Ecolux</Text>
+        <Text style={{ fontSize: 30, fontFamily: "OpenSansBold" }}>Ecolux</Text>
       </View>
       <View style={{ flex: 1 }}>
         <TouchableOpacity

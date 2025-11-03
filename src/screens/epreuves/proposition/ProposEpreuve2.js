@@ -1,9 +1,11 @@
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { API_SERVER, blue } from "../../../../assets/constants";
 import HeaderPropos1 from "../../../components/header/HeaderPropos1";
 import ListEpreuve from "../../../components/list/List";
 import { AuthContext } from "../../../navigation";
+
 
 const ProposEpreuve2 = ({ route, navigation }) => {
   const { form1 } = route.params;
@@ -18,6 +20,21 @@ const ProposEpreuve2 = ({ route, navigation }) => {
   useEffect(() => {
     SearchSimilarBooks();
   }, []);
+
+
+  useEffect(() => {
+  
+      try {
+        if(data && data.propositionsEpreuve && (data.propositionsEpreuve.length > 0)){
+            Speech.speak("Voici des documents similaires dans Ecolux. Tout document n'est répertorié qu'une seule fois. Merci de vérifier son existence avant de poursuivre la soumission."
+              , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+        }
+      } catch (error) {
+          console.log(error);
+      } 
+      
+  
+    }, [data]);
 
 
   const SearchSimilarBooks = async () => {

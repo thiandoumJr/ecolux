@@ -1,3 +1,5 @@
+import { Ionicons } from "@expo/vector-icons";
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -12,11 +14,9 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
-
-import { Ionicons } from "@expo/vector-icons";
-import { API_SERVER, blue, lightBlue } from "../../../../assets/constants";
+import { API_SERVER, blue, lightBlue, statusRank, studentSpeeches } from "../../../../assets/constants";
 import { AuthContext } from "../../../navigation";
-import { evaluatePage, phoneNumberAvailable } from "../../../navigation/algos";
+import { chooseRandomlyFromTextList, evaluatePage, phoneNumberAvailable, randomIntFromInterval } from "../../../navigation/algos";
 
 const ActForAllRankingScreen = () => {
 
@@ -52,6 +52,24 @@ const ActForAllRankingScreen = () => {
     useEffect(() => {
       requestActForAllActions();
     }, []);
+
+
+    useEffect(() => {
+
+        try {
+            if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+              let text = chooseRandomlyFromTextList(studentSpeeches["supporters_grands_acteurs"])?.trim();
+              console.log(text);
+              if (text) {
+                Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+              }
+            }  
+        } catch (error) {
+            console.log(error);
+        }
+            
+
+  }, []);
     
     const requestActForAllActions = () => {
         fetch(API_SERVER + "/api/actforall/actions/" , {
@@ -126,6 +144,32 @@ const ActForAllRankingScreen = () => {
                 setActiveAction(objectResponse.results.action);
                 setIsRankingLoading(false);
                 setIsHere(false);
+
+
+                if (objectResponse.results.ranking && (objectResponse.results.ranking.length > 0)) {
+                  try {
+                      if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                        let randomPosition = randomIntFromInterval(0, objectResponse.results.ranking.length - 1);
+                        let text = "";
+                         
+                        if (objectResponse.results.action && objectResponse.results.action.action_name){
+                          text = text + "Dans la catégorie " + objectResponse.results.action.action_name + ", ";
+                        }
+
+                        text = text + objectResponse.results.ranking[randomPosition].full_name + " occupe le rang n°" 
+                        +  objectResponse.results.ranking[randomPosition].rank + " avec un score de " 
+                        + objectResponse.results.ranking[randomPosition].total_score + " points";  
+
+                        console.log(text);
+                        if (text) {
+                          Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                        }
+                      }  
+                  } catch (error) {
+                      console.log(error);
+                  }
+                }
+
             }else{
                 setData(null);
                 setRanking([]);
@@ -322,7 +366,7 @@ const ActForAllRankingScreen = () => {
                     <View style = {{flexDirection: "column"}}>
                       {activeAction &&
                         <View style = {{flexDirection: "row", justifyContent: "center", alignItems: "center", alignSelf: "center", borderBottomWidth: 1, borderBottomColor: backgroundColorOnBackgroundImage2, paddingVertical: 5, marginBottom: 10}}>
-                            <TextInput style = {{ height: 30, width: 50, paddingHorizontal: 2, borderWidth: 1
+                            <TextInput style = {{ height: 30, width: 50, paddingHorizontal: 2, paddingVertical: 3, borderWidth: 1
                                     , borderColor: backgroundColorOnBackgroundImage2, borderRadius: 10
                                     , textAlign: "center", color: backgroundColorOnBackgroundImage2
                                     , fontFamily: "OpenSansRegular", fontSize: 18

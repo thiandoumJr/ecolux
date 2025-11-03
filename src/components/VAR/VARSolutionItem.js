@@ -95,11 +95,11 @@ const VARSolutionItem = ({navigation, solution}) => {
             </View>    
             
             {livre ?
-                <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontFamily: "OpenSansBold", color: "blue", paddingHorizontal: 10}}>
+                <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontFamily: "OpenSansBold", textAlign: "center", color: "blue", paddingHorizontal: 10}}>
                     {solution.partie && renderCheminPartie(solution.partie)}
                 </Text>
                 : (epreuve ?
-                    <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontFamily: "OpenSansBold", color: "blue", paddingHorizontal: 10}}>
+                    <Text style={{...styles.normalText, alignSelf: "center", marginVertical: 10, fontFamily: "OpenSansBold", textAlign: "center", color: "blue", paddingHorizontal: 10}}>
                         {solution.partie && renderCheminPartie(solution.partie)}
                     </Text> : ''
                   )

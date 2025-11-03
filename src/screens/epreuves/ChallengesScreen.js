@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import { ActivityIndicator, Image, ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { API_SERVER, blue, lightBlue } from "../../../assets/constants";
+import { API_SERVER, blue, lightBlue, statusRank, studentSpeeches } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
-import { printMatieresSelected, printNiveaux } from "../../navigation/algos";
+import { chooseRandomlyFromTextList, printMatieresSelected, printNiveaux } from "../../navigation/algos";
 import { getChallenges, getIdChallenge } from "../../navigation/UserData";
+
 
 
 const ChallengesScreen = ({navigation}) => {
@@ -35,6 +37,7 @@ const ChallengesScreen = ({navigation}) => {
       
        }, []
     );
+
     
 
     
@@ -98,12 +101,20 @@ const ChallengesScreen = ({navigation}) => {
 
         <View style={{backgroundColor: blue, width: "100%"}}>
             <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: 10}}>
-            <Text style={{...styles.title, fontFamily: "OpenSansMedium"}}>Mes documents</Text>
+            <Text style={{...styles.title, fontFamily: "OpenSansBold"}}>Mes documents</Text>
             <TouchableOpacity 
                 onPress={() => {
+
                     navigation.navigate("var_solutions", {isLivre: false});
+
+                    try {
+                        Speech.speak("à la une du jour", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});  
+                    } catch (error) {
+                        console.log(error);
+                    } 
+
                 }} style={{borderBottomWidth: 1, marginTop: 5, marginLeft: 5}}>
-                    <Text style={{...styles.VAR, fontFamily: "OpenSansRegularItalic"}}>voir à la une</Text>
+                    <Text style={{...styles.VAR, fontFamily: "OpenSansRegularItalic", paddingHorizontal: 5}}>voir à la une</Text>
             </TouchableOpacity>
             </View>
         </View> 
@@ -128,7 +139,25 @@ const ChallengesScreen = ({navigation}) => {
                         </View>
                 
                         <TouchableOpacity style={{flexDirection:"column", alignItems: "center", marginVertical: 10, marginHorizontal:5}} 
-                        onPress = {() => navigation.navigate('challenge_scene', {challenge: challenges.onGoing})}>
+                        onPress = {() => {
+
+                                    navigation.navigate('challenge_scene', {challenge: challenges.onGoing});
+
+                                    try {
+                                        if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                                          let text = chooseRandomlyFromTextList(studentSpeeches["challenge_document_en_cours"])?.trim();
+                                          console.log(text);
+                                          if (text) {
+                                            Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                                          }
+                                        }  
+                                    } catch (error) {
+                                        console.log(error);
+                                    }
+                                
+                                }
+                            
+                            }>
                             
                             {challenges.onGoing.documents[0].pdf
                             ? 
@@ -218,7 +247,7 @@ const styles = StyleSheet.create({
         height: 170
     },
     title: {
-      //fontWeight: "500",
+      //fontWeight: "700",
       fontSize: 26,
       color: "black",
       margin: 10,

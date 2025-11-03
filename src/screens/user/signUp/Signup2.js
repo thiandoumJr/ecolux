@@ -1,9 +1,9 @@
-import { useContext } from "react";
+import * as Speech from 'expo-speech';
+import { useContext, useEffect } from "react";
 import { ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { delayBetweenTwoPrincipalesInfosUpdates, green, lightBlue } from "../../../../assets/constants";
 import ConfirmFormInscription from "../../../components/form/ConfirmFormInscription";
 import { AuthContext } from "../../../navigation";
-
 
 /* <> </> */
 const SignUp2Screen = ({navigation, route}) => {
@@ -22,6 +22,17 @@ const SignUp2Screen = ({navigation, route}) => {
     const backgroundColorOnBackgroundImage2 = globalData?.globalDataObject?.background_color_on_background_image_2 || backgroundColorOnBackgroundImage;
     const backgroundColorOnBackgroundImage3 = globalData?.globalDataObject?.background_color_on_background_image_3 || backgroundColorOnBackgroundImage2;
 
+    useEffect(() => {
+        
+            try {
+                Speech.speak("Vérifies à nouveau avant de confirmer.", {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+            } catch (error) {
+                console.log(error);
+            }
+                
+    
+    }, []);
+    
     const handlePart2Signup = () => {
         navigation.navigate('sign_up_3', {form1: form1});
     }

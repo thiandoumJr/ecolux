@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -18,7 +19,12 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
-import { API_SERVER, blue, bonusTimeInHoursForChancetoUpdatePrincipalesInfos, delayBetweenTwoPrincipalesInfosUpdates, green, lightBlue, pays, statusRank } from "../../../assets/constants";
+import {
+  API_SERVER, blue, bonusTimeInHoursForChancetoUpdatePrincipalesInfos, delayBetweenTwoPrincipalesInfosUpdates,
+  green, lightBlue, pays,
+  profSpeeches,
+  statusRank, studentSpeeches
+} from "../../../assets/constants";
 import ConfirmFormInscription from "../../components/form/ConfirmFormInscription";
 import EmailValidation from "../../components/form/EmailValidation";
 import FormInscription from "../../components/form/FormInscription";
@@ -26,9 +32,15 @@ import MatieresSelection from "../../components/form/MatieresSelection";
 import PasswordCheck from "../../components/form/PasswordCheck";
 import SettingNewPassword from "../../components/form/SettingNewPassword";
 import Loading from "../../components/loading/loading";
-import { getIdsFromObjs, isTab1IncludedInTab2, printMatieresSelected, printNiveau, printNiveaux, selectTrailingNiveauxObjs } from "../../navigation/algos";
+import {
+  chooseRandomlyFromTextList,
+  getIdsFromObjs, isTab1IncludedInTab2, printMatieresSelected, printNiveau,
+  printNiveaux, selectTrailingNiveauxObjs
+} from "../../navigation/algos";
 import { AuthContext } from "../../navigation/index";
 import { saveUser, saveUserData } from "../../navigation/UserData";
+
+
 
 const ProfileScreen = ({ navigation }) => {
   const {userData, setUserData, updateUserData, globalData, setGlobalData} = useContext(AuthContext);
@@ -200,6 +212,22 @@ const ProfileScreen = ({ navigation }) => {
     setUserPays({...getUserPays(userData.user.indicatif)});
 
   }, [userData]);
+
+
+  useEffect(() => {
+    try {
+        if (userData?.user?.statut?.rang == statusRank.PROFESSEUR) {
+          let text = chooseRandomlyFromTextList(profSpeeches["welcome"])?.trim();
+          console.log(text);
+          if (text) {
+            Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+          }
+        }  
+    } catch (error) {
+        console.log(error);
+    }
+
+  }, []);
 
 
   const getScoring = () => {
@@ -1415,7 +1443,8 @@ const  requestDisponibiliteChange = (value) => {
 
     for (let i=0; i < authorizations.length; i++) {
       toRender.push(
-          <Text key={"auth"+i} style={{...styles.bullText, fontFamily: "OpenSansRegular"}}>
+          <Text key={"auth"+i} style={{...styles.bullText, backgroundColor: backgroundColorOnBackgroundImage || blue
+            , color: fontColorOnBackgroundColor, fontFamily: "OpenSansRegular"}}>
             {authorizations[i].nom}
           </Text>
       );
@@ -1514,7 +1543,7 @@ const  requestDisponibiliteChange = (value) => {
                             value={disponibilite}
                             style={{fontFamily: "OpenSansRegular", fontSize: 18}}
                     />
-                    <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundColor}}> {disponibilite ? "Disponible" : "Indisponible"} </Text> 
+                    <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}> {disponibilite ? "Disponible" : "Indisponible"} </Text> 
                   </View> 
 
                 </View>
@@ -1541,7 +1570,33 @@ const  requestDisponibiliteChange = (value) => {
                     <Text style={{...styles.infosHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{" Score"}</Text>
                   </View>
 
-                  <TouchableOpacity onPress={() => setIsScoreModalVisible(true)} style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "nowrap"}}>
+                  <TouchableOpacity onPress={() => {
+                        try {
+                            if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                                let text = "";
+
+                                if (userData && userData.user && userData.user.first_name && userData.user.first_name.trim()) {
+                                  text = userData.user.first_name.trim() + ", " + text;
+                                } 
+
+                                if(userData?.user?.eleve?.reputation == 0) {
+                                  text = text + " " + chooseRandomlyFromTextList(studentSpeeches["profile_score_zero"])?.trim();
+                                }else{
+                                  text = text + " " + chooseRandomlyFromTextList(studentSpeeches["profile_score_plus"])?.trim();
+                                }
+                            
+                                console.log(text);
+                                if (text) {
+                                  Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                                }
+                            }  
+                        } catch (error) {
+                            console.log(error);
+                        }
+
+                        setIsScoreModalVisible(true);
+                      }} 
+                      style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "nowrap"}}>
                     {userData.user.eleve
                     ?
                       (((userData.user.eleve.reputation > -1000) && (userData.user.eleve.reputation < 10000))? 
@@ -1573,7 +1628,7 @@ const  requestDisponibiliteChange = (value) => {
           
             <View style={{...styles.pack, backgroundColor: backgroundColorOnBackgroundImage || lightBlue}}>
               <View style={{flexDirection: "row", alignItems: "center"}}>
-                <Text style={{...styles.packHeader, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundColor}}>Infos principales  </Text>
+                <Text style={{...styles.packHeader, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Infos principales  </Text>
                 <TouchableOpacity onPress={() => setIsPrincipalesInfosModalVisible(true)}>
                   <Ionicons name="pencil-sharp" color={fontColorOnBackgroundColor} size={30}/>
                 </TouchableOpacity>
@@ -1586,7 +1641,7 @@ const  requestDisponibiliteChange = (value) => {
                       <Text style={{...styles.infosHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{" Nom"}</Text>
                     </View>
           
-                    <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundColor}}>
+                    <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>
                       {userData.user.first_name + " " + userData.user.last_name}
                     </Text>
                   </View>
@@ -1623,7 +1678,7 @@ const  requestDisponibiliteChange = (value) => {
                       <Text style={{...styles.infosHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{" Email"}</Text>
                     </View>
 
-                    <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundColor}}>
+                    <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>
                       {userData.user.email}
                     </Text>
                   </View>
@@ -1658,7 +1713,7 @@ const  requestDisponibiliteChange = (value) => {
                       <Text style={{...styles.infosHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{" Téléphone"}</Text>
                     </View>
 
-                    <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundColor}}>
+                    <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>
                       {userData.user.tel}
                     </Text>
                   </View>
@@ -1690,7 +1745,7 @@ const  requestDisponibiliteChange = (value) => {
                       <Text style={{...styles.infosHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{" Statut"}</Text>
                     </View>
                 
-                    <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundColor}}>
+                    <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>
                       {userData.user.statut.nom}
                     </Text>
                   </View>
@@ -1724,7 +1779,7 @@ const  requestDisponibiliteChange = (value) => {
                         <Text style={{...styles.infosHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{" Classe"}</Text>
                       </View>
                     
-                      <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundColor}}>
+                      <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>
                         {printNiveau(userData.user.eleve.niveau)}
                       </Text>
                     </View>
@@ -1746,7 +1801,7 @@ const  requestDisponibiliteChange = (value) => {
                         <Text style={{...styles.infosHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{" Niveaux enseignés"}</Text>
                       </View>
                     
-                      <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundColor}}>
+                      <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>
                         {printNiveaux(selectTrailingNiveauxObjs((userData.user.professeur && userData.user.professeur.niveaux_enseignes) || null)) || "---"}
                       </Text>
                     </View>
@@ -1768,7 +1823,7 @@ const  requestDisponibiliteChange = (value) => {
                         <Text style={{...styles.infosHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>{" Matières enseignées"}</Text>
                       </View>
                       
-                      <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundColor}}>
+                      <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>
                         {printMatieresSelected((userData.user.professeur && userData.user.professeur.matieres_enseignees)) || "Aucune Matière"}
                       </Text>
                     </View>
@@ -1791,7 +1846,7 @@ const  requestDisponibiliteChange = (value) => {
                     <Text style={{...styles.infosHeader, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage}}>{" Identifiant  "}</Text>
                   </View>
 
-                  <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundImage}}>
+                  <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>
                     @{userData.user.username ? userData.user.username : "student"+userData.user.id}
                   </Text>
                 </View>
@@ -1814,7 +1869,7 @@ const  requestDisponibiliteChange = (value) => {
                       <Ionicons name="pencil-sharp" color={fontColorOnBackgroundImage} size={30}/>
                     </TouchableOpacity>
                   </View>
-                  <Text style={{...styles.info, fontFamily: "OpenSansMedium", color: fontColorOnBackgroundImage}}>{"..........................."}</Text>
+                  <Text style={{...styles.info, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage}}>{"..........................."}</Text>
                 </View>
                 <View style={{flexDirection: "column", alignItems: "center"}}>
                   <Ionicons name='body-outline' color={fontColorOnBackgroundImage} size={20}/>
@@ -2340,14 +2395,14 @@ const styles = StyleSheet.create({
         backgroundColor: lightBlue
       },
       packHeader: {
-        fontWeight: "700",
+        //fontWeight: "700",
         fontSize: 18,
       },
       infosHeader: {
         fontSize: 18,
       },
       info: {
-        fontWeight: "700",
+        //fontWeight: "700",
         fontSize: 18,
       },
       infoSection: {
@@ -2444,7 +2499,7 @@ const styles = StyleSheet.create({
       },
       consigne: {
         fontSize: 16,
-        fontStyle: "italic",
+        //fontStyle: "italic",
         textAlign: "center",
         color: 'blue',
       }

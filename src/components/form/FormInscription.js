@@ -198,7 +198,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
         <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>
             Q'enseignez-vous?
         </Text> 
-        <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={0} 
+        <Picker style={{...styles.sectionFieldChoice}} selectedValue={0} 
           onValueChange={(itemValue, itemIndex) => updateTypeEnseignement(itemValue, status)} itemStyle={{color: "black"}}
         > 
           <Picker.Item label="---" value={0} key="enseign-0"/> 
@@ -225,7 +225,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
           <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>
               Q'enseignez-vous? 
           </Text> 
-          <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={itemValue} 
+          <Picker style={{...styles.sectionFieldChoice}} selectedValue={itemValue} 
             onValueChange={(itemValue, itemIndex) => updateTypeEnseignement(itemValue, status)} itemStyle={{color: "black"}}
           > 
             <Picker.Item label="---" value={0} key="enseign-0"/> 
@@ -275,7 +275,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
       }
 
       if (pickerItems.length > 1) {
-        toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
+        toRender.push(<Picker style={{...styles.sectionFieldChoice}} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
             {pickerItems}
           </Picker>
         );
@@ -337,12 +337,12 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
           }
         }
 
-        toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={idNiveauToSet} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
+        toRender.push(<Picker style={{...styles.sectionFieldChoice}} selectedValue={idNiveauToSet} onValueChange={(itemValue, itemIndex) => updateFirstNiveau(itemValue, status)} itemStyle={{ color: "black" }}>
             {pickerItemsToUpdate}
           </Picker>);
 
         if (nextPickerItemsToRender && nextPickerItemsToRender.length > 0) {
-            toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, 1, toRender, [niveauToSet])} itemStyle={{ color: "black" }}>
+            toRender.push(<Picker style={{...styles.sectionFieldChoice}} selectedValue={0} onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, 1, toRender, [niveauToSet])} itemStyle={{ color: "black" }}>
               {nextPickerItemsToRender}
             </Picker>);
         }
@@ -395,7 +395,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
               toRender.push(renderedNiveaux[i]);
           }
           if (pickerItemsToUpdate && pickerItemsToUpdate.length > 0) {
-            toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={idNiveauToSet} 
+            toRender.push(<Picker style={{...styles.sectionFieldChoice}} selectedValue={idNiveauToSet} 
               onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, indexPickerNiveau, toRender, [...selectedNiveaux.slice(0, indexPickerNiveau), niveauToSet])} 
               itemStyle={{ color: "black" }}>
                 {pickerItemsToUpdate}
@@ -403,7 +403,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
             );
           }
           if (nextPickerItemsToRender && nextPickerItemsToRender.length > 0) {
-            toRender.push(<Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} selectedValue={0} 
+            toRender.push(<Picker style={{...styles.sectionFieldChoice}} selectedValue={0} 
               onValueChange={(itemValue, itemIndex) => updateOneTrailingNiveau(itemValue, indexPickerNiveau + 1, toRender, [...selectedNiveaux.slice(0, indexPickerNiveau), niveauToSet])} 
               itemStyle={{ color: "black" }}>
                 {nextPickerItemsToRender}
@@ -467,7 +467,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
         
           group.push(
             <Picker
-              style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular", marginTop: 30}}
+              style={{...styles.sectionFieldChoice, marginTop: 30}}
               selectedValue={0}
               onValueChange={(itemValue, itemIndex) => {
                 console.log(f.niveauxToRender);
@@ -490,7 +490,6 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
             allTouchedObjs: [...(f.allTouchedObjs)],
           }
     }else {
-      return {...f}
     }
   
     });
@@ -533,7 +532,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
       let group = [];
       group.push(
         <Picker
-          style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular", marginTop: 30}}
+          style={{...styles.sectionFieldChoice, marginTop: 30}}
           selectedValue={idNiveauToSet}
           onValueChange={(itemValue, itemIndex) =>
             updateNiveauPicker(niveaux, itemValue, indexInPickerTab)
@@ -614,7 +613,6 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
 
 
       
-      setForm1Error((f) => {let obj = {...f, niveauError: false}; return obj;});
       setForm1ErrorMessage((f) => {let obj = {...f, niveauErrorMessage: ""}; return obj;});
     
   };
@@ -940,7 +938,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
           {(allData.statuses && (allData.statuses.length>0)) ?
           <View style={{...styles.section}}>
             <Text style={{...styles.sectionHeader, fontFamily: "OpenSansRegular", color: customStyle?.color}}>Statut</Text>
-            <Picker style={{...styles.sectionFieldChoice, fontFamily: "OpenSansRegular"}} 
+            <Picker style={{...styles.sectionFieldChoice}} 
                     selectedValue={form1.selectedStatus && form1.selectedStatus.id} 
                     onValueChange={(itemValue, itemIndex) => updateStatus(itemValue)}
                     itemStyle={{color: "black"}}
@@ -1034,6 +1032,7 @@ const FormInscription = ({form1, setForm1, form1Error, setForm1Error, form1Error
 
 export default FormInscription;
 
+
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'column',
@@ -1049,14 +1048,14 @@ const styles = StyleSheet.create({
     borderWidth: 1
   },
   header: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 22,
     alignSelf: 'flex-start',
     marginLeft: 10,
     marginVertical: 10,
   },
   header2: {
-    fontWeight: "bold",
+    //fontWeight: "bold",
     fontSize: 21,
   },
   texte: {
@@ -1177,3 +1176,4 @@ const styles = StyleSheet.create({
   }
 
 });
+

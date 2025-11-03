@@ -1,16 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
+import * as Speech from 'expo-speech';
 import * as WebBrowser from 'expo-web-browser';
 import { useContext, useEffect, useRef, useState } from "react";
 import { Alert, AppState, Image, ImageBackground, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { API_SERVER, APP_VERSION_IN_STORE, blue, lightBlue, statusRank } from '../../../assets/constants';
+import { API_SERVER, APP_VERSION_IN_STORE, blue, lightBlue, statusRank, studentSpeeches } from '../../../assets/constants';
 import Loading from "../../components/loading/loading";
 import Diapo1 from "../../components/other/Diapo1";
 import ShareApp from '../../components/shareApp/shareApp';
 import CallAndBuySomething from "../../components/shop/CallAndBuySomething";
-import { getSupportSince, passValid } from "../../navigation/algos";
+import { chooseRandomlyFromTextList, getSupportSince, passValid } from "../../navigation/algos";
 import { AuthContext } from "../../navigation/index";
 import { savePaydunyaToken, saveUser } from "../../navigation/UserData";
+
 
 /* <> </> */
 const SupportScreen = ({navigation}) => {
@@ -281,6 +283,18 @@ const SupportScreen = ({navigation}) => {
                       , backgroundColor: backgroundColorOnBackgroundImage
                     }} 
                       onPress={()=>{
+                        try {
+                            if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                                let text = chooseRandomlyFromTextList(studentSpeeches["supporters_invitation_eleves"])?.trim();
+                                console.log(text);
+                                if (text) {
+                                  Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                                }
+                            }  
+                        } catch (error) {
+                            console.log(error);
+                        }
+
                         ShareApp({message : "Rejoins-moi sur L'App Ecolux (https://www.ecolux.app).\n\n" + 
                         "Avec Ecolux, nous construisons une grande communauté de solutionneurs d'exos composée d'élèves qui défient des énoncés de tout genre.\n" +
                         "Tu peux aussi te faire livrer des livres à la maison pour s'armer davantage dans la quête d'excellence.\n" +
@@ -298,6 +312,20 @@ const SupportScreen = ({navigation}) => {
                       , backgroundColor: backgroundColorOnBackgroundImage
                     }} 
                       onPress={()=>{
+
+                        try {
+                            if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                                let text = chooseRandomlyFromTextList(studentSpeeches["supporters_invitation_profs"])?.trim();
+                                console.log(text);
+                                if (text) {
+                                  Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                                }
+                            }  
+                        } catch (error) {
+                            console.log(error);
+                        }
+
+
                         ShareApp({message : "Rejoins-moi sur L'App Ecolux (https://www.ecolux.app).\n\n" +
                         "Avec Ecolux, tu peux donner des cours particuliers à des élèves sans commission sur tes gains mensuels.\n" +
                         "Avec Ecolux, le fruit de ton travail est à toi.\n\n" +
@@ -308,7 +336,7 @@ const SupportScreen = ({navigation}) => {
                           <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Partager avec de nouveaux profs </Text>
                           <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
                         </View>
-                        <Text style={{...styles.smallText, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage, fontWeight: "bold", alignSelf: "center"}}>{"-->"} Qui veulent donner des cours </Text>
+                        <Text style={{...styles.smallText, fontFamily: "OpenSansBold", color: fontColorOnBackgroundImage, alignSelf: "center"}}>{"-->"} Qui veulent donner des cours </Text>
                     </TouchableOpacity>
 
 
@@ -322,6 +350,18 @@ const SupportScreen = ({navigation}) => {
 
                     <TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}}
                       onPress={() => {
+                          try {
+                              if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                                  let text = chooseRandomlyFromTextList(studentSpeeches["supporters_boutique"])?.trim();
+                                  console.log(text);
+                                  if (text) {
+                                    Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                                  }
+                              }  
+                          } catch (error) {
+                              console.log(error);
+                          }
+
                           handleRedirectToShop();
                       }}>
                           <Ionicons name="bag" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
@@ -332,7 +372,23 @@ const SupportScreen = ({navigation}) => {
                     
                     {
                     (((Platform.OS == 'android') && appVersion && APP_VERSION_IN_STORE && appVersion.GOOGLE_PLAY_STORE && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE && appVersion.GOOGLE_PLAY_STORE.trim() && APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim() && (appVersion.GOOGLE_PLAY_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.GOOGLE_PLAY_STORE.trim().toLowerCase()))) ?
-                    (<TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} onPress={()=>{setToLoad(<Loading callback={() => redirectToStore('android')}/>); setIsLoading2(true);}}>
+                    (<TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} 
+                      onPress={()=>{
+                          try {
+                              if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                                  let text = "Merci de mettre à jour ton application Ecoluxe";
+                                  console.log(text);
+                                  if (text) {
+                                    Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                                  }
+                              }  
+                          } catch (error) {
+                              console.log(error);
+                          }
+
+                          setToLoad(<Loading callback={() => redirectToStore('android')}/>); 
+                          setIsLoading2(true);
+                        }}>
                         <Ionicons name="logo-google-playstore" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
                         <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Télécharger la nouvelle version de l'app </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
@@ -340,7 +396,24 @@ const SupportScreen = ({navigation}) => {
                     }
                     {
                     (((Platform.OS == 'ios') && appVersion && APP_VERSION_IN_STORE && appVersion.APPLE_STORE && APP_VERSION_IN_STORE.APPLE_STORE && appVersion.APPLE_STORE.trim() && APP_VERSION_IN_STORE.APPLE_STORE.trim() && (appVersion.APPLE_STORE.trim().toLowerCase() != APP_VERSION_IN_STORE.APPLE_STORE.trim().toLowerCase()))) ?
-                    (<TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} onPress={()=>{setToLoad(<Loading callback={() => redirectToStore('ios')}/>); setIsLoading2(true);}}>
+                    (<TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} 
+                        onPress={()=>{
+
+                          try {
+                              if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                                  let text = "Merci de mettre à jour ton application Ecoluxe";
+                                  console.log(text);
+                                  if (text) {
+                                    Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                                  }
+                              }  
+                          } catch (error) {
+                              console.log(error);
+                          }
+
+                          setToLoad(<Loading callback={() => redirectToStore('ios')}/>); 
+                          setIsLoading2(true);
+                          }}>
                         <Ionicons name="logo-apple-appstore" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
                         <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Télécharger la nouvelle version de l'app </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
@@ -352,6 +425,17 @@ const SupportScreen = ({navigation}) => {
                       , backgroundColor: backgroundColorOnBackgroundImage2
                     }} 
                       onPress={() => {
+                          try {
+                              if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                                  let text = chooseRandomlyFromTextList(studentSpeeches["supporters_bibliotheque"])?.trim();
+                                  console.log(text);
+                                  if (text) {
+                                    Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                                  }
+                              }  
+                          } catch (error) {
+                              console.log(error);
+                          }
                           handleRedirectToWhatsapp("+221774967072", "Salut, c'est " + userData?.user?.first_name + "(@" + userData?.user?.username + "), je voudrais partager avec la communauté les documents ci-joint ...");
                       }}>
                         <View style={{flexDirection: "row", width: "100%", alignItems: "center"}}>
@@ -363,7 +447,22 @@ const SupportScreen = ({navigation}) => {
                     </TouchableOpacity>
 
 
-                    <TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} onPress={() => navigation.navigate("super_box")}>
+                    <TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} 
+                    onPress={() => {
+                      try {
+                          if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                              let text = chooseRandomlyFromTextList(studentSpeeches["supporters_IA"])?.trim();
+                              console.log(text);
+                              if (text) {
+                                Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                              }
+                          }  
+                      } catch (error) {
+                          console.log(error);
+                      }
+
+                      navigation.navigate("super_box");
+                    }}>
                         <Ionicons name="logo-android" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
                         <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Intelligence de robots </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
@@ -375,7 +474,22 @@ const SupportScreen = ({navigation}) => {
                     ((!((userData.user.passPaid) && (passValid(userData.user.passTo)))) && userData.user.statut 
                     && (userData.user.statut.rang == statusRank.ELEVE || userData.user.statut.rang == statusRank.ETUDIANT) 
                     && pass && pass.user && (pass.user.id == userData.user.id)) ?
-                    (<TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} onPress={() => checkPass()}>
+                    (<TouchableOpacity style={{...styles.item, backgroundColor: backgroundColorOnBackgroundImage}} 
+                          onPress={() => {
+                              try {
+                                  if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                                      let text = chooseRandomlyFromTextList(studentSpeeches["supporters_pass"])?.trim();
+                                      console.log(text);
+                                      if (text) {
+                                        Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                                      }
+                                  }  
+                              } catch (error) {
+                                  console.log(error);
+                              }
+
+                              checkPass();
+                          }}>
                         <Ionicons name="heart" color={fontColorOnBackgroundColor} size={35} style={styles.contentItemLeft}/>
                         <Text style={{...styles.text, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Devenir Supporter de Ecolux  </Text>
                         <Ionicons name="play" color="gray" size={20} style={styles.contentItemRight}/>
@@ -462,7 +576,7 @@ const SupportScreen = ({navigation}) => {
                               style={{...styles.btn, backgroundColor: 'black'}}
                           >
                             <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
-                              Payer
+                              Supporter
                             </Text>
                           </TouchableOpacity>
                         </View>

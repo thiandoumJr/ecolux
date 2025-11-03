@@ -1,3 +1,4 @@
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { API_SERVER, blue } from "../../../../../assets/constants";
@@ -19,6 +20,20 @@ const ProposLivre2 = ({ route, navigation }) => {
     SearchSimilarBooks();
   }, []);
 
+
+  useEffect(() => {
+
+    try {
+      if(data && data.propositionsLivre && (data.propositionsLivre.length > 0)){
+          Speech.speak("Voici des livres similaires dans Ecolux. Tout livre n'est répertorié qu'une seule fois. Merci de vérifier son existence avant de poursuivre la soumission."
+            , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+      }
+    } catch (error) {
+        console.log(error);
+    } 
+    
+
+  }, [data]);
 
   const SearchSimilarBooks = async () => {
     var myHeaders = new Headers();
@@ -59,8 +74,10 @@ const ProposLivre2 = ({ route, navigation }) => {
   };
 
   const redirect = () => {
+
     setRedirected(true);
     navigation.navigate("prop_livre3", {navigation: navigation, form1: form1});
+    
   }
 
 
@@ -107,6 +124,7 @@ const ProposLivre2 = ({ route, navigation }) => {
             </View>
             ) : redirect()
             )
+      
           } 
           <View style={{flexDirection: "row", justifyContent: "space-around", marginBottom: 50}}>
               <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("prop_livre3", {navigation: navigation, form1: form1})}>

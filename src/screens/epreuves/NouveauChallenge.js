@@ -1,10 +1,12 @@
 import { AntDesign, Ionicons } from "@expo/vector-icons";
+import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { API_SERVER, blue, lightBlue, statusRank } from "../../../assets/constants";
+import { API_SERVER, blue, gray, lightBlue, statusRank, studentSpeeches } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { saveChallenges, saveIdChallenge } from "../../navigation/UserData";
-import { printLocaliteEcole, printMatieresSelected, printNiveaux, printNomTypeEpreuve, printSearchPath } from "../../navigation/algos";
+import { chooseRandomlyFromTextList, printLocaliteEcole, printMatieresSelected, printNiveaux, printNomTypeEpreuve, printSearchPath } from "../../navigation/algos";
+
 
 const NouveauChallenge = ({navigation}) => {
     const {userData, setUserData, updateUserData, challenges, setChallenges, updateChallenges} = useContext(AuthContext);
@@ -26,6 +28,23 @@ const NouveauChallenge = ({navigation}) => {
           Alert.alert("Oups! Service indisponible!");
         }
       }, []);
+
+
+    useEffect(() => {
+            try {
+                if (userData?.user?.statut?.rang == statusRank.ELEVE || userData?.user?.statut?.rang == statusRank.ETUDIANT) {
+                  let text = chooseRandomlyFromTextList(studentSpeeches["documents"])?.trim();
+                  console.log(text);
+                  if (text) {
+                    Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+                  }
+                }  
+            } catch (error) {
+                console.log(error);
+            }
+          
+        }, []
+    );
 
 
       
@@ -95,6 +114,16 @@ const NouveauChallenge = ({navigation}) => {
       const renderEpreuves = ({ item }) => (item && item.documents && item.documents.length > 0) 
                 ? (<TouchableOpacity onPress={() => {
                                     console.log(item.documents);
+
+                                    try {
+                                        if ((item && item.titre && item.titre.trim()) || (item && item.type_epreuve && item.type_epreuve.nom && item.type_epreuve.nom.trim() && item.numero)) {
+                                            Speech.speak((item && item.titre && item.titre.trim()) || (item && item.type_epreuve && item.type_epreuve.nom && item.type_epreuve.nom.trim() && item.numero && (item.type_epreuve.nom.trim() + " " + item.numero))
+                                            , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2}); 
+                                        }
+                                    } catch (error) {
+                                        console.log(error);
+                                    }
+                                    
                                     navigation.navigate('challenge_scene', { challenge: item });
                                 }}
                                     style={{
@@ -104,6 +133,9 @@ const NouveauChallenge = ({navigation}) => {
                                             flexDirection: "column",
                                             justifyContent: "space-around",
                                             alignItems: "center",
+                                            backgroundColor: gray,
+                                            borderRadius: 10,
+                                            marginVertical: 10
                                         }}
                     >
                       {item.documents[0].pdf ? (
@@ -132,6 +164,14 @@ const NouveauChallenge = ({navigation}) => {
                       <TouchableOpacity style={styles.btn} 
                         onPress={() => 
                                 {
+                                    try {
+                                        Speech.speak("Nouveau challenge en cours"
+                                        , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2}); 
+                                    
+                                    } catch (error) {
+                                        console.log(error);
+                                    }
+
                                     if (saveChallenges({onGoing: item})) {
                                         console.log("wwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeeee");
                                         updateChallenges({onGoing: item});
@@ -159,6 +199,16 @@ const NouveauChallenge = ({navigation}) => {
         <TouchableOpacity 
                 onPress={() => {
                     setIsLoading(true);
+
+                    try {
+                        if ((item && item.titre && item.titre.trim()) || (item && item.nom && item.nom.trim())) {
+                          Speech.speak((item && item.titre && item.titre.trim()) || (item && item.nom && item.nom.trim())
+                          , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2}); 
+                        }
+                    } catch (error) {
+                      console.log(error);
+                    }
+
               
                     if (activeSet.types_epreuves) {
                       requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:item.id
@@ -221,6 +271,23 @@ const NouveauChallenge = ({navigation}) => {
             onPress={() => {
                 setIsLoading(true);
 
+                try {
+
+                    if (item || item.value) {
+                        let text = ((item && item.id) ? item.value : item);
+
+                        let regex = new RegExp("(\s)*([0-9]{4})(\s)*-(\s)*([0-9]{4})(\s)*");
+                        if (text && text.match(regex)){
+                            text = text.replace(/\s/g,"");
+                            text = text.replace(/-/g," ");
+                        }
+                        Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2}); 
+                    }
+                } catch (error) {
+                  console.log(error);
+                }
+
+
                 if (activeSet.niveaux) {
                     requestNextData({link : '', idPays:activePays.id, idTypeEpreuve:(activeSet.idTypeEpreuve || 0)
                         , idEcole:(activeSet.idEcole || 0)
@@ -277,7 +344,7 @@ const NouveauChallenge = ({navigation}) => {
                     >
                         <AntDesign name="left" size={40} color="black" />
                     </TouchableOpacity>
-                    <Text style={{...styles.title, fontFamily: "OpenSansMedium"}}>Nouveau Challenge</Text>
+                    <Text style={{...styles.title, fontFamily: "OpenSansBold"}}>Nouveau Challenge</Text>
                 </View>
             </View>
 
@@ -562,8 +629,8 @@ const styles = StyleSheet.create({
       marginBottom: 15,
     },
     title: {
-      //fontWeight: "500",
-      fontSize: 26,
+      //fontWeight: "700",
+      fontSize: 24,
       color: "black",
       margin: 10,
       alignSelf: "center",

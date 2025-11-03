@@ -1,5 +1,6 @@
 import { AntDesign, Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import * as Speech from 'expo-speech';
+import { useEffect, useState } from "react";
 import {
   ScrollView,
   StyleSheet, Text, TouchableOpacity,
@@ -16,6 +17,19 @@ const ProposLivre3 = ({ route, navigation }) => {
   const [photoShot, setPhotoShot] = useState(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
 
+  useEffect(() => {
+    
+      try {
+          Speech.speak("Maintenant, il faut prendre une photo claire de la page de couverture du livre."
+            , {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+      } catch (error) {
+          console.log(error);
+      } 
+      
+  
+  }, []);
+
+
   return (
     <View>
         <HeaderPropos1 isLivre={true} navigation={navigation} />
@@ -25,11 +39,11 @@ const ProposLivre3 = ({ route, navigation }) => {
             Nouvelle proposition de livre:
           </Text>
         </View>
-        <Step title={"Etape 2"} backward={()=>navigation.goBack()} forward={() => navigation.navigate("cam_couv", {form1: form1, navigation: navigation})}/> 
+        <Step title={"Etape 2"} backward={()=>navigation.goBack()} forward={() => photoShot && navigation.navigate("prop_livre4", {navigation: navigation, form1: form1, couverture: photoShot})}/> 
         <View style={styles.container}>
         <View>
           <Text style={{...styles.header2, fontFamily: "OpenSansBold"}}>
-            Caractéristiques du livre
+            Page de couverture
           </Text>
           <Text style={{...styles.texte, fontFamily: "OpenSansRegular"}}>
             Continuons en prenant une photo claire de la page de couverture. 
@@ -88,7 +102,7 @@ const styles = StyleSheet.create({
   },
   header: {
     //fontWeight: 'bold',
-    fontSize: 22,
+    fontSize: 20,
     alignSelf: 'flex-start',
     marginLeft: 10,
     marginVertical: 10,

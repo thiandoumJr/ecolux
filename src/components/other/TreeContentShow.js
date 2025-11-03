@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
       fontSize: 20,
       textAlign: "center",
       //fontStyle: 'italic',
-      //fontWeight: "500",
+      //fontWeight: "700",
       paddingVertical: 10
     },
     texte: {

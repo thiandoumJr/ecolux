@@ -22,7 +22,7 @@ const Loading = ({callback, infos}) => {
           }}>
           <ActivityIndicator size="large" color="black" />
           {infos &&
-            <Text style={{color: "white", fontSize: 20, fontFamily: "OpenSansRegular", paddingHorizontal: 20, backgroundColor: "black", marginTop: 10}}>{infos}</Text>
+            <Text style={{color: "white", fontSize: 20, fontFamily: "OpenSansRegular", textAlign: "center", paddingHorizontal: 20, backgroundColor: "black", marginTop: 10}}>{infos}</Text>
           }
         </View>
       </Modal>

@@ -1,5 +1,6 @@
 //import liraries
 import { Ionicons } from "@expo/vector-icons";
+import * as Linking from 'expo-linking';
 import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -14,7 +15,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { API_SERVER, blue } from "../../../../assets/constants";
 import HeaderCorr from "../../../components/header/HeaderCorr";
 import Parties from "../../../components/other/Parties";
-import CallAndBuySomething from "../../../components/shop/CallAndBuySomething";
 import { AuthContext } from "../../../navigation";
 import { savePreferredBooks } from "../../../navigation/UserData";
 
@@ -75,6 +75,22 @@ const PartiesLivreScreen = ({ route, navigation }) => {
   }
 
 
+
+
+  const  handleRedirectToShop = async () => {
+      // Create the WhatsApp URL with your business phone number
+      // The URL includes the phone number and an optional pre-filled message
+      const url = `https://missionremontada.com`;
+      
+      // Check if WhatsApp is installed on the device
+      const canOpen = await Linking.canOpenURL(url);
+      
+      if (canOpen) {
+        await Linking.openURL(url);
+      }
+  };
+
+
   return (
     <SafeAreaView style={styles.content}>
       <HeaderCorr livre={livre} navigation={navigation} />
@@ -120,7 +136,15 @@ const PartiesLivreScreen = ({ route, navigation }) => {
     )}
 
 
-    <CallAndBuySomething message={"Contactes-nous pour négocier, te faire livrer à la maison et découvrir les connaissances cachées dans ces livres"} isProduct={true} style={{position: "absolute", bottom: 5, right: 5}}/>
+    <TouchableOpacity
+        onPress={() => handleRedirectToShop()}
+        style={{position: "absolute", padding: 2, bottom: 5, right: 5, flexDirection: "row", alignItems: "center"}}
+    >
+        <Ionicons name="cart-outline" color='black' size={40} />
+        <Ionicons name="caret-forward-outline" color='black' size={20} />
+        <Ionicons name="bicycle-outline" color='black' size={40} />
+    </TouchableOpacity>
+    {/*<CallAndBuySomething message={"Contactes-nous pour négocier, te faire livrer à la maison et découvrir les connaissances cachées dans ces livres"} isProduct={true} style={{position: "absolute", bottom: 5, right: 5}}/>*/}
 
     {isPreferredBook?
       <TouchableOpacity style={{position: "absolute", bottom: 10, left: 10}} 
