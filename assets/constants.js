@@ -3,8 +3,8 @@ import { Platform } from 'react-native'
 export const API_SERVER = "https://ecolux.app" //"http://192.168.1.9:8000"
 //WARNING DO NOT TOUCH! CRITICAL DATA!
 export const APP_VERSION_IN_STORE = {
-  'APPLE_STORE': '04-11-2025', 
-  'GOOGLE_PLAY_STORE': '04-11-2025'
+  'APPLE_STORE': '07-11-2025', 
+  'GOOGLE_PLAY_STORE': '07-11-2025'
 }
 
 export const blue = (Platform.OS == "ios") ? 'rgba(60, 200, 255, 1)' : 'rgba(77, 212, 255, 1)' //"#4DD4FF"
