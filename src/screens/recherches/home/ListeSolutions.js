@@ -89,6 +89,7 @@ const ListeSolutions = ({ route, navigation }) => {
   const [audienceChercheurs, setAudienceChercheurs] = useState(null);
 
   const [isDocLoadingVisible, setIsDocLoadingVisible] = useState(false);
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
   
   useEffect(() => {
       //Effet infos chargement image en cours
@@ -294,7 +295,90 @@ const ListeSolutions = ({ route, navigation }) => {
     .catch((error) => console.log(error));
   }
 
-  const submitAlbum = (albums, i, idSolution) =>  {
+
+
+  const submitAlbum = async (albums, i, idSolution) => {
+  try {
+    // Create FormData
+    const formData = new FormData();
+    
+    // Add the file to FormData
+    formData.append('photo', {
+      uri: albums[i].uri,
+      type: 'image/jpeg', // or detect mime type from uri
+      name: `photo_${i + 1}.jpg`, // or extract from uri
+    });
+
+    // Make the request
+    const response = await fetch(
+      `${API_SERVER}/api/solutions/add/${idSolution}/?numero=${i + 1}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Token ${userData.token}`,
+          'Content-Type': 'multipart/form-data',
+        },
+        body: formData,
+      }
+    );
+
+    if (response.status === 201) {
+      if (i + 1 < albums.length) {
+        await submitAlbum(albums, i + 1, idSolution);
+      } else {
+        // Success handling (your existing code)
+        requestReputationAdjustment(
+          reputationSolutionAdd,
+          "+1 point pour la solution " + 
+          (livre ? (renderHeaderExo(livre.composition, chemin) + " du livre " + livre.nom) : 
+          (epreuve ? (renderHeaderExo(epreuve.composition, chemin) + " de l'épreuve " + 
+          printNomTypeEpreuve(epreuve.type_epreuve) + " " + 
+          printMatieresSelected(epreuve.matieres) + " " + 
+          printNiveaux(epreuve.niveaux) + " " + 
+          epreuve.annee_scolaire) : ""))
+        );
+        
+        setIsBonusPointVisible(true);
+
+        try {
+          let text = chooseRandomlyFromTextList(studentSpeeches["bravo_solution"])?.trim();
+          if (text) {
+            if (userData?.user?.first_name?.trim()) {
+              text = "+" + reputationSolutionAdd + " point,     " + text + " " + userData.user.first_name.trim();
+            }
+            Speech.speak(text, { language: "fr-FR", rate: 1, pitch: 1, volume: 2 });
+          }
+        } catch (error) {
+          console.log(error);
+        }
+
+        Alert.alert('Success', "Bravo, Votre solution a été soumise avec succés!", [
+          {
+            text: 'Ok',
+            onPress: () => {
+              setPropositionCounter(propositionCounter + 1);
+              setStats((s) => ({ ...s, nbPosts: s.nbPosts + 1 }));
+              setIsCameraActive(false);
+              setIsloading(true);
+              setData(null);
+              setSolutions(null);
+              setVotes(null);
+            }
+          }
+        ]);
+      }
+    } else {
+      deleteSolution(idSolution);
+      setIsloadingCamera(false);
+    }
+  } catch (error) {
+    console.log(error);
+    deleteSolution(idSolution);
+    setIsloadingCamera(false);
+  }
+};
+
+  /*const submitAlbum = (albums, i, idSolution) =>  {
     FileSystem.uploadAsync(API_SERVER + "/api/solutions/add/"+ idSolution +"/?numero="+(i+1), albums[i].uri, {
       fieldName: 'photo',
       httpMethod: 'PUT',
@@ -354,7 +438,7 @@ const ListeSolutions = ({ route, navigation }) => {
       deleteSolution(idSolution);
       setIsloadingCamera(false);
     })
-  }
+  }*/
 
   const submitSolution = (albums) => {
 
@@ -1266,11 +1350,12 @@ const ListeSolutions = ({ route, navigation }) => {
                         <ImageViewer 
                             imageUrls={photos} index={0} 
                             onSave={(url) => {
-                                FileSystem.downloadAsync(
+            
+                                FileSystem.File.downloadFileAsync(
                                     url, 
-                                    FileSystem.documentDirectory + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photos.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
+                                    FileSystem.Paths.document.uri + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photos.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
                                 ).then(({uri}) => {
-                                    MediaLibrary.requestPermissionsAsync(false)
+                                    requestPermission()
                                     .then(
                                         MediaLibrary.createAssetAsync(uri)
                                         .then((album) => {
@@ -1291,6 +1376,7 @@ const ListeSolutions = ({ route, navigation }) => {
                                 </Text>
                             </TouchableOpacity>
                         </View>
+
     
                       </Modal>
                   </View> : '')
@@ -1333,35 +1419,35 @@ const ListeSolutions = ({ route, navigation }) => {
                   animationType="slide"
                   transparent={false}
                 >
-                  <View style={{flex: 1, backgroundColor: "black"}}>
-                    <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                      <View style={{flexDirection: "row", justifyContent: "flex-start", alignItems: "center", marginLeft: 10, marginTop: 10}}>
-                        <Ionicons name="rocket" color={blue} size={30} />
-                        <Text style={{fontSize: 18, fontFamily: "OpenSansBold", color: blue}}>
-                          {" Total score: " + (userData && userData.user && userData.user.eleve && userData.user.eleve.reputation)}
-                        </Text>
+                    <View style={{flex: 1, backgroundColor: "black"}}>
+                      <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+                        <View style={{flexDirection: "row", justifyContent: "flex-start", alignItems: "center", marginLeft: 10, marginTop: 10}}>
+                          <Ionicons name="rocket" color={blue} size={30} />
+                          <Text style={{fontSize: 18, fontFamily: "OpenSansBold", color: blue}}>
+                            {" Total score: " + (userData && userData.user && userData.user.eleve && userData.user.eleve.reputation)}
+                          </Text>
+                        </View>
+
+                        <TouchableOpacity onPress={() => setIsBonusPointVisible(false)} 
+                          style={{
+                          justifyContent: "center",
+                          alignItems: "center",
+                          padding: 10}}>
+                          <Ionicons name='close-outline' color='red' size={40} />
+                        </TouchableOpacity>
                       </View>
+                
+                      <Image source={require("../../../../assets/1fondu-min.gif")} style={{width: Dimensions.get("window").width, height: Dimensions.get("window").height - 100}} resizeMode="contain" />
 
-                      <TouchableOpacity onPress={() => setIsBonusPointVisible(false)} 
-                        style={{
-                        justifyContent: "center",
-                        alignItems: "center",
-                        padding: 10}}>
-                        <Ionicons name='close-outline' color='red' size={40} />
-                      </TouchableOpacity>
+                      <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
+                              <TouchableOpacity onPress={() => setIsBonusPointVisible(false)} style={{paddingVertical: 10}}>
+                                  <Text style={{...styles.normalText, color: "white", fontFamily: "OpenSansBold"}}>
+                                      <Ionicons name="arrow-undo-outline" color="white" size={20}/>
+                                      {" retour"}
+                                  </Text>
+                              </TouchableOpacity>
+                      </View>
                     </View>
-               
-                    <Image source={require("../../../../assets/1fondu-min.gif")} style={{width: Dimensions.get("window").width, height: Dimensions.get("window").height - 100}} resizeMode="contain" />
-
-                    <View style={{bottom: 50, flexDirection:"row", justifyContent: "center"}}>
-                            <TouchableOpacity onPress={() => setIsBonusPointVisible(false)} style={{paddingVertical: 10}}>
-                                <Text style={{...styles.normalText, color: "white", fontFamily: "OpenSansBold"}}>
-                                    <Ionicons name="arrow-undo-outline" color="white" size={20}/>
-                                    {" retour"}
-                                </Text>
-                            </TouchableOpacity>
-                    </View>
-                  </View>
                 </Modal>
               </View>
     }
@@ -1375,35 +1461,35 @@ const ListeSolutions = ({ route, navigation }) => {
                   animationType="slide"
                   transparent={false}
                 >
-                  <View style={{flex: 1, backgroundColor: "white"}}>
-                    <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
-                      <View style={{flexDirection: "row", justifyContent: "flex-start", alignItems: "center", marginLeft: 10}}>
-                        <Ionicons name="alarm-outline" size={30} />
-                        <Text style={{fontSize: 18, fontFamily: "OpenSansBold"}}>
-                          {" Méthodologie de travail: "}
-                        </Text>
+                    <View style={{flex: 1, backgroundColor: "white"}}>
+                      <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+                        <View style={{flexDirection: "row", justifyContent: "flex-start", alignItems: "center", marginLeft: 10}}>
+                          <Ionicons name="alarm-outline" size={30} />
+                          <Text style={{fontSize: 18, fontFamily: "OpenSansBold"}}>
+                            {" Méthodologie de travail: "}
+                          </Text>
+                        </View>
+
+                        <TouchableOpacity onPress={() => setIsTipsModalVisible(false)} 
+                          style={{
+                          justifyContent: "center",
+                          alignItems: "center",
+                          padding: 10}}>
+                          <Ionicons name='close-outline' color='red' size={40} />
+                        </TouchableOpacity>
                       </View>
+                
+                      <TreeContentShow partie={learningTips} chemin={cheminLearningTips} setChemin={setCheminLearningTips} />
 
-                      <TouchableOpacity onPress={() => setIsTipsModalVisible(false)} 
-                        style={{
-                        justifyContent: "center",
-                        alignItems: "center",
-                        padding: 10}}>
-                        <Ionicons name='close-outline' color='red' size={40} />
-                      </TouchableOpacity>
+                      <View style={{marginTop: 10, flexDirection:"row", justifyContent: "center", alignSelf: "center"}}>
+                              <TouchableOpacity onPress={() => setIsTipsModalVisible(false)} style={{paddingVertical: 10}}>
+                                  <Text style={{...styles.normalText, color: "black", fontFamily: "OpenSansBold"}}>
+                                      <Ionicons name="arrow-undo-outline" color="black" size={20}/>
+                                      {" retour"}
+                                  </Text>
+                              </TouchableOpacity>
+                      </View>
                     </View>
-               
-                    <TreeContentShow partie={learningTips} chemin={cheminLearningTips} setChemin={setCheminLearningTips} />
-
-                    <View style={{marginTop: 10, flexDirection:"row", justifyContent: "center", alignSelf: "center"}}>
-                            <TouchableOpacity onPress={() => setIsTipsModalVisible(false)} style={{paddingVertical: 10}}>
-                                <Text style={{...styles.normalText, color: "black", fontFamily: "OpenSansBold"}}>
-                                    <Ionicons name="arrow-undo-outline" color="black" size={20}/>
-                                    {" retour"}
-                                </Text>
-                            </TouchableOpacity>
-                    </View>
-                  </View>
                 </Modal>
               </View>
     }

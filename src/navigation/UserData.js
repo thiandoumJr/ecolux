@@ -1,563 +1,570 @@
 import * as SecureStore from 'expo-secure-store';
+import * as SQLite from 'expo-sqlite';
 
 
-export const saveUserData = async (user, token) => {
-  try{
-      //dissociate user & eleve to avoid risk to reach the max size of a value in secure store(2048M)
-      await SecureStore.setItemAsync('eleve_authorizations', JSON.stringify((user && user.eleve && user.eleve.authorizations) || null));
-      await SecureStore.setItemAsync('eleve', JSON.stringify({...(user && user.eleve ? 
-        {...(user.eleve), authorizations: null} 
-        : 
-        null
-      )}));
+// Initialize database
+const db = SQLite.openDatabaseSync('app_storage.db');
 
-      await SecureStore.setItemAsync('professeur_nationalite', JSON.stringify((user && user.professeur && user.professeur.nationalite) || null));
-      await SecureStore.setItemAsync('professeur_pays', JSON.stringify((user && user.professeur && user.professeur.pays) || null));
-      await SecureStore.setItemAsync('professeur_localite', JSON.stringify((user && user.professeur && user.professeur.localite) || null));
-      await SecureStore.setItemAsync('professeur_ecoles_enseignees', JSON.stringify((user && user.professeur && user.professeur.ecoles_enseignees) || null));
-      await SecureStore.setItemAsync('professeur_new_ecoles_proposees', JSON.stringify((user && user.professeur && user.professeur.new_ecoles_proposees) || null));
-      await SecureStore.setItemAsync('professeur_niveaux_enseignes', JSON.stringify((user && user.professeur && user.professeur.niveaux_enseignes) || null));
-      await SecureStore.setItemAsync('professeur_matieres_enseignees', JSON.stringify((user && user.professeur && user.professeur.matieres_enseignees) || null));
-      await SecureStore.setItemAsync('professeur_niveaux_enseignes_validated', JSON.stringify((user && user.professeur && user.professeur.niveaux_enseignes_validated) || null));
-      await SecureStore.setItemAsync('professeur_matieres_enseignees_validated', JSON.stringify((user && user.professeur && user.professeur.matieres_enseignees_validated) || null));
-      await SecureStore.setItemAsync('professeur_references', JSON.stringify((user && user.professeur && user.professeur.references) || null));
-      await SecureStore.setItemAsync('professeur_message', JSON.stringify((user && user.professeur && user.professeur.message) || null));
-      await SecureStore.setItemAsync('professeur_motif_exclusion', JSON.stringify((user && user.professeur && user.professeur.motif_exclusion) || null));
+// Initialize tables
+export const initDatabase = async () => {
+  try {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS user_data (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        user TEXT,
+        eleve TEXT,
+        professeur TEXT,
+      );
 
-      await SecureStore.setItemAsync('professeur', JSON.stringify({...(user && user.professeur ? 
-        {...(user.professeur), nationalite: null, pays: null, localite: null
-          , ecoles_enseignees: null, new_ecoles_proposees: null, niveaux_enseignes: null
-          , matieres_enseignees: null, niveaux_enseignes_validated: null, matieres_enseignees_validated: null
-          , references: null, message: null, motif_exclusion: null} 
-        : 
-        null
-      )}));
+      CREATE TABLE IF NOT EXISTS app_state (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        views TEXT,
+        alerts TEXT,
+        storedSince TEXT,
+        visitedExos TEXT,
+        visitedExosStoredSince TEXT
+      );
 
-      await SecureStore.setItemAsync('user', JSON.stringify({...user, eleve: null, professeur: null}));
-      await SecureStore.setItemAsync('token', token);
-      return true;
-  }catch(err){
-      console.log("Problem updating userData!");
-      return false;
-  }
-}
+      CREATE TABLE IF NOT EXISTS payment_tokens (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        paydunyaToken TEXT,
+        paydunyaToken2 TEXT
+      );
 
-export const saveUser = async (user) => {
-  try{
-      //dissociate user & eleve to avoid risk to reach the max size of a value in secure store(2048M)
-      await SecureStore.setItemAsync('eleve_authorizations', JSON.stringify((user && user.eleve && user.eleve.authorizations) || null));
-      await SecureStore.setItemAsync('eleve', JSON.stringify({...(user && user.eleve ? 
-        {...(user.eleve), authorizations: null} 
-        : 
-        null
-      )}));
+      CREATE TABLE IF NOT EXISTS preferences (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        books TEXT
+      );
 
-      await SecureStore.setItemAsync('professeur_nationalite', JSON.stringify((user && user.professeur && user.professeur.nationalite) || null));
-      await SecureStore.setItemAsync('professeur_pays', JSON.stringify((user && user.professeur && user.professeur.pays) || null));
-      await SecureStore.setItemAsync('professeur_localite', JSON.stringify((user && user.professeur && user.professeur.localite) || null));
-      await SecureStore.setItemAsync('professeur_ecoles_enseignees', JSON.stringify((user && user.professeur && user.professeur.ecoles_enseignees) || null));
-      await SecureStore.setItemAsync('professeur_new_ecoles_proposees', JSON.stringify((user && user.professeur && user.professeur.new_ecoles_proposees) || null));
-      await SecureStore.setItemAsync('professeur_niveaux_enseignes', JSON.stringify((user && user.professeur && user.professeur.niveaux_enseignes) || null));
-      await SecureStore.setItemAsync('professeur_matieres_enseignees', JSON.stringify((user && user.professeur && user.professeur.matieres_enseignees) || null));
-      await SecureStore.setItemAsync('professeur_niveaux_enseignes_validated', JSON.stringify((user && user.professeur && user.professeur.niveaux_enseignes_validated) || null));
-      await SecureStore.setItemAsync('professeur_matieres_enseignees_validated', JSON.stringify((user && user.professeur && user.professeur.matieres_enseignees_validated) || null));
-      await SecureStore.setItemAsync('professeur_references', JSON.stringify((user && user.professeur && user.professeur.references) || null));
-      await SecureStore.setItemAsync('professeur_message', JSON.stringify((user && user.professeur && user.professeur.message) || null));
-      await SecureStore.setItemAsync('professeur_motif_exclusion', JSON.stringify((user && user.professeur && user.professeur.motif_exclusion) || null));
+      CREATE TABLE IF NOT EXISTS challenges (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        challenges TEXT,
+        challenges_onGoing_id INTEGER
+      );
 
-      await SecureStore.setItemAsync('professeur', JSON.stringify({...(user && user.professeur ? 
-        {...(user.professeur), nationalite: null, pays: null, localite: null
-          , ecoles_enseignees: null, new_ecoles_proposees: null, niveaux_enseignes: null
-          , matieres_enseignees: null, niveaux_enseignes_validated: null, matieres_enseignees_validated: null
-          , references: null, message: null, motif_exclusion: null} 
-        : 
-        null
-      )}));
+      CREATE TABLE IF NOT EXISTS stats (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        nbVotes INTEGER,
+        startingVoteDate TEXT,
+        nbPosts INTEGER,
+        startingPostDate TEXT,
+        nbVues INTEGER,
+        startingVueDate TEXT,
+        propositionCount INTEGER,
+        propositionSince TEXT
+      );
 
-      await SecureStore.setItemAsync('user', JSON.stringify({...user, eleve: null, professeur: null}));
+      CREATE TABLE IF NOT EXISTS notifications (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        expoNotifToken TEXT,
+        lastReadUpdateVersion TEXT
+      );
 
-      /*await SecureStore.setItemAsync('eleve', JSON.stringify(user.eleve));
-      await SecureStore.setItemAsync('professeur', JSON.stringify(user.professeur));
-      await SecureStore.setItemAsync('user', JSON.stringify({...user, eleve: null, professeur: null}));*/
-      return true;
-  }catch (err){
-      console.log('Problem updating user!');
-      return false;
+      -- Insert default records if they don't exist
+      INSERT OR IGNORE INTO user_data (id) VALUES (1);
+      INSERT OR IGNORE INTO app_state (id) VALUES (1);
+      INSERT OR IGNORE INTO payment_tokens (id) VALUES (1);
+      INSERT OR IGNORE INTO preferences (id) VALUES (1);
+      INSERT OR IGNORE INTO challenges (id, challenges_onGoing_id) VALUES (1, 0);
+      INSERT OR IGNORE INTO stats (id, nbVotes, nbPosts, nbVues, propositionCount) VALUES (1, 0, 0, 0, 0);
+      INSERT OR IGNORE INTO notifications (id) VALUES (1);
+    `);
+    return true;
+  } catch (err) {
+    console.log("Problem initializing database:", err);
+    return false;
   }
 };
 
+// User Data Functions
+export const saveUserData = async (user, token) => {
+  try {
+    // Prepare eleve data with authorizations
+    const eleveData = user?.eleve ? {
+      ...user.eleve,
+      authorizations: user.eleve.authorizations || null
+    } : null;
+
+    // Prepare professeur data with all fields
+    const professeurData = user?.professeur ? {
+      ...user.professeur,
+      nationalite: user.professeur.nationalite || null,
+      pays: user.professeur.pays || null,
+      localite: user.professeur.localite || null,
+      ecoles_enseignees: user.professeur.ecoles_enseignees || null,
+      new_ecoles_proposees: user.professeur.new_ecoles_proposees || null,
+      niveaux_enseignes: user.professeur.niveaux_enseignes || null,
+      matieres_enseignees: user.professeur.matieres_enseignees || null,
+      niveaux_enseignes_validated: user.professeur.niveaux_enseignes_validated || null,
+      matieres_enseignees_validated: user.professeur.matieres_enseignees_validated || null,
+      references: user.professeur.references || null,
+      message: user.professeur.message || null,
+      motif_exclusion: user.professeur.motif_exclusion || null
+    } : null;
+
+    // Prepare user data without nested objects
+    const userData = user ? {
+      ...user,
+      eleve: null,
+      professeur: null
+    } : null;
+
+    await db.runAsync(
+      `UPDATE user_data SET user = ?, eleve = ?, professeur = ? WHERE id = 1`,
+      [JSON.stringify(userData), JSON.stringify(eleveData), JSON.stringify(professeurData)]
+    );
+
+    await SecureStore.setItemAsync('token', token);
+    return true;
+  } catch (err) {
+    console.log("Problem updating userData!", err);
+    return false;
+  }
+};
+
+export const saveUser = async (user) => {
+  try {
+    // Prepare eleve data with authorizations
+    const eleveData = user?.eleve ? {
+      ...user.eleve,
+      authorizations: user.eleve.authorizations || null
+    } : null;
+
+    // Prepare professeur data with all fields
+    const professeurData = user?.professeur ? {
+      ...user.professeur,
+      nationalite: user.professeur.nationalite || null,
+      pays: user.professeur.pays || null,
+      localite: user.professeur.localite || null,
+      ecoles_enseignees: user.professeur.ecoles_enseignees || null,
+      new_ecoles_proposees: user.professeur.new_ecoles_proposees || null,
+      niveaux_enseignes: user.professeur.niveaux_enseignes || null,
+      matieres_enseignees: user.professeur.matieres_enseignees || null,
+      niveaux_enseignes_validated: user.professeur.niveaux_enseignes_validated || null,
+      matieres_enseignees_validated: user.professeur.matieres_enseignees_validated || null,
+      references: user.professeur.references || null,
+      message: user.professeur.message || null,
+      motif_exclusion: user.professeur.motif_exclusion || null
+    } : null;
+
+    // Prepare user data without nested objects
+    const userData = user ? {
+      ...user,
+      eleve: null,
+      professeur: null
+    } : null;
+
+    await db.runAsync(
+      `UPDATE user_data SET user = ?, eleve = ?, professeur = ? WHERE id = 1`,
+      [JSON.stringify(userData), JSON.stringify(eleveData), JSON.stringify(professeurData)]
+    );
+    return true;
+  } catch (err) {
+    console.log('Problem updating user!', err);
+    return false;
+  }
+};
 
 export const getUserData = async () => {
-  try{
-    //Reassociate user & eleve & professeur to form a single object   
-    let user = await SecureStore.getItemAsync('user');
-    let eleve = await SecureStore.getItemAsync('eleve');
-    let eleve_authorizations = await SecureStore.getItemAsync('eleve_authorizations'); 
+  try {
+    const result = await db.getFirstAsync(`SELECT * FROM user_data WHERE id = 1`);
     
-    let professeur = await SecureStore.getItemAsync('professeur');
-    let professeur_nationalite = await SecureStore.getItemAsync('professeur_nationalite'); 
-    let professeur_pays = await SecureStore.getItemAsync('professeur_pays'); 
-    let professeur_localite = await SecureStore.getItemAsync('professeur_localite'); 
-    let professeur_ecoles_enseignees = await SecureStore.getItemAsync('professeur_ecoles_enseignees'); 
-    let professeur_new_ecoles_proposees = await SecureStore.getItemAsync('professeur_new_ecoles_proposees'); 
-    let professeur_niveaux_enseignes = await SecureStore.getItemAsync('professeur_niveaux_enseignes'); 
-    let professeur_matieres_enseignees = await SecureStore.getItemAsync('professeur_matieres_enseignees'); 
-    let professeur_niveaux_enseignes_validated = await SecureStore.getItemAsync('professeur_niveaux_enseignes_validated'); 
-    let professeur_matieres_enseignees_validated = await SecureStore.getItemAsync('professeur_matieres_enseignees_validated'); 
-    let professeur_references = await SecureStore.getItemAsync('professeur_references'); 
-    let professeur_message = await SecureStore.getItemAsync('professeur_message'); 
-    let professeur_motif_exclusion = await SecureStore.getItemAsync('professeur_motif_exclusion'); 
+    if (!result || !result.user) {
+      return null;
+    }
 
-
- 
-    user = JSON.parse(user);
-    eleve = JSON.parse(eleve);
-    eleve_authorizations = JSON.parse(eleve_authorizations); 
-    
-    professeur = JSON.parse(professeur);
-    professeur_nationalite = JSON.parse(professeur_nationalite); 
-    professeur_pays = JSON.parse(professeur_pays); 
-    professeur_localite = JSON.parse(professeur_localite); 
-    professeur_ecoles_enseignees = JSON.parse(professeur_ecoles_enseignees); 
-    professeur_new_ecoles_proposees = JSON.parse(professeur_new_ecoles_proposees); 
-    professeur_niveaux_enseignes = JSON.parse(professeur_niveaux_enseignes); 
-    professeur_matieres_enseignees = JSON.parse(professeur_matieres_enseignees); 
-    professeur_niveaux_enseignes_validated = JSON.parse(professeur_niveaux_enseignes_validated); 
-    professeur_matieres_enseignees_validated = JSON.parse(professeur_matieres_enseignees_validated); 
-    professeur_references = JSON.parse(professeur_references); 
-    professeur_message = JSON.parse(professeur_message); 
-    professeur_motif_exclusion = JSON.parse(professeur_motif_exclusion); 
-
-    user.eleve = eleve;
-    user.eleve.authorizations = eleve_authorizations;
-
-    user.professeur = professeur;
-    user.professeur.nationalite = professeur_nationalite; 
-    user.professeur.pays = professeur_pays;
-    user.professeur.localite = professeur_localite; 
-    user.professeur.ecoles_enseignees = professeur_ecoles_enseignees; 
-    user.professeur.new_ecoles_proposees = professeur_new_ecoles_proposees; 
-    user.professeur.niveaux_enseignes = professeur_niveaux_enseignes; 
-    user.professeur.matieres_enseignees = professeur_matieres_enseignees; 
-    user.professeur.niveaux_enseignes_validated = professeur_niveaux_enseignes_validated; 
-    user.professeur.matieres_enseignees_validated = professeur_matieres_enseignees_validated; 
-    user.professeur.references = professeur_references; 
-    user.professeur.message = professeur_message; 
-    user.professeur.motif_exclusion = professeur_motif_exclusion;
-
+    const user = JSON.parse(result.user);
+    const eleve = JSON.parse(result.eleve);
+    const professeur = JSON.parse(result.professeur);
 
     let token = await SecureStore.getItemAsync('token');
 
-    return {user: user, token: token};
-  }catch(e){
-
-    return null;
-  
-  }
-};
-
-
-export const hasExpired = (storedSince, bail) => {
-  let now = new Date().getTime();
-  storedSince = new Date(storedSince).getTime();
-  let diff = Math.abs(now - storedSince);
-  let jours = diff/(24*60*60*1000);
-  if (jours <= bail){
-      return false;
-  }else{
-      return true;
-  }
-}
-
-
-
-export const resetStorage = async (data) => {
-  try{
-      await SecureStore.setItemAsync('views', JSON.stringify(data.views));
-      await SecureStore.setItemAsync('alerts', JSON.stringify(data.alerts));
-      await SecureStore.setItemAsync('storedSince', new Date().toDateString());
-      return true;
-  }catch(err){
-      console.log("Problem ressetting storage");
-      return false;
-  }
-}
-
-
-export const resetVisitedExos = async (data) => {
-  try{
-      await SecureStore.setItemAsync('visitedExos', JSON.stringify(data.visitedExos));
-      await SecureStore.setItemAsync('visitedExosStoredSince', new Date().toDateString());
-      return true;
-  }catch(err){
-      console.log("Problem ressetting storage");
-      return false;
-  }
-}
-
-export const getVisitedExos = async() => {
-  try{
-      let visitedExosStoredSince = await SecureStore.getItemAsync('visitedExosStoredSince');
-      let visitedExos = await SecureStore.getItemAsync('visitedExos');
-      return {visitedExos: JSON.parse(visitedExos), visitedExosStoredSince: visitedExosStoredSince};
-  }catch(e){
-      return null;
-  }
-}
-
-
-export const getAlertedPost = async() => {
-  try{
-      let storedSince = await SecureStore.getItemAsync('storedSince');
-      let alerts = await SecureStore.getItemAsync('alerts');
-      return {alerts: JSON.parse(alerts), storedSince: storedSince};
-  }catch(e){
-      return null;
-  }
-}
-
-
-export const checkAlertExistence = (alerts, solutionId) => {
-  let found = false;
-  for(let i=0; i<alerts.length; i++){
-      if (alerts[i] == solutionId){
-          found = true;
-          break;
-      }
-  }
-  //console.log("L'existence de l'alerte sur la solution "+solutionId+ " est:" + found);
-  return found;
-}
-
-
-export const checkViewExistence = (views, solutionId) => {
-  let found = false;
-  for(let i=0; i<views.length; i++){
-      if (views[i] == solutionId){
-          found = true;
-          break;
-      }
-  }
-  //console.log("L'existence d'une vue sur la solution "+solutionId+ " est:" + found);
-  return found;
-}
-
-export const checkExistence = (tab, id) => {
-  let found = false;
-  for(let i=0; i<tab.length; i++){
-      if (tab[i] == id){
-          found = true;
-          break;
-      }
-  }
-  //console.log("L'existence d'une vue sur la solution "+solutionId+ " est:" + found);
-  return found;
-}
-
-export const getViewedPost = async() => {
-  try{
-      let storedSince = await SecureStore.getItemAsync('storedSince');
-      let views = await SecureStore.getItemAsync('views');
-      return {views: JSON.parse(views), storedSince: storedSince};
-  }catch(e){
-      return null;
-  }
-}
-
-
-export const savePaydunyaToken = async (token) => {
-  try{
-      await SecureStore.setItemAsync('paydunyaToken', token);
-      return true;
-  }catch(err){
-      console.log("Problem setting token");
-      return false;
-  }
-}
-
-
-export const getPaydunyaToken = async () => {
-  try{
-    let token = await SecureStore.getItemAsync('paydunyaToken');
-
-    return token;
-  }catch(e){
-
-    return null;
-  
-  }
-};
-
-
-
-export const savePaydunyaToken2 = async (token) => {
-  try{
-      await SecureStore.setItemAsync('paydunyaToken2', token);
-      return true;
-  }catch(err){
-      console.log("Problem setting token");
-      return false;
-  }
-}
-
-
-export const getPaydunyaToken2 = async () => {
-  try{
-    let token = await SecureStore.getItemAsync('paydunyaToken2');
-
-    return token;
-  }catch(e){
-
-    return null;
-  
-  }
-};
-
-
-export const getPreferredBooks = async () => {
-  try{
-    let books = await SecureStore.getItemAsync('books');
-
-    return {books: JSON.parse(books)};
-  }catch(e){
-
-    return null;
-  
-  }
-};
-
-
-
-export const savePreferredBooks = async (books) => {
-  try{
-    await SecureStore.setItemAsync('books', JSON.stringify(books));
-    return true;
-  }catch(err){
-      console.log("Problem resetting books!");
-      return false;
-  }
-}
-
-
-export const getChallenges = async () => {
-  try{
-    //Reassociate challenges attributes to form a single object 
-    let challenges = await SecureStore.getItemAsync('challenges');
-
-    let challenges_onGoing_proposition_origine = await SecureStore.getItemAsync('challenges_onGoing_proposition_origine');
-    let challenges_onGoing_matieres = await SecureStore.getItemAsync('challenges_onGoing_matieres');
-    let challenges_onGoing_niveaux = await SecureStore.getItemAsync('challenges_onGoing_niveaux'); 
-    let challenges_onGoing_pays = await SecureStore.getItemAsync('challenges_onGoing_pays'); 
-    let challenges_onGoing_ecole = await SecureStore.getItemAsync('challenges_onGoing_ecole'); 
-    let challenges_onGoing_type_epreuve = await SecureStore.getItemAsync('challenges_onGoing_type_epreuve'); 
-    let challenges_onGoing_composition = await SecureStore.getItemAsync('challenges_onGoing_composition'); 
-    
-    //console.log('a');
-    challenges = JSON.parse(challenges);
-    challenges_onGoing_proposition_origine = JSON.parse(challenges_onGoing_proposition_origine);
-    challenges_onGoing_matieres = JSON.parse(challenges_onGoing_matieres); 
-    challenges_onGoing_niveaux = JSON.parse(challenges_onGoing_niveaux); 
-    challenges_onGoing_pays = JSON.parse(challenges_onGoing_pays); 
-    challenges_onGoing_ecole = JSON.parse(challenges_onGoing_ecole); 
-    challenges_onGoing_type_epreuve = JSON.parse(challenges_onGoing_type_epreuve); 
-    challenges_onGoing_composition = JSON.parse(challenges_onGoing_composition); 
-
-
-    if (!challenges.onGoing) {
-      challenges.onGoing = {};
+    // Reconstruct the user object
+    if (user) {
+      user.eleve = eleve;
+      user.professeur = professeur;
     }
 
-    //console.log('b');
-    challenges.onGoing.proposition_origine = challenges_onGoing_proposition_origine;
-    challenges.onGoing.matieres = challenges_onGoing_matieres;
-    challenges.onGoing.niveaux = challenges_onGoing_niveaux;
-    challenges.onGoing.pays = challenges_onGoing_pays;
-    challenges.onGoing.ecole = challenges_onGoing_ecole;
-    challenges.onGoing.type_epreuve = challenges_onGoing_type_epreuve;
-    challenges.onGoing.composition = challenges_onGoing_composition;
-
-    //console.log('c');
-    console.log(challenges);
-
-    return {challenges: challenges};
-  }catch(e){
-
-    console.log(e);
+    return { user, token };
+  } catch (e) {
+    console.log("Error getting user data:", e);
     return null;
-  
   }
 };
 
+// App State Functions
+export const hasExpired = (storedSince, bail) => {
+  const now = new Date().getTime();
+  const storedTime = new Date(storedSince).getTime();
+  const diff = Math.abs(now - storedTime);
+  const jours = diff / (24 * 60 * 60 * 1000);
+  return jours > bail;
+};
+
+export const resetStorage = async (data) => {
+  try {
+    await db.runAsync(
+      `UPDATE app_state SET views = ?, alerts = ?, storedSince = ? WHERE id = 1`,
+      [JSON.stringify(data.views), JSON.stringify(data.alerts), new Date().toDateString()]
+    );
+    return true;
+  } catch (err) {
+    console.log("Problem resetting storage", err);
+    return false;
+  }
+};
+
+export const resetVisitedExos = async (data) => {
+  try {
+    await db.runAsync(
+      `UPDATE app_state SET visitedExos = ?, visitedExosStoredSince = ? WHERE id = 1`,
+      [JSON.stringify(data.visitedExos), new Date().toDateString()]
+    );
+    return true;
+  } catch (err) {
+    console.log("Problem resetting storage", err);
+    return false;
+  }
+};
+
+export const getVisitedExos = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT visitedExos, visitedExosStoredSince FROM app_state WHERE id = 1`);
+    return {
+      visitedExos: result?.visitedExos ? JSON.parse(result.visitedExos) : null,
+      visitedExosStoredSince: result?.visitedExosStoredSince
+    };
+  } catch (e) {
+    console.log("Error getting visited exos:", e);
+    return null;
+  }
+};
+
+export const getAlertedPost = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT alerts, storedSince FROM app_state WHERE id = 1`);
+    return {
+      alerts: result?.alerts ? JSON.parse(result.alerts) : null,
+      storedSince: result?.storedSince
+    };
+  } catch (e) {
+    console.log("Error getting alerted posts:", e);
+    return null;
+  }
+};
+
+export const checkAlertExistence = (alerts, solutionId) => {
+  if (!alerts) return false;
+  return alerts.includes(solutionId);
+};
+
+export const checkViewExistence = (views, solutionId) => {
+  if (!views) return false;
+  return views.includes(solutionId);
+};
+
+export const checkExistence = (tab, id) => {
+  if (!tab) return false;
+  return tab.includes(id);
+};
+
+export const getViewedPost = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT views, storedSince FROM app_state WHERE id = 1`);
+    return {
+      views: result?.views ? JSON.parse(result.views) : null,
+      storedSince: result?.storedSince
+    };
+  } catch (e) {
+    console.log("Error getting viewed posts:", e);
+    return null;
+  }
+};
+
+// Payment Token Functions
+export const savePaydunyaToken = async (token) => {
+  try {
+    await db.runAsync(
+      `UPDATE payment_tokens SET paydunyaToken = ? WHERE id = 1`,
+      [token]
+    );
+    return true;
+  } catch (err) {
+    console.log("Problem setting token", err);
+    return false;
+  }
+};
+
+export const getPaydunyaToken = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT paydunyaToken FROM payment_tokens WHERE id = 1`);
+    return result?.paydunyaToken || null;
+  } catch (e) {
+    console.log("Error getting paydunya token:", e);
+    return null;
+  }
+};
+
+export const savePaydunyaToken2 = async (token) => {
+  try {
+    await db.runAsync(
+      `UPDATE payment_tokens SET paydunyaToken2 = ? WHERE id = 1`,
+      [token]
+    );
+    return true;
+  } catch (err) {
+    console.log("Problem setting token", err);
+    return false;
+  }
+};
+
+export const getPaydunyaToken2 = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT paydunyaToken2 FROM payment_tokens WHERE id = 1`);
+    return result?.paydunyaToken2 || null;
+  } catch (e) {
+    console.log("Error getting paydunya token 2:", e);
+    return null;
+  }
+};
+
+// Preferences Functions
+export const getPreferredBooks = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT books FROM preferences WHERE id = 1`);
+    return {
+      books: result?.books ? JSON.parse(result.books) : null
+    };
+  } catch (e) {
+    console.log("Error getting preferred books:", e);
+    return null;
+  }
+};
+
+export const savePreferredBooks = async (books) => {
+  try {
+    await db.runAsync(
+      `UPDATE preferences SET books = ? WHERE id = 1`,
+      [JSON.stringify(books)]
+    );
+    return true;
+  } catch (err) {
+    console.log("Problem resetting books!", err);
+    return false;
+  }
+};
+
+// Challenges Functions
+export const getChallenges = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT challenges FROM challenges WHERE id = 1`);
+    const challenges = result?.challenges ? JSON.parse(result.challenges) : null;
+    console.log(challenges);
+    return { challenges };
+  } catch (e) {
+    console.log("Error getting challenges:", e);
+    return null;
+  }
+};
 
 export const saveChallenges = async (challenges) => {
-  try{
-      if(challenges && challenges.onGoing) {
-        await SecureStore.setItemAsync('challenges_onGoing_proposition_origine', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.proposition_origine) || null));
-        await SecureStore.setItemAsync('challenges_onGoing_matieres', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.matieres) || null));
-        await SecureStore.setItemAsync('challenges_onGoing_niveaux', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.niveaux) || null));
-        await SecureStore.setItemAsync('challenges_onGoing_pays', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.pays) || null));
-        await SecureStore.setItemAsync('challenges_onGoing_ecole', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.ecole) || null));
-        await SecureStore.setItemAsync('challenges_onGoing_type_epreuve', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.type_epreuve) || null));
-        await SecureStore.setItemAsync('challenges_onGoing_composition', JSON.stringify((challenges && challenges.onGoing && challenges.onGoing.composition) || null));
-      }
-      
-      await SecureStore.setItemAsync('challenges', JSON.stringify({...(challenges && challenges.onGoing ? 
-        {onGoing: {...(challenges.onGoing), proposition_origine: null, matieres: null, niveaux: null
-          , pays: null, ecole: null, type_epreuve: null, composition: null}} 
-        : 
-        null
-      )}));
+  try {
+    // Store the entire challenges object with all nested properties
+    const challengesData = challenges ? {
+      onGoing: challenges.onGoing ? {
+        ...challenges.onGoing,
+        proposition_origine: challenges.onGoing.proposition_origine || null,
+        matieres: challenges.onGoing.matieres || null,
+        niveaux: challenges.onGoing.niveaux || null,
+        pays: challenges.onGoing.pays || null,
+        ecole: challenges.onGoing.ecole || null,
+        type_epreuve: challenges.onGoing.type_epreuve || null,
+        composition: challenges.onGoing.composition || null
+      } : null
+    } : null;
 
+    await db.runAsync(
+      `UPDATE challenges SET challenges = ? WHERE id = 1`,
+      [JSON.stringify(challengesData)]
+    );
     return true;
-  }catch(err){
-      console.log("Problem resetting challenges!");
-      return false;
+  } catch (err) {
+    console.log("Problem resetting challenges!", err);
+    return false;
   }
-}
+};
 
-
-export const getIdChallenge = async() => {
-  try{
-      let challenges_onGoing_id = await SecureStore.getItemAsync('challenges_onGoing_id');
-      
-      return {challenges_onGoing_id: Number(challenges_onGoing_id)};
-  }catch(e){
-      return null;
+export const getIdChallenge = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT challenges_onGoing_id FROM challenges WHERE id = 1`);
+    return {
+      challenges_onGoing_id: result?.challenges_onGoing_id || 0
+    };
+  } catch (e) {
+    console.log("Error getting challenge ID:", e);
+    return null;
   }
-}
-
+};
 
 export const saveIdChallenge = async (id) => {
-  try{
-      await SecureStore.setItemAsync('challenges_onGoing_id', JSON.stringify(id || 0));
-      
+  try {
+    await db.runAsync(
+      `UPDATE challenges SET challenges_onGoing_id = ? WHERE id = 1`,
+      [id || 0]
+    );
     return true;
-  }catch(err){
-      console.log("Problem resetting challenges!");
-      return false;
+  } catch (err) {
+    console.log("Problem resetting challenges!", err);
+    return false;
   }
-}
+};
 
-
-
+// Stats Functions
 export const resetPropositionRate = async (count) => {
-  try{
-      await SecureStore.setItemAsync('propositionCount', count.toString());
-      await SecureStore.setItemAsync('propositionSince', new Date().toDateString());
-      return true;
-  }catch(err){
-      console.log("Problem ressetting storage");
-      return false;
+  try {
+    await db.runAsync(
+      `UPDATE stats SET propositionCount = ?, propositionSince = ? WHERE id = 1`,
+      [count, new Date().toDateString()]
+    );
+    return true;
+  } catch (err) {
+    console.log("Problem resetting storage", err);
+    return false;
   }
-}
+};
 
-export const getPropositionRate = async() => {
-  try{
-      let propositionSince = await SecureStore.getItemAsync('propositionSince');
-      let propositionCount = await SecureStore.getItemAsync('propositionCount');
-      return {propositionCount: Number(propositionCount), propositionSince: propositionSince};
-  }catch(e){
-      return null;
+export const getPropositionRate = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT propositionCount, propositionSince FROM stats WHERE id = 1`);
+    return {
+      propositionCount: result?.propositionCount || 0,
+      propositionSince: result?.propositionSince
+    };
+  } catch (e) {
+    console.log("Error getting proposition rate:", e);
+    return null;
   }
-}
-
+};
 
 export const savePropositionRate = async (count) => {
-  try{
-    await SecureStore.setItemAsync('propositionCount', count.toString());
+  try {
+    await db.runAsync(
+      `UPDATE stats SET propositionCount = ? WHERE id = 1`,
+      [count]
+    );
     return true;
-  }catch(err){
-      console.log("Problem setting proposition rate!");
-      return false;
+  } catch (err) {
+    console.log("Problem setting proposition rate!", err);
+    return false;
   }
-}
+};
 
-
-export const getVoteStats = async() => {
-  try{
-      let nbVotes = await SecureStore.getItemAsync('nbVotes');
-      let startingVoteDate = await SecureStore.getItemAsync('startingVoteDate');
-      return {nbVotes: Number(nbVotes), startingVoteDate: startingVoteDate};
-  }catch(e){
-      return null;
+export const getVoteStats = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT nbVotes, startingVoteDate FROM stats WHERE id = 1`);
+    return {
+      nbVotes: result?.nbVotes || 0,
+      startingVoteDate: result?.startingVoteDate
+    };
+  } catch (e) {
+    console.log("Error getting vote stats:", e);
+    return null;
   }
-}
+};
 
-
-export const getPostStats = async() => {
-  try{
-      let nbPosts = await SecureStore.getItemAsync('nbPosts');
-      let startingPostDate = await SecureStore.getItemAsync('startingPostDate');
-      return {nbPosts: Number(nbPosts), startingPostDate: startingPostDate};
-  }catch(e){
-      return null;
+export const getPostStats = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT nbPosts, startingPostDate FROM stats WHERE id = 1`);
+    return {
+      nbPosts: result?.nbPosts || 0,
+      startingPostDate: result?.startingPostDate
+    };
+  } catch (e) {
+    console.log("Error getting post stats:", e);
+    return null;
   }
-}
+};
 
-
-export const getVueStats = async() => {
-  try{
-      let nbVues = await SecureStore.getItemAsync('nbVues');
-      let startingVueDate = await SecureStore.getItemAsync('startingVueDate');
-      return {nbVues: Number(nbVues), startingVueDate: startingVueDate};
-  }catch(e){
-      return null;
+export const getVueStats = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT nbVues, startingVueDate FROM stats WHERE id = 1`);
+    return {
+      nbVues: result?.nbVues || 0,
+      startingVueDate: result?.startingVueDate
+    };
+  } catch (e) {
+    console.log("Error getting vue stats:", e);
+    return null;
   }
-}
-
+};
 
 export const saveStats = async (stats) => {
-  try{
-    await SecureStore.setItemAsync('nbVotes', stats.nbVotes.toString());
-    await SecureStore.setItemAsync('startingVoteDate', stats.startingVoteDate);
-    await SecureStore.setItemAsync('nbPosts', stats.nbPosts.toString());
-    await SecureStore.setItemAsync('startingPostDate', stats.startingPostDate);
-    await SecureStore.setItemAsync('nbVues', stats.nbVues.toString());
-    await SecureStore.setItemAsync('startingVueDate', stats.startingVueDate);
+  try {
+    await db.runAsync(
+      `UPDATE stats SET nbVotes = ?, startingVoteDate = ?, nbPosts = ?, startingPostDate = ?, nbVues = ?, startingVueDate = ? WHERE id = 1`,
+      [
+        stats.nbVotes,
+        stats.startingVoteDate,
+        stats.nbPosts,
+        stats.startingPostDate,
+        stats.nbVues,
+        stats.startingVueDate
+      ]
+    );
     return true;
-  }catch(err){
-      console.log("Problem setting stats!");
-      return false;
+  } catch (err) {
+    console.log("Problem setting stats!", err);
+    return false;
   }
-}
+};
 
-
-export const getExpoNotificationToken = async() => {
-  try{
-      let expoNotifToken = await SecureStore.getItemAsync('expoNotifToken');
-      let token = await SecureStore.getItemAsync('token');
-      return {expoNotifToken: expoNotifToken, userToken: token};
-  }catch(e){
-      return null;
+// Notification Functions
+export const getExpoNotificationToken = async () => {
+  try {
+    const notifResult = await db.getFirstAsync(`SELECT expoNotifToken FROM notifications WHERE id = 1`);
+    let token = await SecureStore.getItemAsync('token');
+    return {
+      expoNotifToken: notifResult?.expoNotifToken,
+      userToken: token
+    };
+  } catch (e) {
+    console.log("Error getting expo notification token:", e);
+    return null;
   }
-}
-
+};
 
 export const saveExpoNotificationToken = async (token) => {
-  try{
-    await SecureStore.setItemAsync('expoNotifToken', token);
-  }catch(err){
-      console.log("Problem setting expo notif token!");
-      return false;
+  try {
+    await db.runAsync(
+      `UPDATE notifications SET expoNotifToken = ? WHERE id = 1`,
+      [token]
+    );
+    return true;
+  } catch (err) {
+    console.log("Problem setting expo notif token!", err);
+    return false;
   }
-}
+};
 
-
-export const getLRUpdateVersion = async() => {
-  try{
-      let version = await SecureStore.getItemAsync('LAST_READ_UPDATE_VERSION_NEWS');
-      return version;
-  }catch(e){
-      return null;
+export const getLRUpdateVersion = async () => {
+  try {
+    const result = await db.getFirstAsync(`SELECT lastReadUpdateVersion FROM notifications WHERE id = 1`);
+    return result?.lastReadUpdateVersion || null;
+  } catch (e) {
+    console.log("Error getting last read update version:", e);
+    return null;
   }
-}
-
+};
 
 export const saveLRUpdateVersion = async (version) => {
-  try{
-    await SecureStore.setItemAsync('LAST_READ_UPDATE_VERSION_NEWS', version);
-  }catch(err){
-      console.log("Problem setting last update version!");
-      return false;
+  try {
+    await db.runAsync(
+      `UPDATE notifications SET lastReadUpdateVersion = ? WHERE id = 1`,
+      [version]
+    );
+    return true;
+  } catch (err) {
+    console.log("Problem setting last update version!", err);
+    return false;
   }
-}
+};

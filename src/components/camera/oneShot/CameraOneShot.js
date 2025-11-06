@@ -1,14 +1,14 @@
 //import liraries
-import React, { useEffect, useState, useContext, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
-import { AntDesign, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { Alert, Text, TouchableOpacity, View, StyleSheet, Dimensions, Platform } from "react-native";
-import CameraPrev from "./CameraPrev";
-import { scrCamera, compressImageQuality } from "../../../../assets/constants";
-import Loading from "../../loading/loading";
-import { AuthContext } from "../../../navigation";
 import * as MediaLibrary from 'expo-media-library';
+import { Alert, Dimensions, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
+import { compressImageQuality, scrCamera } from "../../../../assets/constants";
+import { AuthContext } from "../../../navigation";
+import Loading from "../../loading/loading";
+import CameraPrev from "./CameraPrev";
 
 // create a component
 const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
@@ -21,10 +21,12 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [dimCamera, setDimCamera] = useState({flex: 1});
   const [toLoad, setToLoad] = useState(null);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestCameraPermission] = useCameraPermissions();
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
   const [flashMode, setFlashMode] = useState("off");
   const [cameraType, setCameraType] = useState("back");
   const [torchState, setTorchState] = useState(false);
+  
 
   const __retakePicture = () => {
     setCapturedImage(null);
@@ -38,10 +40,13 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
     setToLoad(null);
   }
 
-  const __validPicture = () => {
+  const __validPicture = async () => {
     if(capturedImage){
-      MediaLibrary.requestPermissionsAsync(false)
-      .then(
+
+        if (permissionResponse && permissionResponse.status !== 'granted') {
+          await requestPermission();
+        }
+
         MediaLibrary.createAssetAsync(capturedImage.uri)
         .then((album) => {
             //console.log('Image saved:'+ album);
@@ -56,14 +61,12 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
             setIsCameraActive(false);
         
         })
-        .catch((error) => console.log(error))
-      )
-      .catch((error) => console.log(error))
+        .catch((error) => console.log(error));
     }
   };
 
   const __startCamera = async () => {
-    const { status } = await requestPermission();
+    const { status } = await requestCameraPermission();
 
     if (status === "granted") {
       // start the camera

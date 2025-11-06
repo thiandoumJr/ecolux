@@ -25,7 +25,7 @@ const InfosComponent = ({content, closingAction}) => {
                         <View style={{flexDirection: "row", alignItems: "center"}}>
                           <Image source={require('../../../assets/icon-gray-512px.png')} style={{height: 50, width: 50, borderRadius: 10}} resizeMode="cover" />
                           <Text style={{fontFamily: "OpenSansBold", fontSize: 18,}}>
-                            {" Ecolux"}
+                            {" Ecolux "}
                           </Text>
                         </View>
                         <TouchableOpacity onPress={() => closingAction()}

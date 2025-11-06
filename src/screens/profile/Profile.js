@@ -68,6 +68,7 @@ const ProfileScreen = ({ navigation }) => {
   const [isPhotoModalVisible, setIsPhotoModalVisible] = useState(false);
   const [isPrincipalesInfosModalVisible, setIsPrincipalesInfosModalVisible] = useState(false);
   const [isForgottenPasswordModalVisible, setIsForgottenPasswordModalVisible] = useState(false);
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
   const [userPays, setUserPays] = useState(null);
   const form1SavedState = useRef({});
 
@@ -736,7 +737,7 @@ const ProfileScreen = ({ navigation }) => {
   const pickNewProfil = async () => {
      // No permissions request is necessary for launching the image library
      let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      mediaTypes: ImagePicker.MediaType,
       allowsEditing: true,
       aspect: [4, 3],
       quality: 1,
@@ -747,6 +748,76 @@ const ProfileScreen = ({ navigation }) => {
     }
   }
 
+  
+  const uploadImage = async (uri) => {
+    try {
+      setIsLoading2(true);
+      
+      // Create FormData
+      const formData = new FormData();
+      
+      const fileInfo = new FileSystem.File(uri);
+      console.log(fileInfo);
+      
+      // Add the image to FormData
+      formData.append('photo', {
+        uri: uri,
+        name: uri.split('/').pop() || 'photo.jpg', // Extract filename from URI
+        type: 'image/jpeg', // Adjust based on your image type (image/png, image/jpg, etc.)
+      });
+
+      // Make the fetch request
+      const response = await fetch(API_SERVER + '/api/profil/change/', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Token ' + userData.token,
+          'Content-Type': 'multipart/form-data',
+        },
+        body: formData,
+      });
+
+      if (response.status === 200) {
+        const resp = await response.json();
+        
+        Alert.alert(
+          'Success',
+          'Votre photo de profil a été mise à jour avec succés!',
+          [{ text: 'Ok', onPress: () => {} }]
+        );
+        
+        setIsLoading2(false);
+        setToLoad('');
+        
+        if (resp) {
+          if (!saveUser(resp.user)) {
+            navigation.navigate('logout');
+          } else {
+            updateUserData((u) => ({ ...u, user: resp.user }));
+            setImage(null);
+          }
+        } else {
+          navigation.navigate('logout');
+        }
+      } else {
+        Alert.alert(
+          'Echec',
+          'Echec de mise à jour de votre photo de profil!',
+          [{ text: 'Ok', onPress: () => {} }]
+        );
+        setIsLoading2(false);
+        setToLoad('');
+      }
+    } catch (err) {
+      Alert.alert('Echec', 'Oups, requête non traitée!', [
+        { text: 'Ok', onPress: () => {} }
+      ]);
+      console.log(err);
+      setIsLoading2(false);
+      setToLoad('');
+    }
+  };
+
+  /*
   const uploadImage = (uri) => {
       FileSystem.uploadAsync(API_SERVER + '/api/profil/change/', uri, {
         fieldName: 'photo',
@@ -785,18 +856,55 @@ const ProfileScreen = ({ navigation }) => {
           setToLoad('');
       });
 
-  }
+  } */
+
+
+  /*const requestPhotoProfilChange = async () => {
+      if (image){
+  
+        try{
+
+          if (permissionResponse.status !== 'granted') {
+            await requestPermission();
+          }
+
+          const album = await MediaLibrary.createAssetAsync(image);
+          console.log('photo profil saved' + album);
+  
+          console.log(album);
+          console.log(image);
+  
+          if (Platform.OS == "android"){
+            uploadImage(album.uri);
+          }else{
+            uploadImage(image);
+          }
+  
+        }catch (err) {
+          Alert.alert('Echec', 'Oups, requête non traitée!', [{text: 'Ok', onPress: () => {}}]);
+          console.log(err);
+          setIsLoading2(false);
+          setToLoad('');
+        }
+          
+      }
+    }*/
+  
 
   const requestPhotoProfilChange = async () => {
     if (image){
 
       try{
-        await MediaLibrary.requestPermissionsAsync(false);
+      
+        if (permissionResponse && permissionResponse.status !== 'granted') {
+          await requestPermission();
+        }
+
         const album = await MediaLibrary.createAssetAsync(image);
         console.log('photo profil saved' + album);
 
-        /*console.log(album);
-        console.log(image);*/
+        console.log(album);
+        console.log(image);
 
         if (Platform.OS == "android"){
           uploadImage(album.uri);
@@ -1480,25 +1588,6 @@ const  requestDisponibiliteChange = (value) => {
                   }
                 </TouchableOpacity>
 
-                {image?
-                  <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItes: 'center', marginTop: 5}}>
-                    <TouchableOpacity 
-                      onPress = {() => {
-                                  setIsLoading2(true);
-                                  setToLoad(<Loading callback={() => requestPhotoProfilChange()}/>);
-                                }} 
-                      style={{padding: 2}}>
-                      <Ionicons name='checkmark-circle-outline' color='green' size={30}/>
-                    </TouchableOpacity> 
-
-                    <TouchableOpacity 
-                      onPress = {() => {setImage(null);}} 
-                      style={{padding: 2}}>
-                      <Ionicons name='close-circle-outline' color='red' size={30}/>
-                    </TouchableOpacity> 
-                  </View>
-                  : ''
-                }
               </View>
 
               {((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT))
@@ -2159,6 +2248,25 @@ const  requestDisponibiliteChange = (value) => {
                         <Image source={{uri: userData.user.photo}} style={{flex:1}} resizeMode="contain"/>
                         )
                       }
+
+                      {image ?
+                        <View style={{flexDirection: 'row', justifyContent: 'center', alignItes: 'center', bottom: 50}}>
+                          <TouchableOpacity 
+                            onPress = {() => {
+                                        setIsLoading2(true);
+                                        setToLoad(<Loading callback={() => requestPhotoProfilChange()}/>);
+                                      }} 
+                            style={{padding: 2, marginRight: 20}}>
+                            <Ionicons name='checkmark-circle-outline' color='green' size={50}/>
+                          </TouchableOpacity> 
+
+                          <TouchableOpacity 
+                            onPress = {() => {setImage(null);}} 
+                            style={{padding: 2}}>
+                            <Ionicons name='close-circle-outline' color='red' size={50}/>
+                          </TouchableOpacity> 
+                        </View>
+                      :
                       <View style={{bottom: 30, flexDirection:"row", justifyContent: "space-around"}}>
                           <TouchableOpacity onPress={() => setIsPhotoModalVisible(false)} style={{paddingVertical: 10}}>
                               <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", color: "white"}}>
@@ -2181,6 +2289,7 @@ const  requestDisponibiliteChange = (value) => {
                             </TouchableOpacity>
                           }
                       </View>
+                      }
                   </View>
               </Modal>
           </View>

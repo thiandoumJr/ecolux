@@ -1,6 +1,5 @@
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
 import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import {
@@ -59,7 +58,73 @@ const ProposEpreuve3 = ({ route, navigation }) => {
     .catch((error) => console.log(error));
   }
 
-  const submitAlbum = (albums, i, idEpreuve) =>  {
+
+  const submitAlbum = async (albums, i, idEpreuve) => {
+    try {
+      // Create FormData
+      const formData = new FormData();
+      
+      // Add the file to FormData
+      formData.append('image', {
+        uri: albums[i].uri,
+        type: 'image/jpeg', // or detect mime type from uri
+        name: `image_${i + 1}.jpg`, // or extract from uri
+      });
+
+      // Make the request
+      const response = await fetch(
+        `${API_SERVER}/api/epreuves/propositions-epreuves/add/${idEpreuve}/?numero=${i + 1}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Token ${userData.token}`,
+            'Content-Type': 'multipart/form-data',
+          },
+          body: formData,
+        }
+      );
+
+      if (response.status === 201) {
+        if (i + 1 < albums.length) {
+          await submitAlbum(albums, i + 1, idEpreuve);
+        } else {
+          setSubmitted(true);
+          setEpreuveId(idEpreuve);
+          Alert.alert('Success', "Votre épreuve a été soumise avec succés!", [
+            {
+              text: 'Ok',
+              onPress: () => {
+                setIsCameraActive(false);
+                setTabShots([]);
+                setIsloadingCamera(false);
+                setShowGallery(false);
+                navigation.navigate('prop_epreuve4', {
+                  form1: { ...form1, idEpreuve: idEpreuve }
+                });
+              }
+            }
+          ]);
+        }
+      } else {
+        deleteEpreuve(idEpreuve);
+        setIsloadingCamera(false);
+        Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
+          { text: 'Ok', onPress: () => {} },
+        ]);
+      }
+    } catch (error) {
+      console.log(error);
+      deleteEpreuve(idEpreuve);
+      setIsloadingCamera(false);
+      Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
+        { text: 'Ok', onPress: () => {} },
+      ]);
+    }
+  };
+
+
+
+  /*const submitAlbum = (albums, i, idEpreuve) =>  {
     FileSystem.uploadAsync(API_SERVER + "/api/epreuves/propositions-epreuves/add/"+ idEpreuve +"/?numero="+(i+1), albums[i].uri, {
       fieldName: 'image',
       httpMethod: 'PUT',
@@ -104,7 +169,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
         {text: 'Ok', onPress: () => {}},
       ]);
     })
-  }
+  } */
 
   const submitEpreuveWithPhotos = (albums) => {
 
@@ -143,8 +208,81 @@ const ProposEpreuve3 = ({ route, navigation }) => {
     .catch((error) => {console.log(error); setIsCameraActive(false); setTabShots([]); setIsloadingCamera(false); setShowGallery(false);})
   }
 
-
   const submitFile = async (file, idEpreuve) => {
+    try {
+      console.log(file);
+      console.log("tttttttttyyyyyyyyyyyy");
+
+      // Create FormData
+      const formData = new FormData();
+      
+      // Add the PDF file to FormData
+      formData.append('pdf', {
+        uri: file.uri,
+        name: file.uri.split('/').pop() || 'document.pdf',
+        type: 'application/pdf',
+      });
+
+      // Make the fetch request
+      const response = await fetch(
+        API_SERVER + "/api/epreuves/propositions-epreuves/add/" + idEpreuve + "/?numero=0",
+        {
+          method: 'PUT',
+          headers: {
+            'Authorization': 'Token ' + userData.token,
+            'Content-Type': 'multipart/form-data',
+          },
+          body: formData,
+        }
+      );
+
+      console.log("pppppppppyyyyyyyyyyyy");
+      console.log(response);
+
+      if (response.status === 201) {
+        setSubmitted(true);
+        setEpreuveId(idEpreuve);
+        
+        Alert.alert(
+          'Success',
+          "Votre épreuve a été soumise avec succés. Il reste maintenant à définir la hierarchisation de l'épreuve.",
+          [{
+            text: "OK",
+            onPress: () => {
+              setIsLoading(false);
+              setToLoad(null);
+              navigation.navigate('prop_epreuve4', {
+                form1: { ...form1, idEpreuve: idEpreuve }
+              });
+            }
+          }]
+        );
+      } else {
+        deleteEpreuve(idEpreuve);
+        setIsLoading(false);
+        setToLoad(null);
+        
+        Alert.alert(
+          'Echec',
+          'Oups, requête non traitée. Veuillez soumettre à nouveau.',
+          [{ text: 'Ok', onPress: () => {} }]
+        );
+      }
+    } catch (error) {
+      console.log(error);
+      deleteEpreuve(idEpreuve);
+      setIsLoading(false);
+      setToLoad(null);
+      
+      Alert.alert(
+        'Echec',
+        'Oups, requête non traitée. Veuillez soumettre à nouveau.',
+        [{ text: 'Ok', onPress: () => {} }]
+      );
+    }
+  };
+
+  /* const submitFile = async (file, idEpreuve) => {
     console.log(file);
     console.log("tttttttttyyyyyyyyyyyy");
     FileSystem.uploadAsync(
@@ -188,7 +326,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
           {text: 'Ok', onPress: () => {}},
         ]);
     });
-  }
+  } */
 
   const submitEpreuveWithFile = (file) => {
     console.log(file);

@@ -1,4 +1,3 @@
-import * as FileSystem from 'expo-file-system';
 import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import {
@@ -61,7 +60,120 @@ const ProposLivre5 = ({ route, navigation }) => {
           )
           .catch((error) => console.log(error))
            */
-  const submitBook = () => {
+ 
+    const submitBook = async () => {
+      try {
+        console.log("//////////////////////////////////////");
+        
+        // First request - submit book data
+        const response = await fetch(API_SERVER + "/api/propositions-livres/add/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Token " + userData.token
+          },
+          body: JSON.stringify({
+            nom: form1.nom,
+            nbre_pages: form1.nbPage,
+            nbre_chapitres: form1.nbChapitre,
+            est_corrige: form1.est_corrige,
+            niveaux_ids_selected: form1.niveauxIdsSelected,
+            matieres_ids_selected: form1.matieresIdsSelected,
+            phone_number_author: contact,
+            composition: composition && deleteListOfAttributeDeeplyFromObject(
+              {
+                sousParties: composition.sousParties,
+                areTitres: (composition.areTitres || false),
+                areNumeros: (composition.areNumeros || false)
+              },
+              ["toRender", "areTitres", "areNumeros", "label", "autre", "debut", "nombre"],
+              "sousParties"
+            )
+          }),
+        });
+
+        console.log("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
+        
+        if (response.status !== 201) {
+          Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
+            { text: 'Ok', onPress: () => {} },
+          ]);
+          setIsLoading(false);
+          setToLoad(null);
+          setReadyToSubmit(false);
+          return;
+        }
+
+        const result = await response.json();
+
+        if (result && result.id) {
+          // Second request - upload cover image
+          const formData = new FormData();
+          formData.append('couverture', {
+            uri: couverture.uri,
+            name: couverture.uri.split('/').pop() || 'couverture.jpg',
+            type: getMimeType(couverture.uri),
+          });
+
+          const uploadResponse = await fetch(
+            API_SERVER + "/api/propositions-livres/add/" + result.id + "/",
+            {
+              method: 'PUT',
+              headers: {
+                'Authorization': 'Token ' + userData.token,
+                'Content-Type': 'multipart/form-data',
+              },
+              body: formData,
+            }
+          );
+
+          if (uploadResponse.ok) {
+            try {
+              Speech.speak(
+                "Bravo pour ta proposition, elle va être étudiée.     Nous vous contacterons au besoin.",
+                { language: "fr-FR", rate: 1, pitch: 1, volume: 2 }
+              );
+            } catch (error) {
+              console.log(error);
+            }
+
+            Alert.alert(
+              "Success",
+              "La proposition de livre a été soumise avec succés!",
+              [{ text: 'Ok', onPress: () => navigation.navigate("rechercher") }]
+            );
+          } else {
+            console.log("Upload failed:", await uploadResponse.text());
+            Alert.alert('Echec', 'Erreur lors du téléchargement de la couverture.', [
+              { text: 'Ok', onPress: () => {} },
+            ]);
+          }
+        }
+      } catch (error) {
+        console.log(error);
+        Alert.alert('Erreur', 'Une erreur est survenue. Veuillez réessayer.', [
+          { text: 'Ok', onPress: () => {} },
+        ]);
+        setIsLoading(false);
+        setToLoad(null);
+        setReadyToSubmit(false);
+      }
+  };
+
+  // Helper function to detect MIME type
+  const getMimeType = (uri) => {
+    const extension = uri.split('.').pop().toLowerCase();
+    const mimeTypes = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      gif: 'image/gif',
+      webp: 'image/webp',
+    };
+    return mimeTypes[extension] || 'image/jpeg';
+  };
+
+  /*const submitBook = () => {
     
     console.log("//////////////////////////////////////");
     fetch(API_SERVER + "/api/propositions-livres/add/", {
@@ -121,7 +233,7 @@ const ProposLivre5 = ({ route, navigation }) => {
     })
     .catch((error) => console.log(error));
 
-  }
+  }*/
 
 
 

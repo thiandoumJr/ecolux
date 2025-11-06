@@ -18,6 +18,8 @@ const VARSolutionItem = ({navigation, solution}) => {
     const [isDocumentModalVisible, setIsDocumentModalVisible] = useState(false);
     const [photosEpreuve, setPhotosEpreuve] = useState([]);
 
+    const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
+
     let livre = null, epreuve = null;
     let partie = solution && solution.partie;
     if (partie && partie.livre) {
@@ -163,11 +165,11 @@ const VARSolutionItem = ({navigation, solution}) => {
                                 <ImageViewer 
                                     imageUrls={photosEpreuve} index={0} 
                                     onSave={(url) => {
-                                        FileSystem.downloadAsync(
+                                        FileSystem.File.downloadFileAsync(
                                             url, 
-                                            FileSystem.documentDirectory + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photosEpreuve.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
+                                            FileSystem.Paths.document.uri + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photosEpreuve.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
                                         ).then(({uri}) => {
-                                            MediaLibrary.requestPermissionsAsync(false)
+                                            requestPermission()
                                             .then(
                                                 MediaLibrary.createAssetAsync(uri)
                                                 .then((album) => {

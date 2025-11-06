@@ -1,15 +1,13 @@
-import * as React from 'react';
-import {
-  Text,
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Platform,
-} from 'react-native';
+import { AntDesign } from "@expo/vector-icons";
 import * as FileSystem from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
+import {
+  Platform,
+  StyleSheet,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import { API_SERVER } from '../../../../assets/constants';
-import { AntDesign } from "@expo/vector-icons";
 
 // You can import from local files
 
@@ -20,7 +18,7 @@ const DownloadPDF = () => {
     const filename = "small.pdf";
     const result = await FileSystem.downloadAsync(
       API_SERVER+'/api/corrections/2/pdf',
-      FileSystem.documentDirectory + filename
+      FileSystem.Paths.document.uri + filename
     );
     //console.log(result);
 

@@ -2,7 +2,7 @@ import { AntDesign, Ionicons } from "@expo/vector-icons";
 import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { API_SERVER, blue, gray, lightBlue, statusRank, studentSpeeches } from "../../../assets/constants";
+import { API_SERVER, blue, lightBlue, statusRank, studentSpeeches } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { saveChallenges, saveIdChallenge } from "../../navigation/UserData";
 import { chooseRandomlyFromTextList, printLocaliteEcole, printMatieresSelected, printNiveaux, printNomTypeEpreuve, printSearchPath } from "../../navigation/algos";
@@ -133,7 +133,7 @@ const NouveauChallenge = ({navigation}) => {
                                             flexDirection: "column",
                                             justifyContent: "space-around",
                                             alignItems: "center",
-                                            backgroundColor: gray,
+                                            borderWidth: 1,
                                             borderRadius: 10,
                                             marginVertical: 10
                                         }}
@@ -251,14 +251,14 @@ const NouveauChallenge = ({navigation}) => {
         >
             {activeSet.types_epreuves
                 ? 
-                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>
+                    <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", textAlign: "center"}}>
                         {printNomTypeEpreuve(item)}
                     </Text>
                 :
                 (activeSet.ecoles ?             
                     <View style={{flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>{item.nom}</Text>
-                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular"}}>({printLocaliteEcole(item)})</Text>
+                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", textAlign: "center"}}>{item.nom}</Text>
+                        <Text style={{...styles.normalText, fontFamily: "OpenSansRegular", textAlign: "center"}}>({printLocaliteEcole(item)})</Text>
                     </View>
                     : ""
                 )

@@ -37,11 +37,11 @@ const ChallengesScreen = ({navigation}) => {
       
        }, []
     );
-
     
 
     
     useEffect(()=>{
+        console.log("reeefffffffffffrrrrrrrrrrrreeeeeeeeeeessssssssssssssshhhhhhhhhhhhiiiiinnnnnnnngggggggggggggg");
         getChallenges()
         .then((response) => {
             if (response && response.challenges && response.challenges.onGoing && response.challenges.onGoing.id) {
@@ -139,7 +139,9 @@ const ChallengesScreen = ({navigation}) => {
                         </View>
                 
                         <TouchableOpacity style={{flexDirection:"column", alignItems: "center", marginVertical: 10, marginHorizontal:5}} 
-                        onPress = {() => {
+                            
+                            key={challenges.onGoing.id}
+                            onPress = {() => {
 
                                     navigation.navigate('challenge_scene', {challenge: challenges.onGoing});
 
@@ -159,13 +161,14 @@ const ChallengesScreen = ({navigation}) => {
                             
                             }>
                             
+                            
                             {challenges.onGoing.documents[0].pdf
                             ? 
-                                <Image source={require("../../../assets/pdf.png")} 
+                                <Image source={require("../../../assets/pdf.png")}
                                 style= {{height:128, width: 128, opacity: 1}} resizeMode = "cover" /> 
                             : (challenges.onGoing.documents[0].image
                                 ?
-                                    <Image source = {{uri: challenges.onGoing.documents[0].image}} 
+                                    <Image source = {{uri: challenges.onGoing.documents[0].image}} key={challenges.onGoing.documents[0].image}
                                     style= {styles.image}
                                     resizeMode = "cover" /> 
                                 :   <Image source={require("../../../assets/file.png")} 

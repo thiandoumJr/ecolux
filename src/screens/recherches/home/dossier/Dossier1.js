@@ -2,7 +2,6 @@
 import { useContext, useEffect, useState } from "react";
 
 import { AntDesign } from "@expo/vector-icons";
-import * as FileSystem from "expo-file-system";
 import {
   ActivityIndicator,
   Alert, Dimensions,
@@ -70,7 +69,7 @@ const Dossier1 = ({ route, navigation }) => {
 
 
 
-  const submitAlbum = (albums, i, idDossier) =>  {
+  /*const submitAlbum = (albums, i, idDossier) =>  {
       FileSystem.uploadAsync(API_SERVER + "/api/dossiers/add/"+ idDossier +"/?numero="+(i+1), albums[i].uri, {
         fieldName: 'photo',
         httpMethod: 'PUT',
@@ -100,8 +99,58 @@ const Dossier1 = ({ route, navigation }) => {
         deleteDossier(idDossier);
         setIsloadingCamera(false);
       })
-    }
+    }*/
   
+    const submitAlbum = async (albums, i, idDossier) => {
+      try {
+        // Create FormData
+        const formData = new FormData();
+        
+        // Add the file to FormData
+        formData.append('photo', {
+          uri: albums[i].uri,
+          type: 'image/jpeg', // or detect mime type from uri
+          name: `photo_${i + 1}.jpg`, // or extract from uri
+        });
+
+        // Make the request
+        const response = await fetch(
+          `${API_SERVER}/api/dossiers/add/${idDossier}/?numero=${i + 1}`,
+          {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Token ${userData.token}`,
+              'Content-Type': 'multipart/form-data',
+            },
+            body: formData,
+          }
+        );
+
+        if (response.status === 201) {
+          if (i + 1 < albums.length) {
+            await submitAlbum(albums, i + 1, idDossier);
+          } else {
+            Alert.alert('Success', "Votre dossier a été soumis avec succés!", [
+              {
+                text: 'Ok',
+                onPress: () => {
+                  setIsCameraActive(false);
+                }
+              }
+            ]);
+          }
+        } else {
+          deleteDossier(idDossier);
+          setIsloadingCamera(false);
+        }
+      } catch (error) {
+        console.log(error);
+        deleteDossier(idDossier);
+        setIsloadingCamera(false);
+      }
+    };
+    
+
     const submitDossier = (albums) => {
   
       fetch(API_SERVER + "/api/dossiers/add/", {

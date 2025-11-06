@@ -63,6 +63,7 @@ const Corrections = ({ route }) => {
   const [photosEpreuve, setPhotosEpreuve] = useState([]);
 
   const [isDocLoadingVisible, setIsDocLoadingVisible] = useState(false);
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
 
 
   useEffect(() => {
@@ -322,18 +323,20 @@ const Corrections = ({ route }) => {
   }
 
   const downloadAllImages = (photos, i) => {
+                  console.log("zzzzzzzzzzzzzoooooooooooooooohhhhh");
+                  console.log(FileSystem.Paths.document.uri);
                   let url = photos[i].url;
-                  FileSystem.downloadAsync(url, 
-                    FileSystem.documentDirectory + (livre && ('livre' + (livre.nom && livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length))))) 
-                    + (epreuve && ('epreuve' + (epreuve.type_epreuve && epreuve.type_epreuve.nom && epreuve.type_epreuve.nom.substring(0, (epreuve.type_epreuve.nom.length > 10 ? 10 : epreuve.type_epreuve.nom.length)))))
-                  + '-partie' + (partie && (partie.titre || partie.nom)) + '-sol' + solution.id  
-                  + '-ele' + (solution.utilisateur && solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length))) 
+                  FileSystem.File.downloadFileAsync(url, 
+                    FileSystem.Paths.document.uri + (livre ? ('livre' + (livre.nom && livre.nom.trim() && livre.nom.replace(" ", "").substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length)))) : "") 
+                    + (epreuve ? ('epreuve' + (epreuve.type_epreuve && epreuve.type_epreuve.nom && epreuve.type_epreuve.nom.trim() && epreuve.type_epreuve.nom.replace(" ", "").substring(0, (epreuve.type_epreuve.nom.length > 10 ? 10 : epreuve.type_epreuve.nom.length)))) : "")
+                  + '-partie' + (partie && ((partie.titre && partie.titre.replace(" ", "")) || (partie.nom && partie.nom.replace(" ", "")))) + '-sol' + solution.id  
+                  + '-ele' + (solution.utilisateur && solution.utilisateur.first_name && solution.utilisateur.first_name.replace(" ", "").substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length))) 
                   + '-votes' + solution.score 
                   + '-' + (i+1) 
                   + url.substring(url.lastIndexOf('.'))
                   )
                   .then(({uri}) => {
-                      MediaLibrary.requestPermissionsAsync(false)
+                      requestPermission()
                       .then(
                         MediaLibrary.createAssetAsync(uri)
                         .then((album) => {
@@ -357,9 +360,9 @@ const Corrections = ({ route }) => {
   const downloadFromUrl = async () => {
     var myHeaders = new Headers();
     const filename = "correction.pdf";
-    const result = await FileSystem.downloadAsync(
+    const result = await FileSystem.File.downloadFileAsync(
       API_SERVER + "/api/corrections/" + solution.id + "/pdf",
-      FileSystem.documentDirectory + filename
+      FileSystem.Paths.document.uri + filename
     );
     console.log(result);
 
@@ -827,12 +830,12 @@ const checkVoteFlag = () => {
             <View style={{flexDirection: "column", alignItems: "center"}}>
 
               {livre &&
-                  <Text style={{...styles.normalText, textAlign: "center", fontFamily: "OpenSansRegular", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, fontWeight: "bold", color: "blue"}}>
+                  <Text style={{...styles.normalText, textAlign: "center", fontFamily: "OpenSansBold", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, color: "blue"}}>
                       {renderHeaderExo(livre.composition, chemin)}
                   </Text>}
 
               {epreuve &&
-                  <Text style={{...styles.normalText, textAlign: "center", fontFamily: "OpenSansRegular", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, fontWeight: "bold", color: "blue"}}>
+                  <Text style={{...styles.normalText, textAlign: "center", fontFamily: "OpenSansBold", fontSize: 22, alignSelf: "center", marginVertical: 10, paddingHorizontal: 10, color: "blue"}}>
                       {renderHeaderExo(epreuve.composition, chemin)}
                   </Text>}
            
@@ -894,7 +897,7 @@ const checkVoteFlag = () => {
                     }}>
                       <Ionicons name='remove-outline' color="black" size={30}/>
                     </TouchableOpacity>
-                    <Text style={{...styles.score, fontFamily: "OpenSansMedium"}}>{score}</Text>
+                    <Text style={{...styles.score, fontFamily: "OpenSansBold"}}>{score}</Text>
                     <TouchableOpacity  style={[{paddingHorizontal: 5}, currentUserVote && (currentUserVote.carton == cartonBlancheR) && styles.active]} 
                         onPress={() => {
                           if (checkVoteFlag()){
@@ -949,7 +952,7 @@ const checkVoteFlag = () => {
                 </View>
                   :
                   <View style={{...styles.boussole, justifyContent: "center", alignItems: "center"}}>
-                      <Text style={{...styles.score, fontFamily: "OpenSansMedium"}}>{score}</Text>
+                      <Text style={{...styles.score, fontFamily: "OpenSansBold"}}>{score}</Text>
                       <Text style={{fontSize: 13, fontFamily: "OpenSansRegular"}}>
                           {"votes"}
                       </Text>
@@ -979,12 +982,12 @@ const checkVoteFlag = () => {
             </View>
 
             <View style={{flexDirection: "column", alignSelf: "flex-start"}}>
-              <TouchableOpacity  style={{marginBottom: 20}} onPress={() => {
+              {/*<TouchableOpacity  style={{marginBottom: 20}} onPress={() => {
                 setToLoad(<Loading callback={downloadSolution}/>); 
                 setIsLoading2(true);
               }}>
                 <Ionicons name='cloud-download-outline' color="black" size={30}/>
-              </TouchableOpacity>
+              </TouchableOpacity>*/}
 
               {/*<TouchableOpacity  style={{}} onPress={() => {}}>
                 <Ionicons name='share-social' color="black" size={30}/>
@@ -1204,8 +1207,8 @@ const checkVoteFlag = () => {
               <ImageViewer imageUrls={photos} index={indexPhoto} 
 
                 onSave = {(url) => {
-                  FileSystem.downloadAsync(url, 
-                    FileSystem.documentDirectory + (livre && ('livre' + (livre.nom && livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length))))) 
+                  FileSystem.File.downloadFileAsync(url, 
+                    FileSystem.Paths.document.uri + (livre && ('livre' + (livre.nom && livre.nom.substring(0, (livre.nom.length > 10 ? 10 : livre.nom.length))))) 
                     + (epreuve && ('epreuve' + (epreuve.type_epreuve && epreuve.type_epreuve.nom && epreuve.type_epreuve.nom.substring(0, (epreuve.type_epreuve.nom.length > 10 ? 10 : epreuve.type_epreuve.nom.length)))))
                     + '-partie' + (partie && (partie.titre || partie.nom)) + '-sol' + solution.id  
                     + '-ele' + (solution.utilisateur && solution.utilisateur.first_name.substring(0, (solution.utilisateur.first_name.length > 10 ? 10 : solution.utilisateur.first_name.length))) 
@@ -1214,7 +1217,7 @@ const checkVoteFlag = () => {
                     + url.substring(url.lastIndexOf('.'))
                   )
                   .then(({uri}) => {
-                      MediaLibrary.requestPermissionsAsync(false)
+                      requestPermission()
                       .then(
                         MediaLibrary.createAssetAsync(uri)
                         .then((album) => {
@@ -1325,11 +1328,11 @@ const checkVoteFlag = () => {
                         <ImageViewer 
                             imageUrls={photosEpreuve} index={0} 
                             onSave={(url) => {
-                                FileSystem.downloadAsync(
+                                FileSystem.File.downloadFileAsync(
                                     url, 
-                                    FileSystem.documentDirectory + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photosEpreuve.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
+                                    FileSystem.Paths.document.uri + printNomTypeEpreuve(epreuve.type_epreuve) + "_" + photosEpreuve.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
                                 ).then(({uri}) => {
-                                    MediaLibrary.requestPermissionsAsync(false)
+                                    requestPermission()
                                     .then(
                                         MediaLibrary.createAssetAsync(uri)
                                         .then((album) => {
@@ -1382,7 +1385,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   score:{
-    fontWeight: "700",
+    //fontWeight: "700",
     fontSize: 30, 
     marginHorizontal: 10
   },

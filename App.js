@@ -5,6 +5,7 @@ import { StatusBar, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { API_SERVER, blue } from './assets/constants';
 import Navigation from './src/navigation';
+import { initDatabase } from './src/navigation/UserData';
 
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -81,6 +82,7 @@ export default function App() {
   
   
   useEffect(() => {
+      initDatabase();
       requestGlobalData();
   }, []);
 
@@ -99,7 +101,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.container}>
-        <StatusBar translucent={true} backgroundColor={blue}/>
+        <StatusBar backgroundColor={blue}/>
         <Navigation globalData={globalData} setGlobalData={setGlobalData}/>
     </SafeAreaView>
   );

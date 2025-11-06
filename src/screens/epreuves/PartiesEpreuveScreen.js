@@ -2,15 +2,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useContext, useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Dimensions,
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  Alert,
+  Dimensions,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { blue } from "../../../assets/constants";
@@ -36,6 +36,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
   const [photos, setPhotos] = useState([]);
 
   const [isDocLoadingVisible, setIsDocLoadingVisible] = useState(false);
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
     
   useEffect(() => {
         //Effet infos chargement image en cours
@@ -144,11 +145,11 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
                         <ImageViewer 
                             imageUrls={photos} index={0} 
                             onSave={(url) => {
-                                FileSystem.downloadAsync(
+                                FileSystem.File.downloadFileAsync(
                                     url, 
-                                    FileSystem.documentDirectory + printNomTypeEpreuve(challenge.type_epreuve) + "_" + photos.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
+                                    FileSystem.Paths.document.uri + printNomTypeEpreuve(challenge.type_epreuve) + "_" + photos.find((item) => item.url == url).numero + url.substring(url.lastIndexOf('.'))
                                 ).then(({uri}) => {
-                                    MediaLibrary.requestPermissionsAsync(false)
+                                    requestPermission()
                                     .then(
                                         MediaLibrary.createAssetAsync(uri)
                                         .then((album) => {

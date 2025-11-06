@@ -21,6 +21,7 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
 
 
   const handleDelete = (id) => {
@@ -48,7 +49,12 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
 
     if(images.length > 0) {
       try{
-        await MediaLibrary.requestPermissionsAsync(false);
+        //await MediaLibrary.requestPermissionsAsync(false);
+
+        if (permissionResponse && permissionResponse.status !== 'granted') {
+          await requestPermission();
+        }
+
         const albums = await Promise.all(
           images.map((image) => MediaLibrary.createAssetAsync(image.uri))
         );
