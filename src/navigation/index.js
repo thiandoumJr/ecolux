@@ -102,7 +102,9 @@ const UserStack = ({navigation}) => {
       headerTitle: "Mon profil",
       headerTitleStyle: {
         fontSize: 26,
-        fontFamily: "OpenSansBold"
+        fontFamily: "OpenSansBold",
+        paddingHorizontal: 10,
+        paddingVertical: 5
       }, 
       headerStyle: {
         backgroundColor: blue,
@@ -203,7 +205,9 @@ const SupportStack = ({navigation}) => {
         headerTitle: "Supporters de Ecolux",
         headerTitleStyle: {
           fontSize: 26,
-          fontFamily: "OpenSansBold"
+          fontFamily: "OpenSansBold",
+          paddingHorizontal: 10,
+          paddingVertical: 5
         },
         headerStyle: {
           backgroundColor: blue, 

@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useContext, useEffect, useState } from "react";
-import { ActivityIndicator, Dimensions, FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ImageViewer from "react-native-image-zoom-viewer";
-import WebView from "react-native-webview";
 import { API_SERVER, blue, gray } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { estimatedDuration, fullNameUser, getPhotos, printNiveau, printNomTypeEpreuve, renderCheminPartie } from "../../navigation/algos";
+import RemotePdfShower from "../pdf/RemotePdfShower";
 
 
 const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
@@ -153,6 +153,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                         onRequestClose={() => setIsPhotoCouvertureModalVisible(false)}
                         transparent={false}
                         animationType="fade"
+                        backdropColor={"black"}
                     >
                         <View style={{flex:1, backgroundColor: "black"}}>
 
@@ -176,12 +177,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
             {isDocumentModalVisible && item && item.partie && item.partie.epreuve && item.partie.epreuve.documents && (item.partie.epreuve.documents.length > 0) && item.partie.epreuve.documents[0] && 
                           (item.partie.epreuve.documents[0].pdf ? (
                 
-                            <WebView
-                              style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
-                              source={{
-                                uri: item.partie.epreuve.documents[0].pdf,
-                              }}
-                            />
+                            <RemotePdfShower remoteLink={item.partie.epreuve.documents[0].pdf} isDocumentModalVisible={isDocumentModalVisible} setIsDocumentModalVisible={setIsDocumentModalVisible}/>
                                   
                           ) : (item.partie.epreuve.documents[0].image ?
                               <View style={{
@@ -194,6 +190,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                                       }}
                                       animationType="slide"
                                       transparent={false}
+                                      backdropColor={"black"}
                                   >
                                     <ImageViewer 
                                         imageUrls={getPhotos(item.partie.epreuve && item.partie.epreuve.documents)} index={0} 
@@ -219,6 +216,7 @@ const ShowNewSolutionsShortList = ({livres = false, epreuves = false})  => {
                   onRequestClose = {() => setIsPhotoModalVisible(false)}
                   animationType="slide"
                   transparent={false}
+                  backdropColor={"black"}
                 >
                   <ImageViewer imageUrls={item.photos} />
 

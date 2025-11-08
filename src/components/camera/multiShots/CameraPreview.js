@@ -38,6 +38,7 @@ const CameraPreview = ({
           onRequestClose={() => setPreviewVisible(false)}
           transparent={false}
           animationType="fade"
+          backdropColor={"black"}
         >
           <View
               style={{

@@ -234,6 +234,7 @@ const Gallery = ({ images, setImages, setShowGallery, titreGallery, titreButton,
       <Modal
         visible={isModalVisible}
         onRequestClose={() => setIsModalVisible(false)}
+        backdropColor={"black"}
       >
         <View
           style={{

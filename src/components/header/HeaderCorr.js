@@ -143,6 +143,7 @@ const HeaderCorr = ({livre, navigation }) => {
                 onRequestClose={() => setIsPhotoCouvertureModalVisible(false)}
                 transparent={false}
                 animationType="fade"
+                backdropColor={"black"}
             >
                 <View style={{flex:1, backgroundColor: "black"}}>
 

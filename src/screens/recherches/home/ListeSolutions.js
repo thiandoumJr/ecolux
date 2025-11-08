@@ -1298,6 +1298,7 @@ const ListeSolutions = ({ route, navigation }) => {
                 onRequestClose={() => setIsPhotoCouvertureModalVisible(false)}
                 transparent={false}
                 animationType="fade"
+                backdropColor={"black"}
             >
                 <View style={{flex:1, backgroundColor: "black"}}>
 
@@ -1336,6 +1337,7 @@ const ListeSolutions = ({ route, navigation }) => {
                           }}
                           animationType="slide"
                           transparent={false}
+                          backdropColor={"black"}
                       >
                         {isDocLoadingVisible &&
                             <View style={{ position: 'absolute', elevation: 2000, zIndex: 2000, alignSelf: "center", flexDirection: "column", alignItems: "center", justifyContent: "center", top: Number(Dimensions.get("window").height / 2) - 50}}>
@@ -1418,6 +1420,7 @@ const ListeSolutions = ({ route, navigation }) => {
                   onRequestClose = {() => setIsBonusPointVisible(false)}
                   animationType="slide"
                   transparent={false}
+                  backdropColor={"black"}
                 >
                     <View style={{flex: 1, backgroundColor: "black"}}>
                       <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
@@ -1460,6 +1463,7 @@ const ListeSolutions = ({ route, navigation }) => {
                   onRequestClose = {() => setIsTipsModalVisible(false)}
                   animationType="slide"
                   transparent={false}
+                  backdropColor={"white"}
                 >
                     <View style={{flex: 1, backgroundColor: "white"}}>
                       <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>

@@ -4,10 +4,9 @@ import * as MediaLibrary from 'expo-media-library';
 import { useEffect, useState } from "react";
 import { Dimensions, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ImageViewer from "react-native-image-zoom-viewer";
-import WebView from "react-native-webview";
 import { blue } from "../../../assets/constants";
 import { estimatedDuration, fullNameUser, getPhotos, printNiveau, printNomTypeEpreuve, renderCheminPartie } from "../../navigation/algos";
-
+import RemotePdfShower from "../pdf/RemotePdfShower";
 
 
 const VARSolutionItem = ({navigation, solution}) => {
@@ -120,6 +119,7 @@ const VARSolutionItem = ({navigation, solution}) => {
                     onRequestClose={() => setIsPhotoCouvertureModalVisible(false)}
                     transparent={false}
                     animationType="fade"
+                    backdropColor={"black"}
                 >
                     <View style={{flex:1, backgroundColor: "black"}}>
 
@@ -143,12 +143,7 @@ const VARSolutionItem = ({navigation, solution}) => {
         {isDocumentModalVisible && epreuve && epreuve.documents && (epreuve.documents.length > 0) && epreuve.documents[0] && 
                       (epreuve.documents[0].pdf ? (
             
-                        <WebView
-                          style={{ position: 'absolute', flex: 1, width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
-                          source={{
-                            uri: epreuve.documents[0].pdf,
-                          }}
-                        />
+                        <RemotePdfShower remoteLink={epreuve.documents[0].pdf} isDocumentModalVisible={isDocumentModalVisible} setIsDocumentModalVisible={setIsDocumentModalVisible}/>                
                               
                       ) : (epreuve.documents[0].image ?
                           <View style={{
@@ -161,6 +156,7 @@ const VARSolutionItem = ({navigation, solution}) => {
                                   }}
                                   animationType="slide"
                                   transparent={false}
+                                  backdropColor={"black"}
                               >
                                 <ImageViewer 
                                     imageUrls={photosEpreuve} index={0} 
@@ -203,6 +199,7 @@ const VARSolutionItem = ({navigation, solution}) => {
               onRequestClose = {() => setIsPhotoModalVisible(false)}
               animationType="slide"
               transparent={false}
+              backdropColor={"black"}
             >
               <ImageViewer imageUrls={solution.photos} />
 

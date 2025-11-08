@@ -130,6 +130,7 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
                           }}
                           animationType="slide"
                           transparent={false}
+                          backdropColor={"black"}
                       >
 
                         {isDocLoadingVisible &&

@@ -2238,6 +2238,7 @@ const  requestDisponibiliteChange = (value) => {
                   onRequestClose={() => setIsPhotoModalVisible(false)}
                   transparent={false}
                   animationType="fade"
+                  backdropColor={"black"}
               >
                   <View style={{flex:1, backgroundColor: "black"}}>
                       {image?

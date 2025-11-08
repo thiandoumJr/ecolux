@@ -41,6 +41,7 @@ export default function RemotePdfShower({remoteLink, isDocumentModalVisible, set
                 animationType="slide"
                 transparent={false}
                 style={{flex: 1}}
+                backdropColor={"black"}
             >
                               
                 <WebView

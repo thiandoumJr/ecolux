@@ -483,7 +483,9 @@ const styles = StyleSheet.create({
     color: "black",
     margin: 10,
     alignSelf: "center",
-    marginTop: 15
+    marginTop: 15,
+    paddingHorizontal: 10,
+    paddingVertical: 5
   },
   link: {
     fontSize: 16,

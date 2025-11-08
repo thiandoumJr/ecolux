@@ -1193,6 +1193,7 @@ const checkVoteFlag = () => {
               onRequestClose = {() => setIsPhotoModalVisible(false)}
               animationType="slide"
               transparent={false}
+              backdropColor={"black"}
             >
               {isDocLoadingVisible &&
                   <View style={{ position: 'absolute', elevation: 2000, zIndex: 2000, alignSelf: "center", flexDirection: "column", alignItems: "center", justifyContent: "center", top: Number(Dimensions.get("window").height / 2) - 50}}>
@@ -1313,6 +1314,7 @@ const checkVoteFlag = () => {
                           }}
                           animationType="slide"
                           transparent={false}
+                          backdropColor={"black"}
                       >
                 
                         {isDocLoadingVisible &&

@@ -1,11 +1,10 @@
 import { EvilIcons, Ionicons } from "@expo/vector-icons";
-import React, { useState} from "react";
 import {
   Image,
   Modal,
-  Text,
+  StyleSheet,
   TouchableOpacity,
-  View, StyleSheet
+  View
 } from "react-native";
 import { blue } from "../../../../assets/constants";
 
@@ -32,6 +31,7 @@ const CameraPrev = ({
           onRequestClose={() => retakePicture()}
           transparent={false}
           animationType="fade"
+          backdropColor={"black"}
         >
           <View
               style={{

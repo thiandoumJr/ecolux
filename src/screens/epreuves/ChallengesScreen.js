@@ -113,7 +113,7 @@ const ChallengesScreen = ({navigation}) => {
                         console.log(error);
                     } 
 
-                }} style={{borderBottomWidth: 1, marginTop: 5, marginLeft: 5}}>
+                }} style={{borderBottomWidth: 1, marginTop: 5}}>
                     <Text style={{...styles.VAR, fontFamily: "OpenSansRegularItalic", paddingHorizontal: 5}}>voir à la une</Text>
             </TouchableOpacity>
             </View>
@@ -255,7 +255,9 @@ const styles = StyleSheet.create({
       color: "black",
       margin: 10,
       alignSelf: "center",
-      marginTop: 15
+      marginTop: 15,
+      paddingHorizontal: 10,
+      paddingVertical: 5
     },
     VAR: {
       fontSize: 15,

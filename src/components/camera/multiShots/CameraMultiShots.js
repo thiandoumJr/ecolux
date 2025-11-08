@@ -259,8 +259,8 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
       </CameraView>
 
       <View style={(dimCamera.height && dimCamera.width ? 
-                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 15, left: 5}
-                      : {position: "absolute", bottom: 95, left: 5}
+                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 20, left: 5}
+                      : {position: "absolute", bottom: 100, left: 5}
                     )}>
                 {tab.length != 0 ? (
                       <TouchableOpacity onPress={() => setShowGallery(true)}
@@ -278,8 +278,8 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
         </View>
 
         <View style={(dimCamera.height && dimCamera.width ? 
-                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 15, right: 5}
-                      : {position: "absolute", bottom: 95, right: 5}
+                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 25, right: 5}
+                      : {position: "absolute", bottom: 100, right: 5}
                     )}>
         {tab.length != 0 ? (
               <TouchableOpacity onPress={() => setShowGallery(true)}
