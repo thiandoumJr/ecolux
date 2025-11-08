@@ -8,67 +8,72 @@ const db = SQLite.openDatabaseSync('app_storage.db');
 // Initialize tables
 export const initDatabase = async () => {
   try {
-    await db.execAsync(`
-      CREATE TABLE IF NOT EXISTS user_data (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        user TEXT,
-        eleve TEXT,
-        professeur TEXT,
-      );
+    db.withTransactionSync(() => {
+            db.execSync(`
+              CREATE TABLE IF NOT EXISTS user_data (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                user TEXT,
+                eleve TEXT,
+                professeur TEXT
+              );
 
-      CREATE TABLE IF NOT EXISTS app_state (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        views TEXT,
-        alerts TEXT,
-        storedSince TEXT,
-        visitedExos TEXT,
-        visitedExosStoredSince TEXT
-      );
+              CREATE TABLE IF NOT EXISTS app_state (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                views TEXT,
+                alerts TEXT,
+                storedSince TEXT,
+                visitedExos TEXT,
+                visitedExosStoredSince TEXT
+              );
 
-      CREATE TABLE IF NOT EXISTS payment_tokens (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        paydunyaToken TEXT,
-        paydunyaToken2 TEXT
-      );
+              CREATE TABLE IF NOT EXISTS payment_tokens (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                paydunyaToken TEXT,
+                paydunyaToken2 TEXT
+              );
 
-      CREATE TABLE IF NOT EXISTS preferences (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        books TEXT
-      );
+              CREATE TABLE IF NOT EXISTS preferences (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                books TEXT
+              );
 
-      CREATE TABLE IF NOT EXISTS challenges (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        challenges TEXT,
-        challenges_onGoing_id INTEGER
-      );
+              CREATE TABLE IF NOT EXISTS challenges (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                challenges TEXT,
+                challenges_onGoing_id INTEGER
+              );
 
-      CREATE TABLE IF NOT EXISTS stats (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        nbVotes INTEGER,
-        startingVoteDate TEXT,
-        nbPosts INTEGER,
-        startingPostDate TEXT,
-        nbVues INTEGER,
-        startingVueDate TEXT,
-        propositionCount INTEGER,
-        propositionSince TEXT
-      );
+              CREATE TABLE IF NOT EXISTS stats (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                nbVotes INTEGER,
+                startingVoteDate TEXT,
+                nbPosts INTEGER,
+                startingPostDate TEXT,
+                nbVues INTEGER,
+                startingVueDate TEXT,
+                propositionCount INTEGER,
+                propositionSince TEXT
+              );
 
-      CREATE TABLE IF NOT EXISTS notifications (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        expoNotifToken TEXT,
-        lastReadUpdateVersion TEXT
-      );
+              CREATE TABLE IF NOT EXISTS notifications (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                expoNotifToken TEXT,
+                lastReadUpdateVersion TEXT
+              );
 
-      -- Insert default records if they don't exist
-      INSERT OR IGNORE INTO user_data (id) VALUES (1);
-      INSERT OR IGNORE INTO app_state (id) VALUES (1);
-      INSERT OR IGNORE INTO payment_tokens (id) VALUES (1);
-      INSERT OR IGNORE INTO preferences (id) VALUES (1);
-      INSERT OR IGNORE INTO challenges (id, challenges_onGoing_id) VALUES (1, 0);
-      INSERT OR IGNORE INTO stats (id, nbVotes, nbPosts, nbVues, propositionCount) VALUES (1, 0, 0, 0, 0);
-      INSERT OR IGNORE INTO notifications (id) VALUES (1);
-    `);
+              -- Insert default records if they don't exist
+              INSERT OR IGNORE INTO user_data (id) VALUES (1);
+              INSERT OR IGNORE INTO app_state (id) VALUES (1);
+              INSERT OR IGNORE INTO payment_tokens (id) VALUES (1);
+              INSERT OR IGNORE INTO preferences (id) VALUES (1);
+              INSERT OR IGNORE INTO challenges (id, challenges_onGoing_id) VALUES (1, 0);
+              INSERT OR IGNORE INTO stats (id, nbVotes, nbPosts, nbVues, propositionCount) VALUES (1, 0, 0, 0, 0);
+              INSERT OR IGNORE INTO notifications (id) VALUES (1);
+            `, 
+            []
+          );
+    });
+    console.log('All tables created successfully or already exists.');
     return true;
   } catch (err) {
     console.log("Problem initializing database:", err);
@@ -109,9 +114,12 @@ export const saveUserData = async (user, token) => {
       professeur: null
     } : null;
 
-    await db.runAsync(
-      `UPDATE user_data SET user = ?, eleve = ?, professeur = ? WHERE id = 1`,
-      [JSON.stringify(userData), JSON.stringify(eleveData), JSON.stringify(professeurData)]
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE user_data SET user = ?, eleve = ?, professeur = ? WHERE id = 1',
+          [JSON.stringify(userData), JSON.stringify(eleveData), JSON.stringify(professeurData)],
+        );
+      }
     );
 
     await SecureStore.setItemAsync('token', token);
@@ -154,10 +162,12 @@ export const saveUser = async (user) => {
       professeur: null
     } : null;
 
-    await db.runAsync(
-      `UPDATE user_data SET user = ?, eleve = ?, professeur = ? WHERE id = 1`,
-      [JSON.stringify(userData), JSON.stringify(eleveData), JSON.stringify(professeurData)]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE user_data SET user = ?, eleve = ?, professeur = ? WHERE id = 1',
+          [JSON.stringify(userData), JSON.stringify(eleveData), JSON.stringify(professeurData)]
+        );
+    });
     return true;
   } catch (err) {
     console.log('Problem updating user!', err);
@@ -167,7 +177,7 @@ export const saveUser = async (user) => {
 
 export const getUserData = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT * FROM user_data WHERE id = 1`);
+    const result = db.getFirstSync('SELECT * FROM user_data WHERE id = 1');
     
     if (!result || !result.user) {
       return null;
@@ -185,7 +195,7 @@ export const getUserData = async () => {
       user.professeur = professeur;
     }
 
-    return { user, token };
+    return { user: user, token: token };
   } catch (e) {
     console.log("Error getting user data:", e);
     return null;
@@ -203,10 +213,12 @@ export const hasExpired = (storedSince, bail) => {
 
 export const resetStorage = async (data) => {
   try {
-    await db.runAsync(
-      `UPDATE app_state SET views = ?, alerts = ?, storedSince = ? WHERE id = 1`,
-      [JSON.stringify(data.views), JSON.stringify(data.alerts), new Date().toDateString()]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE app_state SET views = ?, alerts = ?, storedSince = ? WHERE id = 1',
+          [JSON.stringify(data.views), JSON.stringify(data.alerts), new Date().toDateString()]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem resetting storage", err);
@@ -216,10 +228,12 @@ export const resetStorage = async (data) => {
 
 export const resetVisitedExos = async (data) => {
   try {
-    await db.runAsync(
-      `UPDATE app_state SET visitedExos = ?, visitedExosStoredSince = ? WHERE id = 1`,
-      [JSON.stringify(data.visitedExos), new Date().toDateString()]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE app_state SET visitedExos = ?, visitedExosStoredSince = ? WHERE id = 1',
+          [JSON.stringify(data.visitedExos), new Date().toDateString()]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem resetting storage", err);
@@ -229,7 +243,7 @@ export const resetVisitedExos = async (data) => {
 
 export const getVisitedExos = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT visitedExos, visitedExosStoredSince FROM app_state WHERE id = 1`);
+    const result = db.getFirstSync('SELECT visitedExos, visitedExosStoredSince FROM app_state WHERE id = 1');
     return {
       visitedExos: result?.visitedExos ? JSON.parse(result.visitedExos) : null,
       visitedExosStoredSince: result?.visitedExosStoredSince
@@ -242,7 +256,7 @@ export const getVisitedExos = async () => {
 
 export const getAlertedPost = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT alerts, storedSince FROM app_state WHERE id = 1`);
+    const result = db.getFirstSync('SELECT alerts, storedSince FROM app_state WHERE id = 1');
     return {
       alerts: result?.alerts ? JSON.parse(result.alerts) : null,
       storedSince: result?.storedSince
@@ -270,7 +284,7 @@ export const checkExistence = (tab, id) => {
 
 export const getViewedPost = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT views, storedSince FROM app_state WHERE id = 1`);
+    const result = db.getFirstSync('SELECT views, storedSince FROM app_state WHERE id = 1');
     return {
       views: result?.views ? JSON.parse(result.views) : null,
       storedSince: result?.storedSince
@@ -284,10 +298,12 @@ export const getViewedPost = async () => {
 // Payment Token Functions
 export const savePaydunyaToken = async (token) => {
   try {
-    await db.runAsync(
-      `UPDATE payment_tokens SET paydunyaToken = ? WHERE id = 1`,
-      [token]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE payment_tokens SET paydunyaToken = ? WHERE id = 1',
+          [token]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem setting token", err);
@@ -297,7 +313,7 @@ export const savePaydunyaToken = async (token) => {
 
 export const getPaydunyaToken = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT paydunyaToken FROM payment_tokens WHERE id = 1`);
+    const result = db.getFirstSync('SELECT paydunyaToken FROM payment_tokens WHERE id = 1');
     return result?.paydunyaToken || null;
   } catch (e) {
     console.log("Error getting paydunya token:", e);
@@ -307,10 +323,12 @@ export const getPaydunyaToken = async () => {
 
 export const savePaydunyaToken2 = async (token) => {
   try {
-    await db.runAsync(
-      `UPDATE payment_tokens SET paydunyaToken2 = ? WHERE id = 1`,
-      [token]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE payment_tokens SET paydunyaToken2 = ? WHERE id = 1',
+          [token]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem setting token", err);
@@ -320,7 +338,7 @@ export const savePaydunyaToken2 = async (token) => {
 
 export const getPaydunyaToken2 = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT paydunyaToken2 FROM payment_tokens WHERE id = 1`);
+    const result = db.getFirstSync('SELECT paydunyaToken2 FROM payment_tokens WHERE id = 1');
     return result?.paydunyaToken2 || null;
   } catch (e) {
     console.log("Error getting paydunya token 2:", e);
@@ -331,7 +349,7 @@ export const getPaydunyaToken2 = async () => {
 // Preferences Functions
 export const getPreferredBooks = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT books FROM preferences WHERE id = 1`);
+    const result = db.getFirstSync('SELECT books FROM preferences WHERE id = 1');
     return {
       books: result?.books ? JSON.parse(result.books) : null
     };
@@ -343,10 +361,12 @@ export const getPreferredBooks = async () => {
 
 export const savePreferredBooks = async (books) => {
   try {
-    await db.runAsync(
-      `UPDATE preferences SET books = ? WHERE id = 1`,
-      [JSON.stringify(books)]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE preferences SET books = ? WHERE id = 1',
+          [JSON.stringify(books)]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem resetting books!", err);
@@ -357,10 +377,10 @@ export const savePreferredBooks = async (books) => {
 // Challenges Functions
 export const getChallenges = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT challenges FROM challenges WHERE id = 1`);
+    const result = db.getFirstSync('SELECT challenges FROM challenges WHERE id = 1');
     const challenges = result?.challenges ? JSON.parse(result.challenges) : null;
     console.log(challenges);
-    return { challenges };
+    return { challenges: challenges };
   } catch (e) {
     console.log("Error getting challenges:", e);
     return null;
@@ -383,10 +403,12 @@ export const saveChallenges = async (challenges) => {
       } : null
     } : null;
 
-    await db.runAsync(
-      `UPDATE challenges SET challenges = ? WHERE id = 1`,
-      [JSON.stringify(challengesData)]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE challenges SET challenges = ? WHERE id = 1',
+          [JSON.stringify(challengesData)]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem resetting challenges!", err);
@@ -396,7 +418,7 @@ export const saveChallenges = async (challenges) => {
 
 export const getIdChallenge = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT challenges_onGoing_id FROM challenges WHERE id = 1`);
+    const result = db.getFirstSync('SELECT challenges_onGoing_id FROM challenges WHERE id = 1');
     return {
       challenges_onGoing_id: result?.challenges_onGoing_id || 0
     };
@@ -408,10 +430,12 @@ export const getIdChallenge = async () => {
 
 export const saveIdChallenge = async (id) => {
   try {
-    await db.runAsync(
-      `UPDATE challenges SET challenges_onGoing_id = ? WHERE id = 1`,
-      [id || 0]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE challenges SET challenges_onGoing_id = ? WHERE id = 1',
+          [id || 0]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem resetting challenges!", err);
@@ -422,10 +446,12 @@ export const saveIdChallenge = async (id) => {
 // Stats Functions
 export const resetPropositionRate = async (count) => {
   try {
-    await db.runAsync(
-      `UPDATE stats SET propositionCount = ?, propositionSince = ? WHERE id = 1`,
-      [count, new Date().toDateString()]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE stats SET propositionCount = ?, propositionSince = ? WHERE id = 1',
+          [count, new Date().toDateString()]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem resetting storage", err);
@@ -435,7 +461,7 @@ export const resetPropositionRate = async (count) => {
 
 export const getPropositionRate = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT propositionCount, propositionSince FROM stats WHERE id = 1`);
+    const result = db.getFirstSync('SELECT propositionCount, propositionSince FROM stats WHERE id = 1');
     return {
       propositionCount: result?.propositionCount || 0,
       propositionSince: result?.propositionSince
@@ -448,10 +474,12 @@ export const getPropositionRate = async () => {
 
 export const savePropositionRate = async (count) => {
   try {
-    await db.runAsync(
-      `UPDATE stats SET propositionCount = ? WHERE id = 1`,
-      [count]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE stats SET propositionCount = ? WHERE id = 1',
+          [count]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem setting proposition rate!", err);
@@ -461,7 +489,7 @@ export const savePropositionRate = async (count) => {
 
 export const getVoteStats = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT nbVotes, startingVoteDate FROM stats WHERE id = 1`);
+    const result = db.getFirstSync('SELECT nbVotes, startingVoteDate FROM stats WHERE id = 1');
     return {
       nbVotes: result?.nbVotes || 0,
       startingVoteDate: result?.startingVoteDate
@@ -474,7 +502,7 @@ export const getVoteStats = async () => {
 
 export const getPostStats = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT nbPosts, startingPostDate FROM stats WHERE id = 1`);
+    const result = db.getFirstSync('SELECT nbPosts, startingPostDate FROM stats WHERE id = 1');
     return {
       nbPosts: result?.nbPosts || 0,
       startingPostDate: result?.startingPostDate
@@ -487,7 +515,7 @@ export const getPostStats = async () => {
 
 export const getVueStats = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT nbVues, startingVueDate FROM stats WHERE id = 1`);
+    const result = db.getFirstSync('SELECT nbVues, startingVueDate FROM stats WHERE id = 1');
     return {
       nbVues: result?.nbVues || 0,
       startingVueDate: result?.startingVueDate
@@ -500,17 +528,19 @@ export const getVueStats = async () => {
 
 export const saveStats = async (stats) => {
   try {
-    await db.runAsync(
-      `UPDATE stats SET nbVotes = ?, startingVoteDate = ?, nbPosts = ?, startingPostDate = ?, nbVues = ?, startingVueDate = ? WHERE id = 1`,
-      [
-        stats.nbVotes,
-        stats.startingVoteDate,
-        stats.nbPosts,
-        stats.startingPostDate,
-        stats.nbVues,
-        stats.startingVueDate
-      ]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE stats SET nbVotes = ?, startingVoteDate = ?, nbPosts = ?, startingPostDate = ?, nbVues = ?, startingVueDate = ? WHERE id = 1',
+          [
+            stats.nbVotes,
+            stats.startingVoteDate,
+            stats.nbPosts,
+            stats.startingPostDate,
+            stats.nbVues,
+            stats.startingVueDate
+          ]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem setting stats!", err);
@@ -521,7 +551,7 @@ export const saveStats = async (stats) => {
 // Notification Functions
 export const getExpoNotificationToken = async () => {
   try {
-    const notifResult = await db.getFirstAsync(`SELECT expoNotifToken FROM notifications WHERE id = 1`);
+    const notifResult = db.getFirstSync('SELECT expoNotifToken FROM notifications WHERE id = 1');
     let token = await SecureStore.getItemAsync('token');
     return {
       expoNotifToken: notifResult?.expoNotifToken,
@@ -535,10 +565,12 @@ export const getExpoNotificationToken = async () => {
 
 export const saveExpoNotificationToken = async (token) => {
   try {
-    await db.runAsync(
-      `UPDATE notifications SET expoNotifToken = ? WHERE id = 1`,
-      [token]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE notifications SET expoNotifToken = ? WHERE id = 1',
+          [token]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem setting expo notif token!", err);
@@ -548,7 +580,7 @@ export const saveExpoNotificationToken = async (token) => {
 
 export const getLRUpdateVersion = async () => {
   try {
-    const result = await db.getFirstAsync(`SELECT lastReadUpdateVersion FROM notifications WHERE id = 1`);
+    const result = db.getFirstSync('SELECT lastReadUpdateVersion FROM notifications WHERE id = 1');
     return result?.lastReadUpdateVersion || null;
   } catch (e) {
     console.log("Error getting last read update version:", e);
@@ -558,10 +590,12 @@ export const getLRUpdateVersion = async () => {
 
 export const saveLRUpdateVersion = async (version) => {
   try {
-    await db.runAsync(
-      `UPDATE notifications SET lastReadUpdateVersion = ? WHERE id = 1`,
-      [version]
-    );
+    db.withTransactionSync(() => {
+        db.runSync(
+          'UPDATE notifications SET lastReadUpdateVersion = ? WHERE id = 1',
+          [version]
+        );
+    });
     return true;
   } catch (err) {
     console.log("Problem setting last update version!", err);

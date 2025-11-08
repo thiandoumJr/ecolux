@@ -242,6 +242,8 @@ const styles = StyleSheet.create({
     fontSize: 40,
     marginTop: 50,
     color: "white",
+    paddingHorizontal: 10,
+    paddingVertical: 5
   },
   subView: {
     flexDirection: 'column',
@@ -257,6 +259,8 @@ const styles = StyleSheet.create({
     color: "black",
     marginTop: 20,
     fontSize: 30,
+    paddingHorizontal: 10,
+    paddingVertical: 5
   },
   error: { 
     marginTop: 5,
@@ -289,6 +293,8 @@ const styles = StyleSheet.create({
     color: "white",
     //fontWeight: "bold",
     fontSize: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 5
   },
   endBtn: {
     marginTop: 30,
@@ -296,6 +302,8 @@ const styles = StyleSheet.create({
   endTxt: {
     fontSize: 15,
     //fontWeight: "bold",
+    paddingHorizontal: 10,
+    paddingVertical: 5
   },
   lightOn: {
       backgroundColor: blue,

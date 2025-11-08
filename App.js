@@ -75,15 +75,12 @@ export default function App() {
     .catch((err) => {
       console.log(err);
     })
-    .finally(() => {
-      setGlobalDataLoaded(true);
-    });
+    .finally(() => setGlobalDataLoaded(true));
   }
   
   
   useEffect(() => {
-      initDatabase();
-      requestGlobalData();
+      initDatabase().finally(() => requestGlobalData());
   }, []);
 
   
