@@ -14,7 +14,7 @@ const Search = ({ onSearch, search, setSearch }) => {
       <TouchableOpacity style={styles.buttonTagFilter}
                         onPress={onSearch}
         >
-            <Text style={{...styles.textTagFilter, fontFamily: "OpenSansBold"}}>{"Rechercher"}</Text>
+            <Text style={{...styles.textTagFilter, fontFamily: "OpenSansBold", fontSize: 14}}>{"Rechercher"}</Text>
       </TouchableOpacity>
     </View>
   );

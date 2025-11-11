@@ -298,7 +298,9 @@ const SearchScreen = ({ route, navigation }) => {
     <View style={{flex: 1}}>
       <View style={{backgroundColor: blue, width: "100%"}}>
         <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: 10}}>
-          <Text style={{...styles.title, fontFamily: "OpenSansBold"}}>Mes Livres</Text>
+          <Text style={{
+            color: "black", marginLeft: 10, marginTop: 15
+            , fontFamily: "OpenSansBold", fontSize: 26, paddingHorizontal: 10, paddingVertical: 5}}>Mes Livres</Text>
           <TouchableOpacity 
               onPress={() => {
                 navigation.navigate("var_solutions", {isLivre: true});
@@ -412,7 +414,11 @@ const SearchScreen = ({ route, navigation }) => {
 
                           }}>
                         <Text
-                          style={{...styles.link, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundImage2 || 'blue'}}>
+                          style={{
+                            fontSize: 16, fontFamily: "OpenSansRegularItalic"
+                            , color: fontColorOnBackgroundImage2 || "blue", paddingHorizontal: 30, paddingVertical: 10
+                            , alignSelf: "center", textDecorationLine:  'underline'
+                          }}>
                           Ajouter un livre
                         </Text>
                     </TouchableOpacity>
@@ -478,22 +484,17 @@ const styles = StyleSheet.create({
     color: "gray",
   },
   title: {
-    //fontWeight: "700",
     fontSize: 26,
     color: "black",
-    margin: 10,
-    alignSelf: "center",
-    marginTop: 15,
-    paddingHorizontal: 10,
-    paddingVertical: 5
+    marginLeft: 10,
+    marginTop: 15
   },
   link: {
     fontSize: 16,
     alignSelf: "center",
-    textDecorationLine:  'underline',
+    textDecorationLine: 'underline',
     color: 'blue',
-    paddingHorizontal: 30,
-    paddingVertical: 10
+    backgroundColor: "red"
   },
   button: {
     alignSelf: "center",
@@ -519,8 +520,7 @@ const styles = StyleSheet.create({
   },
   VAR: {
     fontSize: 15,
-    color: 'black',
-    //fontStyle: 'italic',
+    color: 'black'  
   },
 });
 

@@ -367,14 +367,14 @@ const ActForAllRankingScreen = () => {
                       {activeAction &&
                         <View style = {{flexDirection: "row", justifyContent: "center", alignItems: "center", alignSelf: "center", borderBottomWidth: 1, borderBottomColor: backgroundColorOnBackgroundImage2, paddingVertical: 5, marginBottom: 10}}>
                             <TextInput style = {{ height: 30, width: 50, paddingHorizontal: 2, paddingVertical: 3, borderWidth: 1
-                                    , borderColor: backgroundColorOnBackgroundImage2, borderRadius: 10
-                                    , textAlign: "center", color: backgroundColorOnBackgroundImage2
+                                    , borderColor: fontColorOnBackgroundImage2, borderRadius: 10
+                                    , textAlign: "center", color: fontColorOnBackgroundImage2
                                     , fontFamily: "OpenSansRegular", fontSize: 18
                                  }} 
-                                placeholderTextColor={backgroundColorOnBackgroundImage2} placeholder = "rang" 
+                                placeholderTextColor={fontColorOnBackgroundImage2} placeholder = "rang" 
                                 onChangeText = {(newValue) => setSearchPosition((p) => parseInt(newValue) || 1)} value={searchPosition}
                             />
-                            <Text style = {{fontSize: 15, fontFamily: "OpenSansRegularItalic", color: backgroundColorOnBackgroundImage2 }}> ème place </Text>
+                            <Text style = {{fontSize: 15, fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundImage2 }}> ème place </Text>
                             <TouchableOpacity style = {{ flexDirection: "row", justifyContent: "center", alignItems: "center", marginLeft: 10
                               , backgroundColor: backgroundColorOnBackgroundImage2, borderRadius: 10, paddingHorizontal: 5
                             }}
