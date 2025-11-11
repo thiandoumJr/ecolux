@@ -300,7 +300,7 @@ const SearchScreen = ({ route, navigation }) => {
         <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: 10}}>
           <Text style={{
             color: "black", marginLeft: 10, marginTop: 15
-            , fontFamily: "OpenSansBold", fontSize: 26, paddingHorizontal: 10, paddingVertical: 5}}>Mes Livres</Text>
+            , fontFamily: "OpenSansBold", fontSize: 26, paddingHorizontal: 10, paddingVertical: 5}}>{"Mes Livres"}</Text>
           <TouchableOpacity 
               onPress={() => {
                 navigation.navigate("var_solutions", {isLivre: true});
@@ -419,7 +419,7 @@ const SearchScreen = ({ route, navigation }) => {
                             , color: fontColorOnBackgroundImage2 || "blue", paddingHorizontal: 30, paddingVertical: 10
                             , alignSelf: "center", textDecorationLine:  'underline'
                           }}>
-                          Ajouter un livre
+                          {"Ajouter un livre"}
                         </Text>
                     </TouchableOpacity>
                   }
