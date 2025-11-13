@@ -32,14 +32,14 @@ async function onFetchUpdateAsync() {
 export default function App() {
 
   const [loaded] = useFonts({
-    OpenSansLight: require('./assets/fonts/Open_Sans/static/OpenSans-Light.ttf'),
-    OpenSansRegular: require('./assets/fonts/Open_Sans/static/OpenSans-Regular.ttf'),
-    OpenSansMedium: require('./assets/fonts/Open_Sans/static/OpenSans-Medium.ttf'),
-    OpenSansBold: require('./assets/fonts/Open_Sans/static/OpenSans-Bold.ttf'),
-    OpenSansLightItalic: require('./assets/fonts/Open_Sans/static/OpenSans-LightItalic.ttf'),
-    OpenSansRegularItalic: require('./assets/fonts/Open_Sans/static/OpenSans-Italic.ttf'),
-    OpenSansMediumItalic: require('./assets/fonts/Open_Sans/static/OpenSans-MediumItalic.ttf'),
-    OpenSansBoldItalic: require('./assets/fonts/Open_Sans/static/OpenSans-BoldItalic.ttf'),
+    'OpenSansLight': require('./assets/fonts/Open_Sans/static/OpenSans-Light.ttf'),
+    'OpenSansRegular': require('./assets/fonts/Open_Sans/static/OpenSans-Regular.ttf'),
+    'OpenSansMedium': require('./assets/fonts/Open_Sans/static/OpenSans-Medium.ttf'),
+    'OpenSansBold': require('./assets/fonts/Open_Sans/static/OpenSans-Bold.ttf'),
+    'OpenSansLightItalic': require('./assets/fonts/Open_Sans/static/OpenSans-LightItalic.ttf'),
+    'OpenSansRegularItalic': require('./assets/fonts/Open_Sans/static/OpenSans-Italic.ttf'),
+    'OpenSansMediumItalic': require('./assets/fonts/Open_Sans/static/OpenSans-MediumItalic.ttf'),
+    'OpenSansBoldItalic': require('./assets/fonts/Open_Sans/static/OpenSans-BoldItalic.ttf'),
   });
 
   const [globalData, setGlobalData] = useState(null);
@@ -75,12 +75,17 @@ export default function App() {
     .catch((err) => {
       console.log(err);
     })
-    .finally(() => setGlobalDataLoaded(true));
+    .finally(() => {
+      setGlobalDataLoaded(true); 
+    });
   }
   
   
   useEffect(() => {
-      initDatabase().finally(() => requestGlobalData());
+      initDatabase()
+      .finally(() => {
+        requestGlobalData();
+      });
   }, []);
 
   
@@ -94,6 +99,10 @@ export default function App() {
 
   if (!(loaded && globalDataLoaded)) {
     SplashScreen.preventAutoHideAsync();
+    return (
+      <SafeAreaView style={styles.container}>
+      </SafeAreaView>
+    );
   }
 
   return (

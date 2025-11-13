@@ -69,12 +69,14 @@ const PasswordCheck = ({identifier, actionInSuccess, actionInFailure, actionPwdF
           onChangeText={updatePwd}
         />
         {logErr ? 
-        <View style={{flexDirection: "row", justifyContent: "flex-start", alignItems: "baseline"}}>
+        
+        <View style={{flexDirection: "column", alignItems: "center"}}>
           <Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{logErr}</Text>
-          <TouchableOpacity onPress={() => actionPwdForgotten()}>
-            <Text style={{fontFamily: "OpenSansMedium", fontSize: 18}}> Oublié?</Text>
+          <TouchableOpacity onPress={() => actionPwdForgotten()} style={{borderBottomWidth: 1, marginTop: 10}}>
+            <Text style={{fontFamily: "OpenSansRegular"}}> J'ai oublié mon mot de passe?</Text>
           </TouchableOpacity>
-        </View>
+        </View> 
+
            : null}
 
         {isLoading ? 
@@ -103,6 +105,7 @@ const styles = StyleSheet.create({
     height: 40,
     width: '90%',
     borderBottomWidth: 1,
+    paddingVertical: 5,
     marginTop: 30,
     fontSize: 20
   },

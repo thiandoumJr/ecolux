@@ -228,16 +228,16 @@ const ProposLivre1 = ({ navigation }) => {
 
       let group = [];
     
+      const newIndex = f.niveauxToRender.length; // Capture the index
       group.push(
         <Picker
-          key={"niveau-picker-" + f.niveauxToRender.length}
+          key={"niveau-picker-" + newIndex}
           style={{...styles.sectionFieldChoice}}
           selectedValue={0}
           onValueChange={(itemValue, itemIndex) =>{
             console.log(f.niveauxToRender);
-            updateNiveauPicker(itemValue, f.niveauxToRender.length)
-          }
-          }
+            updateNiveauPicker(itemValue, newIndex); // ✅ Use captured index
+          }}
         >
           {defineNiveauPickerItemsToAdd(f.niveauxToRender)}
         </Picker>
@@ -931,7 +931,7 @@ const ProposLivre1 = ({ navigation }) => {
                   selectedValue={form1.est_corrige}
                   onValueChange={(itemValue, itemIndex) => updateCorrected(itemValue)}
                 >
-                  <Picker.Item label="---" value={undefined}/>
+                  <Picker.Item label="---" value={null}/>
                   <Picker.Item label="Oui" value={true}/>
                   <Picker.Item label="Non" value={false}/>
                 </Picker>

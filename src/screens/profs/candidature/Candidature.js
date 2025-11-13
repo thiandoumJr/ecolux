@@ -326,10 +326,10 @@ const checkPaymentFraisDossier = (billToken, userId, userStatus, complementDossi
                 , marginVertical: 20, marginHorizontal: 10, paddingHorizontal: 10
                 , backgroundColor: backgroundColorOnBackgroundImage2, borderRadius: 10, paddingVertical: 10 }}>
                   <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
-                    <Ionicons name='chatbubble-ellipses' color={fontColorOnBackgroundColor} size={30}/>
-                    <Text style={{...styles.infosHeader, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>{" Message de Ecolux :"}</Text>
+                    <Ionicons name='chatbubble-ellipses' color={fontColorOnBackgroundColor2} size={30}/>
+                    <Text style={{...styles.infosHeader, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor2}}>{" Message de Ecolux :"}</Text>
                   </View>
-                  <Text style={{...styles.normalText, textAlign: 'center', fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor}}>
+                  <Text style={{...styles.normalText, textAlign: 'center', fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor2}}>
                     {userData.user.professeur.message}
                   </Text>
                 </View>

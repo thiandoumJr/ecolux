@@ -105,7 +105,7 @@ const SignUp4Screen = ({navigation, route}) => {
               </View>  
             <SettingNewPassword navigation={navigation} form={formSetPwd} setForm={setFormSetPwd} actionInSuccess={actionInSuccess} 
             isLoadingPwd={isLoadingPwd} setIsLoadingPwd={setIsLoadingPwd} 
-            customStyle={{color: fontColorOnBackgroundColor, color2: backgroundColorOnBackgroundImage2}}/>
+            customStyle={{color: fontColorOnBackgroundColor, color2: backgroundColorOnBackgroundImage}}/>
 
             <TouchableOpacity onPress={() => navigation.goBack()} style={{paddingVertical: 10, alignSelf: "flex-end"}}>
                 <Text style={{fontSize: 18, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>

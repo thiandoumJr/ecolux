@@ -51,7 +51,7 @@ const SignUp3Screen = ({navigation, route}) => {
                         resizeMode={globalData?.globalDataObject?.app_background_image_resize_mode}>
             <ScrollView>
             <View style={{...styles.container, backgroundColor: backgroundColorOnBackgroundImage}}>
-                <EmailValidation email={form1.email} codeForEmailCheck={form1.codeForEmailCheck} actionInSuccess={actionInSuccess} actionInFailure={actionInFailure} customStyle={{color: fontColorOnBackgroundColor, color2: backgroundColorOnBackgroundImage2}}/>
+                <EmailValidation email={form1.email} codeForEmailCheck={form1.codeForEmailCheck} actionInSuccess={actionInSuccess} actionInFailure={actionInFailure} customStyle={{color: fontColorOnBackgroundColor, color2: backgroundColorOnBackgroundImage}}/>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={{paddingVertical: 10, alignSelf: "flex-end"}}>
                     <Text style={{fontSize: 18, fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}>
                         <Ionicons name="arrow-undo-sharp" color="black" size={20}/>

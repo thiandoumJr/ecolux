@@ -523,8 +523,8 @@ const SignUp1Screen = ({navigation}) => {
           :
 
           <TouchableOpacity style={{...styles.btn, backgroundColor: fontColorOnBackgroundColor}} onPress={() => {setIsLoading(true); handlePart1Signup()}}>
-            <Ionicons name="play-circle-outline" color={backgroundColorOnBackgroundImage2} size={30}/>
-            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage2}}> M'inscrire</Text>
+            <Ionicons name="play-circle-outline" color={backgroundColorOnBackgroundImage} size={30}/>
+            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage}}> M'inscrire</Text>
           </TouchableOpacity>
         }
         

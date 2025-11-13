@@ -103,7 +103,7 @@ const SignupMatieresScreen = ({navigation, route}) => {
                       navigation.goBack();
                     }}
 
-                    customStyle={{color: fontColorOnBackgroundColor, color2: backgroundColorOnBackgroundImage2}}
+                    customStyle={{color: fontColorOnBackgroundColor, color2: backgroundColorOnBackgroundImage}}
                 />
 
               </View>

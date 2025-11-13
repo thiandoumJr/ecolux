@@ -153,10 +153,10 @@ const Login = ({navigation}) => {
         <View style={{...styles.subView, backgroundColor: backgroundColorOnBackgroundImage}}>
           <Text style={{...styles.subTxt, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Se connecter</Text>
           {logErr && 
-          <View style={{flexDirection: "row", justifyContent: "flex-start", alignItems: "baseline"}}>
+          <View style={{flexDirection: "column", alignItems: "center"}}>
             <Text style={{...styles.error, fontFamily: "OpenSansRegular"}}>{logErr}</Text>
-            <TouchableOpacity onPress={() => actionPwdForgotten()}>
-              <Text style={{fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> Oublié?</Text>
+            <TouchableOpacity onPress={() => actionPwdForgotten()} style={{borderBottomWidth: 1, marginTop: 10}}>
+              <Text style={{fontFamily: "OpenSansRegular", color: fontColorOnBackgroundColor}}> J'ai oublié mon mot de passe?</Text>
             </TouchableOpacity>
           </View> 
           }
