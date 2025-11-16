@@ -1,4 +1,5 @@
 import * as Speech from 'expo-speech';
+import { useEffect } from 'react';
 import {
   ScrollView,
   StyleSheet,

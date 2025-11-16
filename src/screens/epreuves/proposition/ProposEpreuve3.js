@@ -109,7 +109,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
         deleteEpreuve(idEpreuve);
         setIsloadingCamera(false);
         Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
-          { text: 'Ok', onPress: () => {} },
+          { text: 'Ok', onPress: () => {} }
         ]);
       }
     } catch (error) {
@@ -117,7 +117,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
       deleteEpreuve(idEpreuve);
       setIsloadingCamera(false);
       Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
-        { text: 'Ok', onPress: () => {} },
+        { text: 'Ok', onPress: () => {} }
       ]);
     }
   };
@@ -200,7 +200,7 @@ const ProposEpreuve3 = ({ route, navigation }) => {
         }else{
           //console.log(result);
           Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [
-            {text: 'Ok', onPress: () => {}},
+            {text: 'Ok', onPress: () => {}}
           ]);
           setIsloadingCamera(false);
         }
