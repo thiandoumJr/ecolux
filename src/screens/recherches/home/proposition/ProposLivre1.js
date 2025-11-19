@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { API_SERVER, blue, lightBlue } from "../../../../../assets/constants";
 import HeaderPropos1 from "../../../../components/header/HeaderPropos1";
 import Step from "../../../../components/other/Step";
@@ -851,6 +852,12 @@ const ProposLivre1 = ({ navigation }) => {
 
 
   return (
+    <KeyboardAwareScrollView
+            enableOnAndroid={true}
+            extraScrollHeight={200}
+            keyboardShouldPersistTaps="handled"
+            style={{ flex: 1 }}
+          >
       <View>
         <HeaderPropos1 isLivre={true} navigation={navigation} />
         <ScrollView>
@@ -944,11 +951,12 @@ const ProposLivre1 = ({ navigation }) => {
 
             </View>
 
-            <View style={{marginBottom: 200}}></View>
+            <View style={{marginBottom: 100}}></View>
           </View>
           }
-          </ScrollView>
-        </View>
+        </ScrollView>
+      </View>
+    </KeyboardAwareScrollView>
   );
 };
 const styles = StyleSheet.create({

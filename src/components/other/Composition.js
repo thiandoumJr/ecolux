@@ -33,7 +33,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
         });
 
         setActivePartie((a)  => {
-            if(a.error) {
+            if(a && a.error) {
                 setComposition(null);
                 setChemin(null);
                 return null;
@@ -46,7 +46,8 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
 
     const getActivePartie = (path) => {
         setComposition((c) => {
-            let active = c; error = false;
+            let active = c; 
+            let error = false;
             for (let i = 0; i < path.length; i++) {
                 if (active && active.sousParties && (active.sousParties.length > path[i])){
                     active = active.sousParties[path[i]];
@@ -74,7 +75,8 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
         setIsEditModalVisible(false);
         setActivePartie((a) => {
             setComposition((c) => {
-                let active = c; error = false;
+                let active = c; 
+                let error = false;
                 for (let i = 0; i < path.length; i++) {
                     if (active && active.sousParties && (active.sousParties.length > path[i])){
                         active = active.sousParties[path[i]];
@@ -591,6 +593,7 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
       fontSize: 18,
       color: 'black',
       paddingHorizontal: 10,
+      paddingVertical: 5,
       marginVertical: 5
     },
     sectionFieldChoice: {

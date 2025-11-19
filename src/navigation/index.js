@@ -269,8 +269,8 @@ const StudentsUniverseStack = ({ navigation }) => {
       );
      }}
     >
-      <Drawer.Screen name="livres_universe" component={LivreStack} options={{title: 'Livres', drawerIcon: () => <Ionicons name='book' color='black' size={20}/>}}/>
       <Drawer.Screen name="challenges_universe" component={ChallengeStack} options={{title: 'Epreuves', drawerIcon: () => <Ionicons name='document-text' color='black' size={20}/>}}/>
+      <Drawer.Screen name="livres_universe" component={LivreStack} options={{title: 'Livres', drawerIcon: () => <Ionicons name='book' color='black' size={20}/>}}/>
     </Drawer.Navigator>
   );
 };

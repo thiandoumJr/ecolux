@@ -180,6 +180,25 @@ const PartiesEpreuveScreen = ({ route, navigation }) => {
 
     {/*<CallAndBuySomething message={"Appelles pour acheter un fascicule d'épreuves"} isProduct={true} style={{position: "absolute", bottom: 5, left: 5}}/>*/}
 
+
+    <TouchableOpacity onPress={() => 
+                           {
+                               if (saveChallenges({onGoing: challenge})) {
+                                   console.log("wwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeeee");
+                                   updateChallenges({onGoing: challenge});
+                                   navigation.navigate('challenge_welcome');
+                               }else{
+                                   saveIdChallenge((challenge && challenge.id) || 0);
+                                   saveChallenges(null);
+                                   console.log("qqqqqqqqqqqqqqqqqqqqqrrrrrrrrrrrrrrrrrrrrrrrrr");
+                                   updateChallenges({onGoing: challenge});
+                                   navigation.navigate('challenge_welcome');
+                               }
+                           }
+                       } style={{position: "absolute", padding: 10, backgroundColor: "black", borderRadius: 100, opacity: 0.7, bottom: 10, left: 5}}>
+        <Ionicons name="pin-outline" color="white" size={40} />
+    </TouchableOpacity>
+
     <TouchableOpacity onPress={() => setIsDocumentModalVisible(true)} style={{position: "absolute", padding: 10, backgroundColor: "black", borderRadius: 100, opacity: 0.7, bottom: 10, right: 5}}>
         <Ionicons name="glasses-outline" color="white" size={40} />
     </TouchableOpacity>

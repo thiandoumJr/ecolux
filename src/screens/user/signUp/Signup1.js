@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { API_SERVER, blue, delayBetweenTwoPrincipalesInfosUpdates, lightBlue, statusRank } from "../../../../assets/constants";
 import FormInscription from "../../../components/form/FormInscription";
 import { AuthContext } from "../../../navigation";
@@ -500,36 +501,44 @@ const SignUp1Screen = ({navigation}) => {
 
 
   return (
+    
     <ImageBackground source={{uri: globalData && globalData.globalDataObject && globalData.globalDataObject.app_background_image}}
                                   style={{flex: 1, backgroundColor: similarColorToBackgroundImage}} 
                                   resizeMode={globalData?.globalDataObject?.app_background_image_resize_mode}>
+      <KeyboardAwareScrollView
+        enableOnAndroid={true}
+        extraScrollHeight={100}
+        keyboardShouldPersistTaps="handled"
+        style={{ flex: 1 }}
+      >
       <ScrollView>
-      <View style={{...styles.container, backgroundColor: backgroundColorOnBackgroundImage}}>
-        <View style={{width: '100%'}}>
-          <Text style={{...styles.header, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Inscription</Text>
-          <Text style={{...styles.consigne, fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor}}>Les infos que vous soumettez à l'inscription ne seront pas modifiables pendant <Text style={{...styles.normalText, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+        <View style={{...styles.container, backgroundColor: backgroundColorOnBackgroundImage}}>
+          <View style={{width: '100%'}}>
+            <Text style={{...styles.header, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>Inscription</Text>
+            <Text style={{...styles.consigne, fontFamily: "OpenSansRegularItalic", color: fontColorOnBackgroundColor}}>Les infos que vous soumettez à l'inscription ne seront pas modifiables pendant <Text style={{...styles.normalText, fontFamily: "OpenSansBold", color: fontColorOnBackgroundColor}}>{delayBetweenTwoPrincipalesInfosUpdates} jours</Text>. Veuillez bien vérifier avant de soumettre.</Text>
+          </View>
+
+          
+          <FormInscription navigation={navigation} 
+                        form1={form1} setForm1={setForm1} 
+                        form1Error={form1Error} setForm1Error={setForm1Error} 
+                        form1ErrorMessage={form1ErrorMessage} setForm1ErrorMessage={setForm1ErrorMessage}
+                        customStyle={{color: fontColorOnBackgroundColor}}
+          />
+
+          {isLoading ? 
+                <ActivityIndicator style={{ alignSelf: 'center', marginTop: styles.btn.marginTop, marginBottom: styles.btn.marginBottom}} color={fontColorOnBackgroundColor}/>
+            :
+
+            <TouchableOpacity style={{...styles.btn, backgroundColor: fontColorOnBackgroundColor}} onPress={() => {setIsLoading(true); handlePart1Signup()}}>
+              <Ionicons name="play-circle-outline" color={backgroundColorOnBackgroundImage} size={30}/>
+              <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage}}> M'inscrire</Text>
+            </TouchableOpacity>
+          }
+          
         </View>
-
-        
-        <FormInscription navigation={navigation} 
-                      form1={form1} setForm1={setForm1} 
-                      form1Error={form1Error} setForm1Error={setForm1Error} 
-                      form1ErrorMessage={form1ErrorMessage} setForm1ErrorMessage={setForm1ErrorMessage}
-                      customStyle={{color: fontColorOnBackgroundColor}}
-        />
-
-        {isLoading ? 
-              <ActivityIndicator style={{ alignSelf: 'center', marginTop: styles.btn.marginTop, marginBottom: styles.btn.marginBottom}} color={fontColorOnBackgroundColor}/>
-          :
-
-          <TouchableOpacity style={{...styles.btn, backgroundColor: fontColorOnBackgroundColor}} onPress={() => {setIsLoading(true); handlePart1Signup()}}>
-            <Ionicons name="play-circle-outline" color={backgroundColorOnBackgroundImage} size={30}/>
-            <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: backgroundColorOnBackgroundImage}}> M'inscrire</Text>
-          </TouchableOpacity>
-        }
-        
-      </View>
       </ScrollView>
+      </KeyboardAwareScrollView>
     </ImageBackground>
   )
 }

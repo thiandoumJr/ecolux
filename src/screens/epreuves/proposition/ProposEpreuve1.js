@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { API_SERVER, blue, lightBlue } from "../../../../assets/constants";
 import EcoleSelection from "../../../components/epreuve/EcoleSelection";
 import TypeEpreuveSelection from "../../../components/epreuve/TypeEpreuveSelection";
@@ -969,7 +970,12 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
 
   return (
-      <View>
+      <KeyboardAwareScrollView
+        enableOnAndroid={true}
+        extraScrollHeight={220}
+        keyboardShouldPersistTaps="handled"
+        style={{ flex: 1 }}
+      >
         <HeaderPropos1 isLivre={false} navigation={navigation} />
         <ScrollView>
         {isLoading ? 
@@ -1065,11 +1071,11 @@ const ProposEpreuve1 = ({ route, navigation }) => {
 
             </View>
 
-            <View style={{marginBottom: 200}}></View>
+            <View style={{marginBottom: 100}}></View>
           </View>
           }
           </ScrollView>
-        </View>
+      </KeyboardAwareScrollView>
   );
 };
 const styles = StyleSheet.create({
@@ -1120,6 +1126,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: 'black',
     paddingHorizontal: 10,
+    paddingVertical: 5,
     marginTop: 5
   },
   sectionFieldChoice: {

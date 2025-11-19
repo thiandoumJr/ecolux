@@ -19,6 +19,7 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import {
   API_SERVER, blue, bonusTimeInHoursForChancetoUpdatePrincipalesInfos, delayBetweenTwoPrincipalesInfosUpdates,
   green, lightBlue, pays,
@@ -1572,6 +1573,12 @@ const  requestDisponibiliteChange = (value) => {
           && globalData.globalDataObject.app_background_image}} 
           style={{flex: 1, backgroundColor: similarColorToBackgroundImage}} 
           resizeMode={globalData?.globalDataObject?.app_background_image_resize_mode}>
+  <KeyboardAwareScrollView
+      enableOnAndroid={true}
+      extraScrollHeight={200}
+      keyboardShouldPersistTaps="handled"
+      style={{ flex: 1 }}
+    >
     <ScrollView>
       {userData && userData.user && userData.user.statut &&
           <View style={styles.container}>
@@ -2470,6 +2477,7 @@ const  requestDisponibiliteChange = (value) => {
           </View>
       }
     </ScrollView>
+  </KeyboardAwareScrollView>
   </ImageBackground>
   );
 

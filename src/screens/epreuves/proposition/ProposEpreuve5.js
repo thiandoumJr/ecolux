@@ -6,6 +6,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { API_SERVER, green, lightBlue } from "../../../../assets/constants";
 import HeaderPropos1 from "../../../components/header/HeaderPropos1";
 import Loading from "../../../components/loading/loading";
@@ -106,6 +107,12 @@ const ProposEpreuve5 = ({ route, navigation }) => {
 
 
   return (
+    <KeyboardAwareScrollView
+          enableOnAndroid={true}
+          extraScrollHeight={200}
+          keyboardShouldPersistTaps="handled"
+          style={{ flex: 1 }}
+        >
     <View>
         <HeaderPropos1 isLivre={false} navigation={navigation} />
         <ScrollView>
@@ -114,6 +121,7 @@ const ProposEpreuve5 = ({ route, navigation }) => {
           </View>
         </ScrollView>
     </View>
+    </KeyboardAwareScrollView>
   );
 }
 

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ecolux",
     "slug": "Ecolux",
-    "version": "3.0.2",
+    "version": "3.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon-gray.png",
     "scheme": "ecolux",
@@ -14,14 +14,14 @@
         "NSPhotoLibraryAddUsageDescription": "$(PRODUCT_NAME) requiert la permission de sauvegarde de photo."
       },
       "bundleIdentifier": "ecolux.app",
-      "buildNumber": "16",
+      "buildNumber": "17",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "ecolux.app",
-      "versionCode": 32,
+      "versionCode": 33,
       "adaptiveIcon": {
         "backgroundColor": "#E8E8E8",
         "foregroundImage": "./assets/adaptive-icon-gray.png"
