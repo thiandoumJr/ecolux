@@ -11,6 +11,7 @@ import {
     TouchableOpacity,
     View
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { blue, LABELS_PARTIES, lightBlue, maxNumberOfExerciseInHierarchieComposition } from "../../../assets/constants";
 import { getLabelName } from "../../navigation/algos";
 import Contact from "./Contact";
@@ -466,6 +467,12 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
         {isEditModalVisible && 
       
             <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
+                <KeyboardAwareScrollView
+                            enableOnAndroid={true}
+                            extraScrollHeight={200}
+                            keyboardShouldPersistTaps="handled"
+                            style={{ flex: 1 }}
+                >
                 <Modal 
                     visible={isEditModalVisible} 
                     onRequestClose = {() => {
@@ -537,10 +544,11 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
 
                             {activePartie && activePartie.toRender}              
                             </View>
-                            </ScrollView>
+                        </ScrollView>
                         </View>
                     </View>
                 </Modal>
+                </KeyboardAwareScrollView>
                 </View>
             }
 

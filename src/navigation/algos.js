@@ -588,7 +588,7 @@ export const deleteAttributeDeeplyFromObject = (obj, attributeToDelete, attribut
 
   export const deleteListOfAttributeDeeplyFromObject = (obj, listOfAttributeToDelete, attributeRecursive) => {
     if (listOfAttributeToDelete && listOfAttributeToDelete.length > 0) {
-      for (attributeToDelete of listOfAttributeToDelete) {
+      for (const attributeToDelete of listOfAttributeToDelete) {
         if (obj.hasOwnProperty(attributeToDelete)) {
             delete obj[attributeToDelete];
         }

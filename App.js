@@ -5,25 +5,39 @@ import { StatusBar, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { API_SERVER, blue } from './assets/constants';
 import Navigation from './src/navigation';
-import { initDatabase } from './src/navigation/UserData';
+import { getUserData, initDatabase } from './src/navigation/UserData';
 
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import 'react-native-reanimated';
 
 
-async function onFetchUpdateAsync() {
-    try {
-      const update = await Updates.checkForUpdateAsync();
+function onFetchUpdateAsync() {
 
-      if (update.isAvailable) {
-        await Updates.fetchUpdateAsync();
-        await Updates.reloadAsync();
-      }
-    } catch (error) {
-      // You can also add an alert() to see the error message in case of an error when fetching updates.
-      console.log(`Error fetching latest Ecolux update: ${error}`);
-    }
+    console.log("Testing if it is a new user to avoid Fetch Update!");
+    getUserData()
+    .then((response) => { 
+        if(response && response.user && response.token){
+          console.log("Checking for Fetch Update!");
+          (async () => {
+            try {
+              const update = await Updates.checkForUpdateAsync();
+
+              if (update.isAvailable) {
+                await Updates.fetchUpdateAsync();
+                await Updates.reloadAsync();
+              }
+            } catch (error) {
+              // You can also add an alert() to see the error message in case of an error when fetching updates.
+              console.log(`Error fetching latest Ecolux update: ${error}`);
+            }
+          })();
+        }else{
+          console.log("Aborting check for Fetch Update, cause it's a new user!");
+        }
+    })
+    .catch((error) => console.log(error));
+
 }
 
 
