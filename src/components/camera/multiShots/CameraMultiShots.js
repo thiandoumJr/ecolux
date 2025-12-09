@@ -133,15 +133,20 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
       })
       .then((photo) => {
         //console.log(photo);
-        photo.id = tab.length + 1;
-        setTab([...tab, photo]);
-        setCapturedImage(photo);
-        reInitLoading();
-        setTimeout(() => {
-          setPreviewVisible(true);
-        }, 100);
+        if(photo) {
+          photo.id = tab.length + 1;
+          setTab([...tab, photo]);
+          setCapturedImage(photo);
+          reInitLoading();
+          setTimeout(() => {
+            setPreviewVisible(true);
+          }, 100);
+        }
       })
-      .catch((error) => {console.log(error);})
+      .catch((error) => {
+        reInitLoading();
+        console.log(error);
+      })
     }else{
       console.log('camera not started!');
     }
@@ -259,8 +264,8 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
       </CameraView>
 
       <View style={(dimCamera.height && dimCamera.width ? 
-                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 20, left: 5}
-                      : {position: "absolute", bottom: 100, left: 5}
+                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 20, left: 5, elevation: 1000, zIndex: 1000}
+                      : {position: "absolute", bottom: 100, left: 5, elevation: 1000, zIndex: 1000}
                     )}>
                 {tab.length != 0 ? (
                       <TouchableOpacity onPress={() => setShowGallery(true)}
@@ -278,8 +283,8 @@ const CameraMultiShots = ({ tab, setTab, finalAction, showGallery, setShowGaller
         </View>
 
         <View style={(dimCamera.height && dimCamera.width ? 
-                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 25, right: 5}
-                      : {position: "absolute", bottom: 100, right: 5}
+                        {position: "absolute", bottom: parseInt((Dimensions.get("window").height - dimCamera.height)/2) + 25, right: 5, elevation: 1000, zIndex: 1000}
+                      : {position: "absolute", bottom: 100, right: 5, elevation: 1000, zIndex: 1000}
                     )}>
         {tab.length != 0 ? (
               <TouchableOpacity onPress={() => setShowGallery(true)}

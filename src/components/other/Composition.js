@@ -467,12 +467,6 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
         {isEditModalVisible && 
       
             <View style={{position: "absolute", flex:1, elevation: 1000, zIndex: 1000, backgroundColor: "rgba(0,0,0,0.3)"}}>
-                <KeyboardAwareScrollView
-                            enableOnAndroid={true}
-                            extraScrollHeight={200}
-                            keyboardShouldPersistTaps="handled"
-                            style={{ flex: 1 }}
-                >
                 <Modal 
                     visible={isEditModalVisible} 
                     onRequestClose = {() => {
@@ -482,6 +476,12 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                     animationType="slide"
                     transparent={true}
                 >
+                    <KeyboardAwareScrollView
+                            enableOnAndroid={true}
+                            extraScrollHeight={10}
+                            keyboardShouldPersistTaps="handled"
+                            style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.3)"}}
+                    >
                     <View style={{...styles.centeredView, backgroundColor: "rgba(0,0,0,0.3)"}}>
                         <View style={styles.containerModal}>
                         <ScrollView>
@@ -547,8 +547,8 @@ const Composition = ({composition, setComposition, sujet, contact, setContact, i
                         </ScrollView>
                         </View>
                     </View>
+                    </KeyboardAwareScrollView>
                 </Modal>
-                </KeyboardAwareScrollView>
                 </View>
             }
 

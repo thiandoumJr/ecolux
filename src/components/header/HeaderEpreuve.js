@@ -4,7 +4,7 @@ import { blue } from "../../../assets/constants";
 import { printMatieresSelected, printNiveaux, printNomTypeEpreuve } from "../../navigation/algos";
 
 
-const HeaderEpreuve = ({ epreuve, navigation, setIsDocumentModalVisible}) => {
+const HeaderEpreuve = ({ epreuve, navigation, setIsDocumentModalVisible, handleGoBack = null}) => {
 
   if(!(epreuve && epreuve.id)){
     return (
@@ -16,7 +16,17 @@ const HeaderEpreuve = ({ epreuve, navigation, setIsDocumentModalVisible}) => {
           //     item: item,
           //   })
           // }
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            try{
+              if(handleGoBack) {
+                  handleGoBack();
+              }else{
+                navigation.goBack();
+              }
+            }catch(e) {
+              console.log(e);
+            }
+          }}
         >
           <AntDesign name="left" size={40} color="black" />
         </TouchableOpacity>
@@ -34,7 +44,17 @@ const HeaderEpreuve = ({ epreuve, navigation, setIsDocumentModalVisible}) => {
   return (
     <View style={styles.bande}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            try{
+              if(handleGoBack) {
+                  handleGoBack();
+              }else{
+                navigation.goBack();
+              }
+            }catch(e) {
+              console.log(e);
+            }
+          }}
         >
           <AntDesign name="left" size={40} color="black" />
         </TouchableOpacity>

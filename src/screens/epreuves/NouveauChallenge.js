@@ -424,10 +424,17 @@ const NouveauChallenge = ({navigation}) => {
                                         />
 
                                         {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
-                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
-                                                    Ajouter une épreuve
-                                                </Text>
+                                            <TouchableOpacity
+                                              style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
+                                                , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                                                , borderColor: "black", borderWidth: 1
+                                              }}
+                                              onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
+                                            >
+                                              <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                                                <Image source={require('../../../assets/document.png')} style={{height: 60, width: 60}} />
+                                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Ajouter un document</Text>
+                                              </View>
                                             </TouchableOpacity>
                                         } 
                                     </View> 
@@ -439,10 +446,17 @@ const NouveauChallenge = ({navigation}) => {
                                             </Text>
 
                                             {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
-                                                <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                                    <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
-                                                        Ajouter une épreuve
-                                                    </Text>
+                                                <TouchableOpacity
+                                                    style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
+                                                        , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                                                        , borderColor: "black", borderWidth: 1
+                                                    }}
+                                                    onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
+                                                    >
+                                                    <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                                                        <Image source={require('../../../assets/document.png')} style={{height: 60, width: 60}} />
+                                                        <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Ajouter un document</Text>
+                                                    </View>
                                                 </TouchableOpacity>
                                             }   
                                         </View>      
@@ -494,10 +508,17 @@ const NouveauChallenge = ({navigation}) => {
                                 />
 
                                 {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
-                                    <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                        <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
-                                            Ajouter une épreuve
-                                        </Text>
+                                    <TouchableOpacity
+                                      style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
+                                        , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                                        , borderColor: "black", borderWidth: 1
+                                      }}
+                                      onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
+                                    >
+                                      <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                                        <Image source={require('../../../assets/document.png')} style={{height: 60, width: 60}} />
+                                        <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Ajouter un document</Text>
+                                      </View>
                                     </TouchableOpacity>
                                 } 
 
@@ -513,10 +534,17 @@ const NouveauChallenge = ({navigation}) => {
                                         />
 
                                         {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
-                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
-                                                    Ajouter une épreuve
-                                                </Text>
+                                            <TouchableOpacity
+                                              style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
+                                                , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                                                , borderColor: "black", borderWidth: 1
+                                              }}
+                                              onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
+                                            >
+                                              <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                                                <Image source={require('../../../assets/document.png')} style={{height: 60, width: 60}} />
+                                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Ajouter un document</Text>
+                                              </View>
                                             </TouchableOpacity>
                                         } 
                                 </View>
@@ -529,10 +557,17 @@ const NouveauChallenge = ({navigation}) => {
                                         </Text>
 
                                         {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && 
-                                            <TouchableOpacity style={{...styles.btn, alignSelf: 'center'}} onPress = {() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}>
-                                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>
-                                                    Ajouter une épreuve
-                                                </Text>
+                                            <TouchableOpacity
+                                              style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
+                                                , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                                                , borderColor: "black", borderWidth: 1
+                                              }}
+                                              onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
+                                            >
+                                              <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                                                <Image source={require('../../../assets/document.png')} style={{height: 60, width: 60}} />
+                                                <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Ajouter un document</Text>
+                                              </View>
                                             </TouchableOpacity>
                                         } 
                                     </View>      

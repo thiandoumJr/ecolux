@@ -146,16 +146,21 @@ const CameraOneShot = ({ photoShot, setPhotoShot, setIsCameraActive }) => {
       })
       .then((photo) => {
         //console.log(photo);
-        //photo.id = tab.length + 1;
-        //setTab([...tab, photo]);
-        setCapturedImage(photo);
-        setIsModalVisible(true);
-        reInitLoading();
-        setTimeout(() => {
-          setPreviewVisible(true);
-        }, 100);
+        if (photo) {
+          //photo.id = tab.length + 1;
+          //setTab([...tab, photo]);
+          setCapturedImage(photo);
+          setIsModalVisible(true);
+          reInitLoading();
+          setTimeout(() => {
+            setPreviewVisible(true);
+          }, 100);
+        }
       })
-      .catch((error) => {console.log(error);})
+      .catch((error) => {
+        reInitLoading();
+        console.log(error);
+      })
     }else{
       console.log('camera not started!');
     }

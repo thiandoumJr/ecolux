@@ -83,7 +83,11 @@ const ProposEpreuve5 = ({ route, navigation }) => {
               console.log(error);
           }
                             
-          Alert.alert("Success", "La proposition d'épreuve a été finalisée avec succès!", [{text: 'Ok', onPress: () => navigation.navigate("challenge_welcome")}]);
+          Alert.alert("Success", "La proposition d'épreuve a été finalisée avec succès!", [{text: 'Ok', onPress: () => {
+            setIsLoading(false);
+            navigation.navigate("challenge_welcome");
+          }
+          }]);
       }else{
           //console.log(response);
           Alert.alert('Echec', 'Oups, requête non traitée. Veuillez soumettre à nouveau.', [

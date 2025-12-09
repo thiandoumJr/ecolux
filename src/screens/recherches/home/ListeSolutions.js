@@ -41,6 +41,7 @@ import HeaderEpreuve from "../../../components/header/HeaderEpreuve";
 import Diapo from "../../../components/other/Diapo";
 import TreeContentShow from "../../../components/other/TreeContentShow";
 import RemotePdfShower from "../../../components/pdf/RemotePdfShower";
+import ShareApp from "../../../components/shareApp/shareApp";
 import {
   chooseRandomlyFromTextList,
   estimatedDuration, getPhotos, isHisClassDocumentation, printMatieresSelected, printNiveau,
@@ -56,7 +57,8 @@ import { checkExistence, getVisitedExos, hasExpired, resetVisitedExos, saveUser 
 const ListeSolutions = ({ route, navigation }) => {
   const { livre, epreuve, partie, chemin } = route.params;
   const { userData, setUserData, updateUserData, solutions, setSolutions, celebrities, setCelebrities, votes, setVotes, propositionCounter, setPropositionCounter
-    , stats, setStats, appVersion, setAppVersion, globalData, setGlobalData} = useContext(AuthContext);
+    , stats, setStats, appVersion, setAppVersion, globalData, setGlobalData
+    , isDeepLinkActive, setIsDeepLinkActive, updateIsDeepLinkActive} = useContext(AuthContext);
   const [currentUserSolution, setCurrentUserSolution] = useState(null);
   const [data, setData] = useState(null);
   const [isHere, setIsHere] = useState(false);
@@ -91,6 +93,8 @@ const ListeSolutions = ({ route, navigation }) => {
   const [isDocLoadingVisible, setIsDocLoadingVisible] = useState(false);
   const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
   
+  const [actionButtonsItems, setActionButtonsItems] = useState(null);
+
   useEffect(() => {
       //Effet infos chargement image en cours
       if(isDocumentModalVisible) {
@@ -226,6 +230,108 @@ const ListeSolutions = ({ route, navigation }) => {
   );
 
 
+  useEffect(() => {
+    
+    setActionButtonsItems(
+      <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} 
+      style={{marginVertical: 10, marginHorizontal: 10}}>
+          {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && (((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
+            data && ((data.nbSolutions < data.maxSolutions) || userData.user.eleve.green_card) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) &&
+              <TouchableOpacity
+                style={{padding: 10, borderRadius: 70, margin: 10
+                  , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                  , borderColor: "black", borderWidth: 1
+                  }}
+                onPress={() => {
+                      posterSolutionHandler();
+                }}
+              >
+                <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                  <Image source={require('../../../../assets/solve.png')} style={{height: 60, width: 60}} />
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black", paddingHorizontal: 5}}>Poster ma solution</Text>
+                </View>
+              </TouchableOpacity>
+            }
+        
+            <TouchableOpacity
+                style={{padding: 10, borderRadius: 70, margin: 10
+                  , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                  , borderColor: "black", borderWidth: 1
+                }}
+                onPress={() => handleLaunchDefi()}
+              >
+                <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                  <Image source={require('../../../../assets/trophee.png')} style={{height: 60, width: 60}} />
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Lancer un défi</Text>
+                </View>
+            </TouchableOpacity>
+
+            {epreuve ?
+            <TouchableOpacity
+                style={{padding: 10, borderRadius: 70, margin: 10
+                  , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                  , borderColor: "black", borderWidth: 1
+                }}
+                onPress={() => setIsDocumentModalVisible(true)}
+              >
+                <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                  <Image source={require('../../../../assets/jumelle.png')} style={{height: 60, width: 60}} />
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Voir le document</Text>
+                </View>
+            </TouchableOpacity> : 
+            (livre && 
+              <TouchableOpacity
+                style={{padding: 10, borderRadius: 70, margin: 10
+                  , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                  , borderColor: "black", borderWidth: 1
+                }}
+                onPress={() => handleRedirectToShop()}
+              >
+                <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                  <Image source={require('../../../../assets/shopify.png')} style={{height: 60, width: 60}} />
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Commander un livre</Text>
+                </View>
+              </TouchableOpacity>
+            )}
+
+
+            <TouchableOpacity
+                style={{padding: 10, borderRadius: 70, margin: 10
+                  , flexDirection: "column", alignItems: "center", justifyContent: "center"
+                  , borderColor: "black", borderWidth: 1
+                }}
+                onPress={() => setIsTipsModalVisible(true)}
+              >
+                <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
+                  <Image source={require('../../../../assets/chess.png')} style={{height: 60, width: 60}} />
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Conseils apprentissage</Text>
+                </View>
+            </TouchableOpacity>
+      </ScrollView>
+    );
+
+   }, [userData, data, currentUserSolution, epreuve, livre]);
+
+
+  const  handleLaunchDefi = () => {
+        let message = "🚨🚨🚨 ";
+        message = message + "Je lance un défi de 24H sur Ecolux voir";
+        if(livre) {
+          message = message + " le livre " + livre.nom;
+          message = message + " => " + renderHeaderExo(livre.composition, chemin); 
+        }else if (epreuve) {
+          message = message + " le doc " + printNomTypeEpreuve(epreuve.type_epreuve) + " " + epreuve.numero + " " + printMatieresSelected(epreuve.matieres);
+          message = message + " => " + renderHeaderExo(epreuve.composition, chemin);
+        }
+        message = message + "\n\n";
+
+        //preparing the deep link
+        let link = "https://ecolux.app/defi-exo?l=" + (livre ? livre.id : 0) + "&e=" + (epreuve ? epreuve.id : 0)
+        + "&p=" + (partie ? partie.id : 0) + "&c=" + chemin; 
+        message = message + link;
+
+        ShareApp({message : message});
+  };
 
 
   const  handleRedirectToShop = async () => {
@@ -904,14 +1010,56 @@ const ListeSolutions = ({ route, navigation }) => {
     return <ItemProp item={item} navigation={navigation} />;
   };
 
+  const posterSolutionHandler = () => {
+    if ((livre && isHisClassDocumentation(livre, userData.user)) || (epreuve && isHisClassDocumentation(epreuve, userData.user)) || ((livre || epreuve) && userData.user.eleve.green_card)) {
+        if ((propositionCounter < maxPropositionParDay) || userData.user.eleve.green_card) {
+          setIsConfirmationModalVisible(true);
+          try {
+              let text = chooseRandomlyFromTextList(studentSpeeches["poster_solution"])?.trim();
+              console.log(text);
+              if (text) {
+                Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
+              }   
+          } catch (error) {
+              console.log(error);
+          }
+        }else{
+          Alert.alert('Bravo', "Vous avez atteint le max de proposition par jour.", [
+            {text: 'Ok', onPress: () => {}},
+          ]);
+        }
+    }else{
+      Alert.alert('Infos', "Des " + (livre ? "livres" : "épreuves") +" de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
+        {text: 'Ok', onPress: () => {}},
+      ]);
+    }
+  }
+
+
 
   return (
     <SafeAreaView style={{ flexDirection: 'column', flex: 1 }}>
       {livre &&
-      <HeaderCorr livre={livre} navigation={navigation} />}
+      <HeaderCorr livre={livre} navigation={navigation} 
+        handleGoBack={() => {
+          if(isDeepLinkActive) {
+            updateIsDeepLinkActive(false);
+          }else{
+            navigation.goBack();
+          }
+        }}
+      />}
 
       {epreuve &&
-      <HeaderEpreuve epreuve={epreuve} navigation={navigation} setIsDocumentModalVisible={setIsDocumentModalVisible}/>}
+      <HeaderEpreuve epreuve={epreuve} navigation={navigation} setIsDocumentModalVisible={setIsDocumentModalVisible} 
+        handleGoBack={() => {
+          if(isDeepLinkActive) {
+            updateIsDeepLinkActive(false);
+          }else{
+            navigation.goBack();
+          }
+        }}
+      />}
       
       {isLoading ? (
         <ActivityIndicator style={{ alignSelf: 'center', marginTop: 20 }} color={"black"}/>
@@ -959,42 +1107,7 @@ const ListeSolutions = ({ route, navigation }) => {
               </TouchableOpacity> ) : <View></View>}
             </View> )}  
 
-
-            {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && (((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
-              data && ((data.nbSolutions < data.maxSolutions) || userData.user.eleve.green_card) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) &&
-                <TouchableOpacity
-                  style={styles.btn}
-                  onPress={() => {
-                        if ((livre && isHisClassDocumentation(livre, userData.user)) || (epreuve && isHisClassDocumentation(epreuve, userData.user)) || ((livre || epreuve) && userData.user.eleve.green_card)) {
-                            if ((propositionCounter < maxPropositionParDay) || userData.user.eleve.green_card) {
-                              setIsConfirmationModalVisible(true);
-
-
-                              try {
-                                  let text = chooseRandomlyFromTextList(studentSpeeches["poster_solution"])?.trim();
-                                  console.log(text);
-                                  if (text) {
-                                    Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
-                                  }   
-                              } catch (error) {
-                                  console.log(error);
-                              }  
-
-                            }else{
-                              Alert.alert('Bravo', "Vous avez atteint le max de proposition par jour.", [
-                                {text: 'Ok', onPress: () => {}},
-                              ]);
-                            }
-                        }else{
-                          Alert.alert('Infos', "Des " + (livre ? "livres" : "épreuves") +" de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
-                            {text: 'Ok', onPress: () => {}},
-                          ]);
-                        }
-                  }}
-                >
-                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular"}}>Poster ma solution</Text>
-                </TouchableOpacity>
-            }
+            {actionButtonsItems}
 
           </View>  
           ) : ((userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && ((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
@@ -1082,40 +1195,9 @@ const ListeSolutions = ({ route, navigation }) => {
                     }}
                 />
               }
+
+              {actionButtonsItems}
               
-              <TouchableOpacity
-                  style={{...styles.btn, backgroundColor: (isLightOn ? styles.lightOn.backgroundColor : styles.lightOff.backgroundColor)}}
-                  onPress={() => {
-                        if ((livre && isHisClassDocumentation(livre, userData.user)) || (epreuve && isHisClassDocumentation(epreuve, userData.user)) || ((livre || epreuve) && userData.user.eleve.green_card)) {
-                            if ((propositionCounter < maxPropositionParDay) || userData.user.eleve.green_card) {
-                              setIsConfirmationModalVisible(true); 
-
-
-                              try {
-                                  let text = chooseRandomlyFromTextList(studentSpeeches["poster_solution"])?.trim();
-                                  console.log(text);
-                                  if (text) {
-                                    Speech.speak(text, {"language": "fr-FR", rate: 1, pitch: 1, volume: 2});
-                                  }   
-                              } catch (error) {
-                                  console.log(error);
-                              }
-
-
-                            }else{
-                              Alert.alert('Bravo', "Vous avez atteint le max de proposition par jour.", [
-                                {text: 'Ok', onPress: () => {}},
-                              ]);
-                            }
-                        }else{
-                          Alert.alert('Infos', "Des " + (livre ? "livres" : "épreuves") +" de votre classe sont disponibles pour poster vos solutions! Allons les chercher!", [
-                            {text: 'Ok', onPress: () => {}},
-                          ]);
-                        }
-                  }}
-                >
-                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: (isLightOn ? styles.lightOn.color : styles.lightOff.color)}}>Poster ma solution</Text>
-              </TouchableOpacity>
             </View>
           : ((userData && userData.user && userData.user.statut && (userData.user.statut.rang == statusRank.PROFESSEUR) && ((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
           data && (data.nbSolutions < data.maxSolutions)) ?
@@ -1157,6 +1239,8 @@ const ListeSolutions = ({ route, navigation }) => {
                   afterCelebrityShow={"Challenger vos élèves, est la clé pour les rendre plus forts"}
                 />
               }
+
+              {actionButtonsItems}
               
             </View>
 
@@ -1214,10 +1298,11 @@ const ListeSolutions = ({ route, navigation }) => {
                 <Ionicons name="glasses-outline" color="white" size={40} />
             </TouchableOpacity>}
 
-
-        <TouchableOpacity onPress={() => setIsTipsModalVisible(true)} style={{position: "absolute", padding: 10, bottom: 10, left: 10}}>
-            <Ionicons name="alarm-outline" color="black" size={40} />
-        </TouchableOpacity>
+        <View style={{flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-end", position: "absolute", bottom: 10, left: 10}}>
+          <TouchableOpacity onPress={() => setIsTipsModalVisible(true)} style={{paddingHorizontal: 5, paddingVertical: 3}}>
+              <Ionicons name="alarm-outline" color="black" size={40} />
+          </TouchableOpacity>
+        </View>
 
         {isConfirmationModalVisible && 
           
@@ -1627,6 +1712,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
   },
   btn:{
+    flexDirection: "row",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 10,

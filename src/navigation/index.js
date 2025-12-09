@@ -269,8 +269,8 @@ const StudentsUniverseStack = ({ navigation }) => {
       );
      }}
     >
-      <Drawer.Screen name="challenges_universe" component={ChallengeStack} options={{title: 'Epreuves', drawerIcon: () => <Ionicons name='document-text' color='black' size={20}/>}}/>
       <Drawer.Screen name="livres_universe" component={LivreStack} options={{title: 'Livres', drawerIcon: () => <Ionicons name='book' color='black' size={20}/>}}/>
+      <Drawer.Screen name="challenges_universe" component={ChallengeStack} options={{title: 'Epreuves', drawerIcon: () => <Ionicons name='document-text' color='black' size={20}/>}}/>
     </Drawer.Navigator>
   );
 };
@@ -346,6 +346,16 @@ const Navigation = ({globalData, setGlobalData}) => {
     setChallenges(newState);
   };
 
+  const [deepLinkData, setDeepLinkData] = useState(null);
+  const updateDeepLinkData = (newState) => {
+    setDeepLinkData(newState);
+  };
+
+  const [isDeepLinkActive, setIsDeepLinkActive] = useState(false);
+  const updateIsDeepLinkActive = (newState) => {
+    setIsDeepLinkActive(newState);
+  };
+
   console.log("wwwwwwwwwwwwiiiiiiiiiiiiiiiiiiiiiiii");
 
   const [screen, setScreen] = useState("");
@@ -381,7 +391,6 @@ const Navigation = ({globalData, setGlobalData}) => {
   const [notificationPrinted, setNotificationPrinted] = useState(false);
   const notificationListener = useRef();
   const responseListener = useRef();
-
 
 
 
@@ -759,6 +768,50 @@ const redirectToStore = (platform) => {
     setIsLoading2(false);
     setToLoad("");
   });
+}
+
+
+const requestDeepLinkDefiExoData = ({ livre = 0, epreuve = 0, partie = 0, chemin = "", userToken = ""}) => {
+
+    fetch (API_SERVER + '/api/deep-link/defi-exo/' + '?livre=' + livre + '&epreuve=' + epreuve
+        + '&partie=' + partie + '&chemin=' + chemin, {
+            method: "GET",
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Token ' + userToken
+            }
+        }
+    )
+    .then ((response) => {
+        if (response.status == 200) {
+            response.json()
+            .then((resp) => {
+                if (resp) {
+                    setDeepLinkData(resp);
+                    setIsDeepLinkActive(true);
+                } else {
+                    setDeepLinkData(null);
+                    setIsDeepLinkActive(false);
+                }
+            })
+            .catch ((error) => {
+                setDeepLinkData(null);
+                setIsDeepLinkActive(false);
+                console.log("Error parsing json fetched data");
+                console.log(error);
+            });
+        }else {
+            setDeepLinkData(null);
+            setIsDeepLinkActive(false);
+            console.log("Error Fetching Deep Link defi exo data");
+        }
+    })
+    .catch((error) => {
+        setDeepLinkData(null);
+        setIsDeepLinkActive(false);
+        console.log("Error Fetching Deep Link defi exo data");
+        console.log(error);
+    });
 }
 
 
@@ -1259,6 +1312,50 @@ const handleNotificationResponse = (response) => {
     }, [AppState, userData]);
 
 
+
+    useEffect(() => {
+      // Get the initial URL if app was opened via deep link
+      const getInitialURL = async () => {
+        const initialUrl = await Linking.getInitialURL();
+        if (initialUrl) {
+          console.log('App opened with:', initialUrl);
+          // Handle the URL
+          handleDeepLink(initialUrl);
+        }
+      };
+
+      getInitialURL();
+
+      // Listen for incoming links while app is open
+      const subscription = Linking.addEventListener('url', ({ url }) => {
+        console.log('Received URL:', url);
+        handleDeepLink(url);
+      });
+
+      return () => subscription.remove();
+  }, []);
+
+  const handleDeepLink = (url) => {
+    // Parse and handle your deep link
+    const { hostname, path, queryParams } = Linking.parse(url);
+    console.log('Parsed:', { hostname, path, queryParams });
+    // Navigate or perform actions based on the link
+
+    if (path == "defi-exo") {
+      if (queryParams && (queryParams.livre || queryParams.epreuve) && queryParams.partie && queryParams.chemin) {
+          getUserData()
+          .then((response) => {
+              if (response && response.user && response.token) {
+                  requestDeepLinkDefiExoData({livre: queryParams.livre, epreuve: queryParams.epreuve
+                    , partie: queryParams.partie, chemin: queryParams.chemin, userToken: response.token});
+              }
+          });
+      }
+    }
+    
+  };
+
+
     console.log("aaaaaaaarrrrrrrrrrrrrr");
     console.log(celebrities && celebrities.pass);
 
@@ -1271,120 +1368,128 @@ const handleNotificationResponse = (response) => {
 
 
   return (
-    <AuthContext.Provider value={{userData, setUserData, updateUserData, screen, setScreen, solutions, setSolutions, celebrities, setCelebrities, ecoluxCompany, setEcoluxCompany, globalData, setGlobalData, votes, setVotes, pass, setPass, preferredBooks, setPreferredBooks, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage, appVersion, setAppVersion, challenges, setChallenges, updateChallenges}}>
+    <AuthContext.Provider value={{userData, setUserData, updateUserData, screen, setScreen, solutions, setSolutions, celebrities, setCelebrities, ecoluxCompany, setEcoluxCompany, globalData, setGlobalData, votes, setVotes, pass, setPass, preferredBooks, setPreferredBooks, propositionCounter, setPropositionCounter, stats, setStats, message, setMessage, appVersion, setAppVersion, challenges, setChallenges, updateChallenges, deepLinkData, setDeepLinkData, updateDeepLinkData, isDeepLinkActive, setIsDeepLinkActive, updateIsDeepLinkActive}}>
           <NavigationContainer theme={MyTheme}>
             {(userData && userData.user && userData.token && userData.user.statut)?
-            (
-              //S'il s'agit d'un élève
-              ((userData.user.statut.rang == rankStudent) || (userData.user.statut.rang == rankGradedStudent))?
+            ((isDeepLinkActive && deepLinkData)? 
               (
-              <Tab.Navigator
-                initialRouteName="livre"
-                screenOptions={({ route }) => {
-                    let obj = {
-                      headerShown: false,
-                      tabBarHideOnKeyboard: true,
-                      tabBarStyle: {
-                        backgroundColor: blue,
-                      },
-                      tabBarActiveTintColor: "black",
-                      tabBarShowLabel: false,
-                      tabBarIcon: ({ focused, color, size }) => {
-                        let iconName;
-                        if (route.name == "livre") {
-                          iconName = focused ? "book" : "book-outline";
-                        } else if (route.name == "challenge") {
-                          iconName = focused ? "document-text" : "document-text-outline";
-                        } else if (route.name == "support") {
-                          iconName = focused ? "heart" : "heart-outline";
-                        } else if (route.name == "user") {
-                          iconName = focused ? "person" : "person-outline";
-                        }
-                        return (
-                          <Ionicons
-                            name={iconName}
-                            color={color}
-                            size={focused ? 35 : size}
-                            style={{width: 40, height: 40, marginTop: 10}}
-                          />
-                        );
-                      },
-                    };
-                    if (screen != scrCamera) {
-                      return {...obj};
-                    }else{
-                      return {tabBarStyle: {display: 'none'}, headerShown: false}
-                    }
-                }
-              }>
-                <Tab.Screen name="user" component={UserStack} />
-                <Tab.Screen name="livre" component={LivreStack} />
-                <Tab.Screen name="challenge" component={ChallengeStack} />
-                <Tab.Screen name="support" component={SupportStack} />
-              </Tab.Navigator>
-              ) : 
-              //S'il s'agit d'un professeur
-              (userData.user.statut.rang == rankProf)?
-              (<Tab.Navigator
-                screenOptions={({ route }) => 
-                (screen != scrCamera) ?
-                ({
-                  headerShown: false,
-                  tabBarStyle: {
-                    backgroundColor: blue,
-                  },
-                  tabBarActiveTintColor: "black",
-                  tabBarShowLabel: false,
-                  tabBarIcon: ({ focused, color, size }) => {
-                    let iconName;
-                    /*if (route.name == "course") {
-                      iconName = focused ? "briefcase" : "briefcase-outline";
-                    } else if (route.name == "visibility") {
-                      iconName = focused ? "eye" : "eye-outline";
-                    } 
-                    */
-                    if (route.name == "students_universe") {
-                      iconName = focused ? "globe" : "globe-outline";
-                    } else if (route.name == "user") {
-                      iconName = focused ? "person" : "person-outline";
-                    } else if (route.name == "candidature") {
-                      iconName = focused ? "hand-left" : "hand-left-outline";
-                    } else if (route.name == "visibility") {
-                      iconName = focused ? "stats-chart" : "stats-chart-outline";
-                    } else if (route.name == "support") {
-                      iconName = focused ? "heart" : "heart-outline";
-                    }
-                    return (
-                      <Ionicons
-                        name={iconName}
-                        color={color}
-                        size={focused ? 35 : size}
-                        style={{width: 40, height: 40, marginTop: 10}}
-                      />
-                    );
-                  },
-                })
-                :
-                  (
-                    {
-                      headerShown: false,
-                    }
-                  )
-              }>
-                <Tab.Screen name="user" component={UserStack} />
-                <Tab.Screen name="candidature" component={CandidatureStack} />
-                <Tab.Screen name="students_universe" component={StudentsUniverseStack} />
-                {/*<Tab.Screen name="course" component={CourseStack} />*/}
-                <Tab.Screen name="visibility" component={VisibilityStack} />
-                <Tab.Screen name="support" component={SupportStack} />
-              </Tab.Navigator>
-              )
-              :(
-                //S'il ne s'agit ni d'un professeur ni d'un élève
-                <Stack.Navigator>
-                  <Stack.Screen name="Not-known" component={NotKnownUser} />
-                  <Stack.Screen name="logout" component={Logout} />
+                <Stack.Navigator screenOptions={{headerShown: false}}>
+                  <Stack.Screen name="solutions" component={ListeSolutions} initialParams={{livre: deepLinkData.livre, epreuve: deepLinkData.epreuve, partie: deepLinkData.partie, chemin: deepLinkData.chemin}}/>
+                  <Stack.Screen name="correction" component={Corrections} />
                 </Stack.Navigator>
+              ):
+              (           
+                //S'il s'agit d'un élève
+                ((userData.user.statut.rang == rankStudent) || (userData.user.statut.rang == rankGradedStudent))?
+                (
+                <Tab.Navigator
+                  initialRouteName="livre"
+                  screenOptions={({ route }) => {
+                      let obj = {
+                        headerShown: false,
+                        tabBarHideOnKeyboard: true,
+                        tabBarStyle: {
+                          backgroundColor: blue,
+                        },
+                        tabBarActiveTintColor: "black",
+                        tabBarShowLabel: false,
+                        tabBarIcon: ({ focused, color, size }) => {
+                          let iconName;
+                          if (route.name == "livre") {
+                            iconName = focused ? "book" : "book-outline";
+                          } else if (route.name == "challenge") {
+                            iconName = focused ? "document-text" : "document-text-outline";
+                          } else if (route.name == "support") {
+                            iconName = focused ? "heart" : "heart-outline";
+                          } else if (route.name == "user") {
+                            iconName = focused ? "person" : "person-outline";
+                          }
+                          return (
+                            <Ionicons
+                              name={iconName}
+                              color={color}
+                              size={focused ? 35 : size}
+                              style={{width: 40, height: 40, marginTop: 10}}
+                            />
+                          );
+                        },
+                      };
+                      if (screen != scrCamera) {
+                        return {...obj};
+                      }else{
+                        return {tabBarStyle: {display: 'none'}, headerShown: false}
+                      }
+                  }
+                }>
+                  <Tab.Screen name="user" component={UserStack} />
+                  <Tab.Screen name="livre" component={LivreStack} />
+                  <Tab.Screen name="challenge" component={ChallengeStack} />
+                  <Tab.Screen name="support" component={SupportStack} />
+                </Tab.Navigator>
+                ) : 
+                //S'il s'agit d'un professeur
+                ((userData.user.statut.rang == rankProf)?
+                (<Tab.Navigator
+                  screenOptions={({ route }) => 
+                  (screen != scrCamera) ?
+                  ({
+                    headerShown: false,
+                    tabBarStyle: {
+                      backgroundColor: blue,
+                    },
+                    tabBarActiveTintColor: "black",
+                    tabBarShowLabel: false,
+                    tabBarIcon: ({ focused, color, size }) => {
+                      let iconName;
+                      /*if (route.name == "course") {
+                        iconName = focused ? "briefcase" : "briefcase-outline";
+                      } else if (route.name == "visibility") {
+                        iconName = focused ? "eye" : "eye-outline";
+                      } 
+                      */
+                      if (route.name == "students_universe") {
+                        iconName = focused ? "globe" : "globe-outline";
+                      } else if (route.name == "user") {
+                        iconName = focused ? "person" : "person-outline";
+                      } else if (route.name == "candidature") {
+                        iconName = focused ? "hand-left" : "hand-left-outline";
+                      } else if (route.name == "visibility") {
+                        iconName = focused ? "stats-chart" : "stats-chart-outline";
+                      } else if (route.name == "support") {
+                        iconName = focused ? "heart" : "heart-outline";
+                      }
+                      return (
+                        <Ionicons
+                          name={iconName}
+                          color={color}
+                          size={focused ? 35 : size}
+                          style={{width: 40, height: 40, marginTop: 10}}
+                        />
+                      );
+                    },
+                  })
+                  :
+                    (
+                      {
+                        headerShown: false,
+                      }
+                    )
+                }>
+                  <Tab.Screen name="user" component={UserStack} />
+                  <Tab.Screen name="candidature" component={CandidatureStack} />
+                  <Tab.Screen name="students_universe" component={StudentsUniverseStack} />
+                  {/*<Tab.Screen name="course" component={CourseStack} />*/}
+                  <Tab.Screen name="visibility" component={VisibilityStack} />
+                  <Tab.Screen name="support" component={SupportStack} />
+                </Tab.Navigator>
+                )
+                :(
+                  //S'il ne s'agit ni d'un professeur ni d'un élève
+                  <Stack.Navigator>
+                    <Stack.Screen name="Not-known" component={NotKnownUser} />
+                    <Stack.Screen name="logout" component={Logout} />
+                  </Stack.Navigator>
+                ))
               )
             ):
             (isWhereToGoDetermined ? <AuthStack/> : 

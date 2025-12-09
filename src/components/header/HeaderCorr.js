@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { blue } from "../../../assets/constants";
 
-const HeaderCorr = ({livre, navigation }) => {
+const HeaderCorr = ({livre, navigation, handleGoBack = null}) => {
 
   const [isPhotoCouvertureModalVisible, setIsPhotoCouvertureModalVisible] = useState(false);
 
@@ -66,7 +66,17 @@ const HeaderCorr = ({livre, navigation }) => {
           //     item: item,
           //   })
           // }
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            try{
+              if(handleGoBack) {
+                handleGoBack();
+              }else{
+                navigation.goBack();
+              }
+            }catch(e) {
+              console.log(e);
+            }
+          }}
         >
           <AntDesign name="left" size={40} color="black" />
         </TouchableOpacity>
@@ -90,7 +100,17 @@ const HeaderCorr = ({livre, navigation }) => {
         //     item: item,
         //   })
         // }
-        onPress={() => navigation.goBack()}
+        onPress={() => {
+          try{
+            if(handleGoBack) {
+                handleGoBack();
+            }else{
+              navigation.goBack();
+            }
+          }catch(e) {
+            console.log(e);
+          }
+        }}
       >
         <AntDesign name="left" size={40} color="black" />
       </TouchableOpacity>
