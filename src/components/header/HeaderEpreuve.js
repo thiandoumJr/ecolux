@@ -11,19 +11,14 @@ const HeaderEpreuve = ({ epreuve, navigation, setIsDocumentModalVisible, handleG
       <View style={styles.bande}>
         <TouchableOpacity
           style={styles.left}
-          // onPress={() =>
-          //   navigation.navigate("chapitre", {
-          //     item: item,
-          //   })
-          // }
           onPress={() => {
-            try{
-              if(handleGoBack) {
+            try {
+              if(handleGoBack != null) {
                   handleGoBack();
               }else{
                 navigation.goBack();
               }
-            }catch(e) {
+            } catch (e) {
               console.log(e);
             }
           }}
@@ -45,13 +40,13 @@ const HeaderEpreuve = ({ epreuve, navigation, setIsDocumentModalVisible, handleG
     <View style={styles.bande}>
         <TouchableOpacity
           onPress={() => {
-            try{
-              if(handleGoBack) {
+            try {
+              if(handleGoBack != null) {
                   handleGoBack();
               }else{
                 navigation.goBack();
               }
-            }catch(e) {
+            } catch (e) {
               console.log(e);
             }
           }}

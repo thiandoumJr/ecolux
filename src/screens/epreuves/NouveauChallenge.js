@@ -2,7 +2,7 @@ import { AntDesign, Ionicons } from "@expo/vector-icons";
 import * as Speech from 'expo-speech';
 import { useContext, useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { API_SERVER, blue, lightBlue, statusRank, studentSpeeches } from "../../../assets/constants";
+import { API_SERVER, blue, gray, lightBlue, statusRank, studentSpeeches } from "../../../assets/constants";
 import { AuthContext } from "../../navigation";
 import { saveChallenges, saveIdChallenge } from "../../navigation/UserData";
 import { chooseRandomlyFromTextList, printLocaliteEcole, printMatieresSelected, printNiveaux, printNomTypeEpreuve, printSearchPath } from "../../navigation/algos";
@@ -427,7 +427,7 @@ const NouveauChallenge = ({navigation}) => {
                                             <TouchableOpacity
                                               style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
                                                 , flexDirection: "column", alignItems: "center", justifyContent: "center"
-                                                , borderColor: "black", borderWidth: 1
+                                                , borderColor: "black", borderWidth: 1, backgroundColor: gray
                                               }}
                                               onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
                                             >
@@ -449,7 +449,7 @@ const NouveauChallenge = ({navigation}) => {
                                                 <TouchableOpacity
                                                     style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
                                                         , flexDirection: "column", alignItems: "center", justifyContent: "center"
-                                                        , borderColor: "black", borderWidth: 1
+                                                        , borderColor: "black", borderWidth: 1, backgroundColor: gray
                                                     }}
                                                     onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
                                                     >
@@ -511,7 +511,7 @@ const NouveauChallenge = ({navigation}) => {
                                     <TouchableOpacity
                                       style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
                                         , flexDirection: "column", alignItems: "center", justifyContent: "center"
-                                        , borderColor: "black", borderWidth: 1
+                                        , borderColor: "black", borderWidth: 1, backgroundColor: gray
                                       }}
                                       onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
                                     >
@@ -537,7 +537,7 @@ const NouveauChallenge = ({navigation}) => {
                                             <TouchableOpacity
                                               style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
                                                 , flexDirection: "column", alignItems: "center", justifyContent: "center"
-                                                , borderColor: "black", borderWidth: 1
+                                                , borderColor: "black", borderWidth: 1, backgroundColor: gray
                                               }}
                                               onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
                                             >
@@ -560,7 +560,7 @@ const NouveauChallenge = ({navigation}) => {
                                             <TouchableOpacity
                                               style={{padding: 10, borderRadius: 70, margin: 10, alignSelf: "center"
                                                 , flexDirection: "column", alignItems: "center", justifyContent: "center"
-                                                , borderColor: "black", borderWidth: 1
+                                                , borderColor: "black", borderWidth: 1, backgroundColor: gray
                                               }}
                                               onPress={() => navigation.navigate('prop_epreuve1', {addEpreuvePreparation: addEpreuvePreparation})}
                                             >

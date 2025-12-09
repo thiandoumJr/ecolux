@@ -789,6 +789,7 @@ const requestDeepLinkDefiExoData = ({ livre = 0, epreuve = 0, partie = 0, chemin
                 if (resp) {
                     setDeepLinkData(resp);
                     setIsDeepLinkActive(true);
+                    console.log("Deep linking data got!");
                 } else {
                     setDeepLinkData(null);
                     setIsDeepLinkActive(false);
@@ -1312,48 +1313,41 @@ const handleNotificationResponse = (response) => {
     }, [AppState, userData]);
 
 
-
-    useEffect(() => {
-      // Get the initial URL if app was opened via deep link
-      const getInitialURL = async () => {
-        const initialUrl = await Linking.getInitialURL();
-        if (initialUrl) {
-          console.log('App opened with:', initialUrl);
-          // Handle the URL
-          handleDeepLink(initialUrl);
-        }
-      };
-
-      getInitialURL();
-
-      // Listen for incoming links while app is open
-      const subscription = Linking.addEventListener('url', ({ url }) => {
-        console.log('Received URL:', url);
-        handleDeepLink(url);
-      });
-
-      return () => subscription.remove();
-  }, []);
-
-  const handleDeepLink = (url) => {
-    // Parse and handle your deep link
-    const { hostname, path, queryParams } = Linking.parse(url);
-    console.log('Parsed:', { hostname, path, queryParams });
-    // Navigate or perform actions based on the link
-
-    if (path == "defi-exo") {
-      if (queryParams && (queryParams.livre || queryParams.epreuve) && queryParams.partie && queryParams.chemin) {
-          getUserData()
-          .then((response) => {
-              if (response && response.user && response.token) {
-                  requestDeepLinkDefiExoData({livre: queryParams.livre, epreuve: queryParams.epreuve
-                    , partie: queryParams.partie, chemin: queryParams.chemin, userToken: response.token});
-              }
-          });
-      }
-    }
+    const url = Linking.useURL();
     
-  };
+    useEffect(() => {
+      if (url) {
+        handleDeepLink(url)
+      };
+    }, [url]);
+
+    const handleDeepLink = (url) => {
+      // Parse as URL object
+      const urlObj = new URL(url);
+      
+      const path = urlObj.hostname; // 'defi-exo'
+      const livre = urlObj.searchParams.get('livre'); // '12'
+      const epreuve = urlObj.searchParams.get('epreuve'); // '0'
+      const partie = urlObj.searchParams.get('partie'); // '780'
+      const chemin = urlObj.searchParams.get('chemin'); // '0,2,0'
+      // Parse and handle your deep link
+      console.log('Parsed:', { path, livre, epreuve, partie, chemin});
+      // Navigate or perform actions based on the link
+
+      if (path == "defi-exo") {
+        console.log("in path defi-exo");
+        if ((livre || epreuve) && partie && (chemin != undefined)) {
+            getUserData()
+            .then((response) => {
+                if (response && response.user && response.token) {
+                    requestDeepLinkDefiExoData({livre: livre, epreuve: epreuve
+                      , partie: partie, chemin: chemin, userToken: response.token});
+                }
+            });
+        }
+      }
+      
+    };
 
 
     console.log("aaaaaaaarrrrrrrrrrrrrr");
@@ -1372,11 +1366,10 @@ const handleNotificationResponse = (response) => {
           <NavigationContainer theme={MyTheme}>
             {(userData && userData.user && userData.token && userData.user.statut)?
             ((isDeepLinkActive && deepLinkData)? 
-              (
-                <Stack.Navigator screenOptions={{headerShown: false}}>
-                  <Stack.Screen name="solutions" component={ListeSolutions} initialParams={{livre: deepLinkData.livre, epreuve: deepLinkData.epreuve, partie: deepLinkData.partie, chemin: deepLinkData.chemin}}/>
-                  <Stack.Screen name="correction" component={Corrections} />
-                </Stack.Navigator>
+              (<Stack.Navigator screenOptions={{headerShown: false}}>
+                <Stack.Screen name="solutions" component={ListeSolutions} initialParams={{livre: deepLinkData.livre, epreuve: deepLinkData.epreuve, partie: deepLinkData.partie, chemin: deepLinkData.chemin}}/>
+                <Stack.Screen name="correction" component={Corrections}/>
+              </Stack.Navigator>
               ):
               (           
                 //S'il s'agit d'un élève

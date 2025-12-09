@@ -61,19 +61,14 @@ const HeaderCorr = ({livre, navigation, handleGoBack = null}) => {
       <View style={styles.bande}>
         <TouchableOpacity
           style={styles.left}
-          // onPress={() =>
-          //   navigation.navigate("chapitre", {
-          //     item: item,
-          //   })
-          // }
           onPress={() => {
-            try{
-              if(handleGoBack) {
-                handleGoBack();
+            try {
+              if(handleGoBack != null) {
+                  handleGoBack();
               }else{
                 navigation.goBack();
               }
-            }catch(e) {
+            } catch (e) {
               console.log(e);
             }
           }}
@@ -95,22 +90,17 @@ const HeaderCorr = ({livre, navigation, handleGoBack = null}) => {
     <View style={styles.bande}>
       <TouchableOpacity
         style={styles.left}
-        // onPress={() =>
-        //   navigation.navigate("chapitre", {
-        //     item: item,
-        //   })
-        // }
         onPress={() => {
-          try{
-            if(handleGoBack) {
-                handleGoBack();
-            }else{
-              navigation.goBack();
+            try {
+              if(handleGoBack != null) {
+                  handleGoBack();
+              }else{
+                navigation.goBack();
+              }
+            } catch (e) {
+              console.log(e);
             }
-          }catch(e) {
-            console.log(e);
-          }
-        }}
+          }}
       >
         <AntDesign name="left" size={40} color="black" />
       </TouchableOpacity>

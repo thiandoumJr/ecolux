@@ -1,4 +1,4 @@
-//import liraries
+ //import liraries
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
 import * as FileSystem from "expo-file-system";
@@ -58,7 +58,7 @@ const ListeSolutions = ({ route, navigation }) => {
   const { livre, epreuve, partie, chemin } = route.params;
   const { userData, setUserData, updateUserData, solutions, setSolutions, celebrities, setCelebrities, votes, setVotes, propositionCounter, setPropositionCounter
     , stats, setStats, appVersion, setAppVersion, globalData, setGlobalData
-    , isDeepLinkActive, setIsDeepLinkActive, updateIsDeepLinkActive} = useContext(AuthContext);
+    , isDeepLinkActive, setIsDeepLinkActive, updateIsDeepLinkActive } = useContext(AuthContext);
   const [currentUserSolution, setCurrentUserSolution] = useState(null);
   const [data, setData] = useState(null);
   const [isHere, setIsHere] = useState(false);
@@ -208,6 +208,7 @@ const ListeSolutions = ({ route, navigation }) => {
       console.log("ààààààààààààààààààààà");
       requestSolutions(selectedOrderingStrategy);
     }else{
+      ;
       //console.log(solutions);
       //console.log(votes);
     }
@@ -233,8 +234,7 @@ const ListeSolutions = ({ route, navigation }) => {
   useEffect(() => {
     
     setActionButtonsItems(
-      <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} 
-      style={{marginVertical: 10, marginHorizontal: 10}}>
+      <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} style={{marginVertical: 10, marginHorizontal: 10}}>
           {userData && userData.user && userData.user.statut && ((userData.user.statut.rang == statusRank.ELEVE) || (userData.user.statut.rang == statusRank.ETUDIANT)) && (((!currentUserSolution) || (currentUserSolution && (!currentUserSolution.id))) &&
             data && ((data.nbSolutions < data.maxSolutions) || userData.user.eleve.green_card) && (!(userData.user.eleve.reputation < seuilGiveHimAChance))) &&
               <TouchableOpacity
@@ -262,7 +262,7 @@ const ListeSolutions = ({ route, navigation }) => {
               >
                 <View style={{flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10}}>
                   <Image source={require('../../../../assets/trophee.png')} style={{height: 60, width: 60}} />
-                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black"}}>Lancer un défi</Text>
+                  <Text style={{...styles.btnText, fontFamily: "OpenSansRegular", color: "black", textAlign: "center"}}>Lancer un défi{"\n"}de groupe</Text>
                 </View>
             </TouchableOpacity>
 
@@ -315,7 +315,7 @@ const ListeSolutions = ({ route, navigation }) => {
 
   const  handleLaunchDefi = () => {
         let message = "🚨🚨🚨 ";
-        message = message + "Je lance un défi de 24H sur Ecolux voir";
+        message = message + "Je lance un défi de 24H sur Ecolux, voir";
         if(livre) {
           message = message + " le livre " + livre.nom;
           message = message + " => " + renderHeaderExo(livre.composition, chemin); 
@@ -883,9 +883,8 @@ const ListeSolutions = ({ route, navigation }) => {
             </Text>
             {(item && item.utilisateur && item.utilisateur.username && (!item.utilisateur.eleve.mode_discret))? (
                 <Text style={{...styles.itemUsername, fontFamily: "OpenSansRegular"}}>@{item.utilisateur.username}</Text>
-              ) : (item && item.utilisateur && item.utilisateur.eleve.mode_discret?
+              ) : (item && item.utilisateur && item.utilisateur.eleve.mode_discret &&
                     <Text style={{...styles.itemUsername, fontFamily: "OpenSansRegular"}}>@anonymous{item.utilisateur.id}</Text>
-                    : ''
                   )
             }
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5, fontFamily: "OpenSansRegular" }}>
@@ -972,9 +971,8 @@ const ListeSolutions = ({ route, navigation }) => {
             </Text>
             {(item && item.utilisateur && item.utilisateur.username && item.utilisateur.eleve && (!item.utilisateur.eleve.mode_discret))? (
                 <Text style={{...styles.itemUsername, fontFamily: "OpenSansRegular"}}>@{item.utilisateur.username}</Text>
-              ) : (item && item.utilisateur && item.utilisateur.eleve && item.utilisateur.eleve.mode_discret?
+              ) : (item && item.utilisateur && item.utilisateur.eleve && item.utilisateur.eleve.mode_discret &&
                     <Text style={{...styles.itemUsername, fontFamily: "OpenSansRegular"}}>@anonymous{item.utilisateur.id}</Text>
-                    : ''
                   )
             }
               
@@ -983,7 +981,7 @@ const ListeSolutions = ({ route, navigation }) => {
             </Text>
 
             <Text numberOfLines={1} style={{ fontSize: 15, marginTop: 5, fontFamily: "OpenSansRegular" }}>
-            {item.created_at ? estimatedDuration(item.created_at) : ''}
+              {item.created_at ? estimatedDuration(item.created_at) : ''}
             </Text>
           </View>
          
@@ -1040,8 +1038,7 @@ const ListeSolutions = ({ route, navigation }) => {
   return (
     <SafeAreaView style={{ flexDirection: 'column', flex: 1 }}>
       {livre &&
-      <HeaderCorr livre={livre} navigation={navigation} 
-        handleGoBack={() => {
+      <HeaderCorr livre={livre} navigation={navigation} handleGoBack={() => {
           if(isDeepLinkActive) {
             updateIsDeepLinkActive(false);
           }else{
@@ -1051,8 +1048,7 @@ const ListeSolutions = ({ route, navigation }) => {
       />}
 
       {epreuve &&
-      <HeaderEpreuve epreuve={epreuve} navigation={navigation} setIsDocumentModalVisible={setIsDocumentModalVisible} 
-        handleGoBack={() => {
+      <HeaderEpreuve epreuve={epreuve} navigation={navigation} setIsDocumentModalVisible={setIsDocumentModalVisible} handleGoBack={() => {
           if(isDeepLinkActive) {
             updateIsDeepLinkActive(false);
           }else{
@@ -1249,10 +1245,10 @@ const ListeSolutions = ({ route, navigation }) => {
                 <Text style={{...styles.normalText, textAlign: "center", alignSelf: "center", marginTop: 10, paddingHorizontal: 10, fontFamily: "OpenSansBold", color: "blue"}}>
                   {renderHeaderExo(livre.composition, chemin)}
                 </Text>
-                : (epreuve ?
+                : (epreuve &&
                     <Text style={{...styles.normalText, textAlign: "center", alignSelf: "center", marginTop: 10, paddingHorizontal: 10, fontFamily: "OpenSansBold", color: "blue"}}>
                       {renderHeaderExo(epreuve.composition, chemin)}
-                    </Text> : ''
+                    </Text>
                   )
               )
             )
@@ -1411,7 +1407,7 @@ const ListeSolutions = ({ route, navigation }) => {
                 <RemotePdfShower remoteLink={epreuve.documents[0].pdf} isDocumentModalVisible={isDocumentModalVisible} setIsDocumentModalVisible={setIsDocumentModalVisible}/>                
                 
               
-              ) : (epreuve.documents[0].image ?
+              ) : (epreuve.documents[0].image &&
                   <View style={{
                       position: 'absolute', flex: 1, elevation: 1000, zIndex: 1000, backgroundColor: 'black'
                   }}>
@@ -1466,7 +1462,7 @@ const ListeSolutions = ({ route, navigation }) => {
 
     
                       </Modal>
-                  </View> : '')
+                  </View> )
     
     )}
 
